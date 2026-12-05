@@ -7,7 +7,8 @@ El sitio de jugadores (invitación, diario y chat) necesita un sitio común dond
 | Fichero | Para qué |
 |---|---|
 | `../functions/api/[[ruta]].js` | La API. Cloudflare Pages la publica sola por estar en `functions/` |
-| `esquema.sql` | Las tablas: `mesas`, `jugadores` y `mensajes` (sitio de jugadores); `cuentas`, `sesiones`, `paneles` y `frenos` (cuenta del máster) |
+| `esquema.sql` | Las tablas: `mesas`, `jugadores` y `mensajes` (sitio de jugadores); `cuentas`, `sesiones`, `paneles` y `frenos` (cuenta del máster); `tableros`, `jugadas` y `modelos` (tablero en vivo y figuras 3D) |
+| `figura3d.test.mjs` | Pruebas de la lectura y reducción de figuras (`../figura3d.js`) |
 | `api.test.mjs` | Pruebas de la API con SQLite en memoria |
 | `local.mjs` | Servidor de pruebas en tu ordenador, sin Cloudflare |
 | `../wrangler.toml` | Configuración del proyecto de Pages y enlace con D1 |
@@ -74,6 +75,17 @@ Rutas: `POST cuentas`, `POST cuentas/recuperar`, `DELETE cuentas`, `POST sesione
 
 **Al desplegar esta versión por primera vez** hay que volver a pegar `esquema.sql` en la consola de D1 antes de fusionar: añade cuatro tablas y no toca las que ya había. Sin ellas, crear mesas y entrar en la cuenta responden 503.
 
+## Tablero en vivo, dados y figuras 3D
+
+El máster decide en la tarjeta «Tablero en vivo» si los jugadores ven el mapa, si pueden mover su ficha y si pueden dibujar. Su app es la que manda: publica el estado, aplica lo que piden los jugadores y lo borra de la cola.
+
+- **Tablero**: `PUT mesas/:id/tablero` (solo máster) guarda el estado en JSON (200 KB como mucho) y, si el mapa se subió desde archivo, una copia reducida de la imagen (1,4 MB como mucho). `GET mesas/:id/tablero?v=` lo devuelve a cualquier miembro, y al máster le añade las jugadas pendientes. `GET tablero/img` devuelve la imagen. `DELETE tablero` lo retira.
+- **Jugadas**: `POST tablero/jugadas` con `{tipo:"mover",tok,x,y}` o `{tipo:"trazo",c,p}`. El servidor comprueba que el permiso esté dado y que la ficha sea la del personaje del jugador; admite 40 por minuto y jugador y 300 en cola. `DELETE tablero/jugadas?hasta=` las retira cuando el máster las ha aplicado.
+- **Dados**: un mensaje de chat que empieza por `/roll`, `/r`, `/tira` o `/tirar` se sustituye por la tirada hecha en el servidor, hasta 100 dados por expresión. `/secreta` solo la admite del máster y no se entrega a los jugadores.
+- **Figuras**: `PUT mesas/:id/modelos/:fid` (solo máster) guarda una malla ya reducida, en base64, de 900.000 caracteres como mucho; hay un tope de 16 por mesa. `GET modelos` las lista y `GET modelos/:fid` devuelve una a cualquier miembro. `DELETE modelos/:fid` la borra.
+
+**Al desplegar esta versión por primera vez** hay que volver a pegar `esquema.sql` en la consola de D1 antes de fusionar: añade `tableros`, `jugadas` y `modelos` y no toca las demás.
+
 ## Qué guarda y qué no
 
 - Lo publicado por el máster, que es lo mismo que enseña el diario de campaña: sin secretos de PNJ, sin notas del máster, sin capítulos pendientes.
@@ -81,6 +93,8 @@ Rutas: `POST cuentas`, `POST cuentas/recuperar`, `DELETE cuentas`, `POST sesione
 - Los últimos 500 mensajes del chat de cada mesa.
 - Si el máster tiene cuenta: su usuario y su panel entero, secretos incluidos, en claro dentro de la base. Quien administre la cuenta de Cloudflare puede leerlo.
 - De las claves aleatorias (mesa, jugador, sesión, recuperación), solo el resumen SHA-256. De la contraseña, su derivación PBKDF2-SHA256 con 100.000 vueltas y sal propia. La excepción son las claves de máster de las mesas, que van dentro del panel de la cuenta para poder usarlas desde otro dispositivo.
+
+- Con el tablero en vivo: el estado del mapa abierto, la imagen del mapa si se subió desde archivo, las jugadas hasta que el máster las aplica y las figuras 3D que salgan en el tablero.
 
 «Cerrar el sitio» borra del servidor todo lo de esa mesa.
 
@@ -95,4 +109,7 @@ Rutas: `POST cuentas`, `POST cuentas/recuperar`, `DELETE cuentas`, `POST sesione
 - La API admite llamadas desde cualquier origen porque no usa cookies: todo va con la clave en la cabecera `Authorization`.
 - Cloudflare publica la carpeta entera, así que `servidor/`, `wrangler.toml` y `ARRANQUE.md` quedan a la vista, igual que ya lo están en GitHub. No contienen claves; el `database_id` no sirve de nada sin la cuenta.
 - Lo que sale en el diario sale del ordenador del máster al publicarlo: resúmenes de sesión, misiones, botín y el nombre real que tenga cada personaje en «Jugador». Antes de publicar conviene repasar «Qué entra en el diario».
+- La niebla de guerra tapa, pero no protege: la imagen completa del mapa llega al móvil de cada jugador y quien inspeccione la página puede verla. Las figuras ocultas y las que tapa la niebla sí se quedan en el ordenador del máster.
+- La vista 3D carga three.js 0.160.0 desde jsDelivr, con la versión fijada y sin comprobación de integridad. Si se prefiere no depender de un tercero, basta con copiar esos archivos al repositorio y cambiar el `importmap` de `index.html`.
+- Una figura importada se reparte a todos los miembros de la mesa. La licencia de uso es responsabilidad de quien la sube.
 - No hay cifrado de extremo a extremo. No es sitio para datos personales ni nada que no dirías en la mesa.
