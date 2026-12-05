@@ -77,3 +77,13 @@ CREATE TABLE IF NOT EXISTS jugadas (
   t INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS jugadas_mesa ON jugadas(mesa, id);
+
+-- Figuras 3D que el máster importa desde .stl, ya reducidas, para que las vean los jugadores.
+CREATE TABLE IF NOT EXISTS modelos (
+  mesa TEXT NOT NULL,
+  id TEXT NOT NULL,
+  nombre TEXT NOT NULL,
+  datos TEXT NOT NULL,            -- malla compacta en base64
+  t INTEGER NOT NULL,
+  PRIMARY KEY (mesa, id)
+);

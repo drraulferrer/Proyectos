@@ -518,3 +518,26 @@ test("dejar de enseñar el tablero y cerrar la mesa lo borran todo", async () =>
   await api("DELETE", "mesas/" + id, undefined, clave);
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM tableros").get().n, 0);
 });
+
+/* ---- figuras 3D ---- */
+test("las figuras 3D las sube el máster, las leen los miembros y tienen tope", async () => {
+  const { env, api, id, clave, jtk } = await conJugador();
+  const M = "mesas/" + id + "/modelos";
+  const datos = "QUJDREVGR0hJSktMTU5PUA==";
+  assert.equal((await api("PUT", M + "/fig-0001", { nombre: "Lía", datos }, jtk)).estado, 403);
+  assert.equal((await api("PUT", M + "/fig-0001", { nombre: "Lía", datos: "<script>" }, clave)).estado, 400);
+  assert.equal((await api("PUT", M + "/fig-0001", { nombre: "Lía", datos: "A".repeat(LIM.modelo + 4) }, clave)).estado, 400);
+  assert.equal((await api("PUT", M + "/x", { nombre: "Lía", datos }, clave)).estado, 404);
+  assert.equal((await api("PUT", M + "/fig-0001", { nombre: "Lía", datos }, clave)).estado, 200);
+  assert.equal((await api("GET", M + "/fig-0001")).estado, 401);
+  assert.equal((await api("GET", M + "/fig-0001", undefined, jtk)).data.datos, datos);
+  assert.deepEqual((await api("GET", M, undefined, jtk)).data.modelos, [{ id: "fig-0001", nombre: "Lía" }]);
+  for (let i = 2; i <= LIM.modelos; i++) await api("PUT", M + "/fig-" + String(i).padStart(4, "0"), { nombre: "n", datos }, clave);
+  assert.equal((await api("PUT", M + "/fig-9999", { nombre: "n", datos }, clave)).estado, 429);
+  assert.equal((await api("PUT", M + "/fig-0001", { nombre: "otra", datos }, clave)).estado, 200);
+  assert.equal((await api("DELETE", M + "/fig-0001", undefined, jtk)).estado, 403);
+  assert.equal((await api("DELETE", M + "/fig-0001", undefined, clave)).estado, 200);
+  assert.equal((await api("GET", M + "/fig-0001", undefined, jtk)).estado, 404);
+  await api("DELETE", "mesas/" + id, undefined, clave);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM modelos").get().n, 0);
+});

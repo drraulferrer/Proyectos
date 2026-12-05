@@ -34,6 +34,8 @@ export const LIM = {
   jugadasPendientes: 300, // por mesa, hasta que la app del máster las recoge
   trazo: 200, // puntos por dibujo
   dados: 100, // dados por tirada
+  modelo: 900000, // caracteres de una figura 3D ya reducida
+  modelos: 16, // figuras por mesa
 };
 
 const CORS = {
@@ -363,6 +365,7 @@ async function borrarMesa(db, mesa) {
   await db.batch([
     db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id),
+    db.prepare("DELETE FROM modelos WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM mensajes WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM jugadores WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM mesas WHERE id=?").bind(mesa.id),
@@ -594,6 +597,32 @@ async function jugar(db, mesa, q, req) {
   return bien({});
 }
 
+/* ---- figuras 3D ---- */
+function idModelo(v) {
+  if (!/^[A-Za-z0-9_-]{4,40}$/.test(v || "")) throw new Fallo(404, "Esa figura no existe.");
+  return v;
+}
+async function subirModelo(db, mesa, mid, req) {
+  const b = await cuerpo(req, LIM.modelo + 2000);
+  if (typeof b.datos !== "string" || b.datos.length < 16 || b.datos.length > LIM.modelo || !/^[A-Za-z0-9+/]+=*$/.test(b.datos)) throw new Fallo(400, "La figura no es válida o pesa demasiado.");
+  const hay = await db.prepare("SELECT COUNT(*) AS n FROM modelos WHERE mesa=? AND id<>?").bind(mesa.id, mid).first();
+  if (hay && hay.n >= LIM.modelos) throw new Fallo(429, "Esta mesa ya tiene " + LIM.modelos + " figuras. Borra alguna antes.");
+  await db
+    .prepare("INSERT INTO modelos(mesa,id,nombre,datos,t) VALUES(?,?,?,?,?) ON CONFLICT(mesa,id) DO UPDATE SET nombre=excluded.nombre,datos=excluded.datos,t=excluded.t")
+    .bind(mesa.id, mid, limpio(b.nombre, 60), b.datos, Date.now())
+    .run();
+  return bien({});
+}
+async function verModelo(db, mesa, mid) {
+  const f = await db.prepare("SELECT nombre,datos FROM modelos WHERE mesa=? AND id=?").bind(mesa.id, mid).first();
+  if (!f) throw new Fallo(404, "Esa figura no existe.");
+  return bien({ nombre: f.nombre, datos: f.datos });
+}
+async function listarModelos(db, mesa) {
+  const r = await db.prepare("SELECT id,nombre FROM modelos WHERE mesa=? ORDER BY t").bind(mesa.id).all();
+  return bien({ modelos: r.results || [] });
+}
+
 export async function atender(req, env) {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   const url = new URL(req.url);
@@ -621,6 +650,16 @@ export async function atender(req, env) {
     if (p.length === 3 && p[2] === "yo" && M === "PATCH") return await cambiarYo(db, mesa, q, req);
     if (p.length === 3 && p[2] === "chat" && M === "GET") return await leerChat(db, mesa, q, url);
     if (p.length === 3 && p[2] === "chat" && M === "POST") return await escribir(db, mesa, q, req);
+    if (p[2] === "modelos") {
+      if (p.length === 3 && M === "GET") return miembro(q), await listarModelos(db, mesa);
+      if (p.length === 4 && M === "GET") return miembro(q), await verModelo(db, mesa, idModelo(p[3]));
+      if (p.length === 4 && M === "PUT") return soloDm(q), await subirModelo(db, mesa, idModelo(p[3]), req);
+      if (p.length === 4 && M === "DELETE") {
+        soloDm(q);
+        await db.prepare("DELETE FROM modelos WHERE mesa=? AND id=?").bind(mesa.id, idModelo(p[3])).run();
+        return bien({});
+      }
+    }
     if (p[2] === "tablero") {
       if (p.length === 3 && M === "PUT") return soloDm(q), await publicarTablero(db, mesa, req);
       if (p.length === 3 && M === "GET") return await verTablero(db, mesa, q, url);
