@@ -563,3 +563,51 @@ test("un mensaje no puede hacerse pasar por una tirada con caracteres invisibles
   const c = (await api("GET", "mesas/" + id + "/chat", undefined, clave)).data;
   assert.ok(!c.mensajes[c.mensajes.length - 1].texto.includes("🎲"));
 });
+
+/* Meshy de mentira: recuerda lo que se le pide y devuelve una tarea que ya ha terminado. */
+function meshyFalso(estado) {
+  const visto = [];
+  const FETCH = async (url, o) => {
+    visto.push({ url: String(url), o: o || {} });
+    if (o && o.method === "POST") return Response.json({ result: "tarea-0001-abcd" });
+    if (/image-to-3d\/tarea-0001-abcd$/.test(url)) return Response.json({ status: estado || "SUCCEEDED", progress: 100, model_urls: { glb: "https://assets.meshy.ai/x/modelo.glb" } });
+    if (/modelo\.glb$/.test(url)) return new Response(new Uint8Array([1, 2, 3, 4]), { headers: { "content-length": "4" } });
+    return new Response("{}", { status: 404 });
+  };
+  return { FETCH, visto };
+}
+
+test("crear una figura con Meshy: solo el máster, con la clave del servidor y sin enseñarla", async () => {
+  const f = meshyFalso();
+  const { env, api, id, clave } = await montar({ CLAVE_MESHY: "msy_secreta", FETCH: f.FETCH });
+  const j = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  assert.equal((await api("GET", "ping")).data.meshy, true);
+  assert.equal((await api("POST", "mesas/" + id + "/meshy", { img: PNG }, j.token)).estado, 403);
+  assert.equal((await api("POST", "mesas/" + id + "/meshy", { img: "https://ejemplo.test/a.png" }, clave)).estado, 400);
+  const r = await api("POST", "mesas/" + id + "/meshy", { img: PNG }, clave);
+  assert.equal(r.estado, 200);
+  assert.equal(r.data.tarea, "tarea-0001-abcd");
+  assert.ok(!JSON.stringify(r).includes("msy_secreta"));
+  assert.equal(f.visto[0].o.headers.authorization, "Bearer msy_secreta");
+  assert.equal(JSON.parse(f.visto[0].o.body).should_texture, false);
+  const v = await api("GET", "mesas/" + id + "/meshy/tarea-0001-abcd", undefined, clave);
+  assert.deepEqual(v.data, { estado: "SUCCEEDED", progreso: 100, listo: true, error: "" });
+  assert.equal((await api("GET", "mesas/" + id + "/meshy/tarea-0001-abcd", undefined, j.token)).estado, 403);
+  assert.equal((await api("GET", "mesas/" + id + "/meshy/..%2Fotra", undefined, clave)).estado, 404);
+  const a = await atender(new Request("https://mesa.test/api/mesas/" + id + "/meshy/tarea-0001-abcd/archivo", { headers: { authorization: "Bearer " + clave } }), env);
+  assert.equal(a.status, 200);
+  assert.equal(a.headers.get("x-formato"), "glb");
+  assert.deepEqual(Array.from(new Uint8Array(await a.arrayBuffer())), [1, 2, 3, 4]);
+});
+
+test("Meshy: sin clave no hay servicio, hay tope diario y no se descarga antes de tiempo", async () => {
+  const sin = await montar();
+  assert.equal((await sin.api("GET", "ping")).data.meshy, false);
+  assert.equal((await sin.api("POST", "mesas/" + sin.id + "/meshy", { img: PNG }, sin.clave)).estado, 503);
+  const f = meshyFalso("IN_PROGRESS");
+  const { api, id, clave } = await montar({ CLAVE_MESHY: "k", FETCH: f.FETCH });
+  assert.equal((await api("GET", "mesas/" + id + "/meshy/tarea-0001-abcd/archivo", undefined, clave)).estado, 409);
+  let ultimo = 200;
+  for (let i = 0; i < 21; i++) ultimo = (await api("POST", "mesas/" + id + "/meshy", { img: PNG }, clave)).estado;
+  assert.equal(ultimo, 429);
+});
