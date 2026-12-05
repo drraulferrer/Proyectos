@@ -57,3 +57,23 @@ CREATE TABLE IF NOT EXISTS frenos (
   n INTEGER NOT NULL,
   t INTEGER NOT NULL
 );
+
+-- Tablero en vivo: lo que el máster enseña del mapa en mesa (sin lo que tapa la niebla).
+CREATE TABLE IF NOT EXISTS tableros (
+  mesa TEXT PRIMARY KEY,
+  estado TEXT NOT NULL,           -- rejilla, fichas visibles, niebla y dibujos, en JSON
+  img TEXT NOT NULL DEFAULT '',   -- imagen del mapa como data: URL, si se subió desde archivo
+  imgk TEXT NOT NULL DEFAULT '',  -- qué imagen es, para no volver a subirla
+  v INTEGER NOT NULL,
+  t INTEGER NOT NULL
+);
+-- Lo que piden los jugadores (mover su ficha, dibujar) hasta que la app del máster lo aplica.
+CREATE TABLE IF NOT EXISTS jugadas (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  mesa TEXT NOT NULL,
+  de TEXT NOT NULL,
+  tipo TEXT NOT NULL,
+  datos TEXT NOT NULL,
+  t INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS jugadas_mesa ON jugadas(mesa, id);

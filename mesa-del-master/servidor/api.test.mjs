@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { atender, LIM } from "../functions/api/[[ruta]].js";
+import { atender, LIM, tirar } from "../functions/api/[[ruta]].js";
 
 function d1() {
   const db = new DatabaseSync(":memory:");
@@ -382,4 +382,139 @@ test("con sesión de máster se crea una mesa sin repetir la clave de alta", asy
   const { api, token } = await conCuenta();
   assert.equal((await api("POST", "mesas", {})).estado, 403);
   assert.equal((await api("POST", "mesas", {}, token)).estado, 200);
+});
+
+/* ---- dados en el chat ---- */
+async function conJugador(pj) {
+  const m = await montar();
+  const j = await m.api("POST", "mesas/" + m.id + "/jugadores", { nombre: "Ana", pj: pj || "Lía" });
+  return { ...m, jid: j.data.id, jtk: j.data.token };
+}
+
+test("tirar entiende las expresiones habituales y rechaza las demás", () => {
+  for (let i = 0; i < 200; i++) {
+    const m = /^🎲 2d6\+3: \[(\d), (\d)\] \+ 3 = (\d+)$/.exec(tirar("2d6+3"));
+    assert.ok(m);
+    assert.ok(+m[1] >= 1 && +m[1] <= 6 && +m[2] >= 1 && +m[2] <= 6);
+    assert.equal(+m[3], +m[1] + +m[2] + 3);
+  }
+  assert.match(tirar(" D20 "), /^🎲 d20: \[\d+\] = \d+$/);
+  assert.match(tirar("1d20+1d4-1"), /= -?\d+$/);
+  for (const mala of ["", "hola", "2d", "d1", "101d6", "2d6+", "1d2000", "2d6;drop"]) assert.throws(() => tirar(mala));
+});
+
+test("/roll se tira en el servidor y nadie puede escribir una tirada a mano", async () => {
+  const { api, id, jtk } = await conJugador();
+  assert.equal((await api("POST", "mesas/" + id + "/chat", { texto: "/roll 1d20+2" }, jtk)).estado, 200);
+  assert.equal((await api("POST", "mesas/" + id + "/chat", { texto: "🎲 1d20: [20] = 20" }, jtk)).estado, 200);
+  assert.equal((await api("POST", "mesas/" + id + "/chat", { texto: "/roll patata" }, jtk)).estado, 400);
+  const L = (await api("GET", "mesas/" + id + "/chat", undefined, jtk)).data.mensajes;
+  assert.match(L[0].texto, /^🎲 1d20\+2: \[\d+\] \+ 2 = \d+$/);
+  assert.equal(L[1].texto, "1d20: [20] = 20");
+});
+
+test("la tirada secreta solo la ve el máster y solo él puede hacerla", async () => {
+  const { api, id, clave, jtk } = await conJugador();
+  assert.equal((await api("POST", "mesas/" + id + "/chat", { texto: "/secreta 1d20" }, jtk)).estado, 403);
+  assert.equal((await api("POST", "mesas/" + id + "/chat", { texto: "/roll 1d20", secreta: true }, clave)).estado, 200);
+  await api("POST", "mesas/" + id + "/chat", { texto: "hola" }, clave);
+  const dm = (await api("GET", "mesas/" + id + "/chat", undefined, clave)).data;
+  const j = (await api("GET", "mesas/" + id + "/chat", undefined, jtk)).data;
+  assert.equal(dm.mensajes.length, 2);
+  assert.equal(dm.mensajes[0].secreta, true);
+  assert.equal(j.mensajes.length, 1);
+  assert.equal(j.total, 1);
+  assert.equal(j.mensajes[0].texto, "hola");
+});
+
+/* ---- tablero en vivo ---- */
+const TAB = { n: "Cripta", w: 700, h: 420, c: 70, mv: true, dr: true, tk: [{ i: "t1", x: 1, y: 1, n: "Lía", pj: true }, { i: "t2", x: 3, y: 3, n: "Goblin", pj: false }] };
+const PNG = "data:image/png;base64,iVBORw0KGgo=";
+
+test("solo el máster publica el tablero y solo los miembros lo ven", async () => {
+  const { api, id, clave, jtk } = await conJugador();
+  assert.equal((await api("PUT", "mesas/" + id + "/tablero", { estado: TAB }, jtk)).estado, 403);
+  assert.deepEqual((await api("GET", "mesas/" + id + "/tablero", undefined, jtk)).data, { estado: null, v: 0 });
+  const r = await api("PUT", "mesas/" + id + "/tablero", { estado: TAB, imgk: "m1.9", img: PNG }, clave);
+  assert.equal(r.data.v, 1);
+  assert.equal((await api("GET", "mesas/" + id + "/tablero")).estado, 401);
+  const v = await api("GET", "mesas/" + id + "/tablero", undefined, jtk);
+  assert.equal(v.data.estado.tk.length, 2);
+  assert.equal(v.data.imgk, "m1.9");
+  assert.equal(v.data.jugadas, undefined);
+  assert.equal((await api("GET", "mesas/" + id + "/tablero?v=1", undefined, jtk)).data.igual, true);
+  assert.equal((await api("GET", "mesas/" + id + "/tablero/img", undefined, jtk)).data.img, PNG);
+  assert.equal((await api("GET", "mesas/" + id + "/tablero/img")).estado, 401);
+});
+
+test("la imagen se conserva mientras sea la misma y se rechaza si no es una imagen", async () => {
+  const { api, id, clave } = await conJugador();
+  await api("PUT", "mesas/" + id + "/tablero", { estado: TAB, imgk: "m1.9", img: PNG }, clave);
+  assert.equal((await api("PUT", "mesas/" + id + "/tablero", { estado: TAB, imgk: "m1.9" }, clave)).data.falta, false);
+  assert.equal((await api("GET", "mesas/" + id + "/tablero/img", undefined, clave)).data.img, PNG);
+  assert.equal((await api("PUT", "mesas/" + id + "/tablero", { estado: TAB, imgk: "m2.5" }, clave)).data.falta, true);
+  assert.equal((await api("GET", "mesas/" + id + "/tablero/img", undefined, clave)).estado, 404);
+  assert.equal((await api("PUT", "mesas/" + id + "/tablero", { estado: TAB, imgk: "x", img: "data:text/html;base64,PHNjcmlwdD4=" }, clave)).estado, 400);
+  assert.equal((await api("PUT", "mesas/" + id + "/tablero", { estado: TAB, imgk: "x", img: "javascript:alert(1)" }, clave)).estado, 400);
+  assert.equal((await api("PUT", "mesas/" + id + "/tablero", { estado: { x: "a".repeat(LIM.tablero) } }, clave)).estado, 413);
+});
+
+test("un jugador mueve solo la ficha de su personaje, dentro del mapa y con permiso", async () => {
+  const { api, id, clave, jtk } = await conJugador();
+  const ruta = "mesas/" + id + "/tablero/jugadas";
+  assert.equal((await api("POST", ruta, { tipo: "mover", tok: "t1", x: 2, y: 2 }, jtk)).estado, 404);
+  await api("PUT", "mesas/" + id + "/tablero", { estado: TAB }, clave);
+  assert.equal((await api("POST", ruta, { tipo: "mover", tok: "t1", x: 2, y: 2 }, jtk)).estado, 200);
+  assert.equal((await api("POST", ruta, { tipo: "mover", tok: "t2", x: 2, y: 2 }, jtk)).estado, 403);
+  assert.equal((await api("POST", ruta, { tipo: "mover", tok: "t1", x: 10, y: 2 }, jtk)).estado, 400);
+  assert.equal((await api("POST", ruta, { tipo: "mover", tok: "t1", x: 1.5, y: 2 }, jtk)).estado, 400);
+  assert.equal((await api("POST", ruta, { tipo: "mover", tok: "t1", x: 2, y: 2 }, clave)).estado, 403);
+  assert.equal((await api("POST", ruta, { tipo: "mover", tok: "t1", x: 2, y: 2 })).estado, 403);
+  await api("PUT", "mesas/" + id + "/tablero", { estado: { ...TAB, mv: false } }, clave);
+  assert.equal((await api("POST", ruta, { tipo: "mover", tok: "t1", x: 2, y: 2 }, jtk)).estado, 403);
+});
+
+test("quien no lleva personaje no mueve nada", async () => {
+  const m = await montar();
+  const j = await m.api("POST", "mesas/" + m.id + "/jugadores", { nombre: "Eva" });
+  await m.api("PUT", "mesas/" + m.id + "/tablero", { estado: { ...TAB, tk: [{ i: "t1", x: 1, y: 1, n: "", pj: true }] } }, m.clave);
+  assert.equal((await m.api("POST", "mesas/" + m.id + "/tablero/jugadas", { tipo: "mover", tok: "t1", x: 2, y: 2 }, j.data.token)).estado, 403);
+});
+
+test("los dibujos se validan y el máster recoge y vacía las jugadas", async () => {
+  const { api, id, clave, jtk, jid } = await conJugador();
+  const ruta = "mesas/" + id + "/tablero/jugadas";
+  await api("PUT", "mesas/" + id + "/tablero", { estado: TAB }, clave);
+  assert.equal((await api("POST", ruta, { tipo: "trazo", c: 2, p: [10, 10, 50.4, 60] }, jtk)).estado, 200);
+  assert.equal((await api("POST", ruta, { tipo: "trazo", p: [10, 10, 9999, 60] }, jtk)).estado, 400);
+  assert.equal((await api("POST", ruta, { tipo: "trazo", p: [10, 10, "x", 60] }, jtk)).estado, 400);
+  assert.equal((await api("POST", ruta, { tipo: "trazo", p: [10, 10, 5] }, jtk)).estado, 400);
+  assert.equal((await api("POST", ruta, { tipo: "otra" }, jtk)).estado, 400);
+  await api("POST", ruta, { tipo: "mover", tok: "t1", x: 4, y: 0 }, jtk);
+  const dm = (await api("GET", "mesas/" + id + "/tablero?v=1", undefined, clave)).data;
+  assert.equal(dm.igual, true);
+  assert.deepEqual(dm.jugadas.map((x) => [x.de, x.tipo]), [[jid, "trazo"], [jid, "mover"]]);
+  assert.deepEqual(dm.jugadas[0].datos, { c: 2, p: [10, 10, 50, 60] });
+  assert.equal((await api("DELETE", ruta + "?hasta=" + dm.jugadas[0].id, undefined, jtk)).estado, 403);
+  await api("DELETE", ruta + "?hasta=" + dm.jugadas[0].id, undefined, clave);
+  assert.equal((await api("GET", "mesas/" + id + "/tablero", undefined, clave)).data.jugadas.length, 1);
+});
+
+test("las jugadas tienen tope por jugador", async () => {
+  const { api, id, clave, jtk } = await conJugador();
+  await api("PUT", "mesas/" + id + "/tablero", { estado: TAB }, clave);
+  for (let i = 0; i < LIM.jugadasPorMinuto; i++) await api("POST", "mesas/" + id + "/tablero/jugadas", { tipo: "mover", tok: "t1", x: i % 5, y: 0 }, jtk);
+  assert.equal((await api("POST", "mesas/" + id + "/tablero/jugadas", { tipo: "mover", tok: "t1", x: 0, y: 0 }, jtk)).estado, 429);
+});
+
+test("dejar de enseñar el tablero y cerrar la mesa lo borran todo", async () => {
+  const { env, api, id, clave, jtk } = await conJugador();
+  await api("PUT", "mesas/" + id + "/tablero", { estado: TAB }, clave);
+  await api("POST", "mesas/" + id + "/tablero/jugadas", { tipo: "mover", tok: "t1", x: 2, y: 2 }, jtk);
+  assert.equal((await api("DELETE", "mesas/" + id + "/tablero", undefined, jtk)).estado, 403);
+  assert.equal((await api("DELETE", "mesas/" + id + "/tablero", undefined, clave)).estado, 200);
+  for (const t of ["tableros", "jugadas"]) assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM " + t).get().n, 0);
+  await api("PUT", "mesas/" + id + "/tablero", { estado: TAB }, clave);
+  await api("DELETE", "mesas/" + id, undefined, clave);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM tableros").get().n, 0);
 });
