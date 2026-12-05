@@ -813,6 +813,7 @@ label{display:flex;flex-direction:column;gap:3px}
     <a href="#chuleta"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h9l2 2v12H5zM8 7h5M8 10h5M8 13h3"/></svg>Reglas</a>
   </nav>
   <div class="sep">Herramientas</div>
+  <button type="button" class="tool" id="gs-btn" title="Busca en toda la campaña y en las reglas"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.500" cy="8.500" r="5.500"/><path d="M13 13l4.500 4.500"/></svg>Buscar<kbd>/</kbd></button>
   <button type="button" class="tool" id="btn-dice" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3"/><circle cx="7" cy="7" r=".9" fill="currentColor"/><circle cx="13" cy="13" r=".9" fill="currentColor"/><circle cx="10" cy="10" r=".9" fill="currentColor"/></svg>Dados</button>
   <button type="button" class="tool" id="btn-help" aria-pressed="true" title="Explica las reglas y las opciones de los personajes"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M7.800 8a2.300 2.300 0 1 1 3.400 2c-.8.500-1.200 1-1.200 1.800M10 14.300v.2"/></svg>Explicaciones</button>
   <button type="button" class="tool" id="btn-players" aria-pressed="false" title="Oculta los PG de los monstruos y tus notas para enseñar la pantalla a la mesa"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="16" height="10" rx="1.500"/><path d="M7 17h6"/></svg>Pantalla de jugadores</button>
@@ -1313,6 +1314,99 @@ label{display:flex;flex-direction:column;gap:3px}
   </section>
 
 
+  <!-- DIARIO DE CAMPAÑA -->
+  <style>
+  /* buscador global */
+  #gs{position:fixed;inset:0;z-index:93;background:rgba(5,4,9,.72);display:flex;justify-content:center;align-items:flex-start;padding:max(7vh,calc(env(safe-area-inset-top,0px) + 12px)) 12px 12px}
+  #gs[hidden]{display:none}
+  .gs-in{width:min(980px,100%);max-height:calc(100dvh - 9vh - 24px);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--rc);overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+  .gs-top{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--divider)}
+  .gs-top svg{flex:none;color:var(--brass)}
+  #gs-q{flex:1;font-size:1.1rem;min-height:44px;background:transparent;border:0;outline:0;padding:0}
+  .gs-body{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:0;flex:1}
+  #gs-list{list-style:none;margin:0;padding:6px;overflow:auto;min-height:0;border-right:1px solid var(--divider)}
+  #gs-list li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:var(--r);cursor:pointer}
+  #gs-list li[aria-selected="true"]{background:var(--gold-soft)}
+  #gs-list li.gs-none{cursor:default;color:var(--muted)}
+  #gs-list .tag{flex:none;margin-top:3px;min-width:6em;text-align:center}
+  #gs-list .t{min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+  #gs-list small{color:var(--muted);font-size:.8rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #gs-pv{padding:16px 18px;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:10px}
+  #gs-pv h2{font-family:var(--display);font-weight:500;font-size:1.25rem;overflow-wrap:anywhere}
+  #gs-pv .f{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+  #gs-pv .f b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  #gs-pv .f.sec b{color:var(--hurt)}
+  .gs-foot{padding:8px 14px;border-top:1px solid var(--divider);color:var(--faint);font-size:.78rem;display:flex;gap:6px 16px;flex-wrap:wrap}
+  kbd{font:600 .72rem var(--body);border:1px solid var(--line);border-radius:4px;padding:1px 5px;background:var(--raised);color:var(--muted)}
+  #gs-btn kbd{margin-left:auto}
+  @media (max-width:760px){.gs-body{grid-template-columns:minmax(0,1fr)}#gs-list{border-right:0}.gs-body:not(.pv) #gs-pv{display:none}.gs-body.pv #gs-list{display:none}.gs-foot,#gs-btn kbd{display:none}}
+  @media (min-width:761px){#gs-back{display:none}}
+  /* textos para leer en voz alta */
+  .ra-row{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+  .ra-row .ra-prev{font-style:italic;color:var(--muted)!important;font-size:.86rem!important}
+  .ra-b{min-height:28px;padding:0 8px;font-size:.8rem}
+  .ra-row .bar{gap:4px}
+  .mb-read{flex:1 1 100%;min-width:0;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--divider);padding-top:10px}
+  .mb-read .ra-tx{margin:0;max-height:7.6em;overflow:auto;white-space:pre-wrap;font-size:1.02rem;border-left:3px solid var(--brass);padding-left:12px}
+  #ra-text{min-height:12em;font-size:1.02rem}
+  body.players .ra-row,body.players .mb-read{display:none!important}
+  /* diario de campaña */
+  .dj-tabs{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:1040px;width:100%;margin:0 auto -21px;padding:0 26px;position:relative;z-index:1}
+  .dj-tabs button{min-height:32px;padding:4px 12px;font-size:.82rem;border-radius:8px 8px 0 0;border:0;color:#2a1d0c;background:#c9b88f;opacity:.78}
+  .dj-tabs button[aria-pressed="true"]{opacity:1;background:#efe2c2;box-shadow:0 -3px 0 var(--brass) inset}
+  .dj-book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1040px;width:100%;margin:0 auto;padding:14px;border-radius:14px;background:linear-gradient(180deg,#4b3423,#2e2016);border:1px solid #6b4f2d;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .dj-book.one{grid-template-columns:minmax(0,1fr)}
+  .dj-pg{background:#efe2c2;color:#2a1d0c;height:min(64vh,640px);overflow:auto;padding:26px 28px 28px;font-family:Georgia,"Times New Roman",serif;font-size:1rem;line-height:1.55;min-width:0}
+  .dj-pg.l{border-radius:6px 0 0 6px;box-shadow:inset -20px 0 24px -18px rgba(60,35,10,.55)}
+  .dj-pg.r{border-radius:0 6px 6px 0;box-shadow:inset 20px 0 24px -18px rgba(60,35,10,.55)}
+  .dj-book.one .dj-pg{border-radius:6px;box-shadow:none}
+  .dj-book.turn .dj-pg{animation:dj-in .28s ease-out}
+  @keyframes dj-in{from{opacity:0;transform:translateY(6px)}}
+  @media (prefers-reduced-motion:reduce){.dj-book.turn .dj-pg{animation:none}}
+  .dj-pg h2{font-family:var(--display);font-weight:600;font-size:1.35rem;color:#4a2c12;margin:0 0 4px;letter-spacing:.02em;overflow-wrap:anywhere}
+  .dj-pg h3{font-family:var(--display);font-weight:600;font-size:1.02rem;color:#2a1d0c;margin:0;overflow-wrap:anywhere}
+  .dj-pg p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .dj-pg ul{margin:6px 0;padding-left:1.2em}
+  .dj-k{font:700 .7rem/1.2 var(--body);text-transform:uppercase;letter-spacing:.12em;color:#8a6a35;margin:0 0 6px!important}
+  .dj-m{color:#6b5a3e;font-size:.9rem}
+  .dj-cover{display:block;width:100%;aspect-ratio:16/8;object-fit:cover;border-radius:4px;border:1px solid #c9b88f;margin-bottom:12px}
+  .dj-who{display:flex;gap:10px;align-items:center;margin:8px 0;min-width:0}
+  .dj-who>div{min-width:0}
+  .dj-it{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #d9ccad}
+  .dj-it:last-child{border-bottom:0}
+  .dj-it>div{min-width:0;flex:1}
+  .dj-it img.dj-pic{width:84px;height:84px;border-radius:8px;object-fit:cover;border:1px solid #c9b88f;flex:none}
+  .dj-st{display:inline-block;font:700 .68rem/1 var(--body);padding:3px 8px;border-radius:999px;background:#e0d1a9;color:#5d4a22;vertical-align:middle;margin-left:6px}
+  .dj-st.bad{background:#e7c2b8;color:#7a2b1f}.dj-st.ok{background:#cfe0c4;color:#2e5a2a}
+  .dj-nav{display:flex;gap:12px;align-items:center;justify-content:center}
+  .dj-nav span{color:var(--muted);font-size:.86rem;min-width:11em;text-align:center}
+  #dj-prep summary{cursor:pointer;font-weight:700}
+  #dj-prep h3{margin-top:6px}
+  @media (max-width:820px){.side nav a[href="#diario"]{display:none!important}.dj-pg{padding:20px 18px;height:min(62vh,640px)}.dj-tabs{padding:0 16px}}
+  @media print{.dj-tabs,.dj-nav{display:none}}
+  </style>
+  <section class="tab" id="tab-diario" hidden>
+    <div class="head"><div class="ttl"><h1>Diario de campaña</h1><p class="sub" id="dj-sub"></p></div>
+      <div class="acts"><button type="button" id="dj-doc">Versión para imprimir</button></div></div>
+    <div id="dj-none" class="empty" hidden><p><b>No hay ninguna historia en mesa.</b></p><p>Abre una en «Historias» y su diario aparecerá aquí.</p></div>
+    <div id="dj-wrap" class="stack">
+      <div class="dj-tabs" id="dj-tabs" role="group" aria-label="Secciones del diario"></div>
+      <div class="dj-book" id="dj-book"></div>
+      <div class="dj-nav"><button type="button" id="dj-prev" aria-label="Página anterior">← Anterior</button><span id="dj-pos" role="status"></span><button type="button" id="dj-next" aria-label="Página siguiente">Siguiente →</button></div>
+      <details class="card dm" id="dj-prep"><summary>Qué entra en el diario</summary>
+        <p class="sub">El diario enseña solo lo que la mesa ya conoce. Nunca aparecen el secreto de un PNJ, lo que quiere, tus notas ni los capítulos pendientes. Las sesiones y las misiones entran salvo que las quites; la gente y los lugares, solo cuando los marcas.</p>
+        <div id="dj-prep-body" class="stack" style="gap:10px"></div>
+        <h3>Páginas propias</h3>
+        <p class="sub">Para el trasfondo del mundo, una carta, las reglas de la casa o lo que quieras dejar por escrito a los jugadores.</p>
+        <div id="dj-pages"></div>
+        <form id="dj-form" class="stack" style="gap:8px" autocomplete="off">
+          <label class="wide">Título de la página<input id="dj-pt" placeholder="El valle de Starfell"></label>
+          <label class="wide">Texto<textarea id="dj-px" placeholder="Lo que cualquier habitante del valle sabe…"></textarea></label>
+          <div class="bar"><button type="submit">Añadir página</button></div>
+        </form>
+      </details>
+    </div>
+  </section>
 </main>
 </div>
 
@@ -4721,6 +4815,224 @@ $("#btn-dice").onclick=function(){diceOn=!diceOn;try{localStorage.setItem(LS+"-d
 function draw(){iaBind();document.body.classList.toggle("help-on",helpOn);$("#btn-help").setAttribute("aria-pressed",helpOn);document.body.classList.toggle("players",players);$("#btn-players").setAttribute("aria-pressed",players);
   $("#app").classList.toggle("dice-on",diceOn);$("#btn-dice").setAttribute("aria-pressed",diceOn);
   drawPanel();drawStories();drawStory();drawChars();drawPick();drawDiff();drawOrder();drawFoes();drawDuels();drawAuto();drawNotes();drawIA();if(!$("#tab-mapa").hidden)drawMapUI()}
+/* ---- ampliación: buscador global, textos para leer en voz alta y diario de campaña ---- */
+try{(function(){
+TABS.push("diario");
+function all(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+function cut(t,n){t=String(t||"").replace(/\s+/g," ").trim();return t.length>n?t.slice(0,n-1).trim()+"…":t}
+function words(t){t=String(t||"").trim();return t?t.split(/\s+/).length:0}
+function msg(t){if(typeof undoShowMsg==="function")undoShowMsg(t)}
+
+/* ---- textos para leer en voz alta ---- */
+var raKey="";
+function raFind(key){var s=story();if(!s||!key)return null;var k=key.charAt(0),id=key.slice(2),L=k==="c"?s.chapters:(s.places||[]),o=null;
+  L.forEach(function(x){if(x.id===id)o=x});return o?{k:k,o:o,s:s,kind:k==="c"?"Capítulo":"Lugar"}:null}
+function raRow(key,txt){return'<span class="ra-row dm">'+(txt?'<small class="ra-prev">«'+esc(cut(txt,120))+'»</small>':"")+
+  '<span class="bar"><button type="button" class="ghost ra-b" data-ra-edit="'+key+'">'+(txt?"Editar el texto para leer":"+ Texto para leer en voz alta")+'</button>'+
+  (txt?'<button type="button" class="ghost ra-b tts" data-ra-say="'+key+'">Leer</button><button type="button" class="ghost ra-b" data-ra-show="'+key+'">Enseñar a jugadores</button>':"")+'</span></span>'}
+function raDecor(){var s=story();if(!s)return;
+  all("#sd-chaps [data-chap]").forEach(function(b){var row=b.closest(".chap"),t=row&&row.querySelector(".t");if(!t||t.querySelector(".ra-row"))return;
+    var f=raFind("c:"+b.getAttribute("data-chap"));if(f)t.insertAdjacentHTML("beforeend",raRow("c:"+f.o.id,f.o.read))});
+  all("#sd-places [data-place-rm]").forEach(function(b){var row=b.closest(".note");if(!row||row.querySelector(".ra-row"))return;
+    var f=raFind("p:"+b.getAttribute("data-place-rm"));if(f)row.insertAdjacentHTML("beforeend",raRow("p:"+f.o.id,f.o.read))})}
+var drawStoryZQ=drawStory;drawStory=function(){drawStoryZQ();raDecor()};
+if(typeof drawPlaces==="function"){var drawPlacesZQ=drawPlaces;drawPlaces=function(){drawPlacesZQ();raDecor()}}
+(function(){var d=document.createElement("div");d.id="ra-dlg";d.className="dlg";d.hidden=true;d.setAttribute("role","dialog");d.setAttribute("aria-label","Texto para leer en voz alta");
+  d.innerHTML='<div class="dlg-in"><div class="rowb"><h2 id="ra-h"></h2><button type="button" class="ghost" data-ra-x aria-label="Cerrar">✕</button></div>'+
+    '<p class="sub">Lo que los personajes perciben al llegar: qué ven, qué oyen, a qué huele. Sin secretos y sin decidir por ellos.</p>'+
+    '<label class="wide">Texto<textarea id="ra-text" placeholder="La puerta cede con un quejido. Dentro huele a cera fría y a piedra mojada…"></textarea></label>'+
+    '<p class="sub" id="ra-count"></p>'+
+    '<div class="bar"><button type="button" class="pri" id="ra-save">Guardar</button><button type="button" id="ra-say" class="tts">Leer en voz alta</button><button type="button" id="ra-show">Enseñar a jugadores</button><button type="button" id="ra-ai">Proponer con la IA</button><span style="flex:1"></span><button type="button" id="ra-del" class="ghost hurt">Borrar</button></div>'+
+    '<p id="ra-msg" class="sub" role="status"></p></div>';
+  document.body.appendChild(d)})();
+function raCount(){var t=$("#ra-text").value,w=words(t),sec=Math.round(w/2.5),o=w?w+" palabras, unos "+(sec<60?sec+" s":Math.round(sec/6)/10+" min").replace(".",",")+" leído en voz alta.":"";
+  if(t.length>2000)o+=" La voz de Claude lee como mucho 2.000 caracteres seguidos: este texto se cortará al leerlo.";$("#ra-count").textContent=o}
+function raOpen(key){var f=raFind(key);if(!f)return;raKey=key;$("#ra-h").textContent=f.kind+": "+f.o.title;$("#ra-text").value=f.o.read||"";$("#ra-msg").textContent="";
+  $("#ra-ai").hidden=!(typeof run==="function"&&typeof canAsk==="function"&&canAsk());$("#ra-del").hidden=!f.o.read;raCount();$("#ra-dlg").hidden=false;$("#ra-text").focus()}
+function raClose(){$("#ra-dlg").hidden=true;raKey="";if(typeof stopSpeak==="function")stopSpeak()}
+function raStore(v){var key=raKey;stEdit(function(){var f=raFind(key);if(!f)return;if(v)f.o.read=v;else delete f.o.read});draw()}
+function raSay(key,btn){var f=raFind(key);if(f&&f.o.read)speak(f.o.read,btn)}
+function raShow(key,txt){var f=raFind(key);txt=txt||(f&&f.o.read);if(!f||!txt)return;hoShow({k:"text",ref:"",title:f.o.title,text:txt});msg("Enviado a la pantalla de jugadores.")}
+$("#ra-text").addEventListener("input",raCount);
+$("#ra-save").onclick=function(){raStore($("#ra-text").value.trim());raClose();msg("Texto guardado.")};
+$("#ra-del").onclick=function(){if(!confirm("¿Borrar este texto para leer?"))return;raStore("");raClose()};
+$("#ra-say").onclick=function(){var t=$("#ra-text").value.trim();if(t)speak(t,this)};
+$("#ra-show").onclick=function(){var t=$("#ra-text").value.trim();if(t){raShow(raKey,t);$("#ra-msg").textContent="Enviado a la pantalla de jugadores."}};
+$("#ra-ai").onclick=function(){var f=raFind(raKey),m=$("#ra-msg");if(!f)return;if(typeof busy!=="undefined"&&busy){m.textContent="La IA está ocupada con otra petición.";return}
+  var extra=f.k==="c"?(f.o.note||""):((f.o.note||"")+" "+(f.o.mapHint||"")),idea=$("#ra-text").value.trim();m.textContent="Pensando…";
+  var p="Eres el ayudante de un máster de rol de mesa. Escribe en español de España un texto de entre 70 y 110 palabras para leer en voz alta a los jugadores cuando sus personajes llegan a «"+f.o.title+"» ("+f.kind.toLowerCase()+" de la aventura «"+f.s.title+"»)."+
+    (extra.trim()?" Apuntes del máster sobre el sitio: "+extra.trim()+".":"")+(idea?" Parte de este borrador y mejóralo: "+idea:"")+
+    " Describe solo lo que perciben los sentidos, en segunda persona del plural y en presente. No reveles secretos, no nombres al villano, no decidas qué hacen los personajes y no añadas títulos ni comentarios: devuelve solo el texto.";
+  run(p,function(){}).then(function(r){if(r&&r.text){$("#ra-text").value=clean(r.text).replace(/^["«]|["»]$/g,"");raCount();m.textContent="Propuesta de la IA. Revísala antes de guardar."}else m.textContent="La IA no ha devuelto texto."+(r&&r.err?" "+r.err:"")},function(){m.textContent="No se ha podido consultar a la IA."})};
+if(typeof mesaHtml==="function"){var mesaHtmlZQ=mesaHtml;mesaHtml=function(){var h=mesaHtmlZQ(),s=story();if(!s||players)return h;var i=curChap(s),ch=i>=0?s.chapters[i]:null,o="";
+  if(ch)o+=ch.read?'<span class="eyebrow">Para leer en voz alta · '+esc(ch.title)+'</span><p class="ra-tx">'+esc(ch.read)+'</p><div class="bar"><button type="button" class="tts" data-ra-say="c:'+ch.id+'">Leer en voz alta</button><button type="button" data-ra-show="c:'+ch.id+'">Enseñar a jugadores</button><button type="button" class="ghost" data-ra-edit="c:'+ch.id+'">Editar</button></div>':
+    '<div class="bar"><button type="button" class="ghost" data-ra-edit="c:'+ch.id+'">+ Texto para leer al empezar «'+esc(cut(ch.title,40))+'»</button></div>';
+  var P=(s.places||[]).filter(function(p){return p.read});
+  if(P.length)o+='<div class="bar" style="gap:6px"><span class="sub">Lugares con texto preparado:</span>'+P.map(function(p){return'<button type="button" class="ghost ra-b" data-ra-edit="p:'+p.id+'">'+esc(cut(p.title,28))+'</button>'}).join("")+'</div>';
+  return o?h+'<div class="mb-read dm">'+o+'</div>':h}}
+document.addEventListener("click",function(e){var b;
+  if(b=e.target.closest("[data-ra-edit]")){raOpen(b.getAttribute("data-ra-edit"));return}
+  if(b=e.target.closest("[data-ra-say]")){raSay(b.getAttribute("data-ra-say"),b);return}
+  if(b=e.target.closest("[data-ra-show]")){raShow(b.getAttribute("data-ra-show"));return}
+  if(e.target.closest("[data-ra-x]")||e.target.id==="ra-dlg")raClose()});
+
+/* ---- diario de campaña ---- */
+var djI=0,djTab="",djOne=window.matchMedia("(max-width:760px)");
+var DJT=[["ini","Portada"],["cron","Crónica"],["gente","Gente"],["lug","Lugares"],["mis","Misiones"],["bot","Botín"],["not","Notas"]];
+function dj(s){var d=s.diary||{};return{show:d.show||{},hide:d.hide||{},pages:Array.isArray(d.pages)?d.pages:[]}}
+function djEdit(fn){stEdit(function(s){var d=dj(s);fn(d,s);s.diary=d},false);djDraw()}
+function djParty(s){return S.party.filter(function(p){return p.story===s.id||(!p.story&&s.id===S.storyId)})}
+function djSes(s){var d=dj(s),o=[];s.sessions.forEach(function(x,i){if(!d.hide[x.id])o.push({n:i+1,x:x})});return o}
+function djNpcs(s){var d=dj(s);return s.npcs.filter(function(n){return d.show[n.id]})}
+function djPlaces(s){var d=dj(s);return(s.places||[]).filter(function(p){return d.show[p.id]})}
+function djQuests(s){var d=dj(s);return s.quests.filter(function(q){return!d.hide[q.id]})}
+function djNst(n){var k=flat(n.st||"");return k==="aliado"?'<span class="dj-st ok">Aliado</span>':k==="hostil"?'<span class="dj-st bad">Hostil</span>':k==="muerto"?'<span class="dj-st">Muerto</span>':""}
+function djNpc(n){var u=npcPic(n);return'<div class="dj-it">'+(u?'<img class="dj-pic" src="'+esc(u)+'" data-full="'+esc(u)+'" data-cap="'+esc(n.name)+'" alt="">':ava(n.name||"?"))+'<div><h3>'+esc(n.name)+djNst(n)+'</h3>'+
+  (n.role?'<p class="dj-m">'+esc(n.role)+'</p>':"")+(n.where?'<p>Se le encuentra en '+esc(n.where)+'.</p>':"")+'</div></div>'}
+function djPlace(p){return'<div class="dj-it"><div><h3>'+esc(p.title)+'</h3>'+(p.read?'<p>'+esc(p.read)+'</p>':'<p class="dj-m">Un lugar que ya habéis pisado.</p>')+'</div></div>'}
+function djQuest(q){var st=qState(q),done=(q.steps||[]).filter(function(x){return x.done});
+  return'<div class="dj-it"><div><h3>'+esc(q.title)+(st==="done"?'<span class="dj-st ok">Cumplida</span>':st==="fail"?'<span class="dj-st bad">Fallida</span>':'<span class="dj-st">Abierta</span>')+'</h3>'+
+  (q.giver?'<p class="dj-m">La encarga '+esc(q.giver)+'.</p>':"")+(q.reward?'<p class="dj-m">Recompensa: '+esc(q.reward)+'</p>':"")+
+  (done.length?'<ul>'+done.map(function(x){return'<li>'+esc(x.x)+'</li>'}).join("")+'</ul>':"")+'</div></div>'}
+function djChaps(s){var cur=curChap(s),o="",left=0;s.chapters.forEach(function(c,i){if(c.st==="hecho")o+='<li>'+esc(c.title)+'</li>';else if(i===cur&&c.st==="curso")o+='<li><b>'+esc(c.title)+'</b>, en curso</li>';else left++});
+  return(o?'<ul>'+o+'</ul>':"")+(left?'<p class="dj-m">'+(left===1?"Queda un capítulo":"Quedan "+left+" capítulos")+' por descubrir.</p>':"")}
+function djGroup(A,n,fn,tab,title){var o=[];for(var i=0;i<A.length;i+=n)o.push({tab:tab,html:'<p class="dj-k">'+title+(A.length>n?" · "+(i/n+1)+" de "+Math.ceil(A.length/n):"")+'</p>'+A.slice(i,i+n).map(fn).join("")});return o}
+function djPagesOf(s){var P=[],party=djParty(s),d=dj(s);
+  P.push({tab:"ini",html:'<img class="dj-cover" src="'+esc(coverOf(s))+'" alt=""><p class="dj-k">Diario de campaña</p><h2>'+esc(s.title)+'</h2>'+(s.system?'<p class="dj-m">'+esc(s.system)+'</p>':"")+
+    (s.next&&s.next.date?'<p>Próxima sesión: <b>'+esc(fdate(s.next.date))+(s.next.time?", a las "+esc(s.next.time):"")+'</b></p>':"")+djChaps(s)});
+  P.push({tab:"ini",html:'<p class="dj-k">El grupo</p>'+(party.length?party.map(function(p){return'<div class="dj-who">'+pcAva(p)+'<div><h3>'+esc(p.name)+'</h3><p class="dj-m" style="margin:0">'+esc([p.race,p.cls,p.level?"nivel "+p.level:""].filter(Boolean).join(", "))+(p.player?" · "+esc(p.player):"")+'</p></div></div>'}).join(""):'<p class="dj-m">Todavía no hay personajes en esta historia.</p>')});
+  var ses=djSes(s);if(ses.length)ses.forEach(function(e){P.push({tab:"cron",html:'<p class="dj-k">Crónica · sesión '+e.n+'</p><h2>'+esc(fdate(e.x.d)||"Sesión "+e.n)+'</h2><p>'+esc(e.x.x||"Sin resumen.")+'</p>'})});
+  else P.push({tab:"cron",html:'<p class="dj-k">Crónica</p><p class="dj-m">Aún no hay sesiones registradas. Cada sesión que se cierre añadirá aquí su página.</p>'});
+  var np=djGroup(djNpcs(s),3,djNpc,"gente","Gente que conocéis");P=P.concat(np.length?np:[{tab:"gente",html:'<p class="dj-k">Gente que conocéis</p><p class="dj-m">Nadie anotado todavía.</p>'}]);
+  var pl=djGroup(djPlaces(s),2,djPlace,"lug","Lugares");P=P.concat(pl.length?pl:[{tab:"lug",html:'<p class="dj-k">Lugares</p><p class="dj-m">Ningún lugar anotado todavía.</p>'}]);
+  var qs=djGroup(djQuests(s),3,djQuest,"mis","Misiones");P=P.concat(qs.length?qs:[{tab:"mis",html:'<p class="dj-k">Misiones</p><p class="dj-m">Ninguna misión por ahora.</p>'}]);
+  var loot=(s.loot||[]).slice(-40).reverse();if(loot.length)P.push({tab:"bot",html:'<p class="dj-k">Botín del grupo</p><ul>'+loot.map(function(x){return'<li>'+esc(x&&x.x!=null?x.x:x)+'</li>'}).join("")+'</ul>'});
+  d.pages.forEach(function(g){P.push({tab:"not",html:'<p class="dj-k">Notas</p><h2>'+esc(g.title||"Sin título")+'</h2><p>'+esc(g.text||"")+'</p>'})});
+  return P}
+function djDocOf(s){var L=['<p class="dkick">Diario de campaña</p><h1>'+esc(s.title)+'</h1>'+(s.system?'<p class="dmeta">'+esc(s.system)+'</p>':"")],party=djParty(s),d=dj(s);
+  function sec(t,b){if(b)L.push('<h2>'+t+'</h2>'+b)}
+  sec("El grupo",party.length?'<ul>'+party.map(function(p){return'<li><b>'+esc(p.name)+'</b>, '+esc([p.race,p.cls,p.level?"nivel "+p.level:""].filter(Boolean).join(", "))+(p.player?" ("+esc(p.player)+")":"")+'</li>'}).join("")+'</ul>':"");
+  sec("Capítulos",djChaps(s));
+  sec("Crónica",djSes(s).map(function(e){return'<h3>Sesión '+e.n+(fdate(e.x.d)?" · "+esc(fdate(e.x.d)):"")+'</h3><p class="dbio">'+esc(e.x.x||"")+'</p>'}).join(""));
+  sec("Gente que conocéis",djNpcs(s).map(function(n){var u=npcPic(n);return'<div class="dpc">'+(u?'<img class="dpic" src="'+esc(u)+'" alt="">':"")+'<h3>'+esc(n.name)+'</h3>'+(n.role?'<p class="dmeta">'+esc(n.role)+(n.where?" · "+esc(n.where):"")+'</p>':"")+'</div>'}).join(""));
+  sec("Lugares",djPlaces(s).map(function(p){return'<h3>'+esc(p.title)+'</h3>'+(p.read?'<p class="dbio">'+esc(p.read)+'</p>':"")}).join(""));
+  sec("Misiones",djQuests(s).length?'<ul>'+djQuests(s).map(function(q){var st=qState(q);return'<li><b>'+esc(q.title)+'</b> <span class="dst">'+(st==="done"?"Cumplida":st==="fail"?"Fallida":"Abierta")+'</span>'+(q.giver?'<br><span class="dsteps">La encarga '+esc(q.giver)+(q.reward?". Recompensa: "+esc(q.reward):"")+'</span>':"")+'</li>'}).join("")+'</ul>':"");
+  sec("Botín del grupo",(s.loot||[]).length?'<ul>'+s.loot.map(function(x){return'<li>'+esc(x&&x.x!=null?x.x:x)+'</li>'}).join("")+'</ul>':"");
+  d.pages.forEach(function(g){sec(esc(g.title||"Notas"),'<p class="dbio">'+esc(g.text||"")+'</p>')});
+  return L.join("")}
+function djChips(title,A,name,on,kind){return A.length?'<div><h3>'+title+'</h3><div class="chips" style="margin-top:6px">'+A.map(function(x){return'<button type="button" class="fchip" data-dj-t="'+kind+":"+x.id+'" aria-pressed="'+!!on(x)+'">'+esc(cut(name(x),34))+'</button>'}).join("")+'</div></div>':""}
+function djPrep(s){var d=dj(s),pb=$("#dj-prep-body"),a=document.activeElement;if(a&&a.closest&&a.closest("#dj-form"))return;
+  pb.innerHTML=(djChips("Gente que la mesa ya conoce",s.npcs,function(n){return n.name},function(n){return d.show[n.id]},"show")+
+    djChips("Lugares que ya han visitado",s.places||[],function(p){return p.title},function(p){return d.show[p.id]},"show")+
+    djChips("Misiones",s.quests,function(q){return q.title},function(q){return!d.hide[q.id]},"hide")+
+    djChips("Sesiones",s.sessions,function(x){return fdate(x.d)||x.d||"Sesión"},function(x){return!d.hide[x.id]},"hide"))||'<p class="sub">Cuando la historia tenga PNJ, lugares, misiones o sesiones podrás elegir aquí cuáles se enseñan.</p>';
+  $("#dj-pages").innerHTML=d.pages.length?d.pages.map(function(g){return'<div class="note"><div class="rowb"><b style="overflow-wrap:anywhere">'+esc(g.title||"Sin título")+'</b><button type="button" class="ghost" data-dj-rm="'+g.id+'" aria-label="Quitar página">✕</button></div><p>'+esc(cut(g.text,180))+'</p></div>'}).join(""):""}
+function djDraw(turn){var s=story(),tab=$("#tab-diario");if(!tab||tab.hidden)return;$("#dj-none").hidden=!!s;$("#dj-wrap").hidden=!s;$("#dj-doc").hidden=!s;
+  $("#dj-sub").textContent=s?"Lo que la mesa sabe de «"+s.title+"», sin secretos del máster":"";if(!s)return;
+  var P=djPagesOf(s),one=djOne.matches,step=one?1:2;if(djI>=P.length)djI=P.length-1;if(djI<0)djI=0;if(!one)djI-=djI%2;
+  var book=$("#dj-book");book.className="dj-book"+(one?" one":"")+(turn?" turn":"");
+  book.innerHTML='<div class="dj-pg l">'+P[djI].html+'</div>'+(one?"":'<div class="dj-pg r">'+(P[djI+1]?P[djI+1].html:"")+'</div>');
+  djTab=P[djI].tab;var have={};P.forEach(function(p){have[p.tab]=1});
+  $("#dj-tabs").innerHTML=DJT.filter(function(t){return have[t[0]]}).map(function(t){return'<button type="button" data-dj-tab="'+t[0]+'" aria-pressed="'+(t[0]===djTab)+'">'+t[1]+'</button>'}).join("");
+  $("#dj-prev").disabled=djI<=0;$("#dj-next").disabled=djI+step>=P.length;
+  $("#dj-pos").textContent=one||!P[djI+1]?"Página "+(djI+1)+" de "+P.length:"Páginas "+(djI+1)+" y "+(djI+2)+" de "+P.length;
+  if(!players)djPrep(s)}
+function djGo(n){djI+=n*(djOne.matches?1:2);djDraw(true)}
+$("#dj-prev").onclick=function(){djGo(-1)};$("#dj-next").onclick=function(){djGo(1)};
+$("#dj-doc").onclick=function(){var s=story();if(s)docOpen(djDocOf(s),"Diario de "+s.title)};
+$("#tab-diario").addEventListener("click",function(e){var b,s=story();if(!s)return;
+  if(b=e.target.closest("[data-dj-tab]")){var P=djPagesOf(s),k=b.getAttribute("data-dj-tab");for(var i=0;i<P.length;i++)if(P[i].tab===k){djI=i;break}djDraw(true);return}
+  if(b=e.target.closest("[data-dj-t]")){var v=b.getAttribute("data-dj-t").split(":"),m=v[0],id=v.slice(1).join(":");djEdit(function(d){if(d[m][id])delete d[m][id];else d[m][id]=1});return}
+  if(b=e.target.closest("[data-dj-rm]")){if(!confirm("¿Quitar esta página del diario?"))return;var rid=b.getAttribute("data-dj-rm");djEdit(function(d){d.pages=d.pages.filter(function(g){return g.id!==rid})})}});
+$("#dj-form").addEventListener("submit",function(e){e.preventDefault();var t=$("#dj-pt").value.trim(),x=$("#dj-px").value.trim();if(!t&&!x)return;$("#dj-pt").value="";$("#dj-px").value="";if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  djEdit(function(d){d.pages=d.pages.concat([{id:uid(),title:t,text:x,t:Date.now()}])});msg("Página añadida al diario.")});
+if(djOne.addEventListener)djOne.addEventListener("change",function(){djDraw()});
+(function(){var nav=$(".side nav"),ref=nav&&nav.querySelector('a[href="#chuleta"]');
+  if(nav&&!nav.querySelector('a[href="#diario"]')){var a=document.createElement("a");a.href="#diario";a.innerHTML='<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10 5c-2-1.500-4.500-2-7-1.500v11c2.500-.5 5 0 7 1.500 2-1.500 4.500-2 7-1.500v-11c-2.500-.5-5 0-7 1.500zM10 5v11"/></svg>Diario';
+    if(ref&&ref.nextSibling)nav.insertBefore(a,ref.nextSibling);else nav.appendChild(a)}
+  var sh=$("#more-sheet");if(sh){var l=document.createElement("a");l.href="#diario";l.className="tool sheet-link";l.textContent="Diario de campaña";sh.insertBefore(l,sh.firstChild)}})();
+var drawZQ=draw;draw=function(){drawZQ();raDecor();djDraw()};
+
+/* ---- buscador global ---- */
+var gsIdx=[],gsRes=[],gsSel=0,gsSrd={g:null,c:null,m:null,asked:false},gsPrev=null;
+var GSEC=[["panel","Panel"],["historias","Historias"],["personajes","Personajes"],["combate","Combate"],["mapa","Mapa"],["ia","Máster IA"],["chuleta","Reglas"],["diario","Diario de campaña"],["mesa","Modo mesa"]];
+(function(){var d=document.createElement("div");d.id="gs";d.hidden=true;d.setAttribute("role","dialog");d.setAttribute("aria-label","Buscar en la campaña");
+  d.innerHTML='<div class="gs-in"><div class="gs-top"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.500" cy="8.500" r="5.500"/><path d="M13 13l4.500 4.500"/></svg>'+
+    '<input id="gs-q" type="text" autocomplete="off" spellcheck="false" placeholder="Busca un PNJ, una nota, una misión, un conjuro, una regla…" aria-label="Buscar" aria-controls="gs-list"><button type="button" class="ghost" id="gs-x" aria-label="Cerrar">✕</button></div>'+
+    '<div class="gs-body" id="gs-body"><ul id="gs-list" role="listbox" aria-label="Resultados"></ul><div id="gs-pv" aria-live="polite"></div></div>'+
+    '<div class="gs-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> moverse</span><span><kbd>Intro</kbd> abrir</span><span><kbd>Esc</kbd> cerrar</span><span id="gs-n"></span></div></div>';
+  document.body.appendChild(d)})();
+function gsAdd(o){o.ft=flat(o.t||"");o.fb=flat(o.f.map(function(x){return x[1]}).join(" \n "));gsIdx.push(o)}
+function gsF(A){return A.filter(function(x){return x[1]!=null&&String(x[1]).trim()!==""})}
+function gsBuild(){gsIdx=[];var cur=story();
+  GSEC.forEach(function(x){gsAdd({k:"Sección",t:x[1],sub:"Ir a esta pantalla",f:[],h:x[0],w:1})});
+  S.party.forEach(function(p){gsAdd({k:"Personaje",t:p.name||"Sin nombre",sub:[p.cls,p.level?"nivel "+p.level:"",p.player].filter(Boolean).join(" · "),h:"personajes",w:3,
+    f:gsF([["Jugador",p.player],["Especie y clase",[p.race,p.cls,p.level?"nivel "+p.level:""].filter(Boolean).join(", ")],["Defensa",(p.ac?"CA "+p.ac:"")+(p.max?" · PG "+(p.hp!=null?p.hp:p.max)+" de "+p.max:"")+(p.pp?" · percepción pasiva "+p.pp:"")],players?null:["Historia",p.bio]].filter(Boolean))})});
+  if(!players)S.stories.forEach(function(s){var here=cur&&s.id===cur.id,sub=s.title,w=here?4:2;
+    gsAdd({k:"Historia",t:s.title,sub:s.system||"",sid:s.id,w:w,f:gsF([["De qué va",s.desc]])});
+    s.chapters.forEach(function(c,i){gsAdd({k:"Capítulo",t:(i+1)+". "+c.title,sub:sub,sid:s.id,w:w,ra:here&&c.read?"c:"+c.id:"",f:gsF([["Nota",c.note],["Mapa que conviene",c.mapHint],["Para leer en voz alta",c.read]])})});
+    (s.places||[]).forEach(function(p){gsAdd({k:"Lugar",t:p.title,sub:sub,sid:s.id,w:w,ra:here&&p.read?"p:"+p.id:"",f:gsF([["Cómo es",p.mapHint],["Nota",p.note],["Para leer en voz alta",p.read]])})});
+    s.npcs.forEach(function(n){gsAdd({k:"PNJ",t:n.name||"Sin nombre",sub:[n.role,sub].filter(Boolean).join(" · "),sid:s.id,w:w,npc:here?n.id:"",f:gsF([["Papel",n.role],["Dónde está",n.where],["Qué quiere",n.wants],["Secreto",n.secret]])})});
+    s.quests.forEach(function(q){gsAdd({k:"Misión",t:q.title||"Sin título",sub:sub,sid:s.id,w:w,f:gsF([["Quién la encarga",q.giver],["Recompensa",q.reward],["Estado",q.st],["Pasos",(q.steps||[]).map(function(x){return(x.done?"✓ ":"· ")+x.x}).join("\n")]])})});
+    s.notes.forEach(function(n){gsAdd({k:"Nota",t:n.title||cut(n.text,50)||"Nota",sub:sub,sid:s.id,w:w,f:gsF([["Nota",n.text]])})});
+    s.sessions.forEach(function(x,i){gsAdd({k:"Sesión",t:"Sesión "+(i+1)+(fdate(x.d)?" · "+fdate(x.d):""),sub:sub,sid:s.id,w:w,f:gsF([["Qué pasó",x.x]])})});
+    (s.facts||[]).forEach(function(x){if(x&&x.x)gsAdd({k:"Hecho",t:cut(x.x,70),sub:sub,sid:s.id,w:w-1,f:[["Hecho establecido",x.x]]})});
+    (s.loot||[]).forEach(function(x){var v=x&&x.x!=null?x.x:x;if(v)gsAdd({k:"Botín",t:cut(v,70),sub:sub,sid:s.id,w:w-1,f:[["Botín del grupo",String(v)]]})});
+    (s.mons||[]).forEach(function(m){gsAdd({k:"Criatura",t:String(m[0]),sub:sub,sid:s.id,w:w,f:gsMon(m)})});
+    dj(s).pages.forEach(function(g){gsAdd({k:"Diario",t:g.title||"Página del diario",sub:sub,h:here?"diario":"",sid:here?"":s.id,w:w,f:gsF([["Texto",g.text]])})})});
+  (gsSrd.g||[]).forEach(function(g){gsAdd({k:"Regla",t:String(g[0]),sub:"Glosario del SRD 5.2.1",h:"chuleta",w:0,f:[["",String(g[1]||"")]]})});
+  (gsSrd.c||[]).forEach(function(c){gsAdd({k:"Conjuro",t:String(c[0]),sub:(c[1]?"Nivel "+c[1]:"Truco")+(c[2]?" · "+c[2]:""),h:"chuleta",w:0,lite:1,
+    f:gsF([["Clases",Array.isArray(c[3])?c[3].join(", "):c[3]],["Tiempo de lanzamiento",c[4]],["Alcance",c[5]],["Componentes",c[6]],["Duración",c[7]],["",c[8]]])})});
+  if(!players)(gsSrd.m||[]).forEach(function(m){gsAdd({k:"Bestiario",t:String(m[0]),sub:[m[2],m[7]!=null?"VD "+m[7]:""].filter(Boolean).join(" · "),h:"chuleta",w:0,f:gsMon(m)})})}
+function gsMon(m){return gsF([["Tipo",[m[2],m[3]].filter(Boolean).join(", ")],["Defensa",(m[4]!=null?"CA "+m[4]:"")+(m[5]!=null?" · PG "+m[5]:"")+(m[7]!=null?" · VD "+m[7]:"")],["Ataque",(m[11]?m[11]+": ":"")+(m[8]!=null?(m[8]>=0?"+":"")+m[8]+" al ataque":"")+(m[9]?", "+m[9]+" de daño":"")+(m[10]>1?", "+m[10]+" ataques por turno":"")]])}
+function gsLoad(){if(gsSrd.asked)return;gsSrd.asked=true;
+  [["g","data/srd-glosario.json","g"],["c","data/srd-conjuros.json","c"],["m","data/srd-monstruos.json","m"]].forEach(function(x){
+    fetch(x[1]).then(function(r){return r.json()}).then(function(d){gsSrd[x[0]]=d[x[2]]||[];if(!$("#gs").hidden){gsBuild();gsFind()}},function(){})})}
+function gsFind(){var q=flat($("#gs-q").value.trim()),T=q.split(/\s+/).filter(Boolean),R=[];
+  if(!T.length){R=gsIdx.filter(function(o){return o.ra});R=R.concat(gsIdx.filter(function(o){return o.k==="Sección"}))}
+  else{gsIdx.forEach(function(o){var sc=0;for(var i=0;i<T.length;i++){var a=o.ft.indexOf(T[i]),b=a<0?o.fb.indexOf(T[i]):0;if(a<0&&b<0)return;sc+=a===0?9:a>0?6:1}
+      if(o.ft===q)sc+=20;else if(o.ft.indexOf(q)===0)sc+=8;o.sc=sc+o.w;R.push(o)});
+    R.sort(function(a,b){return b.sc-a.sc||a.t.length-b.t.length})}
+  var n=R.length;gsRes=R.slice(0,60);gsSel=0;$("#gs-n").textContent=T.length?(n?n+(n===1?" resultado":" resultados")+(n>60?", se muestran 60":""):""):"";gsList(T)}
+function gsSnip(o,T){if(!T.length)return o.sub||"";var body=o.f.map(function(x){return x[1]}).join(" \n "),i=-1;for(var k=0;k<T.length&&i<0;k++)i=o.fb.indexOf(T[k]);
+  if(i<0)return o.sub||cut(body,90);var a=Math.max(0,i-36);return(o.sub?o.sub+" · ":"")+(a?"…":"")+cut(body.slice(a),100)}
+function gsList(T){var L=$("#gs-list");$("#gs-body").classList.remove("pv");
+  L.innerHTML=gsRes.length?gsRes.map(function(o,i){return'<li role="option" id="gs-o'+i+'" data-gs="'+i+'" aria-selected="'+(i===gsSel)+'"><span class="tag">'+o.k+'</span><span class="t"><b>'+esc(o.t)+'</b><small>'+esc(gsSnip(o,T||[]))+'</small></span></li>'}).join(""):
+    '<li class="gs-none">Nada con esas palabras. Prueba con menos letras o con otra forma de decirlo.</li>';
+  gsPv()}
+function gsMark(){all("#gs-list li[data-gs]").forEach(function(li,i){li.setAttribute("aria-selected",i===gsSel)});var c=$("#gs-o"+gsSel);if(c&&c.scrollIntoView)c.scrollIntoView({block:"nearest"});$("#gs-q").setAttribute("aria-activedescendant",c?c.id:"");gsPv()}
+function gsPv(){var o=gsRes[gsSel],pv=$("#gs-pv");if(!o){pv.innerHTML=gsIdx.length?"":'<p class="sub">Cargando…</p>';return}
+  var acts=[];if(o.h||o.sid)acts.push('<button type="button" class="pri" data-gs-go>'+(o.sid?"Abrir la historia":o.k==="Sección"?"Ir":"Abrir «"+esc((GSEC.filter(function(x){return x[0]===o.h})[0]||["",o.h])[1])+"»")+'</button>');
+  if(o.ra)acts.push('<button type="button" class="tts" data-ra-say="'+o.ra+'">Leer en voz alta</button><button type="button" data-ra-show="'+o.ra+'">Enseñar a jugadores</button>');
+  if(o.npc&&!players)acts.push('<button type="button" data-gs-npc>Enseñar su retrato a los jugadores</button>');
+  pv.innerHTML='<button type="button" class="ghost" id="gs-back" style="align-self:flex-start">← Resultados</button><span class="eyebrow">'+o.k+(o.sub?" · "+esc(o.sub):"")+'</span><h2>'+esc(o.t)+'</h2>'+
+    o.f.map(function(x){return'<p class="f'+(x[0]==="Secreto"?" sec":"")+'">'+(x[0]?'<b>'+x[0]+(x[0]==="Secreto"?" · solo para ti":"")+'</b>':"")+esc(x[1])+'</p>'}).join("")+
+    (acts.length?'<div class="bar">'+acts.join("")+'</div>':"");pv.scrollTop=0}
+function gsOpen(){if(!$("#gs").hidden)return;gsPrev=document.activeElement;gsLoad();gsBuild();$("#gs").hidden=false;var q=$("#gs-q");q.value="";gsFind();q.focus()}
+function gsClose(){if($("#gs").hidden)return;$("#gs").hidden=true;if(typeof stopSpeak==="function")stopSpeak();if(gsPrev&&gsPrev.focus)try{gsPrev.focus()}catch(e){}gsPrev=null}
+function gsGo(){var o=gsRes[gsSel];if(!o||(!o.h&&!o.sid))return;gsClose();
+  if(o.sid){if(S.storyId!==o.sid)openStory(o.sid);else if(location.hash!=="#historia")location.hash="historia"}else location.hash=o.h}
+$("#gs-q").addEventListener("input",gsFind);
+$("#gs-x").onclick=gsClose;
+$("#gs").addEventListener("click",function(e){var b;if(e.target.id==="gs"){gsClose();return}
+  if(b=e.target.closest("li[data-gs]")){gsSel=+b.getAttribute("data-gs");gsMark();$("#gs-body").classList.add("pv");return}
+  if(e.target.closest("#gs-back")){$("#gs-body").classList.remove("pv");return}
+  if(e.target.closest("[data-gs-go]")){gsGo();return}
+  if(e.target.closest("[data-gs-npc]")){var o=gsRes[gsSel],n=o&&npcById(o.npc);if(n){hoShow({k:"npc",ref:n.id,title:n.name,text:n.role||""});msg("Retrato enviado a la pantalla de jugadores.")}}});
+$("#gs").addEventListener("dblclick",function(e){if(e.target.closest("li[data-gs]"))gsGo()});
+document.addEventListener("keydown",function(e){var open=!$("#gs").hidden;
+  if((e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&String(e.key).toLowerCase()==="k"){e.preventDefault();if(open)gsClose();else gsOpen();return}
+  if(!open){var a=document.activeElement,ed=a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable);
+    if(e.key==="/"&&!ed&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();gsOpen();return}
+    if(e.key==="Escape"&&!$("#ra-dlg").hidden){raClose();return}
+    if(!ed&&!$("#tab-diario").hidden&&$("#ra-dlg").hidden&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){var nb=$(e.key==="ArrowRight"?"#dj-next":"#dj-prev");if(!nb.disabled)nb.click()}
+    return}
+  if(e.key==="Escape"){e.preventDefault();gsClose()}
+  else if(e.key==="ArrowDown"){e.preventDefault();if(gsSel<gsRes.length-1){gsSel++;gsMark()}}
+  else if(e.key==="ArrowUp"){e.preventDefault();if(gsSel>0){gsSel--;gsMark()}}
+  else if(e.key==="Enter"){e.preventDefault();gsGo()}});
+var gb=$("#gs-btn");if(gb)gb.onclick=gsOpen;
+})()}catch(e){if(window.console)console.error("Crónicas · ampliación",e)}
 route();draw();
 })();
 </script>
