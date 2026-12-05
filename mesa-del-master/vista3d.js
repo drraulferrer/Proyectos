@@ -213,7 +213,7 @@ export function crear(caja, o) {
     }
     suelo = new THREE.Mesh(geo, mat);
     escena.add(suelo);
-    const p = [], paso = alt ? 0.5 : Math.max(W, H);
+    const p = [], paso = alt ? Math.max(0.5, Math.max(W, H) / 200) : Math.max(W, H);
     const ox = (((e.ox / e.c) % 1) + 1) % 1, oy = (((e.oy / e.c) % 1) + 1) % 1;
     for (let x = ox; x <= W + 1e-6; x++) for (let z = 0; z < H - 1e-6; z += paso) { const z2 = Math.min(H, z + paso); p.push(x, h(x, z) + 0.02, z, x, h(x, z2) + 0.02, z2); }
     for (let z = oy; z <= H + 1e-6; z++) for (let x = 0; x < W - 1e-6; x += paso) { const x2 = Math.min(W, x + paso); p.push(x, h(x, z) + 0.02, z, x2, h(x2, z) + 0.02, z); }

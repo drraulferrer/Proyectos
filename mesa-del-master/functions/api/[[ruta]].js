@@ -31,7 +31,7 @@ export const LIM = {
   tablero: 200000, // bytes del estado del tablero
   tableroImg: 1400000, // caracteres de la imagen del mapa
   jugadasPorMinuto: 40, // por jugador
-  meshyImg: 1400000, meshyDia: 20, meshyArchivo: 80000000,
+  meshyImg: 1400000, meshyDia: 20, meshyDiaTotal: 60, meshyArchivo: 80000000,
   jugadasPorJugador: 30, jugadasPendientes: 300, // por mesa, hasta que la app del máster las recoge
   trazo: 200, // puntos por dibujo
   dados: 100, // dados por tirada
@@ -645,7 +645,7 @@ async function listarModelos(db, mesa) {
 const MESHY = "https://api.meshy.ai/openapi/v1/image-to-3d";
 function conMeshy(env) {
   if (!env.CLAVE_MESHY) throw new Fallo(503, "Este servidor no tiene configurada la clave de Meshy.");
-  return { pedir: env.FETCH || fetch, cab: { authorization: "Bearer " + env.CLAVE_MESHY, "content-type": "application/json" } };
+  return { pedir: env.FETCH || ((u, o) => fetch(u, o)), cab: { authorization: "Bearer " + env.CLAVE_MESHY, "content-type": "application/json" } };
 }
 async function meshyCrear(db, env, mesa, req) {
   const m = conMeshy(env);
@@ -653,11 +653,16 @@ async function meshyCrear(db, env, mesa, req) {
   if (typeof b.img !== "string" || b.img.length > LIM.meshyImg || !IMG_OK.test(b.img)) throw new Fallo(400, "La imagen no es válida o pesa demasiado.");
   const ahora = Date.now();
   const desde = ahora - 86400000;
-  const f = await db
-    .prepare("INSERT INTO frenos(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN t>? THEN n+1 ELSE 1 END, t=CASE WHEN t>? THEN t ELSE excluded.t END RETURNING n")
-    .bind("meshy:" + mesa.id, ahora, desde, desde)
-    .first();
-  if (f && f.n > LIM.meshyDia) throw new Fallo(429, "Esta mesa ya ha pedido " + LIM.meshyDia + " figuras en un día. Vuelve a probar mañana.");
+  // dos topes diarios: por mesa y para el servidor entero, porque crear otra mesa no debe dar más créditos
+  const contar = (k) =>
+    db
+      .prepare("INSERT INTO frenos(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN t>? THEN n+1 ELSE 1 END, t=CASE WHEN t>? THEN t ELSE excluded.t END RETURNING n")
+      .bind(k, ahora, desde, desde)
+      .first();
+  const total = await contar("meshy:*");
+  if (!total || total.n > LIM.meshyDiaTotal) throw new Fallo(429, "Este servidor ya ha pedido " + LIM.meshyDiaTotal + " figuras en un día. Vuelve a probar mañana.");
+  const f = await contar("meshy:" + mesa.id);
+  if (!f || f.n > LIM.meshyDia) throw new Fallo(429, "Esta mesa ya ha pedido " + LIM.meshyDia + " figuras en un día. Vuelve a probar mañana.");
   const r = await m.pedir(MESHY, { method: "POST", headers: m.cab, body: JSON.stringify({ image_url: b.img, should_remesh: true, target_polycount: 30000, should_texture: false }) });
   const d = await r.json().catch(() => null);
   if (!r.ok || !d || typeof d.result !== "string") {
@@ -707,7 +712,16 @@ async function meshyArchivo(env, tid) {
   const r = await m.pedir(u.href);
   if (!r.ok) throw new Fallo(502, "No se ha podido descargar la figura de Meshy.");
   if ((Number(r.headers.get("content-length")) || 0) > LIM.meshyArchivo) throw new Fallo(413, "La figura que ha creado Meshy pesa demasiado.");
-  return new Response(r.body, { status: 200, headers: { ...CORS, "access-control-expose-headers": "x-formato", "content-type": "application/octet-stream", "x-formato": a.fmt, "cache-control": "no-store" } });
+  // si el origen no dice cuánto pesa, se cuenta al pasar y se corta al llegar al tope
+  let visto = 0;
+  const tope = new TransformStream({
+    transform(trozo, c) {
+      visto += trozo.byteLength;
+      if (visto > LIM.meshyArchivo) c.error(new Error("demasiado"));
+      else c.enqueue(trozo);
+    },
+  });
+  return new Response(r.body.pipeThrough(tope), { status: 200, headers: { ...CORS, "access-control-expose-headers": "x-formato", "content-type": "application/octet-stream", "x-formato": a.fmt, "cache-control": "no-store" } });
 }
 
 export async function atender(req, env) {

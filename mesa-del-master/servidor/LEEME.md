@@ -84,7 +84,7 @@ El máster decide en la tarjeta «Tablero en vivo» si los jugadores ven el mapa
 - **Dados**: un mensaje de chat que empieza por `/roll`, `/r`, `/tira` o `/tirar` se sustituye por la tirada hecha en el servidor, hasta 100 dados por expresión. `/secreta` solo la admite del máster y no se entrega a los jugadores.
 - **Figuras**: `PUT mesas/:id/modelos/:fid` (solo máster) guarda una malla ya reducida, en base64, de 900.000 caracteres como mucho; hay un tope de 16 por mesa. `GET modelos` las lista y `GET modelos/:fid` devuelve una a cualquier miembro. `DELETE modelos/:fid` la borra.
 
-- **Figuras con Meshy**: `POST mesas/:id/meshy` (solo máster) envía una imagen a la API de Meshy y devuelve el identificador de la tarea; `GET meshy/:tarea` da el estado y el avance; `GET meshy/:tarea/archivo` entrega el modelo ya terminado. La clave es el secreto `CLAVE_MESHY` (Cloudflare → proyecto `cronicas` → Configuración → Variables y secretos); sin ella las tres rutas responden 503 y el botón no aparece. Hay un tope de 20 figuras por mesa y día. `api/ping` dice si está configurada (`meshy`).
+- **Figuras con Meshy**: `POST mesas/:id/meshy` (solo máster) envía una imagen a la API de Meshy y devuelve el identificador de la tarea; `GET meshy/:tarea` da el estado y el avance; `GET meshy/:tarea/archivo` entrega el modelo ya terminado. La clave es el secreto `CLAVE_MESHY` (Cloudflare → proyecto `cronicas` → Configuración → Variables y secretos); sin ella las tres rutas responden 503 y el botón no aparece. Hay un tope de 20 figuras por mesa y día y de 60 para el servidor entero. `api/ping` dice si está configurada (`meshy`).
 
 **Al desplegar esta versión por primera vez** hay que volver a pegar `esquema.sql` en la consola de D1 antes de fusionar: añade `tableros`, `jugadas` y `modelos` y no toca las demás.
 
@@ -115,6 +115,6 @@ El máster decide en la tarjeta «Tablero en vivo» si los jugadores ven el mapa
 - La niebla de guerra tapa, pero no protege: la imagen completa del mapa llega al móvil de cada jugador y quien inspeccione la página puede verla. Las figuras ocultas y las que tapa la niebla sí se quedan en el ordenador del máster.
 - La vista 3D carga three.js 0.160.0 desde jsDelivr, con la versión fijada y sin comprobación de integridad. Si se prefiere no depender de un tercero, basta con copiar esos archivos al repositorio y cambiar el `importmap` de `index.html`.
 - La imagen que se envía a Meshy sale del servidor hacia un tercero y queda en la cuenta de Meshy del máster. La clave de Meshy no llega nunca al navegador.
-- El tope diario de Meshy es por mesa: quien pueda crear mesas (hace falta la clave de alta o una cuenta) puede repartir el gasto entre varias. Los créditos son los de la cuenta de Meshy, que tiene su propio límite.
+- Los topes diarios de Meshy (20 por mesa, 60 en total) limitan el gasto si una clave de máster se filtra. Los créditos son los de la cuenta de Meshy, que tiene su propio límite.
 - Una figura importada se reparte a todos los miembros de la mesa. La licencia de uso es responsabilidad de quien la sube.
 - No hay cifrado de extremo a extremo. No es sitio para datos personales ni nada que no dirías en la mesa.

@@ -5486,7 +5486,7 @@ function tbTick(){var s=story(),cfg=sjMesa(s);if(!cfg||!cfg.tab||!cfg.tab.on||TB
 /* ---- vista 3D y figuras importadas ---- */
 var V3={dm:null,h:"",cache:{},load:null,tok:""},V3OK=!inArtifact&&typeof ResizeObserver==="function";
 function v3Load(){if(V3.load)return V3.load;
-  V3.load=new Promise(function(ok,ko){if(window.V3M){ok(window.V3M);return}var s=document.createElement("script");s.type="module";s.src="vista3d.js?v=3"+(V3.fail?"&r="+V3.fail:"");
+  V3.load=new Promise(function(ok,ko){if(window.V3M){ok(window.V3M);return}var s=document.createElement("script");s.type="module";s.src="vista3d.js?v=4"+(V3.fail?"&r="+V3.fail:"");
     s.onload=function(){if(window.V3M)ok(window.V3M);else ko(new Error("vista3d"))};s.onerror=function(){ko(new Error("vista3d"))};document.head.appendChild(s)});
   V3.load.catch(function(){V3.load=null;V3.fail=(V3.fail||0)+1});return V3.load}
 function v3Id(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{4,40}$/.test(v)?v:""}
@@ -5514,7 +5514,7 @@ function v3R3(m){var r=m.r3&&typeof m.r3==="object"?m.r3:null;return{a:r?Math.ma
 function v3Rl(m){var r=v3R3(m);return{a:r.a,i:r.i}}
 /* muros (1) y coberturas (2) marcados en el mapa; con niebla, a los jugadores solo los de casillas despejadas */
 function v3Walls(m,fog){var L=[];Object.keys(m.ter||{}).forEach(function(k){var v=m.ter[k],q=k.split(","),x=q[0]|0,y=q[1]|0;if(v!=="w"&&v!=="c")return;
-  if(fog&&(fog[y]||"").charAt(x)==="0")return;L.push([x,y,v==="w"?1:2])});return L.slice(0,3000)}
+  if(fog&&"12".indexOf((fog[y]||"").charAt(x)||"0")<0)return;L.push([x,y,v==="w"?1:2])});return L.slice(0,3000)}
 function v3DmState(m){var f=m.fog,on=!!(f&&f.on),z=fogSize(m),fog=null,tk=[];
   if(on){fog=[];for(var y=0;y<z.r;y++){var row=f.r[y]||"",s="";for(var x=0;x<z.c;x++)s+=row.charAt(x)==="1"?"2":"1";fog.push(s)}}
   m.tokens.forEach(function(t){var K={i:t.id,x:t.x,y:t.y,s:t.size||1,n:tokName(t),k:tokKind(t),o:!!t.hidden},F=v3Fig(t);if(F){K.m=F.m;K.g=F.g;K.e=F.e}tk.push(K)});

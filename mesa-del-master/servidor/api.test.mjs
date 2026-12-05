@@ -611,3 +611,19 @@ test("Meshy: sin clave no hay servicio, hay tope diario y no se descarga antes d
   for (let i = 0; i < 21; i++) ultimo = (await api("POST", "mesas/" + id + "/meshy", { img: PNG }, clave)).estado;
   assert.equal(ultimo, 429);
 });
+
+test("Meshy: crear más mesas no da más figuras, hay un tope para el servidor entero", async () => {
+  const f = meshyFalso();
+  const env = { DB: d1(), CLAVE_MESHY: "k", FETCH: f.FETCH };
+  const api = cliente(env);
+  let ultimo = 200, hechas = 0;
+  for (let i = 0; i < 5 && ultimo === 200; i++) {
+    const m = (await api("POST", "mesas", {})).data;
+    for (let j = 0; j < 20 && ultimo === 200; j++) {
+      ultimo = (await api("POST", "mesas/" + m.id + "/meshy", { img: PNG }, m.clave)).estado;
+      if (ultimo === 200) hechas++;
+    }
+  }
+  assert.equal(ultimo, 429);
+  assert.equal(hechas, 60);
+});
