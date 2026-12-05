@@ -1477,6 +1477,42 @@ label{display:flex;flex-direction:column;gap:3px}
   <section class="tab" id="tab-sitio" hidden>
     <div class="head"><div class="ttl"><h1>Sitio de jugadores</h1><p class="sub" id="sj-sub">Una página para tu grupo, desde el móvil de cada uno: invitación a la sesión, diario de campaña y chat.</p></div></div>
     <div id="sj-art" class="empty" hidden><p><b>El sitio de jugadores solo funciona en la web publicada.</b></p><p>Dentro de Claude la página no puede hablar con un servidor externo. Abre Crónicas desde la web para crear el sitio y publicar en él.</p></div>
+    <div id="cu-card" class="card" hidden>
+      <h3>Tu cuenta de máster</h3>
+      <div id="cu-out" class="stack" style="gap:10px">
+        <p class="sub">Ahora mismo el panel se guarda solo en este navegador. Con una cuenta se guarda también en el servidor y lo abres desde cualquier dispositivo, con tus mesas y sus claves. Los jugadores no necesitan cuenta: entran con el enlace.</p>
+        <form id="cu-form" class="stack" style="gap:8px">
+          <label class="wide">Usuario<input id="cu-u" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30"></label>
+          <label class="wide">Contraseña (10 caracteres como mínimo)<input id="cu-p" type="password" autocomplete="current-password" maxlength="200"></label>
+          <label class="wide" id="cu-alta-l" hidden>Clave de alta del servidor (solo para crear la cuenta)<input id="cu-alta" type="password" autocomplete="off"></label>
+          <div class="bar"><button type="submit" class="pri" id="cu-in">Entrar</button><button type="button" id="cu-new">Crear cuenta</button><span class="sub" id="cu-msg" role="status"></span></div>
+        </form>
+        <details><summary>He olvidado la contraseña</summary>
+          <form id="cu-rform" class="stack" style="gap:8px;margin-top:8px"><p class="sub">Escribe arriba tu usuario y aquí el código de recuperación que recibiste al crear la cuenta.</p>
+          <label class="wide">Código de recuperación<input id="cu-rec" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40"></label>
+          <label class="wide">Contraseña nueva<input id="cu-np" type="password" autocomplete="new-password" maxlength="200"></label>
+          <div class="bar"><button type="submit" id="cu-rgo">Cambiar la contraseña</button></div></form></details>
+      </div>
+      <div id="cu-code" class="stack" style="gap:10px" hidden>
+        <p><b>Apunta este código de recuperación.</b> Sirve para cambiar la contraseña si la olvidas y no se vuelve a enseñar. Sin la contraseña y sin el código, la cuenta no se puede recuperar.</p>
+        <label class="wide">Código de recuperación<input id="cu-code-v" readonly></label>
+        <div class="bar"><button type="button" id="cu-code-copy">Copiar</button><button type="button" class="pri" id="cu-code-ok">Ya lo he guardado</button></div>
+      </div>
+      <div id="cu-pick" class="stack" style="gap:10px" hidden>
+        <p id="cu-pick-t"></p>
+        <p class="sub">Las dos versiones no se mezclan: una sustituye a la otra. Si dudas, sal sin tocar nada y descarga antes una copia en «Copia de seguridad».</p>
+        <div class="bar"><button type="button" class="pri" id="cu-pick-srv">Cargar el de la cuenta</button><button type="button" id="cu-pick-loc">Subir el de este navegador</button><button type="button" class="ghost" id="cu-pick-no">Salir sin tocar nada</button></div>
+      </div>
+      <div id="cu-on" class="stack" style="gap:10px" hidden>
+        <p id="cu-who"></p>
+        <p class="sub">Viajan con la cuenta las historias, los personajes, las notas, los secretos y las claves de máster de tus mesas. Se quedan en cada navegador las imágenes de mapa subidas desde archivo y los ajustes del motor de IA.</p>
+        <div class="bar"><button type="button" id="cu-exit">Salir de la cuenta en este navegador</button></div>
+        <details><summary>Borrar la cuenta</summary>
+          <form id="cu-dform" class="stack" style="gap:8px;margin-top:8px"><p class="sub">Borra del servidor la cuenta y el panel guardado. Lo que hay en este navegador se queda, y los sitios de jugadores siguen abiertos hasta que los cierres uno a uno.</p>
+          <label class="wide">Contraseña<input id="cu-dp" type="password" autocomplete="current-password" maxlength="200"></label>
+          <div class="bar"><button type="submit" id="cu-del">Borrar la cuenta</button><span class="sub" id="cu-dmsg" role="status"></span></div></form></details>
+      </div>
+    </div>
     <div id="sj-none" class="empty" hidden><p><b>No hay ninguna historia en mesa.</b></p><p>Abre una en «Historias» y podrás crear su sitio aquí.</p></div>
     <p id="sj-wait" class="sub" hidden>Buscando el servidor de la mesa…</p>
     <div id="sj-srv" class="card" hidden>
@@ -5147,7 +5183,7 @@ var gb=$("#gs-btn");if(gb)gb.onclick=gsOpen;
 /* ---- sitio de jugadores: servidor, chat, pestaña del máster y página de los jugadores ---- */
 var PSK=LS+"-sitio",psCfg={srv:"",mesas:{}};
 try{var pc0=JSON.parse(localStorage.getItem(PSK)||"{}");if(typeof pc0.srv==="string")psCfg.srv=pc0.srv;if(pc0.mesas&&typeof pc0.mesas==="object")psCfg.mesas=pc0.mesas}catch(e){}
-function psSave(){try{localStorage.setItem(PSK,JSON.stringify(psCfg))}catch(e){}}
+function psSave(){try{localStorage.setItem(PSK,JSON.stringify(psCfg))}catch(e){}if(typeof cuMesas==="function")cuMesas()}
 function psRoot(){return psCfg.srv?psCfg.srv.replace(/\/+$/,"")+"/":""}
 function psLink(id){return(psRoot()||location.origin+location.pathname)+"?m="+id}
 function psSrvOk(u){return/^https:\/\/[a-z0-9.-]+(:\d+)?(\/[\w\/.-]*)?$/i.test(u)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w\/.-]*)?$/.test(u)}
@@ -5212,9 +5248,9 @@ function chDraw(){var me=CH,list=me.el&&me.el.querySelector(".ch-list");if(!list
 
 /* ---- pestaña del máster ---- */
 TABS.push("sitio");
-var sjSrv=null,sjAlta=false,sjPlayers=[],sjFor="";
+var sjSrv=null,sjAlta=false,sjCuentas=false,sjPlayers=[],sjFor="";
 function sjMesa(s){var m=s&&psCfg.mesas[s.id];return m&&m.id&&m.clave?m:null}
-function sjPing(){sjSrv="…";psApi("GET","ping").then(function(d){sjSrv=d&&d.db?"ok":"nodb";sjAlta=!!(d&&d.alta);sjDraw()},function(){sjSrv="no";sjDraw()})}
+function sjPing(){sjSrv="…";psApi("GET","ping").then(function(d){sjSrv=d&&d.db?"ok":"nodb";sjAlta=!!(d&&d.alta);sjCuentas=!!(d&&d.cuentas);draw()},function(){sjSrv="no";sjDraw()})}
 function sjPeople(){var el=$("#sj-players");if(!el)return;
   el.innerHTML=sjPlayers.length?sjPlayers.map(function(j){return'<div class="sj-who"><div><b>'+esc(j.nombre)+'</b>'+(j.pj?' <span class="sub">lleva a '+esc(j.pj)+'</span>':"")+psRsvpTag(j.rsvp)+'</div><button type="button" class="ghost" data-sj-out="'+esc(j.id)+'" aria-label="Sacar a '+esc(j.nombre)+' de la mesa">Sacar</button></div>'}).join(""):'<p class="sub">Todavía nadie. Pásales el enlace.</p>'}
 function sjDraw(){var tab=$("#tab-sitio");if(!tab||tab.hidden)return;var s=story(),m=sjMesa(s);
@@ -5227,7 +5263,7 @@ function sjDraw(){var tab=$("#tab-sitio");if(!tab||tab.hidden)return;var s=story
   if(sjSrv==="no"||sjSrv==="nodb"){
     $("#sj-srv-why").textContent=sjSrv==="nodb"?"El servidor responde, pero no tiene la base de datos enlazada. Revisa el paso de D1 en servidor/LEEME.md.":"Esta copia de Crónicas no tiene servidor: guarda todo en tu navegador y por eso no puede compartir nada con otros móviles. El sitio de jugadores necesita la copia desplegada en Cloudflare Pages (servidor/LEEME.md explica cómo). Si ya la tienes, escribe aquí su dirección.";
     if(document.activeElement!==$("#sj-url"))$("#sj-url").value=psCfg.srv}
-  if(ok&&!m){$("#sj-new-t").textContent="Crear el sitio de «"+s.title+"»";$("#sj-alta-l").hidden=!sjAlta}
+  if(ok&&!m){$("#sj-new-t").textContent="Crear el sitio de «"+s.title+"»";$("#sj-alta-l").hidden=!sjAlta||!!cu}
   if(!ok||!m){if(CH.el===$("#sj-chat"))chStop();return}
   var link=psLink(m.id);$("#sj-link").value=link;$("#sj-open").href=link;$("#sj-key").value=m.clave;
   var inv=s.invite||{};[["lugar",inv.lugar],["texto",inv.texto],["firma",inv.firma]].forEach(function(x){var f=$("#sj-"+x[0]);if(document.activeElement!==f)f.value=x[1]||""});
@@ -5246,7 +5282,7 @@ function sjPublish(){var s=story(),m=sjMesa(s);if(!s||!m)return;var snap=psSnap(
     if(u&&!psSrvOk(u)){el.textContent="La dirección tiene que empezar por https://";return}
     psCfg.srv=u;psSave();el.textContent="Comprobando…";sjSrv=null;sjDraw();setTimeout(function(){if(sjSrv==="no")el.textContent="Ahí no responde ningún servidor de mesa."},2500)};
   $("#sj-create").onclick=function(){var s=story(),b=this,el=$("#sj-new-msg");if(!s)return;b.disabled=true;el.textContent="Creando…";
-    psApi("POST","mesas",{alta:$("#sj-alta").value}).then(function(d){b.disabled=false;el.textContent="";$("#sj-alta").value="";if(!/^[a-z0-9]{12}$/.test(d.id)||!/^d_[0-9a-f]{48}$/.test(d.clave)){el.textContent="El servidor ha devuelto una mesa que no es válida.";return}psCfg.mesas[s.id]={id:d.id,clave:d.clave,t:0,h:""};psSave();sjDraw();sjPublish()},
+    psApi("POST","mesas",{alta:$("#sj-alta").value},cu?cu.tk:undefined).then(function(d){b.disabled=false;el.textContent="";$("#sj-alta").value="";if(!/^[a-z0-9]{12}$/.test(d.id)||!/^d_[0-9a-f]{48}$/.test(d.clave)){el.textContent="El servidor ha devuelto una mesa que no es válida.";return}psCfg.mesas[s.id]={id:d.id,clave:d.clave,t:0,h:""};psSave();sjDraw();sjPublish()},
       function(e){b.disabled=false;el.textContent=e.message})};
   $("#sj-old").onclick=function(){var s=story(),id=$("#sj-old-id").value.trim().toLowerCase(),k=$("#sj-old-key").value.trim(),el=$("#sj-new-msg");if(!s)return;
     if(!/^[a-z0-9]{12}$/.test(id)||!/^d_[0-9a-f]{48}$/.test(k)){el.textContent="El código tiene 12 caracteres y la clave empieza por d_.";return}
@@ -5268,6 +5304,83 @@ function sjPublish(){var s=story(),m=sjMesa(s);if(!s||!m)return;var snap=psSnap(
   var sh=$("#more-sheet");if(sh){var l=document.createElement("a");l.href="#sitio";l.className="tool sheet-link dm";l.textContent="Sitio de jugadores";sh.insertBefore(l,sh.firstChild)}
 })();
 var drawZR=draw;draw=function(){drawZR();sjDraw()};
+
+/* ---- cuenta del máster: el panel entero se guarda en el servidor ----
+   Reutiliza el guardado que ya existía para Claude: «ref» es quien recibe cada cambio.
+   Aquí ref es cuRef, que sube el panel con su número de versión; si otro dispositivo
+   guardó antes, el servidor responde 409 y se pregunta con cuál quedarse. */
+var CUK=LS+"-cuenta",cu=null,cuCode="",cuPend=null,cuAsk=false;
+try{var cu0=JSON.parse(localStorage.getItem(CUK)||"null");if(cu0&&/^s_[0-9a-f]{48}$/.test(cu0.tk)&&typeof cu0.u==="string")cu={u:cu0.u.slice(0,30),tk:cu0.tk,v:cu0.v|0,rev:typeof cu0.rev==="string"?cu0.rev:""}}catch(e){}
+function cuSave(){try{if(cu)localStorage.setItem(CUK,JSON.stringify(cu));else localStorage.removeItem(CUK)}catch(e){}}
+function cuBlank(){return!(S.stories&&S.stories.length)&&!(S.party&&S.party.length)}
+function cuLater(t){setTimeout(function(){status(t)},0)}
+function cuDrop(t){if(ref===cuRef)ref=null;cu=null;cuPend=null;cuSave();status("Guardado solo en este dispositivo");if(t)msg(t);draw()}
+function cuPut(o,force){var rev=o.rev||"";
+  return psApi("PUT","panel",{datos:{panel:o,mesas:psCfg.mesas},v:cu.v,forzar:force===true},cu.tk).then(function(d){if(cu){cu.v=d.v|0;cu.rev=rev;cuSave()}})}
+var cuRef={set:function(o){if(!cu)return Promise.reject(new Error("Sin cuenta"));
+  return cuPut(o).then(null,function(e){
+    if(e.status===409)cuClash();
+    else if(e.status===401)setTimeout(function(){cuDrop("La sesión de tu cuenta ha caducado. Vuelve a entrar en «Sitio de jugadores».")},0);
+    else if(e.status===413)cuLater("El panel ocupa demasiado para el servidor: los cambios se quedan en este dispositivo");
+    throw e})}};
+function cuMesasOk(m){var o={};if(m&&typeof m==="object")Object.keys(m).slice(0,300).forEach(function(k){var x=m[k];
+  if(x&&/^[a-z0-9]{12}$/.test(x.id)&&/^d_[0-9a-f]{48}$/.test(x.clave))o[k]={id:x.id,clave:x.clave,t:+x.t||0,h:typeof x.h==="string"?x.h.slice(0,40):""}});return o}
+function cuApply(d){var o=d&&d.datos;if(!o||!o.panel||typeof o.panel!=="object")return false;
+  psCfg.mesas=cuMesasOk(o.mesas);try{localStorage.setItem(PSK,JSON.stringify(psCfg))}catch(e){}
+  dirty=false;fromRemote(o.panel);cu.v=d.v|0;cu.rev=S.rev||"";cuSave();return true}
+function cuAttach(push){ref=cuRef;readOnly=false;if(push){dirty=true;status("Guardando…");flush()}else status("Guardado en tu cuenta")}
+function cuMesas(){if(cu&&ref===cuRef){dirty=true;clearTimeout(timer);timer=setTimeout(flush,700)}}
+/* Dos dispositivos han guardado: el máster elige y no se mezcla nada. */
+function cuClash(){if(cuAsk||!cu)return;cuAsk=true;
+  psApi("GET","panel",undefined,cu.tk).then(function(d){
+    var suyo=confirm("Este panel se ha guardado desde otro dispositivo ("+ago(d.t).toLowerCase()+").\n\nAceptar: cargar esa versión aquí. Se pierden los cambios hechos en este navegador desde entonces.\n\nCancelar: quedarte con lo de este navegador, que sustituye a la versión del servidor.");
+    cuAsk=false;if(!cu)return;
+    if(suyo){if(cuApply(d))status("Guardado en tu cuenta")}
+    else{cu.v=d.v|0;cuSave();dirty=true;flush()}},function(){cuAsk=false})}
+/* Compara lo de aquí con lo del servidor al entrar, al abrir la página y al volver a ella. */
+function cuSync(){if(!cu||cuPend||dirty||saving||busy)return;
+  psApi("GET","panel?v="+(cu.v|0),undefined,cu.tk).then(function(d){if(!cu||dirty||saving)return;
+    var mine=S.rev!==cu.rev&&!cuBlank()&&!(d.datos&&d.datos.panel&&d.datos.panel.rev===S.rev);
+    if(d.igual||!d.datos){cuAttach(mine||(!d.datos&&!cuBlank()));return}
+    if(!mine){if(cuApply(d))cuAttach(false);draw();return}
+    cuPend=d;if(ref===cuRef)ref=null;status("Hay dos versiones del panel: elige una en «Sitio de jugadores»");draw()},
+  function(e){if(e.status===401)cuDrop("La sesión de tu cuenta ha caducado. Vuelve a entrar en «Sitio de jugadores».");else if(ref!==cuRef)status("Sin conexión con tu cuenta: se guarda en este dispositivo")})}
+function cuEnter(d){if(!/^s_[0-9a-f]{48}$/.test(d&&d.token)){$("#cu-msg").textContent="El servidor ha devuelto una sesión que no es válida.";return}
+  cu={u:String(d.usuario||"").slice(0,30),tk:d.token,v:0,rev:""};cuSave();cuCode=typeof d.rec==="string"?d.rec.slice(0,40):"";
+  ["cu-p","cu-alta","cu-rec","cu-np"].forEach(function(i){$("#"+i).value=""});$("#cu-msg").textContent="";cuSync();draw()}
+function cuCall(path,body,el,btn){btn.disabled=true;el.textContent="Un momento…";
+  psApi("POST",path,body).then(function(d){btn.disabled=false;el.textContent="";cuEnter(d)},function(e){btn.disabled=false;el.textContent=e.message})}
+function cuDraw(){var c=$("#cu-card"),tab=$("#tab-sitio");if(!c||!tab||tab.hidden)return;
+  var show=!inArtifact&&((sjSrv==="ok"&&sjCuentas)||!!cu);c.hidden=!show;if(!show)return;
+  $("#cu-out").hidden=!!cu;$("#cu-code").hidden=!cu||!cuCode;$("#cu-pick").hidden=!cu||!!cuCode||!cuPend;$("#cu-on").hidden=!cu||!!cuCode||!!cuPend;
+  $("#cu-alta-l").hidden=!sjAlta;
+  if(!cu)return;
+  if(cuCode)$("#cu-code-v").value=cuCode;
+  if(cuPend)$("#cu-pick-t").textContent="En tu cuenta hay un panel guardado "+ago(cuPend.t).toLowerCase()+" y en este navegador hay otro distinto. ¿Con cuál te quedas?";
+  $("#cu-who").textContent="Has entrado como "+cu.u+". "+(ref===cuRef?"Cada cambio se guarda en tu cuenta.":"Ahora mismo no hay conexión con la cuenta: los cambios se quedan en este navegador hasta que vuelva.")}
+(function(){
+  $("#cu-form").onsubmit=function(e){e.preventDefault();cuCall("sesiones",{usuario:$("#cu-u").value,clave:$("#cu-p").value},$("#cu-msg"),$("#cu-in"))};
+  $("#cu-new").onclick=function(){var el=$("#cu-msg");if($("#cu-p").value.length<10){el.textContent="La contraseña tiene que tener al menos 10 caracteres.";return}
+    cuCall("cuentas",{usuario:$("#cu-u").value,clave:$("#cu-p").value,alta:$("#cu-alta").value},el,this)};
+  $("#cu-rform").onsubmit=function(e){e.preventDefault();cuCall("cuentas/recuperar",{usuario:$("#cu-u").value,rec:$("#cu-rec").value,clave:$("#cu-np").value},$("#cu-msg"),$("#cu-rgo"))};
+  $("#cu-code-copy").onclick=function(){psCopy(cuCode,function(){msg("Código copiado. Guárdalo fuera de este navegador.")})};
+  $("#cu-code-ok").onclick=function(){cuCode="";$("#cu-code-v").value="";draw()};
+  $("#cu-pick-srv").onclick=function(){var d=cuPend;cuPend=null;if(d&&cuApply(d))cuAttach(false);else msg("El panel de la cuenta no se puede leer.");draw()};
+  $("#cu-pick-loc").onclick=function(){var d=cuPend;if(!d||!cu)return;cuPend=null;cu.v=d.v|0;cuSave();cuAttach(true);draw()};
+  $("#cu-pick-no").onclick=function(){var tk=cu&&cu.tk;if(tk)psApi("DELETE","sesiones",undefined,tk).catch(function(){});cuDrop("Has salido sin cambiar nada.")};
+  $("#cu-exit").onclick=function(){var tk=cu&&cu.tk;if(!tk)return;
+    function fuera(){psApi("DELETE","sesiones",undefined,tk).catch(function(){});cuDrop("Has salido. El panel sigue guardado en tu cuenta y en este navegador.")}
+    if(dirty||saving){clearTimeout(timer);flush();setTimeout(fuera,1500)}else fuera()};
+  $("#cu-dform").onsubmit=function(e){e.preventDefault();var el=$("#cu-dmsg"),b=$("#cu-del");if(!cu)return;
+    if(!confirm("Se borran del servidor tu cuenta y el panel guardado. No se puede deshacer. ¿Borrar la cuenta?"))return;
+    b.disabled=true;psApi("DELETE","cuentas",{clave:$("#cu-dp").value},cu.tk).then(function(){b.disabled=false;$("#cu-dp").value="";el.textContent="";cuDrop("Cuenta borrada. Lo que hay en este navegador sigue aquí.")},
+      function(er){b.disabled=false;el.textContent=er.message})};
+  if(inArtifact||/[?&]m=[a-z0-9]{12}(?:&|$)/.test(location.search))return;
+  if(cu)cuSync();
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)cuSync()});
+  setInterval(function(){if(!document.hidden&&ref===cuRef)cuSync()},60000);
+})();
+var drawCU=draw;draw=function(){drawCU();cuDraw()};
 
 /* ---- la página de los jugadores: se abre con ?m=código y tapa todo lo demás ---- */
 var PS={id:"",me:null,snap:null,t:0,players:[],tab:"mesa",pg:0,open:false,rsvp:"",note:"",unread:false,built:false};

@@ -27,3 +27,33 @@ CREATE TABLE IF NOT EXISTS mensajes (
   t INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS mensajes_mesa ON mensajes(mesa, id);
+
+-- Cuenta del máster: guarda el panel entero para abrirlo desde cualquier dispositivo.
+CREATE TABLE IF NOT EXISTS cuentas (
+  id TEXT PRIMARY KEY,
+  usuario TEXT NOT NULL UNIQUE,   -- en minúsculas
+  sal TEXT NOT NULL,
+  clave TEXT NOT NULL,            -- PBKDF2-SHA256 de la contraseña
+  rec TEXT NOT NULL,              -- SHA-256 del código de recuperación
+  fallos INTEGER NOT NULL DEFAULT 0,   -- intentos fallidos en la ventana
+  tfallo INTEGER NOT NULL DEFAULT 0,   -- cuándo empezó esa ventana
+  creada INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sesiones (
+  token TEXT PRIMARY KEY,         -- SHA-256 de la clave de sesión
+  cuenta TEXT NOT NULL,
+  caduca INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sesiones_cuenta ON sesiones(cuenta);
+CREATE TABLE IF NOT EXISTS paneles (
+  cuenta TEXT PRIMARY KEY,
+  datos TEXT NOT NULL,            -- el panel del máster, en JSON
+  v INTEGER NOT NULL,             -- sube en cada guardado: detecta dos dispositivos a la vez
+  t INTEGER NOT NULL
+);
+-- Intentos fallidos por dirección IP, para frenar a quien prueba claves. t es el inicio de la ventana.
+CREATE TABLE IF NOT EXISTS frenos (
+  k TEXT PRIMARY KEY,
+  n INTEGER NOT NULL,
+  t INTEGER NOT NULL
+);

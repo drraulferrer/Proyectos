@@ -22,10 +22,11 @@ const sentencia = (sql, args) => ({
   all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
   run: async () => {
     const r = sqlite.prepare(sql).run(...args);
-    return { meta: { last_row_id: Number(r.lastInsertRowid) } };
+    return { meta: { last_row_id: Number(r.lastInsertRowid), changes: Number(r.changes) } };
   },
 });
-const env = { DB: { prepare: (sql) => sentencia(sql, []), batch: async (L) => Promise.all(L.map((s) => s.run())) } };
+// en local la clave de alta es «local», salvo que se pase otra en CLAVE_ALTA
+const env = { CLAVE_ALTA: process.env.CLAVE_ALTA || "local", DB: { prepare: (sql) => sentencia(sql, []), batch: async (L) => Promise.all(L.map((s) => s.run())) } };
 
 createServer(async (req, res) => {
   try {
