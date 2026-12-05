@@ -31,7 +31,7 @@ export const LIM = {
   tablero: 200000, // bytes del estado del tablero
   tableroImg: 1400000, // caracteres de la imagen del mapa
   jugadasPorMinuto: 40, // por jugador
-  jugadasPendientes: 300, // por mesa, hasta que la app del máster las recoge
+  jugadasPorJugador: 30, jugadasPendientes: 300, // por mesa, hasta que la app del máster las recoge
   trazo: 200, // puntos por dibujo
   dados: 100, // dados por tirada
   modelo: 900000, // caracteres de una figura 3D ya reducida
@@ -373,6 +373,14 @@ async function borrarMesa(db, mesa) {
   return bien({});
 }
 
+/* Un personaje, un jugador: quien lo lleva es quien mueve su ficha en el tablero. */
+async function pjLibre(db, mesa, pj, yo) {
+  if (!pj) return;
+  const k = pj.toLowerCase();
+  const r = await db.prepare("SELECT pj FROM jugadores WHERE mesa=? AND id<>?").bind(mesa.id, yo).all();
+  if ((r.results || []).some((x) => String(x.pj || "").toLowerCase() === k)) throw new Fallo(409, "Ese personaje ya lo lleva otro jugador. Si es un error, pide al máster que lo saque de la mesa.");
+}
+
 async function entrar(db, mesa, req) {
   const b = await cuerpo(req, 2000);
   const nombre = limpio(b.nombre, LIM.nombre);
@@ -382,11 +390,13 @@ async function entrar(db, mesa, req) {
   if (hace && hace.n >= LIM.altasPorMinuto) throw new Fallo(429, "Está entrando mucha gente a la vez. Prueba en un minuto.");
   const n = await db.prepare("SELECT COUNT(*) AS n FROM jugadores WHERE mesa=?").bind(mesa.id).first();
   if (n && n.n >= LIM.jugadores) throw new Fallo(429, "La mesa está completa.");
+  const pj = limpio(b.pj, LIM.nombre);
+  await pjLibre(db, mesa, pj, "");
   const id = azar(6);
   const token = "j_" + azar(24);
   await db
     .prepare("INSERT INTO jugadores(id,mesa,token,nombre,pj,rsvp,t) VALUES(?,?,?,?,?,?,?)")
-    .bind(id, mesa.id, await resumen(token), nombre, limpio(b.pj, LIM.nombre), "", Date.now())
+    .bind(id, mesa.id, await resumen(token), nombre, pj, "", Date.now())
     .run();
   return bien({ id, token });
 }
@@ -400,6 +410,7 @@ async function cambiarYo(db, mesa, q, req) {
   if (!nombre) throw new Fallo(400, "Escribe tu nombre.");
   nombreLibre(nombre);
   if (RSVP.indexOf(rsvp) < 0) throw new Fallo(400, "Respuesta no válida.");
+  if (pj !== q.j.pj) await pjLibre(db, mesa, pj, q.j.id);
   await db.prepare("UPDATE jugadores SET nombre=?,pj=?,rsvp=? WHERE id=? AND mesa=?").bind(nombre, pj, rsvp, q.j.id, mesa.id).run();
   return bien({ id: q.j.id, nombre, pj, rsvp });
 }
@@ -466,7 +477,7 @@ const DADO = "🎲 ";
 async function escribir(db, mesa, q, req) {
   miembro(q);
   const b = await cuerpo(req, 4000);
-  let texto = typeof b.texto === "string" ? b.texto.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, "").trim().slice(0, LIM.texto) : "";
+  let texto = typeof b.texto === "string" ? b.texto.replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200f\u2060\ufeff]/g, "").trim().slice(0, LIM.texto) : "";
   // el dado al principio queda reservado a las tiradas de verdad
   while (texto.startsWith(DADO.trim())) texto = texto.slice(DADO.trim().length).trim();
   if (!texto) throw new Fallo(400, "El mensaje está vacío.");
@@ -591,6 +602,10 @@ async function jugar(db, mesa, q, req) {
   const ahora = Date.now();
   const mias = await db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=? AND de=? AND t>?").bind(mesa.id, q.j.id, ahora - 60000).first();
   if (mias && mias.n >= LIM.jugadasPorMinuto) throw new Fallo(429, "Vas muy deprisa. Espera un momento.");
+  // un movimiento nuevo sustituye al que ese jugador tuviera en cola, y nadie llena la cola él solo
+  if (b.tipo === "mover") await db.prepare("DELETE FROM jugadas WHERE mesa=? AND de=? AND tipo='mover'").bind(mesa.id, q.j.id).run();
+  const cola = await db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=? AND de=?").bind(mesa.id, q.j.id).first();
+  if (cola && cola.n >= LIM.jugadasPorJugador) throw new Fallo(429, "El máster aún no ha recogido tus dibujos. Espera a que vuelva.");
   const todas = await db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=?").bind(mesa.id).first();
   if (todas && todas.n >= LIM.jugadasPendientes) throw new Fallo(429, "El máster no tiene la app abierta: el tablero no admite más cambios hasta que vuelva.");
   await db.prepare("INSERT INTO jugadas(mesa,de,tipo,datos,t) VALUES(?,?,?,?,?)").bind(mesa.id, q.j.id, b.tipo, JSON.stringify(datos), ahora).run();

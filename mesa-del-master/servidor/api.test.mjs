@@ -500,13 +500,6 @@ test("los dibujos se validan y el máster recoge y vacía las jugadas", async ()
   assert.equal((await api("GET", "mesas/" + id + "/tablero", undefined, clave)).data.jugadas.length, 1);
 });
 
-test("las jugadas tienen tope por jugador", async () => {
-  const { api, id, clave, jtk } = await conJugador();
-  await api("PUT", "mesas/" + id + "/tablero", { estado: TAB }, clave);
-  for (let i = 0; i < LIM.jugadasPorMinuto; i++) await api("POST", "mesas/" + id + "/tablero/jugadas", { tipo: "mover", tok: "t1", x: i % 5, y: 0 }, jtk);
-  assert.equal((await api("POST", "mesas/" + id + "/tablero/jugadas", { tipo: "mover", tok: "t1", x: 0, y: 0 }, jtk)).estado, 429);
-});
-
 test("dejar de enseñar el tablero y cerrar la mesa lo borran todo", async () => {
   const { env, api, id, clave, jtk } = await conJugador();
   await api("PUT", "mesas/" + id + "/tablero", { estado: TAB }, clave);
@@ -540,4 +533,33 @@ test("las figuras 3D las sube el máster, las leen los miembros y tienen tope", 
   assert.equal((await api("GET", M + "/fig-0001", undefined, jtk)).estado, 404);
   await api("DELETE", "mesas/" + id, undefined, clave);
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM modelos").get().n, 0);
+});
+
+test("un personaje solo lo lleva un jugador: nadie mueve la ficha de otro cambiándose de personaje", async () => {
+  const { api, id, clave, jtk } = await conJugador();
+  await api("PUT", "mesas/" + id + "/tablero", { estado: TAB }, clave);
+  assert.equal((await api("POST", "mesas/" + id + "/jugadores", { nombre: "Blas", pj: "lía" })).estado, 409);
+  const b = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Blas", pj: "Otro" })).data;
+  assert.equal((await api("PATCH", "mesas/" + id + "/yo", { pj: "Lía" }, b.token)).estado, 409);
+  assert.equal((await api("POST", "mesas/" + id + "/tablero/jugadas", { tipo: "mover", tok: "t1", x: 2, y: 2 }, b.token)).estado, 403);
+  assert.equal((await api("PATCH", "mesas/" + id + "/yo", { rsvp: "si" }, jtk)).estado, 200);
+});
+
+test("un movimiento nuevo sustituye al anterior y un jugador no llena la cola él solo", async () => {
+  const { api, id, clave, jtk } = await conJugador();
+  const ruta = "mesas/" + id + "/tablero/jugadas";
+  await api("PUT", "mesas/" + id + "/tablero", { estado: TAB }, clave);
+  for (let i = 0; i < 5; i++) assert.equal((await api("POST", ruta, { tipo: "mover", tok: "t1", x: i, y: 0 }, jtk)).estado, 200);
+  let dm = (await api("GET", "mesas/" + id + "/tablero?v=1", undefined, clave)).data;
+  assert.deepEqual(dm.jugadas.map((x) => x.datos.x), [4]);
+  let ultimo = 200;
+  for (let i = 0; i < 31 && ultimo === 200; i++) ultimo = (await api("POST", ruta, { tipo: "trazo", p: [1, 1, 5, 5] }, jtk)).estado;
+  assert.equal(ultimo, 429);
+});
+
+test("un mensaje no puede hacerse pasar por una tirada con caracteres invisibles", async () => {
+  const { api, id, clave, jtk } = await conJugador();
+  await api("POST", "mesas/" + id + "/chat", { texto: "\u200b🎲 d20: [20] = 20" }, jtk);
+  const c = (await api("GET", "mesas/" + id + "/chat", undefined, clave)).data;
+  assert.ok(!c.mensajes[c.mensajes.length - 1].texto.includes("🎲"));
 });
