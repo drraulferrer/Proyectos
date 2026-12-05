@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16131f"><link rel="icon" type="image/png" href="img/app/icono-192.png"><link rel="apple-touch-icon" href="img/app/apple-touch-icon.png"><style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16131f"><link rel="icon" type="image/png" href="img/app/icono-192.png"><link rel="apple-touch-icon" href="img/app/apple-touch-icon.png"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>Crónicas D&amp;D</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1048,7 +1048,7 @@ label{display:flex;flex-direction:column;gap:3px}
 
   <!-- MAPA -->
   <section class="tab" id="tab-mapa" hidden>
-    <div class="head"><div class="ttl"><h1>Mapa</h1><p class="sub">Cada casilla mide 1,5 m</p></div><div class="acts"><button type="button" id="map-full">Pantalla completa</button><a id="map-tab" class="btn" href="#mapa-completo" target="_blank" rel="noopener">Abrir en otra pestaña</a></div></div>
+    <div class="head"><div class="ttl"><h1>Mapa</h1><p class="sub">Cada casilla mide 1,5 m</p></div><div class="acts"><button type="button" id="map-3d">Ver en 3D</button><button type="button" id="map-full">Pantalla completa</button><a id="map-tab" class="btn" href="#mapa-completo" target="_blank" rel="noopener">Abrir en otra pestaña</a></div></div>
     <div class="bar">
       <label>Mapa<select id="map-sel" style="max-width:16em"></select></label>
       <button type="button" id="map-new" class="dm">Nuevo mapa</button>
@@ -1079,6 +1079,7 @@ label{display:flex;flex-direction:column;gap:3px}
     <div id="board">
       <div id="stage"><img id="map-img" alt="" draggable="false" hidden><svg id="map-svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
       <div id="zoom"><button type="button" data-z="in" aria-label="Acercar">+</button><button type="button" data-z="out" aria-label="Alejar">−</button><button type="button" data-z="fit">Ajustar</button><button type="button" data-z="exit" class="solo-only">Salir</button></div>
+      <div id="v3-dm" hidden><div id="v3-dm-c"></div><p id="v3-dm-msg">Toca una figura y después la casilla de destino. Arrastra para girar la cámara; con dos dedos o la rueda, te acercas.</p><button type="button" id="v3-dm-fit">Centrar</button></div>
     </div>
     <p id="map-read" role="status">Cada casilla mide 1,5 m. Arrastra una figura para ver cuánto se mueve.</p>
     <div id="tok-bar" class="panel dm" hidden>
@@ -1094,6 +1095,14 @@ label{display:flex;flex-direction:column;gap:3px}
         <label>Se dibuja como<select id="tk-kind"><option value="fig">Figura</option><option value="chest">Cofre</option></select></label>
         <span id="tk-chest" class="bar" style="flex:1 1 20em"><label style="flex:1 1 12em">Contiene<input id="tk-loot" list="cat-dl" placeholder="40 po; Poción de curación" style="width:100%"></label><button type="button" id="tk-open">Abrir el cofre</button></span>
       </div><datalist id="cat-dl"></datalist>
+      <div id="tk-m3" class="bar" hidden>
+        <label>Figura 3D<select id="tk-m3-sel" style="max-width:14em"></select></label>
+        <button type="button" id="tk-m3-add">Importar .stl o .glb</button><input id="tk-m3-file" type="file" accept=".stl,.glb" hidden>
+        <button type="button" id="tk-m3-rot" title="Gira la figura un cuarto de vuelta">Girar</button>
+        <button type="button" id="tk-m3-up" title="Para las figuras que llegan tumbadas">Poner de pie</button>
+        <button type="button" id="tk-m3-del" class="hurt">Borrar figura</button>
+        <span id="tk-m3-msg" class="sub" style="flex:1 1 100%;color:var(--ink)" role="status"></span>
+      </div>
     </div>
     <div class="bar dm">
       <button type="button" class="pri" id="tok-auto">Colocar al grupo y al combate</button>
@@ -1436,6 +1445,11 @@ label{display:flex;flex-direction:column;gap:3px}
   .tb-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
   .tb-wrap{overflow:auto;max-height:76vh;border:1px solid var(--line);border-radius:10px;background:#0b090f}
   .tb-stage{position:relative}
+  #tb-3d{height:70vh;min-height:320px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b090f;touch-action:none}
+  #v3-dm{position:absolute;inset:0;z-index:6;background:#0b090f;cursor:default}
+  #v3-dm-c{position:absolute;inset:0}
+  #v3-dm-msg{position:absolute;left:12px;right:110px;bottom:8px;margin:0;font-size:.85rem;color:#fff;opacity:.85;pointer-events:none;text-shadow:0 1px 2px #000}
+  #v3-dm-fit{position:absolute;right:10px;bottom:8px}
   .tb-stage img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
   .tb-stage svg{position:relative;display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
   .tb-pen .tb-stage svg{touch-action:none;cursor:crosshair}
@@ -1622,7 +1636,7 @@ var CONDS=[["Agarrado","Velocidad 0. Desventaja al atacar a quien no sea su agar
 var CHECK=[["c1","Leer el capítulo «Cómo jugar» del Manual del Jugador. El resto se consulta."],["c2","Sesión cero: qué tono queréis, qué temas no, cada cuánto se juega."],["c3","Cada jugador tiene su hoja hecha y sabe su CA, PG y ataque principal."],["c4","Una aventura corta preparada: un gancho, tres escenas, un final."],["c5","Dos combates montados aquí, de dificultad baja o moderada."],["c6","Cinco nombres de PNJ apuntados para improvisar."],["c7","Figuras, dados y algo donde dibujar el mapa."]];
 
 /* ---- estado ---- */
-function blank(){return{rev:"",party:[],combat:{round:0,turnId:null,list:[]},notes:"",checks:{},stories:[],storyId:null,activity:[],maps:[],mapId:null,ia:{mode:"copiloto",premise:"",summary:"",log:[]}}}
+function blank(){return{rev:"",party:[],combat:{round:0,turnId:null,list:[]},notes:"",checks:{},stories:[],storyId:null,activity:[],maps:[],mapId:null,models:[],fig3:{},ia:{mode:"copiloto",premise:"",summary:"",log:[]}}}
 function mkStory(t,i){return{id:uid(),title:t,system:"D&D 5.5",status:"activa",desc:"",cover:["castillo","dragon","bosque","cripta","puerto","montana","desierto","pantano","taberna","ciudad","barco","volcan"][i%12],chapters:[],sessions:[],notes:[],npcs:[],quests:[],mons:[],places:[],next:{date:"",time:""}}}
 function norm(o){var b=blank();if(!o||typeof o!=="object")return b;
   b.maps=Array.isArray(o.maps)?o.maps.filter(function(m){return m&&m.id&&m.cell>0&&m.w>0&&m.h>0}).map(function(m){m.tokens=Array.isArray(m.tokens)?m.tokens:[];m.fx=Array.isArray(m.fx)?m.fx:[];return m}):[];b.mapId=o.mapId||null;
@@ -1631,6 +1645,8 @@ function norm(o){var b=blank();if(!o||typeof o!=="object")return b;
   var c=o.combat||{};b.combat={round:int(c.round,0),turnId:c.turnId||null,list:Array.isArray(c.list)?c.list:[],auto:!!c.auto,log:Array.isArray(c.log)?c.log:[],over:c.over||null,byIA:!!c.byIA,simTxt:typeof c.simTxt==="string"?c.simTxt:"",sim:c.sim&&typeof c.sim==="object"?c.sim:null,fx:Array.isArray(c.fx)?c.fx.slice(-12):[],fxn:int(c.fxn,0),goal:c.goal&&typeof c.goal==="object"?c.goal:null,lfx:Array.isArray(c.lfx)?c.lfx.slice(-30):[]};
   function arr(v){return Array.isArray(v)?v:[]}
   b.stories=arr(o.stories).filter(function(x){return x&&x.id}).map(function(x){x.chapters=arr(x.chapters);x.sessions=arr(x.sessions);x.notes=arr(x.notes);x.npcs=arr(x.npcs);x.loot=arr(x.loot);x.places=arr(x.places).filter(function(p){return p&&p.id&&p.title});x.mons=arr(x.mons).filter(function(m){return Array.isArray(m)&&m.length>=9});x.quests=arr(x.quests);x.next=x.next||{date:"",time:""};return x});
+  b.models=arr(o.models).filter(function(m){return m&&/^[A-Za-z0-9_-]{4,40}$/.test(m.id)}).slice(0,16).map(function(m){return{id:m.id,n:typeof m.n==="string"&&m.n?m.n.slice(0,60):"Figura",e:Math.abs(int(m.e,0))%3,tr:int(m.tr,0)}});
+  if(o.fig3&&typeof o.fig3==="object")Object.keys(o.fig3).slice(0,400).forEach(function(k){var f=o.fig3[k];if(f&&typeof f.m==="string")b.fig3[k.slice(0,70)]={m:f.m,g:Math.abs(int(f.g,0))%4}});
   b.storyId=o.storyId||null;b.thumbs=o.thumbs&&typeof o.thumbs==="object"?o.thumbs:{};b.g18=o.g18&&typeof o.g18==="object"?{pos:arr(o.g18.pos).filter(function(x){return Array.isArray(x)&&x.length>=6}),pox:arr(o.g18.pox).filter(function(x){return Array.isArray(x)&&x.length>=3})}:{pos:[],pox:[]};b.show=o.show&&typeof o.show==="object"?o.show:null;b.spot=o.spot&&typeof o.spot==="object"&&o.spot.c?o.spot:{k:"",c:{}};b.activity=arr(o.activity);
   b.party.forEach(function(p){if(!p.status)p.status="activo"});
   if(!b.stories.length&&(b.party.length||b.notes||b.ia.premise)){var st=mkStory("Mi campaña",0);st.desc=b.ia.premise;
@@ -5417,14 +5433,14 @@ var drawCU=draw;draw=function(){drawCU();cuDraw()};
 /* ---- tablero en vivo ----
    El máster publica el mapa en mesa tal como lo ven los jugadores (tbState) y su app aplica
    lo que ellos piden: mover su ficha o dibujar. La página de jugadores lo pinta con tbSvg. */
-var TBD={busy:false,h:"",k:"",v:0,img:{},err:""};
+var TBD={busy:false,h:"",k:"",v:0,img:{},err:"",up:{},have:{}};
 function tbNote(){var el=$("#sj-tb-msg"),m=sjMesa(story());if(!el)return;var tb=m&&m.tab||{};
   el.textContent=!tb.on?"":TBD.err?"No se ha podido enviar: "+TBD.err:TBD.h?"Los jugadores están viendo «"+curMap().name+"».":"Enviando…"}
 function tbState(m,cfg,k,u){var f=m.fog,on=!!(f&&f.on),z=fogSize(m),vis=on&&f.mode!=="memo"?fogVisSet(m):null,fog=null,tk=[];
   if(on){fog=[];for(var y=0;y<z.r;y++){var row=f.r[y]||"",s="";for(var x=0;x<z.c;x++)s+=row.charAt(x)!=="1"?"0":vis&&!vis[x+","+y]?"1":"2";fog.push(s)}}
   function seen(t){if(!on)return true;var r=fog[t.y];return!!r&&r.charAt(t.x)==="2"}
   m.tokens.forEach(function(t){var isP=!!(t.ref&&pc(t.ref));if(t.hidden||(!isP&&!seen(t)))return;var p=tokPicUrl(t)||"";
-    tk.push({i:t.id,x:t.x,y:t.y,s:t.size||1,n:tokName(t),k:tokKind(t),p:PS_IMG.test(p)?p:"",pj:isP})});
+    var K={i:t.id,x:t.x,y:t.y,s:t.size||1,n:tokName(t),k:tokKind(t),p:PS_IMG.test(p)?p:"",pj:isP},F=v3Fig(t);if(F){K.m=F.m;K.g=F.g;K.e=F.e}tk.push(K)});
   return{n:m.name,w:m.w,h:m.h,c:m.cell,ox:m.ox,oy:m.oy,u:u,k:k,mv:!!cfg.mv,dr:!!cfg.dr,fog:fog,tk:tk.slice(0,300),mk:(m.marks||[]).slice(-200)}}
 /* La imagen del mapa: una dirección que el móvil pueda abrir, o una copia reducida para subirla. */
 function tbImgOf(m,cb){if(!m.src){cb("","");return}
@@ -5443,7 +5459,7 @@ function tbPlays(m,cfg,J){if(!Array.isArray(J)||!J.length)return Promise.resolve
   if(ch){touch(false);drawSvg()}
   return psApi("DELETE","mesas/"+cfg.id+"/tablero/jugadas?hasta="+max,undefined,cfg.clave)}
 function tbTick(){var s=story(),cfg=sjMesa(s);if(!cfg||!cfg.tab||!cfg.tab.on||TBD.busy)return;var m=curMap();TBD.busy=true;
-  tbImgOf(m,function(k,u,data){var st=tbState(m,cfg.tab,k,u),h=psHash(st)+"|"+cfg.id,body=null;
+  tbImgOf(m,function(k,u,data){var st=tbState(m,cfg.tab,k,u);v3Up(cfg,st);var h=psHash(st)+"|"+cfg.id,body=null;
     if(h!==TBD.h){body={estado:st,imgk:k};if(data&&TBD.k!==cfg.id+"|"+k)body.img=data}
     (body?psApi("PUT","mesas/"+cfg.id+"/tablero",body,cfg.clave).then(function(d){TBD.v=d.v|0;if(d.falta){TBD.h="";TBD.k=""}else{TBD.h=h;TBD.k=cfg.id+"|"+k}}):Promise.resolve())
     .then(function(){return psApi("GET","mesas/"+cfg.id+"/tablero?v="+TBD.v,undefined,cfg.clave)})
@@ -5459,6 +5475,76 @@ function tbTick(){var s=story(),cfg=sjMesa(s);if(!cfg||!cfg.tab||!cfg.tab.on||TB
   setInterval(function(){if(!document.hidden)tbTick()},2500);
 })();
 
+/* ---- vista 3D y figuras importadas ---- */
+var V3={dm:null,h:"",cache:{},load:null,tok:""},V3OK=!inArtifact&&typeof ResizeObserver==="function";
+function v3Load(){if(V3.load)return V3.load;
+  V3.load=new Promise(function(ok,ko){if(window.V3M){ok(window.V3M);return}var s=document.createElement("script");s.type="module";s.src="vista3d.js?v=1";
+    s.onload=function(){if(window.V3M)ok(window.V3M);else ko(new Error("vista3d"))};s.onerror=function(){ko(new Error("vista3d"))};document.head.appendChild(s)});
+  V3.load.catch(function(){V3.load=null});return V3.load}
+function v3Id(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{4,40}$/.test(v)?v:""}
+function v3Model(id){for(var i=0;i<S.models.length;i++)if(S.models[i].id===id)return S.models[i];return null}
+/* la figura se asigna al personaje o al tipo de criatura, no a la ficha: así sobrevive a recolocar el grupo */
+function v3Key(t){var c=t.ref&&find(t.ref),P=t.ref&&(pc(t.ref)||(c&&c.pcId&&pc(c.pcId)));return P?"p:"+P.id:"n:"+tokName(t).replace(/\s*\d+\s*$/,"").trim().toLowerCase().slice(0,60)}
+function v3Fig(t){var f=S.fig3[v3Key(t)],mo=f&&v3Model(f.m);return mo?{m:mo.id,g:f.g|0,e:mo.e|0}:null}
+function v3Local(id){return idbGet("m3:"+id).then(function(d){return typeof d==="string"&&d?d:null},function(){return null})}
+/* en este dispositivo o, si el panel viene de la cuenta, en la mesa */
+function v3Data(id){if(V3.cache[id])return V3.cache[id];
+  var p=v3Local(id).then(function(d){if(d)return d;var cfg=sjMesa(story());if(!cfg)return null;
+    return psApi("GET","mesas/"+cfg.id+"/modelos/"+id,undefined,cfg.clave).then(function(r){if(typeof r.datos!=="string")return null;idbPut("m3:"+id,r.datos).catch(function(){});return r.datos},function(){return null})});
+  V3.cache[id]=p;p.then(function(d){if(!d)delete V3.cache[id]});return p}
+function v3PlData(id){return psApi("GET","mesas/"+PS.id+"/modelos/"+id,undefined,PS.me.token).then(function(r){return typeof r.datos==="string"?r.datos:null},function(){return null})}
+function v3Have(cfg){if(!TBD.have[cfg.id])TBD.have[cfg.id]=psApi("GET","mesas/"+cfg.id+"/modelos",undefined,cfg.clave).then(function(r){var o={};(r.modelos||[]).forEach(function(m){o[m.id]=1});return o},function(){delete TBD.have[cfg.id];return null});
+  return TBD.have[cfg.id]}
+/* las figuras que salen en el tablero publicado se suben a la mesa una sola vez */
+function v3Up(cfg,st){st.tk.forEach(function(t){if(!t.m)return;var k=cfg.id+"|"+t.m;if(TBD.up[k])return;TBD.up[k]=1;
+  v3Have(cfg).then(function(h){if(!h)throw new Error("lista");if(h[t.m])return null;
+    return v3Local(t.m).then(function(d){if(!d)throw new Error("falta");var mo=v3Model(t.m);return psApi("PUT","mesas/"+cfg.id+"/modelos/"+t.m,{nombre:mo?mo.n:"Figura",datos:d},cfg.clave).then(function(){h[t.m]=1})})})
+  .catch(function(){setTimeout(function(){delete TBD.up[k]},60000)})})}
+/* el máster ve todo: lo tapado se atenúa y las figuras ocultas salen traslúcidas */
+function v3DmState(m){var f=m.fog,on=!!(f&&f.on),z=fogSize(m),fog=null,tk=[];
+  if(on){fog=[];for(var y=0;y<z.r;y++){var row=f.r[y]||"",s="";for(var x=0;x<z.c;x++)s+=row.charAt(x)==="1"?"2":"1";fog.push(s)}}
+  m.tokens.forEach(function(t){var K={i:t.id,x:t.x,y:t.y,s:t.size||1,n:tokName(t),k:tokKind(t),o:!!t.hidden},F=v3Fig(t);if(F){K.m=F.m;K.g=F.g;K.e=F.e}tk.push(K)});
+  return{w:m.w,h:m.h,c:m.cell,ox:m.ox,oy:m.oy,fog:fog,tk:tk,mk:m.marks||[]}}
+function v3DmSync(){if(!V3.dm)return;var m=curMap(),st=v3DmState(m),h=m.id+psHash(st)+(m.src?m.src.t+String(m.src.v||"").length:"");if(h===V3.h)return;V3.h=h;
+  function put(u){if(V3.dm&&V3.h===h)V3.dm.poner(st,u||"")}if(m.src)mapSrc(m,put);else put("")}
+function v3DmClose(){if(V3.dm){V3.dm.cerrar();V3.dm=null}$("#v3-dm").hidden=true;$("#map-3d").textContent="Ver en 3D"}
+function v3DmOpen(){$("#v3-dm").hidden=false;$("#map-3d").textContent="Volver al plano";
+  v3Load().then(function(M){if($("#v3-dm").hidden||V3.dm)return;
+    try{V3.dm=M.crear($("#v3-dm-c"),{puedeMover:function(){return true},datos:v3Data,elegir:function(id){selTok=id;drawSvg();tokBar()},
+      alMover:function(t,x,y){var k=tokGet(t.i);if(!k)return;k.x=x;k.y=y;fogAuto(curMap(),k);touch(false);drawSvg();tokBar();v3DmSync()}})}
+    catch(e){v3DmClose();msg("Este navegador no puede mostrar la vista 3D.");return}V3.h="";v3DmSync()},
+    function(){v3DmClose();msg("No se ha podido cargar la vista 3D. Hace falta conexión.")})}
+function v3Bar(){var t=selTok&&tokGet(selTok),row=$("#tk-m3");if(!t||!V3OK){row.hidden=true;V3.tok="";return}row.hidden=false;
+  if(V3.tok!==t.id){V3.tok=t.id;$("#tk-m3-msg").textContent=""}var f=S.fig3[v3Key(t)],cur=f&&v3Model(f.m)?f.m:"";
+  $("#tk-m3-sel").innerHTML='<option value="">Ficha normal</option>'+S.models.map(function(m){return'<option value="'+esc(m.id)+'"'+(m.id===cur?" selected":"")+'>'+esc(m.n)+'</option>'}).join("");
+  $("#tk-m3-rot").hidden=$("#tk-m3-up").hidden=$("#tk-m3-del").hidden=!cur}
+(function(){
+  var base=tokBar;tokBar=function(){base();v3Bar()};
+  if(!V3OK){$("#map-3d").hidden=true;return}
+  $("#map-3d").onclick=function(){if($("#v3-dm").hidden)v3DmOpen();else v3DmClose()};
+  $("#v3-dm-fit").onclick=function(){if(V3.dm)V3.dm.encuadrar()};
+  ["pointerdown","mousedown","touchstart","wheel","click","dblclick","contextmenu"].forEach(function(n){$("#v3-dm").addEventListener(n,function(e){e.stopPropagation()})});
+  setInterval(v3DmSync,500);
+  function cur(){return selTok&&tokGet(selTok)}
+  $("#tk-m3-sel").onchange=function(){var t=cur();if(!t)return;var k=v3Key(t);if(v3Model(this.value))S.fig3[k]={m:this.value,g:0};else delete S.fig3[k];touch(false);v3Bar()};
+  $("#tk-m3-rot").onclick=function(){var t=cur(),f=t&&S.fig3[v3Key(t)];if(!f)return;f.g=((f.g|0)+1)%4;touch(false)};
+  $("#tk-m3-up").onclick=function(){var mo=v3Model($("#tk-m3-sel").value);if(!mo)return;mo.e=((mo.e|0)+1)%3;touch(false)};
+  $("#tk-m3-add").onclick=function(){$("#tk-m3-file").click()};
+  $("#tk-m3-file").onchange=function(){var f=this.files&&this.files[0],t=cur(),out=$("#tk-m3-msg");this.value="";if(!f||!t)return;
+    if(S.models.length>=16){out.textContent="Ya hay 16 figuras, el máximo por mesa. Borra alguna antes de importar otra.";return}
+    if(!/\.(stl|glb)$/i.test(f.name)){out.textContent="Solo se admiten archivos .stl y .glb.";return}
+    var key=v3Key(t);out.textContent="Procesando la figura. Con archivos grandes tarda unos segundos.";
+    setTimeout(function(){v3Load().then(function(M){return M.leerFigura(f)}).then(function(r){var id="f"+uid();
+      return idbPut("m3:"+id,r.datos).then(function(){S.models.push({id:id,n:f.name.replace(/\.[^.]+$/,"").slice(0,60)||"Figura",e:0,tr:r.tris});S.fig3[key]={m:id,g:0};V3.cache[id]=Promise.resolve(r.datos);touch(false);v3Bar();
+        out.textContent="Figura importada con "+r.tris.toLocaleString("es-ES")+" triángulos"+(r.antes>r.tris?" (el archivo traía "+r.antes.toLocaleString("es-ES")+")":"")+". Ábrela con «Ver en 3D»."})})
+      .catch(function(e){out.textContent=e&&e.message&&e.message!=="vista3d"?e.message:"No se ha podido importar la figura."})},30)};
+  $("#tk-m3-del").onclick=function(){var id=$("#tk-m3-sel").value,mo=v3Model(id);
+    if(!mo||!confirm("¿Borrar la figura «"+mo.n+"» de este dispositivo y de la mesa? Las fichas que la usan vuelven a la ficha normal."))return;
+    S.models=S.models.filter(function(x){return x.id!==id});Object.keys(S.fig3).forEach(function(k){if(S.fig3[k].m===id)delete S.fig3[k]});idbDel("m3:"+id);delete V3.cache[id];
+    var cfg=sjMesa(story());if(cfg){psApi("DELETE","mesas/"+cfg.id+"/modelos/"+id,undefined,cfg.clave).catch(function(){});if(TBD.have[cfg.id])TBD.have[cfg.id].then(function(h){if(h)delete h[id]});delete TBD.up[cfg.id+"|"+id]}
+    touch(false);v3Bar()};
+})();
+
 /* lo que ve cada jugador */
 var TB={v:0,st:null,imgk:"",img:"",z:1,pen:false,col:0,sel:"",busy:false,local:{},mine:[],stroke:null};
 function tbNum(v,a,b,d){v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):d}
@@ -5468,7 +5554,8 @@ function tbClean(e){if(!e||typeof e!=="object")return null;var w=tbNum(e.w,0,200
   var o={n:psStr(e.n,80),w:w,h:h,c:c,ox:tbNum(e.ox,-2000,2000,0),oy:tbNum(e.oy,-2000,2000,0),u:u,k:psStr(e.k,80),mv:e.mv===true,dr:e.dr===true,fog:null,tk:[],mk:[]};
   if(Array.isArray(e.fog))o.fog=e.fog.slice(0,600).map(function(r){return psStr(r,600).replace(/[^012]/g,"0")});
   (Array.isArray(e.tk)?e.tk:[]).slice(0,300).forEach(function(t){if(!t||typeof t!=="object")return;
-    o.tk.push({i:psStr(t.i,40),x:tbNum(t.x,-5,2000,0)|0,y:tbNum(t.y,-5,2000,0)|0,s:tbNum(t.s,1,6,1)|0,n:psStr(t.n,60),k:/^(pc|mon|oth|chest)$/.test(t.k)?t.k:"oth",p:typeof t.p==="string"&&PS_IMG.test(t.p)?t.p:"",pj:t.pj===true})});
+    var K={i:psStr(t.i,40),x:tbNum(t.x,-5,2000,0)|0,y:tbNum(t.y,-5,2000,0)|0,s:tbNum(t.s,1,6,1)|0,n:psStr(t.n,60),k:/^(pc|mon|oth|chest)$/.test(t.k)?t.k:"oth",p:typeof t.p==="string"&&PS_IMG.test(t.p)?t.p:"",pj:t.pj===true},m=v3Id(t.m);
+    if(m){K.m=m;K.g=tbNum(t.g,0,3,0)|0;K.e=tbNum(t.e,0,2,0)|0}o.tk.push(K)});
   (Array.isArray(e.mk)?e.mk:[]).slice(0,200).forEach(function(k){if(k&&Array.isArray(k.p))o.mk.push({c:tbNum(k.c,0,5,0)|0,p:k.p.slice(0,400).map(function(n){return tbNum(n,0,20000,0)|0})})});
   return o}
 var TBF={pc:"#2f5d8a",mon:"#7a2c2c",oth:"#4a4458",chest:"#7a5a1e"};
@@ -5487,15 +5574,28 @@ function tbSvg(st){var c=st.c,h=['<defs><pattern id="tbg" width="'+c+'" height="
       '<text y="'+(r+c*.26)+'" text-anchor="middle" font-size="'+c*.24+'" fill="#fff" stroke="#000" stroke-width="'+c*.05+'" paint-order="stroke">'+esc(t.n.slice(0,22))+'</text></g>')});
   return h.join("")}
 function tbOwn(t){var mine=psMine();return!!(TB.st&&TB.st.mv&&t.pj&&mine&&mine.pj&&t.n===mine.pj)}
+function tbLocal(st){var now=Date.now(),o={},k;for(k in st)o[k]=st[k];
+  o.tk=st.tk.map(function(t){var lo=TB.local[t.i];if(!lo||now-lo.t>9000)return t;var c={},q;for(q in t)c[q]=t[q];c.x=lo.x;c.y=lo.y;return c});return o}
 function tbDraw(){var st=TB.st,sv=$("#tb-svg");if(!st||!sv||PS.tab!=="tablero")return;
-  $("#tb-stage").style.width=Math.round(100*TB.z)+"%";sv.setAttribute("viewBox","0 0 "+st.w+" "+st.h);
-  var im=$("#tb-img"),src=st.u||(st.k&&st.k===TB.imgk?TB.img:"");im.hidden=!src;if(src&&im.getAttribute("src")!==src)im.setAttribute("src",src);if(!src)im.removeAttribute("src");
-  sv.innerHTML=tbSvg(st);$("#ps-p-tablero").classList.toggle("tb-pen",TB.pen&&st.dr);
-  var own=st.tk.some(tbOwn),key=[st.n,st.dr,own,TB.pen,TB.col].join("|"),bar=$("#tb-bar");
+  var im=$("#tb-img"),src=st.u||(st.k&&st.k===TB.imgk?TB.img:""),d3=!!TB.d3;$("#tb-wrap").hidden=d3;$("#tb-3d").hidden=!d3;
+  if(d3){if(TB.v3)TB.v3.poner(tbLocal(st),src)}
+  else{$("#tb-stage").style.width=Math.round(100*TB.z)+"%";sv.setAttribute("viewBox","0 0 "+st.w+" "+st.h);
+    im.hidden=!src;if(src&&im.getAttribute("src")!==src)im.setAttribute("src",src);if(!src)im.removeAttribute("src");sv.innerHTML=tbSvg(st)}
+  $("#ps-p-tablero").classList.toggle("tb-pen",TB.pen&&st.dr&&!d3);
+  var own=st.tk.some(tbOwn),key=[st.n,st.dr,own,TB.pen,TB.col,d3].join("|"),bar=$("#tb-bar");
   if(bar.getAttribute("data-k")!==key){bar.setAttribute("data-k",key);
-    bar.innerHTML='<b style="flex:1;min-width:8em;overflow-wrap:anywhere">'+esc(st.n||"Tablero")+'</b><button type="button" data-tb="out" aria-label="Alejar">−</button><button type="button" data-tb="in" aria-label="Acercar">+</button>'+
-      (st.dr?'<button type="button" data-tb="pen" aria-pressed="'+(TB.pen?"true":"false")+'">Dibujar</button>'+(TB.pen?TBC.map(function(c,i){return'<button type="button" class="tb-sw" data-tb-col="'+i+'" style="background:'+c+'" aria-pressed="'+(TB.col===i?"true":"false")+'" aria-label="Color '+(i+1)+'"></button>'}).join(""):""):"")}
-  if(!TB.note)$("#tb-msg").textContent=TB.pen&&st.dr?"Arrastra el dedo sobre el mapa para dibujar.":own?(TB.sel?"Toca la casilla a la que quieres ir.":"Toca tu ficha, la del borde dorado, y después la casilla a la que quieres ir."):""}
+    bar.innerHTML='<b style="flex:1;min-width:8em;overflow-wrap:anywhere">'+esc(st.n||"Tablero")+'</b>'+(d3?"":'<button type="button" data-tb="out" aria-label="Alejar">−</button><button type="button" data-tb="in" aria-label="Acercar">+</button>')+
+      (V3OK?'<button type="button" data-tb="3d" aria-pressed="'+(d3?"true":"false")+'">'+(d3?"Ver en plano":"Ver en 3D")+'</button>':"")+
+      (st.dr&&!d3?'<button type="button" data-tb="pen" aria-pressed="'+(TB.pen?"true":"false")+'">Dibujar</button>'+(TB.pen?TBC.map(function(c,i){return'<button type="button" class="tb-sw" data-tb-col="'+i+'" style="background:'+c+'" aria-pressed="'+(TB.col===i?"true":"false")+'" aria-label="Color '+(i+1)+'"></button>'}).join(""):""):"")}
+  if(!TB.note)$("#tb-msg").textContent=d3?(own?"Toca tu ficha, la de la peana dorada, y después la casilla a la que quieres ir. Arrastra para girar la cámara.":"Arrastra para girar la cámara y pellizca para acercarte."):
+    TB.pen&&st.dr?"Arrastra el dedo sobre el mapa para dibujar.":own?(TB.sel?"Toca la casilla a la que quieres ir.":"Toca tu ficha, la del borde dorado, y después la casilla a la que quieres ir."):""}
+function tbMove(sel,x,y){TB.local[sel]={x:x,y:y,t:Date.now()};
+  psApi("POST","mesas/"+PS.id+"/tablero/jugadas",{tipo:"mover",tok:sel,x:x,y:y},PS.me.token).then(function(){setTimeout(tbPoll,1500)},function(er){delete TB.local[sel];tbSay(er.message);tbDraw()})}
+function tb3d(){TB.d3=!TB.d3;if(!TB.d3){if(TB.v3){TB.v3.cerrar();TB.v3=null}return}TB.pen=false;TB.sel="";
+  v3Load().then(function(M){if(!TB.d3||TB.v3)return;
+    try{TB.v3=M.crear($("#tb-3d"),{dorar:true,puedeMover:tbOwn,alMover:function(t,x,y){tbMove(t.i,x,y)},datos:v3PlData,noMueve:function(){tbSay(TB.st&&TB.st.mv?"Solo puedes mover la ficha de tu personaje.":"El máster no ha dado permiso para mover fichas.")}})}
+    catch(e){TB.d3=false;tbSay("Este navegador no puede mostrar la vista 3D.")}tbDraw()},
+    function(){TB.d3=false;tbSay("No se ha podido cargar la vista 3D. Hace falta conexión.");tbDraw()})}
 function tbSay(t){TB.note=t;$("#tb-msg").textContent=t;clearTimeout(TB.nt);TB.nt=setTimeout(function(){TB.note="";tbDraw()},4000)}
 function tbPoll(){if(!PS.me||TB.busy||!PS.built)return;TB.busy=true;
   psApi("GET","mesas/"+PS.id+"/tablero?v="+TB.v,undefined,PS.me.token).then(function(d){TB.busy=false;if(d.igual)return;var had=!!TB.st;TB.v=d.v|0;TB.st=tbClean(d.estado);TB.mine=[];
@@ -5506,13 +5606,12 @@ function tbBind(){var sv=$("#tb-svg");
   function at(e){var m=sv.getScreenCTM();if(!m)return null;var p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(m.inverse())}
   $("#tb-bar").addEventListener("click",function(e){var b=e.target.closest("[data-tb]"),c=e.target.closest("[data-tb-col]");
     if(c){TB.col=parseInt(c.getAttribute("data-tb-col"),10)||0;tbDraw();return}if(!b)return;var k=b.getAttribute("data-tb");
-    if(k==="in")TB.z=Math.min(4,TB.z*1.4);else if(k==="out")TB.z=Math.max(1,TB.z/1.4);else if(k==="pen"){TB.pen=!TB.pen;TB.sel=""}tbDraw()});
+    if(k==="in")TB.z=Math.min(4,TB.z*1.4);else if(k==="out")TB.z=Math.max(1,TB.z/1.4);else if(k==="pen"){TB.pen=!TB.pen;TB.sel=""}else if(k==="3d")tb3d();tbDraw()});
   sv.addEventListener("click",function(e){var st=TB.st;if(!st||(TB.pen&&st.dr))return;var g=e.target.closest("[data-tb-tk]"),id=g&&g.getAttribute("data-tb-tk"),t=null;
     st.tk.forEach(function(x){if(x.i===(id||TB.sel))t=x});
     if(id){if(t&&tbOwn(t))TB.sel=TB.sel===id?"":id;else if(!TB.sel)tbSay(st.mv?"Solo puedes mover la ficha de tu personaje.":"El máster no ha dado permiso para mover fichas.");if(!TB.sel||TB.sel===id){tbDraw();return}}
     if(!TB.sel||!t)return;var p=at(e);if(!p)return;var x=Math.floor((p.x-st.ox)/st.c),y=Math.floor((p.y-st.oy)/st.c),sel=TB.sel;
-    if(x<0||y<0||x>=Math.ceil(st.w/st.c)||y>=Math.ceil(st.h/st.c))return;TB.local[sel]={x:x,y:y,t:Date.now()};TB.sel="";tbDraw();
-    psApi("POST","mesas/"+PS.id+"/tablero/jugadas",{tipo:"mover",tok:sel,x:x,y:y},PS.me.token).then(function(){setTimeout(tbPoll,1500)},function(er){delete TB.local[sel];tbSay(er.message)})});
+    if(x<0||y<0||x>=Math.ceil(st.w/st.c)||y>=Math.ceil(st.h/st.c))return;TB.sel="";tbMove(sel,x,y);tbDraw()});
   sv.addEventListener("pointerdown",function(e){var st=TB.st;if(!st||!TB.pen||!st.dr)return;var p=at(e);if(!p)return;e.preventDefault();try{sv.setPointerCapture(e.pointerId)}catch(x){}
     TB.stroke={c:TB.col,p:[Math.round(p.x),Math.round(p.y)]}});
   sv.addEventListener("pointermove",function(e){var k=TB.stroke,st=TB.st;if(!k||!st)return;var p=at(e);if(!p)return;var n=k.p.length,dx=p.x-k.p[n-2],dy=p.y-k.p[n-1];
@@ -5525,7 +5624,7 @@ function tbBind(){var sv=$("#tb-svg");
 /* ---- la página de los jugadores: se abre con ?m=código y tapa todo lo demás ---- */
 var PS={id:"",me:null,snap:null,t:0,players:[],tab:"mesa",pg:0,open:false,rsvp:"",note:"",unread:false,built:false};
 function psKey(){return LS+"-ps-"+PS.id}
-function psForget(){PS.me=null;PS.built=false;TB.st=null;TB.v=0;try{localStorage.removeItem(psKey())}catch(e){}}
+function psForget(){PS.me=null;PS.built=false;TB.st=null;TB.v=0;if(TB.v3){TB.v3.cerrar();TB.v3=null}TB.d3=false;try{localStorage.removeItem(psKey())}catch(e){}}
 function psMine(){for(var i=0;i<PS.players.length;i++)if(PS.me&&PS.players[i].id===PS.me.id)return PS.players[i];return null}
 function psPages(){var P=PS.snap&&Array.isArray(PS.snap.pages)?PS.snap.pages:[];return P.slice(0,200).map(function(p){return{tab:psStr(p&&p.tab,8),html:psSafe(p&&p.html)}})}
 function psCover(){var c=PS.snap&&PS.snap.cover;return typeof c==="string"&&PS_IMG.test(c)?c:"img/castillo.jpg"}
@@ -5553,7 +5652,7 @@ function psSiteBuild(){var root=$("#ps");PS.built=true;
     '<nav class="ps-tabs" aria-label="Secciones"><button type="button" data-ps-tab="mesa">La mesa</button><button type="button" data-ps-tab="tablero" id="ps-tab-tb" hidden>Tablero</button><button type="button" data-ps-tab="diario">Diario</button><button type="button" data-ps-tab="chat">Chat<span class="ps-dot" id="ps-dot" hidden></span></button></nav>'+
     '<div class="ps-pane" id="ps-p-mesa"></div>'+
     '<div class="ps-pane" id="ps-p-diario"><div class="dj-tabs" id="ps-dtabs" role="group" aria-label="Secciones del diario"></div><div class="dj-book" id="ps-book"></div><div class="dj-nav"><button type="button" id="ps-prev">← Anterior</button><span id="ps-pos" role="status"></span><button type="button" id="ps-next-pg">Siguiente →</button></div></div>'+
-    '<div class="ps-pane" id="ps-p-tablero"><div class="ps-box"><div class="tb-bar" id="tb-bar"></div><div class="tb-wrap" id="tb-wrap"><div class="tb-stage" id="tb-stage"><img id="tb-img" alt="" hidden><svg id="tb-svg" xmlns="http://www.w3.org/2000/svg"></svg></div></div><p class="sub" id="tb-msg" role="status"></p></div></div>'+
+    '<div class="ps-pane" id="ps-p-tablero"><div class="ps-box"><div class="tb-bar" id="tb-bar"></div><div id="tb-3d" hidden></div><div class="tb-wrap" id="tb-wrap"><div class="tb-stage" id="tb-stage"><img id="tb-img" alt="" hidden><svg id="tb-svg" xmlns="http://www.w3.org/2000/svg"></svg></div></div><p class="sub" id="tb-msg" role="status"></p></div></div>'+
     '<div class="ps-pane" id="ps-p-chat"><div class="ps-box"><div id="ps-chat"></div></div></div>'+
     '<p class="ps-hint"><button type="button" class="ghost" id="ps-leave">Salir de esta mesa en este navegador</button></p>';
   root.querySelector(".ps-tabs").addEventListener("click",function(e){var b=e.target.closest("[data-ps-tab]");if(!b)return;PS.tab=b.getAttribute("data-ps-tab");if(PS.tab==="chat")PS.unread=false;psSite();
