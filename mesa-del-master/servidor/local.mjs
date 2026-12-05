@@ -1,0 +1,51 @@
+/* Crónicas D&D: servidor de pruebas en tu ordenador, sin Cloudflare.
+   Sirve la página y la misma API que en producción, con SQLite en memoria.
+   Uso:  node mesa-del-master/servidor/local.mjs [puerto]
+   Los datos se pierden al pararlo. No es para jugar: es para probar cambios. */
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
+import { extname, join, normalize, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { DatabaseSync } from "node:sqlite";
+import { atender } from "../functions/api/[[ruta]].js";
+
+const RAIZ = fileURLToPath(new URL("..", import.meta.url));
+const PUERTO = parseInt(process.argv[2], 10) || 8788;
+const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".jpg": "image/jpeg", ".png": "image/png", ".mp3": "audio/mpeg", ".webmanifest": "application/manifest+json" };
+
+const sqlite = new DatabaseSync(":memory:");
+sqlite.exec(readFileSync(new URL("./esquema.sql", import.meta.url), "utf8"));
+const sentencia = (sql, args) => ({
+  bind: (...a) => sentencia(sql, a),
+  first: async () => sqlite.prepare(sql).get(...args) ?? null,
+  all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
+  run: async () => {
+    const r = sqlite.prepare(sql).run(...args);
+    return { meta: { last_row_id: Number(r.lastInsertRowid) } };
+  },
+});
+const env = { DB: { prepare: (sql) => sentencia(sql, []), batch: async (L) => Promise.all(L.map((s) => s.run())) } };
+
+createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, "http://localhost:" + PUERTO);
+    if (url.pathname.startsWith("/api/")) {
+      const trozos = [];
+      for await (const t of req) trozos.push(t);
+      const r = await atender(new Request(url, { method: req.method, headers: req.headers, body: trozos.length ? Buffer.concat(trozos) : undefined }), env);
+      res.writeHead(r.status, Object.fromEntries(r.headers));
+      res.end(Buffer.from(await r.arrayBuffer()));
+      return;
+    }
+    const ruta = normalize(join(RAIZ, decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname)));
+    if (!ruta.startsWith(RAIZ.endsWith(sep) ? RAIZ : RAIZ + sep)) throw Object.assign(new Error("fuera"), { code: "ENOENT" });
+    const datos = await readFile(ruta);
+    res.writeHead(200, { "content-type": TIPOS[extname(ruta)] || "application/octet-stream", "cache-control": "no-store" });
+    res.end(datos);
+  } catch (e) {
+    res.writeHead(e && e.code === "ENOENT" ? 404 : 500, { "content-type": "text/plain; charset=utf-8" });
+    res.end(e && e.code === "ENOENT" ? "No existe" : "Error");
+    if (!(e && e.code === "ENOENT")) console.error(e);
+  }
+}).listen(PUERTO, "127.0.0.1", () => console.log("Crónicas en http://localhost:" + PUERTO + "/"));
