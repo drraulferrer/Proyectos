@@ -24,20 +24,40 @@ node mesa-del-master/servidor/local.mjs
 
 Abre `http://localhost:8788/`, ve a «Sitio de jugadores» y crea una mesa. Los datos se pierden al parar el servidor.
 
-## Desplegar en Cloudflare
+## Dónde está desplegado
 
-Hace falta una cuenta de Cloudflare. Los comandos se ejecutan dentro de `mesa-del-master/`. Están escritos según la documentación de Wrangler; no se han ejecutado todavía contra una cuenta real, así que conviene leer lo que responde cada uno.
+Desde el 5 de diciembre de 2026 la app y su API están en **https://app.cronicasdnd.com**. Esa es la dirección que se pasa a los jugadores, con `?m=<código>` al final; la pestaña «Sitio de jugadores» la compone sola.
+
+| Pieza | Dónde |
+|---|---|
+| Proyecto de Cloudflare Pages | `cronicas`, conectado por Git a `drraulferrer/Proyectos` (rama `main`, directorio raíz `mesa-del-master`, sin comando de compilación). Dirección propia: `cronicas-60f.pages.dev` |
+| Base de datos D1 | `cronicas-mesa`, id `59d35e6f-ce97-48cc-8913-803c421b8043`, enlazada como `DB` desde `../wrangler.toml` |
+| Dominio | `cronicasdnd.com` está registrado en Hostinger y sus DNS siguen allí. Un registro CNAME `app` apunta a `cronicas-60f.pages.dev`; en Cloudflare, `app.cronicasdnd.com` figura como dominio personalizado del proyecto |
+
+**Publicar una versión nueva** no requiere nada más que fusionar en `main`: Cloudflare despliega solo en uno o dos minutos. Para comprobarlo, `https://app.cronicasdnd.com/api/ping` debe responder `{"ok":true,"data":{"v":1,"db":true,…}}`.
+
+El despliegue se hizo desde el panel de Cloudflare, no con Wrangler. Las tablas se crearon pegando `esquema.sql` en la consola de D1 (Almacenamiento y bases de datos → D1 → `cronicas-mesa` → Consola). Si el esquema cambia, hay que volver a ejecutarlo ahí: el despliegue por Git no toca la base.
+
+### Pendiente: la clave de alta
+
+Mientras `api/ping` responda `"alta":false`, cualquiera que encuentre la dirección puede crear mesas hasta ocupar las 200 que admite el servidor. Para cerrarlo: Cloudflare → Workers y Pages → `cronicas` → Configuración → Variables y secretos → añadir `CLAVE_ALTA` de tipo «Secreto» en Producción, y volver a desplegar (Implementaciones → la última → Reintentar). Después, la pestaña «Sitio de jugadores» pide esa clave al crear una mesa.
+
+### Si un día no carga
+
+El 5 de diciembre de 2026, sábado por la tarde, las direcciones de Cloudflare que sirven el sitio (188.114.96.5 y 188.114.97.5) no respondían desde la conexión de casa, mientras que desde fuera `api/ping` contestaba bien; horas después volvió a cargar sin tocar nada. La explicación más probable son los bloqueos de rangos de Cloudflare que aplican los operadores españoles durante los partidos de LaLiga, pero no está comprobada. Antes de dar el sitio por caído, conviene probar con datos móviles de otro operador o con una VPN.
+
+La copia de GitHub Pages (https://drraulferrer.github.io/Proyectos/mesa-del-master/) sigue funcionando para preparar partidas. Para crear un sitio desde ella hay que escribir `https://app.cronicasdnd.com` como servidor en la pestaña, y los jugadores entran siempre por esa dirección.
+
+### Rehacerlo desde cero con Wrangler
+
+Por si hubiera que montarlo en otra cuenta. Los comandos se ejecutan dentro de `mesa-del-master/` y están escritos según la documentación de Wrangler; no se han ejecutado contra una cuenta real.
 
 1. Entrar: `npx wrangler login`
 2. Crear la base: `npx wrangler d1 create cronicas-mesa`. Copia el `database_id` que devuelve en `wrangler.toml`.
 3. Crear las tablas: `npx wrangler d1 execute cronicas-mesa --remote --file=servidor/esquema.sql`
 4. Crear el proyecto: `npx wrangler pages project create cronicas --production-branch main`
 5. Publicar: `npx wrangler pages deploy . --project-name cronicas`
-6. Antes de dar la dirección a nadie: `npx wrangler pages secret put CLAVE_ALTA --project-name cronicas`. Con esa clave puesta, solo quien la conozca puede crear mesas. Sin ella, cualquiera que encuentre la dirección puede ocupar las 200 que admite el servidor.
-
-Al terminar, Wrangler da una dirección del tipo `https://cronicas.pages.dev`. Esa es la que se pasa a los jugadores, con `?m=<código>` al final; la pestaña «Sitio de jugadores» la compone sola.
-
-La copia de GitHub Pages sigue funcionando para preparar partidas. Para crear un sitio desde ella hay que escribir la dirección de Cloudflare en la pestaña, y los jugadores entrarán siempre por la de Cloudflare.
+6. Clave de alta: `npx wrangler pages secret put CLAVE_ALTA --project-name cronicas`
 
 ## Qué guarda y qué no
 
