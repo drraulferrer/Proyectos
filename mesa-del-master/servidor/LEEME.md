@@ -1,4 +1,4 @@
-# Servidor del sitio de jugadores
+# Servidor del sitio de jugadores y de la cuenta del máster
 
 El sitio de jugadores (invitación, diario y chat) necesita un sitio común donde guardar lo que el máster publica y lo que escribe el grupo. Es una función de Cloudflare Pages (`functions/api/[[ruta]].js`) con una base de datos D1. Si la página se sirve desde Cloudflare Pages, la función queda en la misma dirección (`/api/…`) y no hay nada que configurar en la app.
 
@@ -7,7 +7,7 @@ El sitio de jugadores (invitación, diario y chat) necesita un sitio común dond
 | Fichero | Para qué |
 |---|---|
 | `../functions/api/[[ruta]].js` | La API. Cloudflare Pages la publica sola por estar en `functions/` |
-| `esquema.sql` | Las tres tablas: `mesas`, `jugadores`, `mensajes` |
+| `esquema.sql` | Las tablas: `mesas`, `jugadores` y `mensajes` (sitio de jugadores); `cuentas`, `sesiones`, `paneles` y `frenos` (cuenta del máster) |
 | `api.test.mjs` | Pruebas de la API con SQLite en memoria |
 | `local.mjs` | Servidor de pruebas en tu ordenador, sin Cloudflare |
 | `../wrangler.toml` | Configuración del proyecto de Pages y enlace con D1 |
@@ -59,19 +59,39 @@ Por si hubiera que montarlo en otra cuenta. Los comandos se ejecutan dentro de `
 5. Publicar: `npx wrangler pages deploy . --project-name cronicas`
 6. Clave de alta: `npx wrangler pages secret put CLAVE_ALTA --project-name cronicas`
 
+## La cuenta del máster
+
+Sin cuenta, el panel vive en el navegador donde se prepara la partida. Con cuenta (tarjeta «Tu cuenta de máster», en la pestaña «Sitio de jugadores») se guarda además en el servidor y se abre desde cualquier dispositivo.
+
+- **Registro**: usuario y contraseña de 10 caracteres como mínimo, sin correo. Crear una cuenta exige la clave de alta del servidor (`CLAVE_ALTA`), así que solo se registra quien la conozca. Hay un tope de 50 cuentas.
+- **Qué viaja**: el panel entero (historias, personajes, PNJ con sus secretos, notas, sesiones) y las claves de máster de las mesas, para poder publicar y moderar desde otro dispositivo. No viajan las imágenes de mapa subidas desde archivo (están en IndexedDB) ni los ajustes del motor de IA.
+- **Los jugadores no tienen cuenta**: siguen entrando con el enlace `?m=<código>`.
+- **Recuperación**: al registrarse se enseña una sola vez un código de recuperación. Con el usuario y ese código se cambia la contraseña, se cierran las demás sesiones y se recibe un código nuevo. Sin contraseña y sin código, la cuenta no se puede recuperar: no hay correo al que escribir.
+- **Dos dispositivos a la vez**: cada guardado lleva un número de versión. Si otro dispositivo guardó antes, el servidor responde 409 y la página pregunta con cuál quedarse. Las versiones no se mezclan: una sustituye a la otra.
+- **Sesiones**: duran 90 días por navegador. «Salir» cierra la de ese navegador y deja el panel donde estaba.
+
+Rutas: `POST cuentas`, `POST cuentas/recuperar`, `DELETE cuentas`, `POST sesiones`, `DELETE sesiones`, `GET panel`, `PUT panel`. Con sesión de máster, `POST mesas` no pide la clave de alta.
+
+**Al desplegar esta versión por primera vez** hay que volver a pegar `esquema.sql` en la consola de D1 antes de fusionar: añade cuatro tablas y no toca las que ya había. Sin ellas, crear mesas y entrar en la cuenta responden 503.
+
 ## Qué guarda y qué no
 
 - Lo publicado por el máster, que es lo mismo que enseña el diario de campaña: sin secretos de PNJ, sin notas del máster, sin capítulos pendientes.
 - De cada jugador: el nombre que escriba, el personaje que elija y su respuesta a la sesión. Ni correo ni contraseña.
 - Los últimos 500 mensajes del chat de cada mesa.
-- De las claves, solo el resumen SHA-256.
+- Si el máster tiene cuenta: su usuario y su panel entero, secretos incluidos, en claro dentro de la base. Quien administre la cuenta de Cloudflare puede leerlo.
+- De las claves aleatorias (mesa, jugador, sesión, recuperación), solo el resumen SHA-256. De la contraseña, su derivación PBKDF2-SHA256 con 100.000 vueltas y sal propia. La excepción son las claves de máster de las mesas, que van dentro del panel de la cuenta para poder usarlas desde otro dispositivo.
 
 «Cerrar el sitio» borra del servidor todo lo de esa mesa.
 
 ## Seguridad: lo que conviene saber
 
 - El enlace es la llave de entrada. Quien lo tenga puede ver lo publicado y entrar como jugador. El máster puede sacar a cualquiera y borrar mensajes.
-- La clave de máster vive en el navegador donde se creó la mesa. Si se pierde, no se puede recuperar: hay que crear otra mesa.
+- La clave de máster vive en el navegador donde se creó la mesa y, si hay cuenta, también en el panel guardado. Sin cuenta, si se pierde no se puede recuperar: hay que crear otra mesa.
+- Diez fallos desde una misma IP (contraseña, código de recuperación o clave de alta) frenan esa IP diez minutos, y treinta fallos sobre una cuenta en un cuarto de hora, vengan de donde vengan, la dejan sin admitir intentos ese tiempo. Como el tope por IP es menor, hacen falta al menos tres direcciones distintas para bloquear una cuenta ajena. El coste que queda: quien conozca tu usuario y disponga de varias IP puede impedirte entrar a ratos. Un navegador con la sesión ya abierta sigue guardando.
+- Una cuenta bloqueada responde igual que una contraseña errónea, para no revelar qué usuarios existen. Si estás seguro de la contraseña y no entra, espera un cuarto de hora.
+- Sin `CLAVE_ALTA` configurada, el servidor no admite registros. En `local.mjs` la clave de alta es `local`.
+- La sesión de la cuenta se guarda en el `localStorage` del navegador. En un ordenador compartido hay que pulsar «Salir».
 - La API admite llamadas desde cualquier origen porque no usa cookies: todo va con la clave en la cabecera `Authorization`.
 - Cloudflare publica la carpeta entera, así que `servidor/`, `wrangler.toml` y `ARRANQUE.md` quedan a la vista, igual que ya lo están en GitHub. No contienen claves; el `database_id` no sirve de nada sin la cuenta.
 - Lo que sale en el diario sale del ordenador del máster al publicarlo: resúmenes de sesión, misiones, botín y el nombre real que tenga cada personaje en «Jugador». Antes de publicar conviene repasar «Qué entra en el diario».

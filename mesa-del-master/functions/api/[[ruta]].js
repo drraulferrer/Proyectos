@@ -1,9 +1,11 @@
-/* Crónicas D&D: servidor del sitio de jugadores.
+/* Crónicas D&D: servidor del sitio de jugadores y de la cuenta del máster.
    Función de Cloudflare Pages con una base D1 enlazada como DB.
    Guarda, por cada mesa, lo que el máster publica (sin secretos), quién ha entrado,
-   si viene a la sesión y el chat del grupo. No hay cuentas: el máster se identifica
-   con la clave que recibe al crear la mesa y cada jugador con la suya. En la base
-   solo se guarda el resumen SHA-256 de cada clave. */
+   si viene a la sesión y el chat del grupo. En una mesa, el máster se identifica con
+   la clave que recibe al crearla y cada jugador con la suya; los jugadores no tienen
+   cuenta. El máster sí puede tener una (usuario y contraseña) para guardar su panel
+   entero y abrirlo desde otro dispositivo. De las claves solo se guarda un resumen:
+   SHA-256 para las aleatorias y PBKDF2 para la contraseña. */
 
 export const LIM = {
   snap: 300000, // bytes de lo publicado
@@ -17,6 +19,15 @@ export const LIM = {
   mesaPorMinuto: 60, // mensajes por mesa, entre todos
   caduca: 30 * 864e5, // una mesa creada y nunca publicada se borra a los 30 días
   pagina: 100,
+  panel: 1500000, // bytes del panel del máster (una fila de D1 admite 2 MB)
+  cuentas: 50,
+  claveMin: 10,
+  fallos: 30, // intentos fallidos sobre una cuenta, desde cualquier IP, antes de bloquearla
+  bloqueo: 15 * 60000, // ventana en la que se cuentan y lo que dura el bloqueo
+  sesion: 90 * 864e5,
+  frenoIp: 10, // intentos fallidos por IP en la ventana; menos que «fallos», para que una sola IP no bloquee una cuenta
+  frenoVentana: 10 * 60000,
+  vueltas: 100000, // PBKDF2
 };
 
 const CORS = {
@@ -57,6 +68,26 @@ function codigo() {
 async function resumen(texto) {
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
   return Array.from(new Uint8Array(h), (x) => x.toString(16).padStart(2, "0")).join("");
+}
+/* Compara sin cortar en la primera diferencia. */
+function igual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+async function derivar(clave, sal) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave), "PBKDF2", false, ["deriveBits"]);
+  const b = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(sal), iterations: LIM.vueltas }, k, 256);
+  return Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, "0")).join("");
+}
+/* Código de recuperación: cuatro grupos de cinco, fácil de copiar a mano. */
+function codigoRec() {
+  const abc = "abcdefghjkmnpqrstuvwxyz23456789";
+  const b = new Uint8Array(20);
+  crypto.getRandomValues(b);
+  const s = Array.from(b, (x) => abc[x % abc.length]).join("");
+  return s.replace(/(.{5})(?=.)/g, "$1-");
 }
 function limpio(v, max) {
   if (typeof v !== "string") return "";
@@ -112,9 +143,186 @@ function miembro(q) {
   if (!q) throw new Fallo(401, "Entra en la mesa antes.");
 }
 
+/* ---- freno por IP: quien falla muchas veces seguidas espera ---- */
+function ipDe(req) {
+  return (req.headers.get("cf-connecting-ip") || "local").slice(0, 60);
+}
+/* Cuenta el intento antes de comprobar nada y en una sola sentencia: así, cien peticiones
+   a la vez no leen todas «cero fallos». Si acierta, acierto() lo descuenta. */
+async function intento(db, req) {
+  const ahora = Date.now();
+  const desde = ahora - LIM.frenoVentana;
+  const f = await db
+    .prepare("INSERT INTO frenos(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN t>? THEN n+1 ELSE 1 END, t=CASE WHEN t>? THEN t ELSE excluded.t END RETURNING n")
+    .bind(ipDe(req), ahora, desde, desde)
+    .first();
+  if (f && f.n > LIM.frenoIp) throw new Fallo(429, "Demasiados intentos fallidos. Espera diez minutos.");
+  if (f && f.n === 1) await db.prepare("DELETE FROM frenos WHERE t<?").bind(desde).run();
+}
+async function acierto(db, req) {
+  await db.prepare("UPDATE frenos SET n=n-1 WHERE k=? AND n>0").bind(ipDe(req)).run();
+}
+/* Dar de alta (una mesa o una cuenta) exige la clave de alta, si el servidor la tiene. */
+async function exigirAlta(db, env, req, alta) {
+  if (!env.CLAVE_ALTA) return;
+  await intento(db, req);
+  if (!igual(await resumen(String(alta || "")), await resumen(env.CLAVE_ALTA))) throw new Fallo(403, "La clave de alta no es correcta.");
+  await acierto(db, req);
+}
+
+/* ---- cuenta del máster ---- */
+function usuarioDe(v) {
+  const u = typeof v === "string" ? v.trim().toLowerCase() : "";
+  if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(u)) throw new Fallo(400, "El usuario tiene de 3 a 30 caracteres: letras sin tilde, números, punto o guion.");
+  return u;
+}
+function claveDe(v) {
+  if (typeof v !== "string" || v.length < LIM.claveMin || v.length > 200) throw new Fallo(400, "La contraseña tiene que tener al menos " + LIM.claveMin + " caracteres.");
+  return v;
+}
+async function abrirSesion(db, cuenta) {
+  const token = "s_" + azar(24);
+  const ahora = Date.now();
+  await db.batch([
+    db.prepare("DELETE FROM sesiones WHERE caduca<?").bind(ahora),
+    db.prepare("INSERT INTO sesiones(token,cuenta,caduca) VALUES(?,?,?)").bind(await resumen(token), cuenta, ahora + LIM.sesion),
+  ]);
+  return token;
+}
+/* La cuenta de quien llama, o null. */
+async function sesionDe(db, req) {
+  const tk = portador(req);
+  if (!/^s_[0-9a-f]{48}$/.test(tk)) return null;
+  const s = await db.prepare("SELECT cuenta FROM sesiones WHERE token=? AND caduca>?").bind(await resumen(tk), Date.now()).first();
+  if (!s) return null;
+  return await db.prepare("SELECT id,usuario,sal,clave FROM cuentas WHERE id=?").bind(s.cuenta).first();
+}
+async function conSesion(db, req) {
+  const c = await sesionDe(db, req);
+  if (!c) throw new Fallo(401, "La sesión ha caducado. Vuelve a entrar con tu usuario y contraseña.");
+  return c;
+}
+async function registrar(db, env, req) {
+  // sin clave de alta el registro quedaría abierto a cualquiera, y diría qué usuarios existen
+  if (!env.CLAVE_ALTA) throw new Fallo(403, "Este servidor no admite cuentas: le falta la clave de alta.");
+  const b = await cuerpo(req, 2000);
+  await exigirAlta(db, env, req, b.alta);
+  const usuario = usuarioDe(b.usuario);
+  const clave = claveDe(b.clave);
+  const n = await db.prepare("SELECT COUNT(*) AS n FROM cuentas").first();
+  if (n && n.n >= LIM.cuentas) throw new Fallo(429, "Este servidor ya no admite más cuentas.");
+  if (await db.prepare("SELECT id FROM cuentas WHERE usuario=?").bind(usuario).first()) throw new Fallo(409, "Ese usuario ya existe.");
+  const id = azar(8);
+  const sal = azar(16);
+  const rec = codigoRec();
+  await db
+    .prepare("INSERT INTO cuentas(id,usuario,sal,clave,rec,fallos,tfallo,creada) VALUES(?,?,?,?,?,0,0,?)")
+    .bind(id, usuario, sal, await derivar(clave, sal), await resumen(rec), Date.now())
+    .run();
+  return bien({ usuario, token: await abrirSesion(db, id), rec });
+}
+/* Comprueba un secreto de la cuenta (contraseña o código de recuperación). Cada intento se
+   apunta antes de comprobar, por IP y por cuenta. Una cuenta con demasiados fallos en un
+   cuarto de hora responde como si el secreto fuera erróneo: quien prueba no sabe si existe. */
+async function comprobar(db, req, usuario, acierta) {
+  await intento(db, req);
+  const c = await db.prepare("SELECT id,usuario,sal,clave,rec FROM cuentas WHERE usuario=?").bind(usuario).first();
+  const ahora = Date.now();
+  const desde = ahora - LIM.bloqueo;
+  let n = 0;
+  if (c) {
+    const r = await db
+      .prepare("UPDATE cuentas SET fallos=CASE WHEN tfallo>? THEN fallos+1 ELSE 1 END, tfallo=CASE WHEN tfallo>? THEN tfallo ELSE ? END WHERE id=? RETURNING fallos")
+      .bind(desde, desde, ahora, c.id)
+      .first();
+    n = r ? r.fallos : 0;
+  }
+  // si el usuario no existe se hace el mismo trabajo, para que la respuesta tarde lo mismo
+  const ok = await acierta(c || { sal: "0000", clave: "", rec: "" });
+  if (!c || !ok || n > LIM.fallos) return null;
+  await db.prepare("UPDATE cuentas SET fallos=0,tfallo=0 WHERE id=?").bind(c.id).run();
+  await acierto(db, req);
+  return c;
+}
+async function entrarCuenta(db, req) {
+  const b = await cuerpo(req, 2000);
+  const usuario = typeof b.usuario === "string" ? b.usuario.trim().toLowerCase().slice(0, 30) : "";
+  const clave = typeof b.clave === "string" ? b.clave.slice(0, 200) : "";
+  const c = await comprobar(db, req, usuario, async (x) => igual(await derivar(clave, x.sal), x.clave));
+  if (!c) throw new Fallo(401, "Usuario o contraseña incorrectos. Tras muchos fallos seguidos, la cuenta no admite intentos durante un cuarto de hora.");
+  return bien({ usuario: c.usuario, token: await abrirSesion(db, c.id) });
+}
+async function recuperar(db, req) {
+  const b = await cuerpo(req, 2000);
+  const usuario = typeof b.usuario === "string" ? b.usuario.trim().toLowerCase().slice(0, 30) : "";
+  const rec = typeof b.rec === "string" ? b.rec.trim().toLowerCase().slice(0, 40) : "";
+  const clave = claveDe(b.clave);
+  const c = await comprobar(db, req, usuario, async (x) => igual(await resumen(rec), x.rec));
+  if (!c) throw new Fallo(401, "El usuario o el código de recuperación no son correctos.");
+  const sal = azar(16);
+  const nuevo = codigoRec();
+  await db.batch([
+    db.prepare("UPDATE cuentas SET sal=?,clave=?,rec=? WHERE id=?").bind(sal, await derivar(clave, sal), await resumen(nuevo), c.id),
+    db.prepare("DELETE FROM sesiones WHERE cuenta=?").bind(c.id),
+  ]);
+  return bien({ usuario: c.usuario, token: await abrirSesion(db, c.id), rec: nuevo });
+}
+async function salir(db, req) {
+  const tk = portador(req);
+  if (tk) await db.prepare("DELETE FROM sesiones WHERE token=?").bind(await resumen(tk)).run();
+  return bien({});
+}
+async function borrarCuenta(db, req) {
+  const c = await conSesion(db, req);
+  const b = await cuerpo(req, 2000);
+  const clave = typeof b.clave === "string" ? b.clave.slice(0, 200) : "";
+  if (!(await comprobar(db, req, c.usuario, async (x) => igual(await derivar(clave, x.sal), x.clave)))) throw new Fallo(403, "La contraseña no es correcta.");
+  await db.batch([
+    db.prepare("DELETE FROM paneles WHERE cuenta=?").bind(c.id),
+    db.prepare("DELETE FROM sesiones WHERE cuenta=?").bind(c.id),
+    db.prepare("DELETE FROM cuentas WHERE id=?").bind(c.id),
+  ]);
+  return bien({});
+}
+async function leerPanel(db, req, url) {
+  const c = await conSesion(db, req);
+  const p = await db.prepare("SELECT v,t FROM paneles WHERE cuenta=?").bind(c.id).first();
+  if (!p) return bien({ datos: null, v: 0, t: 0 });
+  // quien ya tiene esa versión no vuelve a descargarla
+  if (String(p.v) === url.searchParams.get("v")) return bien({ igual: true, v: p.v, t: p.t });
+  const d = await db.prepare("SELECT datos FROM paneles WHERE cuenta=?").bind(c.id).first();
+  let datos = null;
+  try {
+    datos = JSON.parse(d.datos);
+  } catch (e) {
+    datos = null;
+  }
+  return bien({ datos, v: p.v, t: p.t });
+}
+async function guardarPanel(db, req) {
+  const c = await conSesion(db, req);
+  const b = await cuerpo(req, LIM.panel + 2000);
+  if (!b.datos || typeof b.datos !== "object" || Array.isArray(b.datos)) throw new Fallo(400, "Falta el panel.");
+  const s = JSON.stringify(b.datos);
+  if (bytes(s) > LIM.panel) throw new Fallo(413, "El panel ocupa demasiado para guardarlo en el servidor.");
+  const base = Number.isInteger(b.v) ? b.v : -1;
+  const t = Date.now();
+  const p = await db.prepare("SELECT v FROM paneles WHERE cuenta=?").bind(c.id).first();
+  const actual = p ? p.v : 0;
+  // b.forzar es la respuesta del máster a «quédate con lo de este dispositivo»
+  if (base !== actual && b.forzar !== true) throw new Fallo(409, "El panel se ha guardado desde otro dispositivo.");
+  const v = actual + 1;
+  const r = p
+    ? await db.prepare("UPDATE paneles SET datos=?,v=?,t=? WHERE cuenta=? AND v=?").bind(s, v, t, c.id, actual).run()
+    : await db.prepare("INSERT OR IGNORE INTO paneles(cuenta,datos,v,t) VALUES(?,?,?,?)").bind(c.id, s, v, t).run();
+  if (r && r.meta && r.meta.changes === 0) throw new Fallo(409, "El panel se ha guardado desde otro dispositivo.");
+  return bien({ v, t });
+}
+
 async function crearMesa(db, env, req) {
   const b = await cuerpo(req, 2000);
-  if (env.CLAVE_ALTA && b.alta !== env.CLAVE_ALTA) throw new Fallo(403, "La clave de alta no es correcta.");
+  // con sesión de máster no hace falta repetir la clave de alta: ya se pidió al registrarse
+  if (!(await sesionDe(db, req))) await exigirAlta(db, env, req, b.alta);
   await db.prepare("DELETE FROM mesas WHERE t=0 AND creada<?").bind(Date.now() - LIM.caduca).run();
   const n = await db.prepare("SELECT COUNT(*) AS n FROM mesas").first();
   if (n && n.n >= LIM.mesas) throw new Fallo(429, "Este servidor ya no admite más mesas.");
@@ -235,9 +443,16 @@ export async function atender(req, env) {
   const p = url.pathname.replace(/^.*?\/api\/?/, "").split("/").filter(Boolean);
   const M = req.method;
   try {
-    if (p[0] === "ping" && M === "GET") return bien({ v: 1, db: !!env.DB, alta: !!env.CLAVE_ALTA });
+    if (p[0] === "ping" && M === "GET") return bien({ v: 2, db: !!env.DB, alta: !!env.CLAVE_ALTA, cuentas: !!env.CLAVE_ALTA });
     const db = env.DB;
     if (!db) throw new Fallo(503, "El servidor no tiene base de datos enlazada.");
+    if (p[0] === "cuentas" && p.length === 1 && M === "POST") return await registrar(db, env, req);
+    if (p[0] === "cuentas" && p.length === 1 && M === "DELETE") return await borrarCuenta(db, req);
+    if (p[0] === "cuentas" && p[1] === "recuperar" && p.length === 2 && M === "POST") return await recuperar(db, req);
+    if (p[0] === "sesiones" && p.length === 1 && M === "POST") return await entrarCuenta(db, req);
+    if (p[0] === "sesiones" && p.length === 1 && M === "DELETE") return await salir(db, req);
+    if (p[0] === "panel" && p.length === 1 && M === "GET") return await leerPanel(db, req, url);
+    if (p[0] === "panel" && p.length === 1 && M === "PUT") return await guardarPanel(db, req);
     if (p[0] !== "mesas") throw new Fallo(404, "No existe.");
     if (p.length === 1 && M === "POST") return await crearMesa(db, env, req);
     const mesa = await mesaDe(db, p[1]);

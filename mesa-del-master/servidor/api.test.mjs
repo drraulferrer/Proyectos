@@ -23,8 +23,9 @@ function d1() {
 }
 
 function cliente(env) {
-  return async (metodo, ruta, cuerpo, token) => {
+  return async (metodo, ruta, cuerpo, token, ip) => {
     const h = { "content-type": "application/json" };
+    if (ip) h["cf-connecting-ip"] = ip;
     if (token) h.authorization = "Bearer " + token;
     const r = await atender(new Request("https://mesa.test/api/" + ruta, { method: metodo, headers: h, body: cuerpo === undefined ? undefined : typeof cuerpo === "string" ? cuerpo : JSON.stringify(cuerpo) }), env);
     return { estado: r.status, ...(await r.json()) };
@@ -224,4 +225,161 @@ test("las mesas creadas y nunca publicadas caducan; las publicadas no", async ()
 test("el tamaño de lo publicado se mide en bytes", async () => {
   const { api, id, clave } = await montar();
   assert.equal((await api("PUT", "mesas/" + id, { snap: { x: "ñ".repeat(LIM.snap / 2) } }, clave)).estado, 413);
+});
+
+/* ---- cuenta del máster ---- */
+const CLAVE = "contraseña-larga-1";
+async function conCuenta() {
+  const env = { DB: d1(), CLAVE_ALTA: "dragón" };
+  const api = cliente(env);
+  const r = await api("POST", "cuentas", { usuario: "Raul", clave: CLAVE, alta: "dragón" });
+  return { env, api, token: r.data.token, rec: r.data.rec, r };
+}
+
+test("registrarse abre sesión, da un código de recuperación y no guarda la contraseña", async () => {
+  const { env, r } = await conCuenta();
+  assert.equal(r.estado, 200);
+  assert.equal(r.data.usuario, "raul");
+  assert.match(r.data.token, /^s_[0-9a-f]{48}$/);
+  assert.match(r.data.rec, /^([a-z0-9]{5}-){3}[a-z0-9]{5}$/);
+  const todo = JSON.stringify(env.DB.raw.prepare("SELECT * FROM cuentas").all()) + JSON.stringify(env.DB.raw.prepare("SELECT * FROM sesiones").all());
+  assert.equal(todo.includes(CLAVE), false);
+  assert.equal(todo.includes(r.data.token), false);
+  assert.equal(todo.includes(r.data.rec), false);
+});
+
+test("registrarse exige la clave de alta, un usuario válido y una contraseña de 10 caracteres", async () => {
+  const api = cliente({ DB: d1(), CLAVE_ALTA: "dragón" });
+  assert.equal((await api("POST", "cuentas", { usuario: "ana", clave: CLAVE })).estado, 403);
+  assert.equal((await api("POST", "cuentas", { usuario: "a", clave: CLAVE, alta: "dragón" })).estado, 400);
+  assert.equal((await api("POST", "cuentas", { usuario: "ana", clave: "corta", alta: "dragón" })).estado, 400);
+  assert.equal((await api("POST", "cuentas", { usuario: "ana", clave: CLAVE, alta: "dragón" })).estado, 200);
+  assert.equal((await api("POST", "cuentas", { usuario: "ANA", clave: CLAVE, alta: "dragón" })).estado, 409);
+});
+
+test("entrar con la contraseña correcta; con la errónea, el mismo error exista o no el usuario", async () => {
+  const { api } = await conCuenta();
+  const ok = await api("POST", "sesiones", { usuario: " RAUL ", clave: CLAVE });
+  assert.equal(ok.estado, 200);
+  assert.match(ok.data.token, /^s_/);
+  const mal = await api("POST", "sesiones", { usuario: "raul", clave: "otra-contraseña" });
+  const nadie = await api("POST", "sesiones", { usuario: "nadie", clave: CLAVE });
+  assert.equal(mal.estado, 401);
+  assert.equal(nadie.estado, 401);
+  assert.equal(mal.error, nadie.error);
+});
+
+test("sin clave de alta en el servidor no hay registro", async () => {
+  const r = await cliente({ DB: d1() })("POST", "cuentas", { usuario: "ana", clave: CLAVE });
+  assert.equal(r.estado, 403);
+});
+
+test("muchos fallos sobre una cuenta la bloquean un cuarto de hora, sin decir que existe", async () => {
+  const { env, api } = await conCuenta();
+  for (let i = 0; i < LIM.fallos; i++) assert.equal((await api("POST", "sesiones", { usuario: "raul", clave: "mala-mala-mala" }, "", "10.0.0." + i)).estado, 401);
+  const bloqueada = await api("POST", "sesiones", { usuario: "raul", clave: CLAVE }, "", "10.1.0.1");
+  const nadie = await api("POST", "sesiones", { usuario: "nadie", clave: CLAVE }, "", "10.1.0.2");
+  assert.equal(bloqueada.estado, 401);
+  assert.equal(bloqueada.error, nadie.error);
+  env.DB.raw.exec("UPDATE cuentas SET tfallo=tfallo-" + (LIM.bloqueo + 1000));
+  assert.equal((await api("POST", "sesiones", { usuario: "raul", clave: CLAVE }, "", "10.1.0.3")).estado, 200);
+});
+
+test("una sola IP se frena antes de poder bloquear una cuenta", async () => {
+  const { api } = await conCuenta();
+  for (let i = 0; i < LIM.frenoIp; i++) assert.equal((await api("POST", "sesiones", { usuario: "raul", clave: "mala-mala-mala" }, "", "10.9.9.9")).estado, 401);
+  assert.equal((await api("POST", "sesiones", { usuario: "raul", clave: CLAVE }, "", "10.9.9.9")).estado, 429);
+  assert.equal((await api("POST", "sesiones", { usuario: "raul", clave: CLAVE }, "", "10.9.9.8")).estado, 200);
+});
+
+test("los intentos a la vez se cuentan todos", async () => {
+  const { env, api } = await conCuenta();
+  await Promise.all(Array.from({ length: 8 }, (_, i) => api("POST", "sesiones", { usuario: "raul", clave: "mala-mala-" + i }, "", "10.2.0.1")));
+  assert.equal(env.DB.raw.prepare("SELECT fallos FROM cuentas").get().fallos, 8);
+  assert.equal(env.DB.raw.prepare("SELECT n FROM frenos WHERE k='10.2.0.1'").get().n, 8);
+});
+
+test("acertar no gasta el cupo de intentos de la IP", async () => {
+  const { env, api } = await conCuenta();
+  for (let i = 0; i < 15; i++) assert.equal((await api("POST", "sesiones", { usuario: "raul", clave: CLAVE }, "", "10.3.0.1")).estado, 200);
+  assert.equal(env.DB.raw.prepare("SELECT n FROM frenos WHERE k='10.3.0.1'").get().n, 0);
+});
+
+test("diez fallos desde la misma IP frenan también la clave de alta", async () => {
+  const api = cliente({ DB: d1(), CLAVE_ALTA: "dragón" });
+  for (let i = 0; i < LIM.frenoIp; i++) assert.equal((await api("POST", "mesas", { alta: "prueba" + i })).estado, 403);
+  assert.equal((await api("POST", "mesas", { alta: "dragón" })).estado, 429);
+});
+
+test("el panel se guarda, se lee y solo lo ve su cuenta", async () => {
+  const { api, token } = await conCuenta();
+  assert.equal((await api("GET", "panel")).estado, 401);
+  assert.equal((await api("PUT", "panel", { datos: { a: 1 }, v: 0 })).estado, 401);
+  const vacio = await api("GET", "panel", undefined, token);
+  assert.deepEqual(vacio.data, { datos: null, v: 0, t: 0 });
+  const g = await api("PUT", "panel", { datos: { panel: { secreto: "el rey es un doble" } }, v: 0 }, token);
+  assert.equal(g.estado, 200);
+  assert.equal(g.data.v, 1);
+  const l = await api("GET", "panel", undefined, token);
+  assert.equal(l.data.datos.panel.secreto, "el rey es un doble");
+  assert.equal((await api("GET", "panel?v=1", undefined, token)).data.igual, true);
+  const otra = await api("POST", "cuentas", { usuario: "otra", clave: CLAVE, alta: "dragón" });
+  assert.equal((await api("GET", "panel", undefined, otra.data.token)).data.datos, null);
+  assert.equal((await api("GET", "panel", undefined, "d_" + "0".repeat(48))).estado, 401);
+});
+
+test("guardar sobre una versión vieja da conflicto, salvo que se fuerce", async () => {
+  const { api, token } = await conCuenta();
+  await api("PUT", "panel", { datos: { n: 1 }, v: 0 }, token);
+  await api("PUT", "panel", { datos: { n: 2 }, v: 1 }, token);
+  const viejo = await api("PUT", "panel", { datos: { n: 3 }, v: 1 }, token);
+  assert.equal(viejo.estado, 409);
+  assert.equal((await api("GET", "panel", undefined, token)).data.datos.n, 2);
+  const f = await api("PUT", "panel", { datos: { n: 3 }, v: 1, forzar: true }, token);
+  assert.equal(f.data.v, 3);
+});
+
+test("el panel tiene tope de tamaño", async () => {
+  const { api, token } = await conCuenta();
+  assert.equal((await api("PUT", "panel", { datos: { x: "a".repeat(LIM.panel) }, v: 0 }, token)).estado, 413);
+  assert.equal((await api("PUT", "panel", { datos: [1], v: 0 }, token)).estado, 400);
+});
+
+test("salir invalida la sesión", async () => {
+  const { api, token } = await conCuenta();
+  assert.equal((await api("DELETE", "sesiones", undefined, token)).estado, 200);
+  assert.equal((await api("GET", "panel", undefined, token)).estado, 401);
+});
+
+test("una sesión caducada no vale", async () => {
+  const { env, api, token } = await conCuenta();
+  env.DB.raw.exec("UPDATE sesiones SET caduca=caduca-" + (LIM.sesion + 1000));
+  assert.equal((await api("GET", "panel", undefined, token)).estado, 401);
+});
+
+test("el código de recuperación cambia la contraseña, cierra las otras sesiones y se renueva", async () => {
+  const { api, token, rec } = await conCuenta();
+  assert.equal((await api("POST", "cuentas/recuperar", { usuario: "raul", rec: "aaaaa-bbbbb-ccccc-ddddd", clave: "nueva-contraseña-2" })).estado, 401);
+  const r = await api("POST", "cuentas/recuperar", { usuario: "raul", rec: rec.toUpperCase(), clave: "nueva-contraseña-2" });
+  assert.equal(r.estado, 200);
+  assert.notEqual(r.data.rec, rec);
+  assert.equal((await api("GET", "panel", undefined, token)).estado, 401);
+  assert.equal((await api("GET", "panel", undefined, r.data.token)).estado, 200);
+  assert.equal((await api("POST", "sesiones", { usuario: "raul", clave: CLAVE })).estado, 401);
+  assert.equal((await api("POST", "sesiones", { usuario: "raul", clave: "nueva-contraseña-2" })).estado, 200);
+  assert.equal((await api("POST", "cuentas/recuperar", { usuario: "raul", rec, clave: "tercera-contraseña" })).estado, 401);
+});
+
+test("borrar la cuenta pide la contraseña y se lleva el panel", async () => {
+  const { env, api, token } = await conCuenta();
+  await api("PUT", "panel", { datos: { n: 1 }, v: 0 }, token);
+  assert.equal((await api("DELETE", "cuentas", { clave: "no-es-esta-clave" }, token)).estado, 403);
+  assert.equal((await api("DELETE", "cuentas", { clave: CLAVE }, token)).estado, 200);
+  for (const t of ["cuentas", "sesiones", "paneles"]) assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM " + t).get().n, 0);
+});
+
+test("con sesión de máster se crea una mesa sin repetir la clave de alta", async () => {
+  const { api, token } = await conCuenta();
+  assert.equal((await api("POST", "mesas", {})).estado, 403);
+  assert.equal((await api("POST", "mesas", {}, token)).estado, 200);
 });
