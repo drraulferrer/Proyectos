@@ -1,14 +1,18 @@
 /* Crónicas D&D: vista 3D del tablero. Se carga solo cuando alguien la abre.
-   Si cambia este archivo o figura3d.js, hay que subir el «?v=» con que se cargan: la copia local los guarda.
+   Si cambia este archivo, figura3d.js o relieve3d.js, hay que subir el «?v=» con que se cargan: la copia local los guarda.
    Recibe el mismo estado que el tablero plano (rejilla, niebla, fichas, dibujos) y lo levanta en 3D.
    Una casilla mide una unidad. */
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { leerStl, deSopa, desempaquetar, MAX_ARCHIVO } from "./figura3d.js?v=2";
+import { alturasDe, muestra, rejillaPara } from "./relieve3d.js?v=1";
 
 const COLOR = { pc: 0x3f7fc0, mon: 0xb84444, oth: 0x7d7494, chest: 0xb8862e };
 const TRAZO = [0xe8c36a, 0xe25d5d, 0x5db4e2, 0x7bd67b, 0xc58be8, 0xffffff];
 const PEANA = 0.07;
+/* cuánto sube el relieve, en casillas, según el nivel elegido por el máster */
+const RELIEVE = [0, 0.35, 0.7, 1.3];
+const MURO = { 1: { alto: 1.5, color: 0x625c70 }, 2: { alto: 0.55, color: 0x7d6b4e } };
 
 /* ---- importar una figura ---- */
 
@@ -122,8 +126,31 @@ export function crear(caja, o) {
   const rayo = new THREE.Raycaster();
   const fichas = new Map();
   const mallas = new Map();
-  let st = null, tam = "", clave = "", claveVelo = "", claveTrazos = "", sel = "", vivo = true, pendiente = false;
-  let suelo = null, rejilla = null, velo = [], trazos = null, bajado = null;
+  let st = null, tam = "", clave = "", claveVelo = "", claveTrazos = "", claveMuros = "", sel = "", vivo = true, pendiente = false;
+  let suelo = null, rejilla = null, velo = [], trazos = null, muros = [], bajado = null;
+  let alt = null, amp = 0;
+
+  /* altura del terreno en un punto del mapa, en casillas */
+  function h(x, z) {
+    return alt && st ? muestra(alt, x / (st.w / st.c), z / (st.h / st.c)) * amp : 0;
+  }
+  function leerAlturas(img, e) {
+    return new Promise((ok) => {
+      const im = new Image();
+      im.crossOrigin = "anonymous";
+      im.onload = () => {
+        try {
+          const r = rejillaPara(e.w / e.c, e.h / e.c), cv = document.createElement("canvas");
+          cv.width = r.nx; cv.height = r.ny;
+          const c = cv.getContext("2d", { willReadFrequently: true });
+          c.drawImage(im, 0, 0, r.nx, r.ny);
+          ok(alturasDe(c.getImageData(0, 0, r.nx, r.ny).data, r.nx, r.ny, !!(e.rl && e.rl.i)));
+        } catch (x) { ok(null); } // una imagen de otro sitio sin permiso de lectura: se queda plano
+      };
+      im.onerror = () => ok(null);
+      im.src = img;
+    });
+  }
 
   function pedir() {
     if (pendiente || !vivo) return;
@@ -173,51 +200,103 @@ export function crear(caja, o) {
     ctl.update();
   }
 
-  function base(e, img) {
-    quitar(suelo); quitar(rejilla);
+  /* el suelo y la rejilla, planos o siguiendo las alturas */
+  function levantar(e, mat) {
+    if (suelo) { escena.remove(suelo); suelo.geometry.dispose(); }
+    quitar(rejilla);
     const W = e.w / e.c, H = e.h / e.c;
-    const mat = new THREE.MeshBasicMaterial({ color: 0x1d1826 });
-    suelo = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat);
-    suelo.rotation.x = -Math.PI / 2;
-    suelo.position.set(W / 2, 0, H / 2);
-    escena.add(suelo);
-    if (img) {
-      const mia = clave;
-      new THREE.TextureLoader().load(img, (tex) => {
-        if (!vivo || mia !== clave) { tex.dispose(); return; }
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = Math.min(8, rend.capabilities.getMaxAnisotropy());
-        mat.map = tex; mat.color.set(0xffffff); mat.needsUpdate = true;
-        pedir();
-      }, undefined, () => {});
+    const geo = (alt ? new THREE.PlaneGeometry(W, H, alt.nx - 1, alt.ny - 1) : new THREE.PlaneGeometry(W, H)).rotateX(-Math.PI / 2).translate(W / 2, 0, H / 2);
+    if (alt) {
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) pos.setY(i, alt.d[i] * amp);
+      geo.computeVertexNormals();
     }
-    const p = [];
+    suelo = new THREE.Mesh(geo, mat);
+    escena.add(suelo);
+    const p = [], paso = alt ? 0.5 : Math.max(W, H);
     const ox = (((e.ox / e.c) % 1) + 1) % 1, oy = (((e.oy / e.c) % 1) + 1) % 1;
-    for (let x = ox; x <= W + 1e-6; x++) p.push(x, 0.01, 0, x, 0.01, H);
-    for (let y = oy; y <= H + 1e-6; y++) p.push(0, 0.01, y, W, 0.01, y);
+    for (let x = ox; x <= W + 1e-6; x++) for (let z = 0; z < H - 1e-6; z += paso) { const z2 = Math.min(H, z + paso); p.push(x, h(x, z) + 0.02, z, x, h(x, z2) + 0.02, z2); }
+    for (let z = oy; z <= H + 1e-6; z++) for (let x = 0; x < W - 1e-6; x += paso) { const x2 = Math.min(W, x + paso); p.push(x, h(x, z) + 0.02, z, x2, h(x2, z) + 0.02, z); }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
     rejilla = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2 }));
     escena.add(rejilla);
   }
+  function base(e, img) {
+    quitar(suelo);
+    suelo = null;
+    alt = null;
+    amp = img ? RELIEVE[(e.rl && e.rl.a) | 0] || 0 : 0;
+    const mia = clave;
+    /* con relieve el suelo recibe luz, que es lo que deja ver las alturas */
+    const mat = amp ? new THREE.MeshStandardMaterial({ color: 0x2a2436, roughness: 1 }) : new THREE.MeshBasicMaterial({ color: 0x1d1826 });
+    levantar(e, mat);
+    if (!img) return;
+    new THREE.TextureLoader().load(img, (tex) => {
+      if (!vivo || mia !== clave) { tex.dispose(); return; }
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = Math.min(8, rend.capabilities.getMaxAnisotropy());
+      mat.map = tex; mat.color.set(0xffffff); mat.needsUpdate = true;
+      pedir();
+    }, undefined, () => {});
+    if (!amp) return;
+    leerAlturas(img, e).then((a) => {
+      if (!vivo || mia !== clave || !a || !st) return;
+      alt = a;
+      levantar(st, mat);
+      claveVelo = claveTrazos = claveMuros = "\u0000";
+      tapar(st); dibujar(st); amurallar(st);
+      st.tk.forEach((t) => {
+        const g = fichas.get(t.i);
+        if (!g) return;
+        if (g.userData.destino) g.userData.destino = sitio(st, t);
+        else g.position.copy(sitio(st, t));
+      });
+      pedir();
+    });
+  }
+
+  /* muros y coberturas que el máster marcó en el mapa, como bloques */
+  function amurallar(e) {
+    const k = JSON.stringify(e.wl || []);
+    if (k === claveMuros) return;
+    claveMuros = k;
+    muros.forEach(quitar);
+    muros = [];
+    if (!e.wl || !e.wl.length) return;
+    const cubo = new THREE.BoxGeometry(1, 1, 1), m4 = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+    [1, 2].forEach((tipo) => {
+      const L = e.wl.filter((w) => w[2] === tipo);
+      if (!L.length) return;
+      const im = new THREE.InstancedMesh(cubo, new THREE.MeshStandardMaterial({ color: MURO[tipo].color, roughness: 0.9 }), L.length);
+      L.forEach((w, i) => {
+        const x = e.ox / e.c + w[0] + 0.5, z = e.oy / e.c + w[1] + 0.5, y0 = h(x, z);
+        m4.compose(v.set(x, y0 + MURO[tipo].alto / 2, z), q, sc.set(1, MURO[tipo].alto, 1));
+        im.setMatrixAt(i, m4);
+      });
+      escena.add(im);
+      muros.push(im);
+    });
+  }
 
   /* niebla: «0» tapa del todo, «1» deja entrever, «2» está despejado */
   function tapar(e) {
-    const k = e.fog ? e.fog.join("/") : "";
+    const k = (e.fog ? e.fog.join("/") : "") + "|" + amp;
     if (k === claveVelo) return;
     claveVelo = k;
     velo.forEach(quitar);
     velo = [];
     if (!e.fog) return;
-    const losa = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-    const m4 = new THREE.Matrix4();
-    [["0", { color: 0x07050b }, 0.025], ["1", { color: 0x07050b, transparent: true, opacity: 0.52, depthWrite: false }, 0.02]].forEach(([c, mat, y]) => {
+    /* cada casilla tapada es un bloque que llega por encima del relieve, para que no asome nada */
+    const losa = new THREE.BoxGeometry(1, 1, 1);
+    const m4 = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+    [["0", { color: 0x07050b }, amp + 0.06], ["1", { color: 0x07050b, transparent: true, opacity: 0.52, depthWrite: false }, amp + 0.05]].forEach(([c, mat, y]) => {
       const sitios = [];
       e.fog.forEach((fila, fy) => { for (let x = 0; x < fila.length; x++) if (fila.charAt(x) === c) sitios.push(x, fy); });
       if (!sitios.length) return;
       const im = new THREE.InstancedMesh(losa, new THREE.MeshBasicMaterial(mat), sitios.length / 2);
       for (let i = 0; i < sitios.length; i += 2) {
-        m4.makeTranslation(e.ox / e.c + sitios[i] + 0.5, y, e.oy / e.c + sitios[i + 1] + 0.5);
+        m4.compose(v.set(e.ox / e.c + sitios[i] + 0.5, y / 2, e.oy / e.c + sitios[i + 1] + 0.5), q, sc.set(1, y, 1));
         im.setMatrixAt(i / 2, m4);
       }
       escena.add(im);
@@ -235,7 +314,7 @@ export function crear(caja, o) {
     trazos = new THREE.Group();
     e.mk.forEach((m) => {
       const p = [];
-      for (let i = 0; i + 1 < m.p.length; i += 2) p.push(m.p[i] / e.c, 0.04, m.p[i + 1] / e.c);
+      for (let i = 0; i + 1 < m.p.length; i += 2) p.push(m.p[i] / e.c, h(m.p[i] / e.c, m.p[i + 1] / e.c) + 0.05, m.p[i + 1] / e.c);
       if (p.length < 6) return;
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
@@ -266,7 +345,8 @@ export function crear(caja, o) {
     return [t.s, t.k, t.n, t.m || "", t.g || 0, t.e || 0, t.o ? 1 : 0].join("|");
   }
   function sitio(e, t) {
-    return new THREE.Vector3((e.ox + (t.x + t.s / 2) * e.c) / e.c, 0, (e.oy + (t.y + t.s / 2) * e.c) / e.c);
+    const x = (e.ox + (t.x + t.s / 2) * e.c) / e.c, z = (e.oy + (t.y + t.s / 2) * e.c) / e.c;
+    return new THREE.Vector3(x, h(x, z), z);
   }
   function velar(g, t) {
     if (!t.o) return;
@@ -354,12 +434,13 @@ export function crear(caja, o) {
   function poner(e, img) {
     if (!vivo || !e) return;
     st = e;
-    const k = [e.w, e.h, e.c, e.ox, e.oy, img ? img.length + ":" + img.slice(-48) : ""].join("|");
+    const k = [e.w, e.h, e.c, e.ox, e.oy, img ? img.length + ":" + img.slice(-48) : "", e.rl ? (e.rl.a | 0) + (e.rl.i ? "i" : "") : ""].join("|");
     if (k !== clave) { clave = k; base(e, img); }
     const t = e.w + "x" + e.h + "x" + e.c;
     if (t !== tam) { tam = t; medir(); encuadrar(); }
     tapar(e);
     dibujar(e);
+    amurallar(e);
     colocar(e);
     pedir();
   }
@@ -381,8 +462,9 @@ export function crear(caja, o) {
       if (!sel) { if (t && o.noMueve) o.noMueve(t); return; }
     }
     if (!sel) return;
-    const p = new THREE.Vector3();
-    if (!rayo.ray.intersectPlane(plano, p)) return;
+    const p = new THREE.Vector3(), toque = suelo && rayo.intersectObject(suelo)[0];
+    if (toque) p.copy(toque.point);
+    else if (!rayo.ray.intersectPlane(plano, p)) return;
     const x = Math.floor(p.x - st.ox / st.c), y = Math.floor(p.z - st.oy / st.c);
     if (x < 0 || y < 0 || x >= Math.ceil(st.w / st.c) || y >= Math.ceil(st.h / st.c)) return;
     const t = st.tk.find((q) => q.i === sel), g = fichas.get(sel);
