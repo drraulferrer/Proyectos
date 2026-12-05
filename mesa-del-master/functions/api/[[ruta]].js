@@ -28,6 +28,14 @@ export const LIM = {
   frenoIp: 10, // intentos fallidos por IP en la ventana; menos que «fallos», para que una sola IP no bloquee una cuenta
   frenoVentana: 10 * 60000,
   vueltas: 100000, // PBKDF2
+  tablero: 200000, // bytes del estado del tablero
+  tableroImg: 1400000, // caracteres de la imagen del mapa
+  jugadasPorMinuto: 40, // por jugador
+  jugadasPorJugador: 30, jugadasPendientes: 300, // por mesa, hasta que la app del máster las recoge
+  trazo: 200, // puntos por dibujo
+  dados: 100, // dados por tirada
+  modelo: 900000, // caracteres de una figura 3D ya reducida
+  modelos: 16, // figuras por mesa
 };
 
 const CORS = {
@@ -355,11 +363,22 @@ async function verMesa(db, mesa) {
 
 async function borrarMesa(db, mesa) {
   await db.batch([
+    db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id),
+    db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id),
+    db.prepare("DELETE FROM modelos WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM mensajes WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM jugadores WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM mesas WHERE id=?").bind(mesa.id),
   ]);
   return bien({});
+}
+
+/* Un personaje, un jugador: quien lo lleva es quien mueve su ficha en el tablero. */
+async function pjLibre(db, mesa, pj, yo) {
+  if (!pj) return;
+  const k = pj.toLowerCase();
+  const r = await db.prepare("SELECT pj FROM jugadores WHERE mesa=? AND id<>?").bind(mesa.id, yo).all();
+  if ((r.results || []).some((x) => String(x.pj || "").toLowerCase() === k)) throw new Fallo(409, "Ese personaje ya lo lleva otro jugador. Si es un error, pide al máster que lo saque de la mesa.");
 }
 
 async function entrar(db, mesa, req) {
@@ -371,11 +390,13 @@ async function entrar(db, mesa, req) {
   if (hace && hace.n >= LIM.altasPorMinuto) throw new Fallo(429, "Está entrando mucha gente a la vez. Prueba en un minuto.");
   const n = await db.prepare("SELECT COUNT(*) AS n FROM jugadores WHERE mesa=?").bind(mesa.id).first();
   if (n && n.n >= LIM.jugadores) throw new Fallo(429, "La mesa está completa.");
+  const pj = limpio(b.pj, LIM.nombre);
+  await pjLibre(db, mesa, pj, "");
   const id = azar(6);
   const token = "j_" + azar(24);
   await db
     .prepare("INSERT INTO jugadores(id,mesa,token,nombre,pj,rsvp,t) VALUES(?,?,?,?,?,?,?)")
-    .bind(id, mesa.id, await resumen(token), nombre, limpio(b.pj, LIM.nombre), "", Date.now())
+    .bind(id, mesa.id, await resumen(token), nombre, pj, "", Date.now())
     .run();
   return bien({ id, token });
 }
@@ -389,6 +410,7 @@ async function cambiarYo(db, mesa, q, req) {
   if (!nombre) throw new Fallo(400, "Escribe tu nombre.");
   nombreLibre(nombre);
   if (RSVP.indexOf(rsvp) < 0) throw new Fallo(400, "Respuesta no válida.");
+  if (pj !== q.j.pj) await pjLibre(db, mesa, pj, q.j.id);
   await db.prepare("UPDATE jugadores SET nombre=?,pj=?,rsvp=? WHERE id=? AND mesa=?").bind(nombre, pj, rsvp, q.j.id, mesa.id).run();
   return bien({ id: q.j.id, nombre, pj, rsvp });
 }
@@ -396,17 +418,18 @@ async function cambiarYo(db, mesa, q, req) {
 async function leerChat(db, mesa, q, url) {
   miembro(q);
   const desde = Math.max(0, parseInt(url.searchParams.get("desde"), 10) || 0);
+  const tope = q.dm ? 2 : 1; // dm=2 es una tirada secreta: solo la ve el máster
   let filas;
   if (desde) {
-    filas = (await db.prepare("SELECT id,de,nombre,dm,texto,t FROM mensajes WHERE mesa=? AND id>? ORDER BY id LIMIT ?").bind(mesa.id, desde, LIM.pagina).all()).results || [];
+    filas = (await db.prepare("SELECT id,de,nombre,dm,texto,t FROM mensajes WHERE mesa=? AND dm<=? AND id>? ORDER BY id LIMIT ?").bind(mesa.id, tope, desde, LIM.pagina).all()).results || [];
   } else {
-    filas = (await db.prepare("SELECT id,de,nombre,dm,texto,t FROM mensajes WHERE mesa=? ORDER BY id DESC LIMIT ?").bind(mesa.id, LIM.pagina).all()).results || [];
+    filas = (await db.prepare("SELECT id,de,nombre,dm,texto,t FROM mensajes WHERE mesa=? AND dm<=? ORDER BY id DESC LIMIT ?").bind(mesa.id, tope, LIM.pagina).all()).results || [];
     filas.reverse();
   }
   // "vivos" permite a cada pantalla retirar los mensajes que el máster ha borrado
-  const vivos = (await db.prepare("SELECT MIN(id) AS a, COUNT(*) AS n FROM mensajes WHERE mesa=?").bind(mesa.id).first()) || {};
+  const vivos = (await db.prepare("SELECT MIN(id) AS a, COUNT(*) AS n FROM mensajes WHERE mesa=? AND dm<=?").bind(mesa.id, tope).first()) || {};
   return bien({
-    mensajes: filas.map((m) => ({ id: m.id, de: m.de, nombre: m.nombre, dm: !!m.dm, texto: m.texto, t: m.t })),
+    mensajes: filas.map((m) => ({ id: m.id, de: m.de, nombre: m.nombre, dm: !!m.dm, secreta: m.dm === 2, texto: m.texto, t: m.t })),
     jugadores: await lista(db, mesa.id),
     t: mesa.t,
     yo: q.dm ? "dm" : q.j.id,
@@ -415,11 +438,56 @@ async function leerChat(db, mesa, q, url) {
   });
 }
 
+/* ---- dados: se tiran en el servidor, para que nadie pueda escribir el resultado que quiera ---- */
+function dado(caras) {
+  const tope = Math.floor(4294967296 / caras) * caras;
+  const b = new Uint32Array(1);
+  do crypto.getRandomValues(b);
+  while (b[0] >= tope);
+  return (b[0] % caras) + 1;
+}
+/* "2d6+3", "d20", "1d20+1d4-1". Devuelve el texto del mensaje o lanza un Fallo. */
+export function tirar(expr) {
+  const e = String(expr || "").toLowerCase().replace(/\s+/g, "");
+  if (!e || e.length > 60 || !/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/.test(e)) throw new Fallo(400, "No entiendo esa tirada. Prueba con /roll 2d6+3.");
+  let total = 0;
+  let n = 0;
+  const partes = [];
+  for (const m of e.matchAll(/([+-]?)(?:(\d*)d(\d+)|(\d+))/g)) {
+    const signo = m[1] === "-" ? -1 : 1;
+    if (m[4] !== undefined) {
+      const k = parseInt(m[4], 10);
+      if (k > 10000) throw new Fallo(400, "Ese modificador es demasiado grande.");
+      total += signo * k;
+      partes.push((signo < 0 ? "− " : partes.length ? "+ " : "") + k);
+      continue;
+    }
+    const cuantos = m[2] ? parseInt(m[2], 10) : 1;
+    const caras = parseInt(m[3], 10);
+    n += cuantos;
+    if (cuantos < 1 || n > LIM.dados || caras < 2 || caras > 1000) throw new Fallo(400, "Como mucho " + LIM.dados + " dados por tirada, de 2 a 1000 caras.");
+    const r = Array.from({ length: cuantos }, () => dado(caras));
+    total += signo * r.reduce((a, x) => a + x, 0);
+    partes.push((signo < 0 ? "− " : partes.length ? "+ " : "") + "[" + r.join(", ") + "]");
+  }
+  return DADO + e + ": " + partes.join(" ") + " = " + total;
+}
+const DADO = "🎲 ";
+
 async function escribir(db, mesa, q, req) {
   miembro(q);
   const b = await cuerpo(req, 4000);
-  const texto = typeof b.texto === "string" ? b.texto.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, "").trim().slice(0, LIM.texto) : "";
+  let texto = typeof b.texto === "string" ? b.texto.replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200f\u2060\ufeff]/g, "").trim().slice(0, LIM.texto) : "";
+  // el dado al principio queda reservado a las tiradas de verdad
+  while (texto.startsWith(DADO.trim())) texto = texto.slice(DADO.trim().length).trim();
   if (!texto) throw new Fallo(400, "El mensaje está vacío.");
+  const orden = /^\/(roll|r|tira|tirar|secreta)\s+(.+)$/i.exec(texto);
+  let secreta = false;
+  if (orden) {
+    secreta = orden[1].toLowerCase() === "secreta" || b.secreta === true;
+    if (secreta && !q.dm) throw new Fallo(403, "Las tiradas secretas son del máster.");
+    texto = tirar(orden[2]);
+  }
   const de = q.dm ? "dm" : q.j.id;
   const ahora = Date.now();
   const rec = await db.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE mesa=? AND de=? AND t>?").bind(mesa.id, de, ahora - 60000).first();
@@ -428,13 +496,146 @@ async function escribir(db, mesa, q, req) {
   if (todos && todos.n >= LIM.mesaPorMinuto) throw new Fallo(429, "El chat va muy cargado. Espera un momento.");
   const r = await db
     .prepare("INSERT INTO mensajes(mesa,de,nombre,dm,texto,t) VALUES(?,?,?,?,?,?)")
-    .bind(mesa.id, de, q.dm ? "Máster" : q.j.nombre, q.dm ? 1 : 0, texto, ahora)
+    .bind(mesa.id, de, q.dm ? "Máster" : q.j.nombre, q.dm ? (secreta ? 2 : 1) : 0, texto, ahora)
     .run();
   await db
     .prepare("DELETE FROM mensajes WHERE mesa=? AND id NOT IN (SELECT id FROM mensajes WHERE mesa=? ORDER BY id DESC LIMIT ?)")
     .bind(mesa.id, mesa.id, LIM.mensajes)
     .run();
   return bien({ id: r && r.meta ? r.meta.last_row_id : 0, t: ahora });
+}
+
+/* ---- tablero en vivo ---- */
+const IMG_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+async function publicarTablero(db, mesa, req) {
+  const b = await cuerpo(req, LIM.tablero + LIM.tableroImg + 4000);
+  if (!b.estado || typeof b.estado !== "object" || Array.isArray(b.estado)) throw new Fallo(400, "Falta el tablero.");
+  const s = JSON.stringify(b.estado);
+  if (bytes(s) > LIM.tablero) throw new Fallo(413, "El tablero ocupa demasiado. Quita fichas o dibujos.");
+  const imgk = typeof b.imgk === "string" ? b.imgk.slice(0, 80) : "";
+  const t = Date.now();
+  if (b.img !== undefined) {
+    if (typeof b.img !== "string" || b.img.length > LIM.tableroImg || (b.img && !IMG_OK.test(b.img))) throw new Fallo(400, "La imagen del mapa no es válida o pesa demasiado.");
+    await db
+      .prepare("INSERT INTO tableros(mesa,estado,img,imgk,v,t) VALUES(?,?,?,?,1,?) ON CONFLICT(mesa) DO UPDATE SET estado=excluded.estado,img=excluded.img,imgk=excluded.imgk,v=v+1,t=excluded.t")
+      .bind(mesa.id, s, b.img, imgk, t)
+      .run();
+  } else {
+    // sin imagen nueva: se conserva la que hubiera solo si sigue siendo la misma
+    await db
+      .prepare("INSERT INTO tableros(mesa,estado,img,imgk,v,t) VALUES(?,?,'',?,1,?) ON CONFLICT(mesa) DO UPDATE SET estado=excluded.estado,img=CASE WHEN imgk=excluded.imgk THEN img ELSE '' END,imgk=excluded.imgk,v=v+1,t=excluded.t")
+      .bind(mesa.id, s, imgk, t)
+      .run();
+  }
+  const f = await db.prepare("SELECT v,imgk,length(img) AS n FROM tableros WHERE mesa=?").bind(mesa.id).first();
+  return bien({ v: f.v, falta: !!imgk && !f.n });
+}
+async function verTablero(db, mesa, q, url) {
+  miembro(q);
+  const f = await db.prepare("SELECT v,imgk FROM tableros WHERE mesa=?").bind(mesa.id).first();
+  // al máster se le dan además las jugadas que esperan a que su app las aplique
+  const jugadas = q.dm
+    ? ((await db.prepare("SELECT id,de,tipo,datos FROM jugadas WHERE mesa=? ORDER BY id LIMIT 60").bind(mesa.id).all()).results || []).map((j) => {
+        let d = null;
+        try {
+          d = JSON.parse(j.datos);
+        } catch (e) {
+          d = null;
+        }
+        return { id: j.id, de: j.de, tipo: j.tipo, datos: d };
+      })
+    : undefined;
+  if (!f) return bien({ estado: null, v: 0, jugadas });
+  if (String(f.v) === url.searchParams.get("v")) return bien({ igual: true, v: f.v, jugadas });
+  const e = await db.prepare("SELECT estado FROM tableros WHERE mesa=?").bind(mesa.id).first();
+  let estado = null;
+  try {
+    estado = JSON.parse(e.estado);
+  } catch (er) {
+    estado = null;
+  }
+  return bien({ estado, v: f.v, imgk: f.imgk, jugadas });
+}
+async function verImagen(db, mesa, q) {
+  miembro(q);
+  const f = await db.prepare("SELECT img,imgk FROM tableros WHERE mesa=?").bind(mesa.id).first();
+  if (!f || !f.img) throw new Fallo(404, "Este tablero no tiene imagen.");
+  return bien({ img: f.img, imgk: f.imgk });
+}
+/* Un jugador pide mover su ficha o dibujar. El servidor comprueba que puede; quien cambia
+   el tablero de verdad es la app del máster, que recoge la jugada y vuelve a publicar. */
+async function jugar(db, mesa, q, req) {
+  if (!q || !q.j) throw new Fallo(403, "Esto es para los jugadores de la mesa.");
+  const b = await cuerpo(req, 12000);
+  const f = await db.prepare("SELECT estado FROM tableros WHERE mesa=?").bind(mesa.id).first();
+  if (!f) throw new Fallo(404, "El máster no está enseñando ningún tablero.");
+  let e;
+  try {
+    e = JSON.parse(f.estado);
+  } catch (er) {
+    e = null;
+  }
+  if (!e || typeof e !== "object") throw new Fallo(404, "El máster no está enseñando ningún tablero.");
+  const w = Number(e.w) || 0;
+  const h = Number(e.h) || 0;
+  const c = Number(e.c) || 1;
+  let datos;
+  if (b.tipo === "mover") {
+    if (e.mv !== true) throw new Fallo(403, "El máster no ha dado permiso para mover fichas.");
+    const tk = (Array.isArray(e.tk) ? e.tk : []).find((x) => x && x.i === b.tok);
+    if (!tk || tk.pj !== true || !q.j.pj || tk.n !== q.j.pj) throw new Fallo(403, "Solo puedes mover la ficha de tu personaje.");
+    const x = Number(b.x);
+    const y = Number(b.y);
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= Math.ceil(w / c) || y >= Math.ceil(h / c)) throw new Fallo(400, "Esa casilla queda fuera del mapa.");
+    datos = { tok: String(b.tok).slice(0, 40), x, y };
+  } else if (b.tipo === "trazo") {
+    if (e.dr !== true) throw new Fallo(403, "El máster no ha dado permiso para dibujar.");
+    const p = Array.isArray(b.p) ? b.p : [];
+    if (p.length < 4 || p.length > LIM.trazo * 2 || p.length % 2) throw new Fallo(400, "Ese dibujo no es válido.");
+    for (let i = 0; i < p.length; i++) {
+      const tope = i % 2 ? h : w;
+      if (typeof p[i] !== "number" || !isFinite(p[i]) || p[i] < 0 || p[i] > tope) throw new Fallo(400, "Ese dibujo se sale del mapa.");
+    }
+    const color = Number.isInteger(b.c) && b.c >= 0 && b.c < 6 ? b.c : 0;
+    datos = { c: color, p: p.map((n) => Math.round(n)) };
+  } else throw new Fallo(400, "Jugada desconocida.");
+  const ahora = Date.now();
+  const mias = await db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=? AND de=? AND t>?").bind(mesa.id, q.j.id, ahora - 60000).first();
+  if (mias && mias.n >= LIM.jugadasPorMinuto) throw new Fallo(429, "Vas muy deprisa. Espera un momento.");
+  // un movimiento nuevo sustituye al que ese jugador tuviera en cola, y nadie llena la cola él solo
+  if (b.tipo === "mover") await db.prepare("DELETE FROM jugadas WHERE mesa=? AND de=? AND tipo='mover'").bind(mesa.id, q.j.id).run();
+  const cola = await db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=? AND de=?").bind(mesa.id, q.j.id).first();
+  if (cola && cola.n >= LIM.jugadasPorJugador) throw new Fallo(429, "El máster aún no ha recogido tus dibujos. Espera a que vuelva.");
+  const todas = await db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=?").bind(mesa.id).first();
+  if (todas && todas.n >= LIM.jugadasPendientes) throw new Fallo(429, "El máster no tiene la app abierta: el tablero no admite más cambios hasta que vuelva.");
+  await db.prepare("INSERT INTO jugadas(mesa,de,tipo,datos,t) VALUES(?,?,?,?,?)").bind(mesa.id, q.j.id, b.tipo, JSON.stringify(datos), ahora).run();
+  return bien({});
+}
+
+/* ---- figuras 3D ---- */
+function idModelo(v) {
+  if (!/^[A-Za-z0-9_-]{4,40}$/.test(v || "")) throw new Fallo(404, "Esa figura no existe.");
+  return v;
+}
+async function subirModelo(db, mesa, mid, req) {
+  const b = await cuerpo(req, LIM.modelo + 2000);
+  if (typeof b.datos !== "string" || b.datos.length < 16 || b.datos.length > LIM.modelo || !/^[A-Za-z0-9+/]+=*$/.test(b.datos)) throw new Fallo(400, "La figura no es válida o pesa demasiado.");
+  const hay = await db.prepare("SELECT COUNT(*) AS n FROM modelos WHERE mesa=? AND id<>?").bind(mesa.id, mid).first();
+  if (hay && hay.n >= LIM.modelos) throw new Fallo(429, "Esta mesa ya tiene " + LIM.modelos + " figuras. Borra alguna antes.");
+  await db
+    .prepare("INSERT INTO modelos(mesa,id,nombre,datos,t) VALUES(?,?,?,?,?) ON CONFLICT(mesa,id) DO UPDATE SET nombre=excluded.nombre,datos=excluded.datos,t=excluded.t")
+    .bind(mesa.id, mid, limpio(b.nombre, 60), b.datos, Date.now())
+    .run();
+  return bien({});
+}
+async function verModelo(db, mesa, mid) {
+  const f = await db.prepare("SELECT nombre,datos FROM modelos WHERE mesa=? AND id=?").bind(mesa.id, mid).first();
+  if (!f) throw new Fallo(404, "Esa figura no existe.");
+  return bien({ nombre: f.nombre, datos: f.datos });
+}
+async function listarModelos(db, mesa) {
+  const r = await db.prepare("SELECT id,nombre FROM modelos WHERE mesa=? ORDER BY t").bind(mesa.id).all();
+  return bien({ modelos: r.results || [] });
 }
 
 export async function atender(req, env) {
@@ -464,6 +665,32 @@ export async function atender(req, env) {
     if (p.length === 3 && p[2] === "yo" && M === "PATCH") return await cambiarYo(db, mesa, q, req);
     if (p.length === 3 && p[2] === "chat" && M === "GET") return await leerChat(db, mesa, q, url);
     if (p.length === 3 && p[2] === "chat" && M === "POST") return await escribir(db, mesa, q, req);
+    if (p[2] === "modelos") {
+      if (p.length === 3 && M === "GET") return miembro(q), await listarModelos(db, mesa);
+      if (p.length === 4 && M === "GET") return miembro(q), await verModelo(db, mesa, idModelo(p[3]));
+      if (p.length === 4 && M === "PUT") return soloDm(q), await subirModelo(db, mesa, idModelo(p[3]), req);
+      if (p.length === 4 && M === "DELETE") {
+        soloDm(q);
+        await db.prepare("DELETE FROM modelos WHERE mesa=? AND id=?").bind(mesa.id, idModelo(p[3])).run();
+        return bien({});
+      }
+    }
+    if (p[2] === "tablero") {
+      if (p.length === 3 && M === "PUT") return soloDm(q), await publicarTablero(db, mesa, req);
+      if (p.length === 3 && M === "GET") return await verTablero(db, mesa, q, url);
+      if (p.length === 3 && M === "DELETE") {
+        soloDm(q);
+        await db.batch([db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id), db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id)]);
+        return bien({});
+      }
+      if (p.length === 4 && p[3] === "img" && M === "GET") return await verImagen(db, mesa, q);
+      if (p.length === 4 && p[3] === "jugadas" && M === "POST") return await jugar(db, mesa, q, req);
+      if (p.length === 4 && p[3] === "jugadas" && M === "DELETE") {
+        soloDm(q);
+        await db.prepare("DELETE FROM jugadas WHERE mesa=? AND id<=?").bind(mesa.id, parseInt(url.searchParams.get("hasta"), 10) || 0).run();
+        return bien({});
+      }
+    }
     if (p.length === 4 && p[2] === "chat" && M === "DELETE") {
       soloDm(q);
       await db.prepare("DELETE FROM mensajes WHERE mesa=? AND id=?").bind(mesa.id, parseInt(p[3], 10) || 0).run();

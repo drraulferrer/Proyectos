@@ -1,0 +1,422 @@
+/* Crónicas D&D: vista 3D del tablero. Se carga solo cuando alguien la abre.
+   Si cambia este archivo o figura3d.js, hay que subir el «?v=» con que se cargan: la copia local los guarda.
+   Recibe el mismo estado que el tablero plano (rejilla, niebla, fichas, dibujos) y lo levanta en 3D.
+   Una casilla mide una unidad. */
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { leerStl, deSopa, desempaquetar, MAX_ARCHIVO } from "./figura3d.js?v=2";
+
+const COLOR = { pc: 0x3f7fc0, mon: 0xb84444, oth: 0x7d7494, chest: 0xb8862e };
+const TRAZO = [0xe8c36a, 0xe25d5d, 0x5db4e2, 0x7bd67b, 0xc58be8, 0xffffff];
+const PEANA = 0.07;
+
+/* ---- importar una figura ---- */
+
+async function leerGlb(buf) {
+  const { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js");
+  const g = await new Promise((ok, ko) => new GLTFLoader().parse(buf, "", ok, ko)).catch(() => {
+    throw new Error("No se ha podido leer el .glb. Si viene comprimido, expórtalo como .stl.");
+  });
+  g.scene.updateMatrixWorld(true);
+  const trozos = [];
+  let total = 0;
+  const v = new THREE.Vector3();
+  g.scene.traverse((o) => {
+    const p = o.isMesh && o.geometry && o.geometry.attributes.position;
+    if (!p) return;
+    const ix = o.geometry.index;
+    const n = ix ? ix.count : p.count;
+    const out = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      v.fromBufferAttribute(p, ix ? ix.getX(i) : i).applyMatrix4(o.matrixWorld);
+      out[i * 3] = v.x; out[i * 3 + 1] = v.y; out[i * 3 + 2] = v.z;
+    }
+    trozos.push(out);
+    total += out.length;
+  });
+  const sopa = new Float32Array(total - (total % 9));
+  let o = 0;
+  for (const t of trozos) {
+    const cabe = Math.min(t.length, sopa.length - o);
+    sopa.set(t.subarray(0, cabe), o);
+    o += cabe;
+  }
+  return sopa;
+}
+
+/* Lee un .stl o un .glb y devuelve la figura ya reducida: { datos, tris, verts, antes }. */
+export async function leerFigura(archivo) {
+  if (!archivo || !archivo.size) throw new Error("El archivo está vacío.");
+  if (archivo.size > MAX_ARCHIVO) throw new Error("El archivo pesa más de 120 MB. Expórtalo con menos detalle.");
+  const buf = await archivo.arrayBuffer();
+  if (buf.byteLength < 84) throw new Error("El archivo es demasiado pequeño para ser una figura.");
+  const glb = /\.glb$/i.test(archivo.name) || new DataView(buf).getUint32(0, true) === 0x46546c67;
+  return deSopa(glb ? await leerGlb(buf) : leerStl(buf));
+}
+
+/* eje: 0 tal cual, 1 y 2 tumban la figura hacia un lado u otro, para las que llegan acostadas. */
+function geometria(malla, eje) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(malla.pos.slice(), 3));
+  g.setIndex(new THREE.BufferAttribute(malla.idx, 1));
+  if (eje === 1) g.rotateX(-Math.PI / 2);
+  else if (eje === 2) g.rotateX(Math.PI / 2);
+  g.computeBoundingBox();
+  const b = g.boundingBox;
+  g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
+  g.computeVertexNormals();
+  g.computeBoundingBox();
+  return g;
+}
+
+function etiqueta(texto) {
+  const cv = document.createElement("canvas");
+  cv.width = 256; cv.height = 64;
+  const c = cv.getContext("2d");
+  c.font = "600 30px system-ui,sans-serif";
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.lineWidth = 7; c.strokeStyle = "rgba(0,0,0,.85)"; c.lineJoin = "round";
+  const t = texto.length > 16 ? texto.slice(0, 15) + "…" : texto;
+  c.strokeText(t, 128, 32);
+  c.fillStyle = "#fff";
+  c.fillText(t, 128, 32);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  s.scale.set(1.5, 0.375, 1);
+  s.renderOrder = 10;
+  return s;
+}
+
+function soltar(o) {
+  o.traverse((x) => {
+    if (x.isInstancedMesh) x.dispose();
+    if (x.geometry) x.geometry.dispose();
+    const m = x.material;
+    if (m) (Array.isArray(m) ? m : [m]).forEach((y) => { if (y.map) y.map.dispose(); y.dispose(); });
+  });
+}
+
+/* ---- la vista ----
+   o.puedeMover(ficha) dice si quien mira puede mover esa ficha; o.alMover(ficha, x, y) recibe el movimiento;
+   o.datos(id) devuelve una promesa con la figura empaquetada; o.elegir(id) y o.noMueve(ficha) son opcionales;
+   o.dorar marca con la peana dorada las fichas que se pueden mover. */
+export function crear(caja, o) {
+  const escena = new THREE.Scene();
+  escena.background = new THREE.Color(0x0b090f);
+  const cam = new THREE.PerspectiveCamera(45, 1, 0.5, 2000);
+  const rend = new THREE.WebGLRenderer({ antialias: true });
+  rend.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const lienzo = rend.domElement;
+  lienzo.style.cssText = "display:block;width:100%;height:100%;touch-action:none;outline:none";
+  caja.appendChild(lienzo);
+  const ctl = new OrbitControls(cam, lienzo);
+  ctl.maxPolarAngle = Math.PI / 2 - 0.06;
+  ctl.minDistance = 2;
+  escena.add(new THREE.HemisphereLight(0xffffff, 0x3a3048, 1.3));
+  const sol = new THREE.DirectionalLight(0xffffff, 1.5);
+  sol.position.set(-6, 14, 8);
+  escena.add(sol);
+
+  const plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const rayo = new THREE.Raycaster();
+  const fichas = new Map();
+  const mallas = new Map();
+  let st = null, tam = "", clave = "", claveVelo = "", claveTrazos = "", sel = "", vivo = true, pendiente = false;
+  let suelo = null, rejilla = null, velo = [], trazos = null, bajado = null;
+
+  function pedir() {
+    if (pendiente || !vivo) return;
+    pendiente = true;
+    requestAnimationFrame(cuadro);
+  }
+  function cuadro() {
+    pendiente = false;
+    if (!vivo) return;
+    let sigue = false;
+    fichas.forEach((g) => {
+      const d = g.userData.destino;
+      if (!d) return;
+      g.position.lerp(d, 0.22);
+      if (g.position.distanceToSquared(d) < 1e-4) { g.position.copy(d); g.userData.destino = null; }
+      else sigue = true;
+    });
+    rend.render(escena, cam);
+    if (sigue) pedir();
+  }
+  ctl.addEventListener("change", pedir);
+
+  function medir() {
+    const w = caja.clientWidth, h = caja.clientHeight;
+    if (!w || !h) return;
+    rend.setSize(w, h, false);
+    cam.aspect = w / h;
+    cam.updateProjectionMatrix();
+    pedir();
+  }
+  const ojo = new ResizeObserver(medir);
+  ojo.observe(caja);
+
+  function quitar(x) {
+    if (!x) return;
+    escena.remove(x);
+    soltar(x);
+  }
+  function encuadrar() {
+    if (!st) return;
+    const W = st.w / st.c, H = st.h / st.c, m = Math.max(W, H);
+    ctl.target.set(W / 2, 0, H / 2);
+    /* en un móvil en vertical hay que alejarse más para que quepa el mapa */
+    const d = m * Math.min(3, Math.max(1, 1.35 / (cam.aspect || 1)));
+    cam.position.set(W / 2, d * 0.7, H / 2 + d * 0.75);
+    ctl.maxDistance = m * 6;
+    ctl.update();
+  }
+
+  function base(e, img) {
+    quitar(suelo); quitar(rejilla);
+    const W = e.w / e.c, H = e.h / e.c;
+    const mat = new THREE.MeshBasicMaterial({ color: 0x1d1826 });
+    suelo = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat);
+    suelo.rotation.x = -Math.PI / 2;
+    suelo.position.set(W / 2, 0, H / 2);
+    escena.add(suelo);
+    if (img) {
+      const mia = clave;
+      new THREE.TextureLoader().load(img, (tex) => {
+        if (!vivo || mia !== clave) { tex.dispose(); return; }
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = Math.min(8, rend.capabilities.getMaxAnisotropy());
+        mat.map = tex; mat.color.set(0xffffff); mat.needsUpdate = true;
+        pedir();
+      }, undefined, () => {});
+    }
+    const p = [];
+    const ox = (((e.ox / e.c) % 1) + 1) % 1, oy = (((e.oy / e.c) % 1) + 1) % 1;
+    for (let x = ox; x <= W + 1e-6; x++) p.push(x, 0.01, 0, x, 0.01, H);
+    for (let y = oy; y <= H + 1e-6; y++) p.push(0, 0.01, y, W, 0.01, y);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+    rejilla = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2 }));
+    escena.add(rejilla);
+  }
+
+  /* niebla: «0» tapa del todo, «1» deja entrever, «2» está despejado */
+  function tapar(e) {
+    const k = e.fog ? e.fog.join("/") : "";
+    if (k === claveVelo) return;
+    claveVelo = k;
+    velo.forEach(quitar);
+    velo = [];
+    if (!e.fog) return;
+    const losa = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    const m4 = new THREE.Matrix4();
+    [["0", { color: 0x07050b }, 0.025], ["1", { color: 0x07050b, transparent: true, opacity: 0.52, depthWrite: false }, 0.02]].forEach(([c, mat, y]) => {
+      const sitios = [];
+      e.fog.forEach((fila, fy) => { for (let x = 0; x < fila.length; x++) if (fila.charAt(x) === c) sitios.push(x, fy); });
+      if (!sitios.length) return;
+      const im = new THREE.InstancedMesh(losa, new THREE.MeshBasicMaterial(mat), sitios.length / 2);
+      for (let i = 0; i < sitios.length; i += 2) {
+        m4.makeTranslation(e.ox / e.c + sitios[i] + 0.5, y, e.oy / e.c + sitios[i + 1] + 0.5);
+        im.setMatrixAt(i / 2, m4);
+      }
+      escena.add(im);
+      velo.push(im);
+    });
+  }
+
+  function dibujar(e) {
+    const k = JSON.stringify(e.mk || []);
+    if (k === claveTrazos) return;
+    claveTrazos = k;
+    quitar(trazos);
+    trazos = null;
+    if (!e.mk || !e.mk.length) return;
+    trazos = new THREE.Group();
+    e.mk.forEach((m) => {
+      const p = [];
+      for (let i = 0; i + 1 < m.p.length; i += 2) p.push(m.p[i] / e.c, 0.04, m.p[i + 1] / e.c);
+      if (p.length < 6) return;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+      trazos.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: TRAZO[m.c] || TRAZO[0] })));
+    });
+    escena.add(trazos);
+  }
+
+  function malla(id) {
+    if (!mallas.has(id)) {
+      const p = Promise.resolve(o.datos(id)).then((d) => (d ? desempaquetar(d) : null)).catch(() => null);
+      mallas.set(id, p);
+      /* si aún no ha llegado al servidor, se vuelve a pedir más tarde */
+      p.then((m) => {
+        const n = (reintentos.get(id) || 0) + 1;
+        if (m || !vivo) return;
+        reintentos.set(id, n);
+        /* cada vez se espera más: la figura puede tardar en subir desde el ordenador del máster */
+        setTimeout(() => { mallas.delete(id); if (vivo && st) { claveFichas = ""; colocar(st); pedir(); } }, 8000 * Math.min(n, 8));
+      });
+    }
+    return mallas.get(id);
+  }
+  let claveFichas = "";
+  const reintentos = new Map();
+
+  function aspecto(t) {
+    return [t.s, t.k, t.n, t.m || "", t.g || 0, t.e || 0, t.o ? 1 : 0].join("|");
+  }
+  function sitio(e, t) {
+    return new THREE.Vector3((e.ox + (t.x + t.s / 2) * e.c) / e.c, 0, (e.oy + (t.y + t.s / 2) * e.c) / e.c);
+  }
+  function velar(g, t) {
+    if (!t.o) return;
+    g.traverse((x) => { if (x.material && !x.isSprite) { x.material.transparent = true; x.material.opacity = 0.45; } });
+  }
+  function ficha(t) {
+    const g = new THREE.Group();
+    g.userData.id = t.i;
+    g.userData.aspecto = aspecto(t);
+    const col = COLOR[t.k] || COLOR.oth, r = 0.43 * t.s;
+    const peana = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.05, PEANA, 40), new THREE.MeshStandardMaterial({ color: col, roughness: 0.55 }));
+    peana.position.y = PEANA / 2;
+    g.add(peana);
+    g.userData.peana = peana;
+    const peon = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(col).lerp(new THREE.Color(0xffffff), 0.18), roughness: 0.5 });
+    const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(0.1 * t.s, 0.27 * t.s, 0.62 * t.s, 24), mat);
+    cuerpo.position.y = PEANA + 0.31 * t.s;
+    const cabeza = new THREE.Mesh(new THREE.SphereGeometry(0.17 * t.s, 24, 16), mat);
+    cabeza.position.y = PEANA + 0.72 * t.s;
+    peon.add(cuerpo, cabeza);
+    g.add(peon);
+    const nombre = etiqueta(t.n || "?");
+    nombre.position.y = PEANA + 0.95 * t.s + 0.3;
+    g.add(nombre);
+    velar(g, t);
+    if (t.m) {
+      g.userData.figura = "espera";
+      malla(t.m).then((m) => {
+        if (!m) g.userData.figura = "no";
+        if (!vivo || !m || fichas.get(t.i) !== g) return;
+        g.userData.figura = "si";
+        const geo = geometria(m, t.e | 0), b = geo.boundingBox;
+        const ancho = Math.max(b.max.x - b.min.x, b.max.z - b.min.z, 1e-6), alto = Math.max(b.max.y, 1e-6);
+        const k = Math.min((0.8 * t.s) / ancho, (1.9 * t.s) / alto);
+        const fig = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xd2cabd, roughness: 0.7, metalness: 0.05, side: THREE.DoubleSide }));
+        fig.scale.setScalar(k);
+        fig.position.y = PEANA;
+        fig.rotation.y = ((t.g | 0) * Math.PI) / 2;
+        g.remove(peon);
+        soltar(peon);
+        g.add(fig);
+        nombre.position.y = PEANA + alto * k + 0.3;
+        velar(g, t);
+        pedir();
+      });
+    }
+    return g;
+  }
+  function resaltar() {
+    fichas.forEach((g, id) => {
+      const t = st && st.tk.find((x) => x.i === id);
+      g.userData.peana.material.emissive.setHex(id === sel ? 0xb0b0b0 : o.dorar && t && o.puedeMover(t) ? 0x7a5c12 : 0);
+    });
+  }
+  function colocar(e) {
+    const k = e.tk.map((t) => t.i + ":" + aspecto(t)).join(";");
+    const rehacer = k !== claveFichas;
+    claveFichas = k;
+    const vistos = new Set();
+    e.tk.forEach((t) => {
+      vistos.add(t.i);
+      let g = fichas.get(t.i);
+      const p = sitio(e, t);
+      if (g && rehacer && (g.userData.aspecto !== aspecto(t) || g.userData.figura === "no")) {
+        const antes = g.position.clone();
+        quitar(g);
+        g = ficha(t);
+        g.position.copy(antes);
+        fichas.set(t.i, g);
+        escena.add(g);
+      }
+      if (!g) {
+        g = ficha(t);
+        g.position.copy(p);
+        fichas.set(t.i, g);
+        escena.add(g);
+      } else if (g.position.distanceToSquared(p) > 1e-6) g.userData.destino = p;
+    });
+    fichas.forEach((g, id) => { if (!vistos.has(id)) { quitar(g); fichas.delete(id); } });
+    if (sel && !vistos.has(sel)) sel = "";
+    resaltar();
+  }
+
+  function poner(e, img) {
+    if (!vivo || !e) return;
+    st = e;
+    const k = [e.w, e.h, e.c, e.ox, e.oy, img ? img.length + ":" + img.slice(-48) : ""].join("|");
+    if (k !== clave) { clave = k; base(e, img); }
+    const t = e.w + "x" + e.h + "x" + e.c;
+    if (t !== tam) { tam = t; medir(); encuadrar(); }
+    tapar(e);
+    dibujar(e);
+    colocar(e);
+    pedir();
+  }
+
+  function tocar(ev) {
+    const r = lienzo.getBoundingClientRect();
+    rayo.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), cam);
+    const hit = rayo.intersectObjects([...fichas.values()], true)[0];
+    let id = "";
+    for (let x = hit && hit.object; x && !id; x = x.parent) id = x.userData.id || "";
+    if (id) {
+      const t = st.tk.find((x) => x.i === id);
+      if (t && o.puedeMover(t)) {
+        sel = sel === id ? "" : id;
+        if (sel && o.elegir) o.elegir(sel);
+        resaltar(); pedir();
+        return;
+      }
+      if (!sel) { if (t && o.noMueve) o.noMueve(t); return; }
+    }
+    if (!sel) return;
+    const p = new THREE.Vector3();
+    if (!rayo.ray.intersectPlane(plano, p)) return;
+    const x = Math.floor(p.x - st.ox / st.c), y = Math.floor(p.z - st.oy / st.c);
+    if (x < 0 || y < 0 || x >= Math.ceil(st.w / st.c) || y >= Math.ceil(st.h / st.c)) return;
+    const t = st.tk.find((q) => q.i === sel), g = fichas.get(sel);
+    sel = "";
+    if (t && g) {
+      g.userData.destino = sitio(st, { x, y, s: t.s });
+      o.alMover(t, x, y);
+    }
+    resaltar(); pedir();
+  }
+  function abajo(ev) { bajado = ev.button ? null : { x: ev.clientX, y: ev.clientY }; }
+  function arriba(ev) {
+    const b = bajado;
+    bajado = null;
+    if (b && st && Math.hypot(ev.clientX - b.x, ev.clientY - b.y) < 7) tocar(ev);
+  }
+  lienzo.addEventListener("pointerdown", abajo);
+  lienzo.addEventListener("pointerup", arriba);
+
+  function cerrar() {
+    if (!vivo) return;
+    vivo = false;
+    ojo.disconnect();
+    lienzo.removeEventListener("pointerdown", abajo);
+    lienzo.removeEventListener("pointerup", arriba);
+    ctl.dispose();
+    soltar(escena);
+    rend.forceContextLoss();
+    rend.dispose();
+    lienzo.remove();
+  }
+
+  medir();
+  return { poner, cerrar, encuadrar: () => { encuadrar(); pedir(); } };
+}
+
+window.V3M = { crear, leerFigura };
