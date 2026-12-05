@@ -5,7 +5,7 @@ export const MAX_TRIS = 40000;
 export const MAX_VERTS = 65535;
 export const MAX_ARCHIVO = 120 * 1024 * 1024;
 const CABECERA = 24;
-const PASOS = [1023, 400, 300, 220, 160, 120, 90, 64, 48, 32, 24, 16, 10];
+const PASOS = [1023, 400, 300, 220, 160, 130, 110, 90, 76, 64, 56, 48, 40, 32, 24, 16, 10];
 
 function caja(sopa) {
   const min = [Infinity, Infinity, Infinity];

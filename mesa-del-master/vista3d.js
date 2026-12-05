@@ -4,7 +4,7 @@
    Una casilla mide una unidad. */
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { leerStl, deSopa, desempaquetar, MAX_ARCHIVO } from "./figura3d.js?v=1";
+import { leerStl, deSopa, desempaquetar, MAX_ARCHIVO } from "./figura3d.js?v=2";
 
 const COLOR = { pc: 0x3f7fc0, mon: 0xb84444, oth: 0x7d7494, chest: 0xb8862e };
 const TRAZO = [0xe8c36a, 0xe25d5d, 0x5db4e2, 0x7bd67b, 0xc58be8, 0xffffff];
@@ -49,6 +49,7 @@ export async function leerFigura(archivo) {
   if (!archivo || !archivo.size) throw new Error("El archivo está vacío.");
   if (archivo.size > MAX_ARCHIVO) throw new Error("El archivo pesa más de 120 MB. Expórtalo con menos detalle.");
   const buf = await archivo.arrayBuffer();
+  if (buf.byteLength < 84) throw new Error("El archivo es demasiado pequeño para ser una figura.");
   const glb = /\.glb$/i.test(archivo.name) || new DataView(buf).getUint32(0, true) === 0x46546c67;
   return deSopa(glb ? await leerGlb(buf) : leerStl(buf));
 }
@@ -89,6 +90,7 @@ function etiqueta(texto) {
 
 function soltar(o) {
   o.traverse((x) => {
+    if (x.isInstancedMesh) x.dispose();
     if (x.geometry) x.geometry.dispose();
     const m = x.material;
     if (m) (Array.isArray(m) ? m : [m]).forEach((y) => { if (y.map) y.map.dispose(); y.dispose(); });
@@ -102,7 +104,7 @@ function soltar(o) {
 export function crear(caja, o) {
   const escena = new THREE.Scene();
   escena.background = new THREE.Color(0x0b090f);
-  const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 4000);
+  const cam = new THREE.PerspectiveCamera(45, 1, 0.5, 2000);
   const rend = new THREE.WebGLRenderer({ antialias: true });
   rend.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   const lienzo = rend.domElement;
@@ -249,9 +251,10 @@ export function crear(caja, o) {
       /* si aún no ha llegado al servidor, se vuelve a pedir más tarde */
       p.then((m) => {
         const n = (reintentos.get(id) || 0) + 1;
-        if (m || n > 5) return;
+        if (m || !vivo) return;
         reintentos.set(id, n);
-        setTimeout(() => { mallas.delete(id); if (vivo && st) { claveFichas = ""; colocar(st); pedir(); } }, 8000);
+        /* cada vez se espera más: la figura puede tardar en subir desde el ordenador del máster */
+        setTimeout(() => { mallas.delete(id); if (vivo && st) { claveFichas = ""; colocar(st); pedir(); } }, 8000 * Math.min(n, 8));
       });
     }
     return mallas.get(id);
@@ -390,7 +393,7 @@ export function crear(caja, o) {
     }
     resaltar(); pedir();
   }
-  function abajo(ev) { bajado = { x: ev.clientX, y: ev.clientY }; }
+  function abajo(ev) { bajado = ev.button ? null : { x: ev.clientX, y: ev.clientY }; }
   function arriba(ev) {
     const b = bajado;
     bajado = null;
@@ -407,6 +410,7 @@ export function crear(caja, o) {
     lienzo.removeEventListener("pointerup", arriba);
     ctl.dispose();
     soltar(escena);
+    rend.forceContextLoss();
     rend.dispose();
     lienzo.remove();
   }

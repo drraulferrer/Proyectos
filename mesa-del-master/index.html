@@ -5478,9 +5478,9 @@ function tbTick(){var s=story(),cfg=sjMesa(s);if(!cfg||!cfg.tab||!cfg.tab.on||TB
 /* ---- vista 3D y figuras importadas ---- */
 var V3={dm:null,h:"",cache:{},load:null,tok:""},V3OK=!inArtifact&&typeof ResizeObserver==="function";
 function v3Load(){if(V3.load)return V3.load;
-  V3.load=new Promise(function(ok,ko){if(window.V3M){ok(window.V3M);return}var s=document.createElement("script");s.type="module";s.src="vista3d.js?v=1";
+  V3.load=new Promise(function(ok,ko){if(window.V3M){ok(window.V3M);return}var s=document.createElement("script");s.type="module";s.src="vista3d.js?v=2"+(V3.fail?"&r="+V3.fail:"");
     s.onload=function(){if(window.V3M)ok(window.V3M);else ko(new Error("vista3d"))};s.onerror=function(){ko(new Error("vista3d"))};document.head.appendChild(s)});
-  V3.load.catch(function(){V3.load=null});return V3.load}
+  V3.load.catch(function(){V3.load=null;V3.fail=(V3.fail||0)+1});return V3.load}
 function v3Id(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{4,40}$/.test(v)?v:""}
 function v3Model(id){for(var i=0;i<S.models.length;i++)if(S.models[i].id===id)return S.models[i];return null}
 /* la figura se asigna al personaje o al tipo de criatura, no a la ficha: así sobrevive a recolocar el grupo */
@@ -5575,7 +5575,7 @@ function tbSvg(st){var c=st.c,h=['<defs><pattern id="tbg" width="'+c+'" height="
   return h.join("")}
 function tbOwn(t){var mine=psMine();return!!(TB.st&&TB.st.mv&&t.pj&&mine&&mine.pj&&t.n===mine.pj)}
 function tbLocal(st){var now=Date.now(),o={},k;for(k in st)o[k]=st[k];
-  o.tk=st.tk.map(function(t){var lo=TB.local[t.i];if(!lo||now-lo.t>9000)return t;var c={},q;for(q in t)c[q]=t[q];c.x=lo.x;c.y=lo.y;return c});return o}
+  o.tk=st.tk.map(function(t){var lo=TB.local[t.i];if(lo&&lo.x===t.x&&lo.y===t.y){delete TB.local[t.i];lo=null}if(!lo||now-lo.t>9000)return t;var c={},q;for(q in t)c[q]=t[q];c.x=lo.x;c.y=lo.y;return c});return o}
 function tbDraw(){var st=TB.st,sv=$("#tb-svg");if(!st||!sv||PS.tab!=="tablero")return;
   var im=$("#tb-img"),src=st.u||(st.k&&st.k===TB.imgk?TB.img:""),d3=!!TB.d3;$("#tb-wrap").hidden=d3;$("#tb-3d").hidden=!d3;
   if(d3){if(TB.v3)TB.v3.poner(tbLocal(st),src)}
@@ -5647,7 +5647,7 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
     bt.disabled=true;el.textContent="";
     psApi("POST","mesas/"+PS.id+"/jugadores",{nombre:name,pj:pj}).then(function(d){if(!/^[0-9a-f]{12}$/.test(d.id)||!/^j_[0-9a-f]{48}$/.test(d.token))throw new Error("El servidor ha devuelto un acceso que no es válido.");PS.me={id:d.id,token:d.token};try{localStorage.setItem(psKey(),JSON.stringify(PS.me))}catch(er){}
       return PS.rsvp?psApi("PATCH","mesas/"+PS.id+"/yo",{rsvp:PS.rsvp},PS.me.token).then(null,function(){}):null}).then(function(){PS.note="";psLoad()},function(er){bt.disabled=false;el.textContent=er.message})})}
-function psSiteBuild(){var root=$("#ps");PS.built=true;
+function psSiteBuild(){var root=$("#ps");PS.built=true;if(TB.v3){TB.v3.cerrar();TB.v3=null}TB.d3=false;
   root.innerHTML='<header class="ps-hd" id="ps-hd"><div><p class="dj-k" style="color:var(--brass)">Mesa de juego</p><h1 id="ps-title"></h1><p id="ps-next"></p><p id="ps-iam" class="sub"></p><div id="ps-myrsvp"></div></div></header>'+
     '<nav class="ps-tabs" aria-label="Secciones"><button type="button" data-ps-tab="mesa">La mesa</button><button type="button" data-ps-tab="tablero" id="ps-tab-tb" hidden>Tablero</button><button type="button" data-ps-tab="diario">Diario</button><button type="button" data-ps-tab="chat">Chat<span class="ps-dot" id="ps-dot" hidden></span></button></nav>'+
     '<div class="ps-pane" id="ps-p-mesa"></div>'+
