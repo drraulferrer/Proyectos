@@ -31,6 +31,7 @@ export const LIM = {
   tablero: 200000, // bytes del estado del tablero
   tableroImg: 1400000, // caracteres de la imagen del mapa
   jugadasPorMinuto: 40, // por jugador
+  meshyImg: 1400000, meshyDia: 20, meshyDiaTotal: 60, meshyArchivo: 80000000,
   jugadasPorJugador: 30, jugadasPendientes: 300, // por mesa, hasta que la app del máster las recoge
   trazo: 200, // puntos por dibujo
   dados: 100, // dados por tirada
@@ -165,7 +166,7 @@ async function intento(db, req) {
     .bind(ipDe(req), ahora, desde, desde)
     .first();
   if (f && f.n > LIM.frenoIp) throw new Fallo(429, "Demasiados intentos fallidos. Espera diez minutos.");
-  if (f && f.n === 1) await db.prepare("DELETE FROM frenos WHERE t<?").bind(desde).run();
+  if (f && f.n === 1) await db.prepare("DELETE FROM frenos WHERE t<? AND k NOT LIKE 'meshy:%'").bind(desde).run();
 }
 async function acierto(db, req) {
   await db.prepare("UPDATE frenos SET n=n-1 WHERE k=? AND n>0").bind(ipDe(req)).run();
@@ -638,13 +639,98 @@ async function listarModelos(db, mesa) {
   return bien({ modelos: r.results || [] });
 }
 
+/* ---- figuras creadas desde una imagen, con Meshy ----
+   La clave de Meshy es un secreto del servidor (CLAVE_MESHY): el navegador nunca la ve.
+   Cada figura gasta créditos de esa cuenta, así que solo las pide el máster y con tope diario por mesa. */
+const MESHY = "https://api.meshy.ai/openapi/v1/image-to-3d";
+function conMeshy(env) {
+  if (!env.CLAVE_MESHY) throw new Fallo(503, "Este servidor no tiene configurada la clave de Meshy.");
+  return { pedir: env.FETCH || ((u, o) => fetch(u, o)), cab: { authorization: "Bearer " + env.CLAVE_MESHY, "content-type": "application/json" } };
+}
+async function meshyCrear(db, env, mesa, req) {
+  const m = conMeshy(env);
+  const b = await cuerpo(req, LIM.meshyImg + 2000);
+  if (typeof b.img !== "string" || b.img.length > LIM.meshyImg || !IMG_OK.test(b.img)) throw new Fallo(400, "La imagen no es válida o pesa demasiado.");
+  const ahora = Date.now();
+  const desde = ahora - 86400000;
+  // dos topes diarios: por mesa y para el servidor entero, porque crear otra mesa no debe dar más créditos
+  const contar = (k) =>
+    db
+      .prepare("INSERT INTO frenos(k,n,t) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN t>? THEN n+1 ELSE 1 END, t=CASE WHEN t>? THEN t ELSE excluded.t END RETURNING n")
+      .bind(k, ahora, desde, desde)
+      .first();
+  const total = await contar("meshy:*");
+  if (!total || total.n > LIM.meshyDiaTotal) throw new Fallo(429, "Este servidor ya ha pedido " + LIM.meshyDiaTotal + " figuras en un día. Vuelve a probar mañana.");
+  const f = await contar("meshy:" + mesa.id);
+  if (!f || f.n > LIM.meshyDia) throw new Fallo(429, "Esta mesa ya ha pedido " + LIM.meshyDia + " figuras en un día. Vuelve a probar mañana.");
+  const r = await m.pedir(MESHY, { method: "POST", headers: m.cab, body: JSON.stringify({ image_url: b.img, should_remesh: true, target_polycount: 30000, should_texture: false }) });
+  const d = await r.json().catch(() => null);
+  if (!r.ok || !d || typeof d.result !== "string") {
+    throw new Fallo(502, r.status === 401 ? "Meshy no acepta la clave configurada." : r.status === 402 ? "La cuenta de Meshy se ha quedado sin créditos." : "Meshy no ha aceptado la imagen.");
+  }
+  return bien({ tarea: d.result });
+}
+function idTarea(v) {
+  if (!/^[A-Za-z0-9_-]{8,80}$/.test(v || "")) throw new Fallo(404, "Esa tarea no existe.");
+  return v;
+}
+async function meshyTarea(env, tid) {
+  const m = conMeshy(env);
+  const r = await m.pedir(MESHY + "/" + tid, { headers: m.cab });
+  if (r.status === 404) throw new Fallo(404, "Esa tarea no existe.");
+  const d = await r.json().catch(() => null);
+  if (!r.ok || !d || typeof d !== "object") throw new Fallo(502, "Meshy no responde. Prueba en un momento.");
+  return { d, m };
+}
+function archivoDe(d) {
+  const u = d.model_urls && typeof d.model_urls === "object" ? d.model_urls : {};
+  const fmt = typeof u.stl === "string" && u.stl ? "stl" : typeof u.glb === "string" && u.glb ? "glb" : "";
+  return { fmt, url: fmt ? u[fmt] : "" };
+}
+async function meshyVer(env, tid) {
+  const { d } = await meshyTarea(env, tid);
+  const estado = ["PENDING", "IN_PROGRESS", "SUCCEEDED", "FAILED", "CANCELED"].indexOf(d.status) >= 0 ? d.status : "PENDING";
+  return bien({
+    estado,
+    progreso: Math.max(0, Math.min(100, Math.round(Number(d.progress) || 0))),
+    listo: estado === "SUCCEEDED" && !!archivoDe(d).fmt,
+    error: estado === "FAILED" ? limpio(d.task_error && d.task_error.message, 200) || "Meshy no ha podido crear la figura." : "",
+  });
+}
+async function meshyArchivo(env, tid) {
+  const { d, m } = await meshyTarea(env, tid);
+  const a = archivoDe(d);
+  if (d.status !== "SUCCEEDED" || !a.fmt) throw new Fallo(409, "La figura todavía no está lista.");
+  let u;
+  try {
+    u = new URL(a.url);
+  } catch (e) {
+    throw new Fallo(502, "Meshy ha devuelto una dirección que no vale.");
+  }
+  // la dirección la da Meshy: aun así, solo https y nunca una IP ni un nombre interno
+  if (u.protocol !== "https:" || /^[\d.]+$|^\[|^localhost$|\.local$|\.internal$/i.test(u.hostname)) throw new Fallo(502, "Meshy ha devuelto una dirección que no vale.");
+  const r = await m.pedir(u.href);
+  if (!r.ok) throw new Fallo(502, "No se ha podido descargar la figura de Meshy.");
+  if ((Number(r.headers.get("content-length")) || 0) > LIM.meshyArchivo) throw new Fallo(413, "La figura que ha creado Meshy pesa demasiado.");
+  // si el origen no dice cuánto pesa, se cuenta al pasar y se corta al llegar al tope
+  let visto = 0;
+  const tope = new TransformStream({
+    transform(trozo, c) {
+      visto += trozo.byteLength;
+      if (visto > LIM.meshyArchivo) c.error(new Error("demasiado"));
+      else c.enqueue(trozo);
+    },
+  });
+  return new Response(r.body.pipeThrough(tope), { status: 200, headers: { ...CORS, "access-control-expose-headers": "x-formato", "content-type": "application/octet-stream", "x-formato": a.fmt, "cache-control": "no-store" } });
+}
+
 export async function atender(req, env) {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   const url = new URL(req.url);
   const p = url.pathname.replace(/^.*?\/api\/?/, "").split("/").filter(Boolean);
   const M = req.method;
   try {
-    if (p[0] === "ping" && M === "GET") return bien({ v: 2, db: !!env.DB, alta: !!env.CLAVE_ALTA, cuentas: !!env.CLAVE_ALTA });
+    if (p[0] === "ping" && M === "GET") return bien({ v: 2, db: !!env.DB, alta: !!env.CLAVE_ALTA, cuentas: !!env.CLAVE_ALTA, meshy: !!env.CLAVE_MESHY });
     const db = env.DB;
     if (!db) throw new Fallo(503, "El servidor no tiene base de datos enlazada.");
     if (p[0] === "cuentas" && p.length === 1 && M === "POST") return await registrar(db, env, req);
@@ -665,6 +751,12 @@ export async function atender(req, env) {
     if (p.length === 3 && p[2] === "yo" && M === "PATCH") return await cambiarYo(db, mesa, q, req);
     if (p.length === 3 && p[2] === "chat" && M === "GET") return await leerChat(db, mesa, q, url);
     if (p.length === 3 && p[2] === "chat" && M === "POST") return await escribir(db, mesa, q, req);
+    if (p[2] === "meshy") {
+      soloDm(q);
+      if (p.length === 3 && M === "POST") return await meshyCrear(db, env, mesa, req);
+      if (p.length === 4 && M === "GET") return await meshyVer(env, idTarea(p[3]));
+      if (p.length === 5 && p[4] === "archivo" && M === "GET") return await meshyArchivo(env, idTarea(p[3]));
+    }
     if (p[2] === "modelos") {
       if (p.length === 3 && M === "GET") return miembro(q), await listarModelos(db, mesa);
       if (p.length === 4 && M === "GET") return miembro(q), await verModelo(db, mesa, idModelo(p[3]));
