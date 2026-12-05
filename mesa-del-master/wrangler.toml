@@ -1,0 +1,9 @@
+# Crónicas D&D en Cloudflare Pages. Guía: servidor/LEEME.md
+name = "cronicas"
+pages_build_output_dir = "."
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cronicas-mesa"
+database_id = "PON-AQUI-EL-ID-QUE-DEVUELVE-d1-create"

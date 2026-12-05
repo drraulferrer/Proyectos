@@ -17,6 +17,7 @@ Un gestor de campañas de D&D 5.5 para un máster novato, en una sola página we
 | Web pública | https://drraulferrer.github.io/Proyectos/mesa-del-master/ |
 | Copia dentro de Claude | https://claude.ai/artifact/LV8tHg1fo16eHC65Rf19rd |
 | Despliegue | `.github/workflows/pages.yml`, publica al fusionar en `main` |
+| Servidor del sitio de jugadores | `mesa-del-master/functions/api/[[ruta]].js` (Cloudflare Pages + D1), pruebas y guía en `mesa-del-master/servidor/` |
 
 Todo el código vive en `index.html`: estilos, HTML y un único `<script>`. No hay dependencias que instalar ni paso de compilación.
 
@@ -208,3 +209,23 @@ Las claves quedaron guardadas en el entorno de la sesión, no en el repositorio:
 - Las peticiones a otros servidores pasan por `curl` en el Mac, con el permiso «Acceso completo». Las cabeceras y las claves van por la entrada estándar, nunca en la línea de comandos. El cuerpo va a un archivo temporal en `~/Library/Caches/CronicasDnD`, que se borra al terminar. Las descargas binarias, como las imágenes, se guardan primero en archivo y luego se leen.
 - Sin «Acceso completo» solo funciona Claude de tu cuenta, y el aviso explica cómo cambiarlo.
 - El icono del Dock es el d20 de `img/app`, incrustado en la página.
+
+## Buscador, textos para leer y diario de campaña
+
+- **Buscador global** (`#gs`, tecla `/` o Cmd/Ctrl+K): busca en la historia abierta, los personajes y el SRD (`gsBuild`, `gsFind`), con vista previa y salto al apartado.
+- **Textos para leer en voz alta**: cada capítulo y cada lugar guardan un texto (`read`) que se edita en `#ra-dlg`, se lee con la voz configurada y se puede enseñar a los jugadores. La barra de mesa muestra el del capítulo en curso.
+- **Diario de campaña** (pestaña `#diario`, `djPagesOf`): un libro con lo que la mesa ya sabe. Las sesiones y las misiones entran salvo que se quiten (`diary.hide`); los PNJ y los lugares, solo si se marcan (`diary.show`). Nunca salen `secret`, `wants`, las notas del máster ni los capítulos pendientes. Admite páginas propias (`diary.pages`).
+
+## Sitio de jugadores
+
+- **Qué es**: una página para el grupo, desde el dispositivo de cada jugador, con una invitación que se abre como un sobre, la respuesta a la sesión (voy, quizá, no puedo), el diario de campaña y un chat.
+- **Por qué necesita servidor**: la web guarda todo en el navegador del máster, así que no puede compartir nada con otros móviles. El servidor es una función de Cloudflare Pages con una base D1; GitHub Pages solo sirve ficheros y no vale para esto. La guía de despliegue está en `servidor/LEEME.md`.
+- **Lado del máster** (pestaña `#sitio`, funciones `sj*`): crea la mesa, edita la invitación (`s.invite`), publica (`psSnap` reutiliza `djPagesOf`, así que hereda el filtro de secretos), ve quién ha entrado, modera el chat y cierra el sitio. Nada llega a los jugadores hasta que se pulsa «Publicar cambios».
+- **Lado del jugador** (`?m=<código>`, funciones `ps*`): la página tapa el resto de la app (`body.ps-on`). No hay cuentas: al entrar, el navegador guarda una clave propia en `localStorage` (`-ps-<código>`).
+- **Claves**: la del máster se guarda solo en su navegador (`-sitio`) y se puede copiar para usarla en otro. En la base solo hay resúmenes SHA-256. Quien tenga el enlace puede entrar como jugador; el máster puede sacar a cualquiera.
+- **Lo que llega del servidor no es de fiar**: `psSafe()` solo deja pasar unas pocas etiquetas, clases del diario e imágenes de `img/`; los mensajes del chat se pintan siempre con `esc()`.
+- **Chat**: consulta cada cinco segundos con la pestaña visible (`chPoll`). No es instantáneo ni avisa con la página cerrada.
+- **Límites del servidor** (`LIM` en la función): 12 jugadores por mesa y 5 altas por minuto, 600 caracteres por mensaje, 12 mensajes por minuto y autor y 60 por mesa, 500 mensajes guardados, 300 KB publicados. Una mesa creada y nunca publicada se borra a los 30 días. Nadie puede llamarse «Máster».
+- **Dentro de Claude** la pestaña explica que solo funciona en la web: la página de Claude no puede hablar con un servidor externo.
+- **Probar sin Cloudflare**: `node mesa-del-master/servidor/local.mjs` sirve la página y la API con SQLite en memoria. Pruebas: `node --test mesa-del-master/servidor/api.test.mjs`.
+- **Sin hacer**: retratos propios en el sitio (viven en IndexedDB del máster y no se publican), avisos con la página cerrada y que cada jugador edite su ficha.
