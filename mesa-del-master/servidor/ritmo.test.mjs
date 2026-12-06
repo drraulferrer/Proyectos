@@ -1,0 +1,88 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import "../ritmo.js";
+
+const R = globalThis.RITMO;
+
+test("reduce lo que escribe la IA a un tramo conocido", () => {
+  assert.equal(R.tramo("Interludio"), "interludio");
+  assert.equal(R.tramo("pausa larga"), "interludio");
+  assert.equal(R.tramo("CLÍMAX"), "climax");
+  assert.equal(R.tramo("Exploración"), "exploracion");
+  assert.equal(R.tramo("jefe final"), "climax");
+  assert.equal(R.tramo("cosa rara"), "");
+  assert.equal(R.tramo(null), "");
+});
+
+test("lee el capítulo sin inventar campos y acota la tensión", () => {
+  assert.deepEqual(R.leerCapitulo({ tramo: "reto", tension: 9, interludio: "ninguno" }), { k: "reto", ten: 5 });
+  assert.deepEqual(R.leerCapitulo({ tramo: "interludio" }), { k: "interludio", ten: 1 });
+  assert.deepEqual(R.leerCapitulo({ titulo: "Sin ritmo" }), {});
+  const c = R.leerCapitulo({ tramo: "reto", tension: "3", interludio: "  Noche en el molino.  ", enemigos: "x".repeat(900) });
+  assert.equal(c.rest, "Noche en el molino.");
+  assert.equal(c.foes.length, 500);
+});
+
+test("los hitos salen de menor a mayor dificultad", () => {
+  const H = R.leerHitos([{ paso: "Vencer al guardián", dificultad: 5 }, { paso: "Hablar con la farera", dificultad: 1 }, { paso: "Cruzar la cripta", dificultad: 3 }]);
+  assert.deepEqual(H.map((h) => h.d), [1, 3, 5]);
+  assert.equal(H[0].x, "Hablar con la farera");
+});
+
+test("los hitos de texto, como los de antes, se conservan en su orden", () => {
+  assert.deepEqual(R.leerHitos(["uno", "dos", ""]), [{ x: "uno" }, { x: "dos" }]);
+  const mezcla = R.leerHitos([{ paso: "b", dificultad: 4 }, "a"]);
+  assert.deepEqual(mezcla.map((h) => h.x), ["b", "a"]);
+  assert.deepEqual(R.leerHitos(null), []);
+  assert.equal(R.leerHitos(["1", "2", "3", "4", "5", "6", "7"]).length, 5);
+});
+
+test("la plantilla tiene un reparto por capítulo para 3, 5 y 8", () => {
+  for (const n of [3, 5, 8]) assert.equal(R.plantilla(n).length, n);
+  for (const n of [3, 5, 8]) assert.match(R.plantilla(n).join(" "), /interludio/);
+});
+
+test("el texto de ritmo nombra todas las claves y pide interludios y dificultad", () => {
+  const t = R.ritmoHistoria(5);
+  for (const k of R.CLAVES) assert.ok(t.includes(k), k);
+  assert.match(t, /«interludio»/);
+  assert.match(t, /«dificultad» de 1 a 5/);
+});
+
+test("una curva bien hecha no da avisos", () => {
+  const caps = [{ k: "entrada", ten: 1 }, { k: "reto", ten: 3 }, { k: "interludio", ten: 1 }, { k: "retorno", ten: 4, rest: "Vela en la plaza." }, { k: "climax", ten: 5 }];
+  assert.deepEqual(R.revisar(caps, [{ title: "M", steps: [{ d: 1 }, { d: 3 }, { d: 5 }] }]), []);
+});
+
+test("avisa de lo que le falta a la curva", () => {
+  const sin = R.revisar([{ k: "entrada", ten: 1 }, { k: "reto", ten: 4 }, { k: "reto", ten: 5 }], []);
+  assert.ok(sin.some((x) => /ningún interludio/.test(x.t)));
+  assert.ok(sin.some((x) => /no hay interludio entre ellos/.test(x.t)));
+  assert.ok(sin.some((x) => /clímax/.test(x.t)));
+  const pronto = R.revisar([{ k: "climax", ten: 5 }, { k: "interludio", ten: 1 }, { k: "reto", ten: 2 }, { k: "cierre", ten: 1 }], []);
+  assert.ok(pronto.some((x) => /no cerca del final/.test(x.t)));
+  const hitos = R.revisar([], [{ title: "El faro", steps: [{ d: 4 }, { d: 2 }] }]);
+  assert.deepEqual(hitos, [{ l: "info", t: "Los hitos de «El faro» no van de menor a mayor dificultad." }]);
+});
+
+test("una historia antigua, sin tramos, no recibe avisos ni contexto de ritmo", () => {
+  const caps = [{ title: "Llegada" }, { title: "El faro" }];
+  assert.deepEqual(R.revisar(caps, [{ title: "M", steps: [{ x: "a" }, { x: "b" }] }]), []);
+  assert.equal(R.ctxNarrador(caps, 0), "");
+  assert.equal(R.ctxCapitulo(caps[0]), "");
+  assert.equal(R.etiqueta(caps[0]), "");
+});
+
+test("el contexto del narrador recoge el tramo, el interludio y los enemigos", () => {
+  const caps = [{ k: "reto", ten: 3, rest: "Noche en el molino.", foes: "Dos patrullas; convergencia si suena el cuerno." }];
+  const t = R.ctxNarrador(caps, 0);
+  assert.match(t, /tramo «reto», tensión 3 de 5/);
+  assert.match(t, /Noche en el molino\./);
+  assert.match(t, /refuerzos/);
+  assert.match(R.ctxCapitulo(caps[0]), /\[interludio: Noche en el molino\.\]/);
+});
+
+test("hay indicación de mapa para cada tramo", () => {
+  for (const k of R.CLAVES) assert.ok(R.mapaTramo(k).length > 20, k);
+  assert.equal(R.mapaTramo("otro"), "");
+});
