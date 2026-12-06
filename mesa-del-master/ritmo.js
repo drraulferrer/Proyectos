@@ -16,6 +16,7 @@
   };
   var CLAVES = Object.keys(TRAMOS);
 
+  function es(k) { return typeof k === "string" && Object.prototype.hasOwnProperty.call(TRAMOS, k); }
   function txt(v, n) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n || 200); }
   function entre(v, a, b) { var n = parseInt(v, 10); return isFinite(n) ? Math.max(a, Math.min(b, n)) : 0; }
   function sinTildes(s) { return txt(s, 40).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
@@ -24,14 +25,15 @@
   function tramo(v) {
     var t = sinTildes(v);
     if (!t) return "";
-    if (TRAMOS[t]) return t;
+    if (es(t)) return t;
     if (/interlud|pausa|respiro|descanso|transici/.test(t)) return "interludio";
-    if (/climax|jefe|final|desenlace/.test(t)) return "climax";
+    if (/cierre|epilogo/.test(t)) return "cierre";
+    if (/climax|jefe|desenlace/.test(t)) return "climax";
     if (/retorno|regreso|vuelta/.test(t)) return "retorno";
     if (/explor|investig/.test(t)) return "exploracion";
     if (/entrada|inicio|gancho|llegada/.test(t)) return "entrada";
-    if (/cierre|epilogo/.test(t)) return "cierre";
     if (/reto|combate|puzle|prueba|pico/.test(t)) return "reto";
+    if (/final/.test(t)) return "climax";
     return "";
   }
 
@@ -98,7 +100,7 @@
     climax: "a large dramatic set-piece arena with different heights, environmental hazards, scattered cover, a central focal feature and more than one way in and out",
     cierre: "a calm aftermath scene, wide and open, with signs of what just happened"
   };
-  function mapaTramo(k) { return MAPA[k] || ""; }
+  function mapaTramo(k) { return es(k) ? MAPA[k] : ""; }
 
   /* Para la descripción de «mapa_sugerido» al generar la historia. */
   function mapaHistoria() {
@@ -106,7 +108,7 @@
   }
 
   function etiqueta(c) {
-    if (!c || !TRAMOS[c.k]) return "";
+    if (!c || !es(c.k)) return "";
     return TRAMOS[c.k][0] + (c.ten ? ", tensión " + c.ten + " de 5" : "");
   }
 
@@ -114,7 +116,7 @@
   function ctxCapitulo(c) {
     if (!c) return "";
     var o = "";
-    if (TRAMOS[c.k]) o += " [tramo: " + TRAMOS[c.k][0].toLowerCase() + (c.ten ? ", tensión " + c.ten + "/5" : "") + "]";
+    if (es(c.k)) o += " [tramo: " + TRAMOS[c.k][0].toLowerCase() + (c.ten ? ", tensión " + c.ten + "/5" : "") + "]";
     if (c.rest) o += " [interludio: " + c.rest + "]";
     if (c.foes) o += " [enemigos, solo para ti: " + c.foes + "]";
     return o;
@@ -123,9 +125,9 @@
   /* Indicaciones de ritmo para el máster IA cuando la historia tiene tramos marcados. */
   function ctxNarrador(caps, actual) {
     caps = Array.isArray(caps) ? caps : [];
-    if (!caps.some(function (c) { return c && (TRAMOS[c.k] || c.rest); })) return "";
+    if (!caps.some(function (c) { return c && (es(c.k) || c.rest); })) return "";
     var c = caps[actual] || null, o = "RITMO DE LA HISTORIA. La tensión crece de capítulo en capítulo con interludios marcados: respétalos. ";
-    if (c && TRAMOS[c.k]) o += "El capítulo en curso es de tramo «" + TRAMOS[c.k][0].toLowerCase() + "»" + (c.ten ? ", tensión " + c.ten + " de 5" : "") + ": " + TRAMOS[c.k][2] + ". ";
+    if (c && es(c.k)) o += "El capítulo en curso es de tramo «" + TRAMOS[c.k][0].toLowerCase() + "»" + (c.ten ? ", tensión " + c.ten + " de 5" : "") + ": " + TRAMOS[c.k][2] + ". ";
     if (c && c.rest) o += "Interludio previsto en este capítulo: " + c.rest + " Ofrécelo cuando el grupo supere el reto o lo pida, y no lo interrumpas con una amenaza nueva. ";
     o += "Ajusta la dureza de cada escena a la tensión del capítulo y a la dificultad del siguiente hito: lo primero se logra con poco, lo último exige todo lo aprendido. No encadenes dos escenas de máxima tensión sin un respiro entre ellas. ";
     if (caps.some(function (x) { return x && x.foes; })) o += "Los enemigos reaccionan a lo que hace el grupo según lo anotado en cada capítulo: antes de que lleguen refuerzos da siempre una señal que los jugadores puedan percibir y deja una forma de evitarlo. ";
@@ -137,7 +139,7 @@
   function revisar(caps, misiones) {
     caps = Array.isArray(caps) ? caps : [];
     var I = [], add = function (l, t) { I.push({ l: l, t: t }); };
-    var con = caps.filter(function (c) { return c && TRAMOS[c.k]; });
+    var con = caps.filter(function (c) { return c && es(c.k); });
     if (con.length) {
       var pausa = function (c) { return !!c && (c.k === "interludio" || !!c.rest); };
       if (!caps.some(pausa)) add("warn", "La historia no tiene ningún interludio marcado: el grupo no tiene dónde respirar entre retos.");

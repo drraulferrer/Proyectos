@@ -12,6 +12,19 @@ test("reduce lo que escribe la IA a un tramo conocido", () => {
   assert.equal(R.tramo("jefe final"), "climax");
   assert.equal(R.tramo("cosa rara"), "");
   assert.equal(R.tramo(null), "");
+  assert.equal(R.tramo("Cierre final"), "cierre");
+  assert.equal(R.tramo("Reto final"), "reto");
+  assert.equal(R.tramo("final"), "climax");
+});
+
+test("una clave heredada de Object no pasa por tramo ni rompe el contexto", () => {
+  assert.equal(R.tramo("constructor"), "");
+  const raro = [{ k: "constructor", ten: 3 }, { k: "__proto__" }];
+  assert.equal(R.etiqueta(raro[0]), "");
+  assert.equal(R.ctxCapitulo(raro[0]), "");
+  assert.equal(R.ctxNarrador(raro, 0), "");
+  assert.equal(R.mapaTramo("constructor"), "");
+  assert.deepEqual(R.revisar(raro, []), []);
 });
 
 test("lee el capítulo sin inventar campos y acota la tensión", () => {
