@@ -2,7 +2,7 @@
 <title>Crónicas D&amp;D</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oranienbaum&family=Liter&family=Inter:wght@500;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oranienbaum&family=Liter&display=swap" media="print" onload="this.media='all'">
 <style>
 p{margin:0}
 .num{font-variant-numeric:tabular-nums}
@@ -5820,5 +5820,9 @@ route();draw();
 })();
 </script>
 
-<script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&!(window.claude&&window.claude.use))addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+<script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&!(window.claude&&window.claude.use)){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+navigator.serviceWorker.addEventListener("message",function(e){if(!e.data||e.data.t!=="version"||document.getElementById("nueva-v"))return;
+  var b=document.createElement("div");b.id="nueva-v";b.setAttribute("role","status");b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:95;display:flex;gap:10px;align-items:center;padding:8px 10px 8px 14px;border-radius:12px;background:var(--raised);border:1px solid var(--brass);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:.9rem;max-width:calc(100vw - 24px)";
+  var t=document.createElement("span");t.textContent="Hay una versión nueva.";var ok=document.createElement("button");ok.type="button";ok.className="pri";ok.textContent="Actualizar";ok.onclick=function(){location.reload()};
+  var no=document.createElement("button");no.type="button";no.className="ghost";no.textContent="Luego";no.onclick=function(){b.remove()};b.appendChild(t);b.appendChild(ok);b.appendChild(no);document.body.appendChild(b)})}</script>
 </body></html>
