@@ -1,0 +1,169 @@
+/* Crónicas D&D: ritmo de la historia. Tramos, tensión, interludios y dificultad de los hitos.
+   Aquí viven los textos que se le dan a la IA para crear historias y mapas y la revisión de la curva.
+   Sin dependencias y sin tocar la página: se carga como script normal (window.RITMO) y se prueba con node --test. */
+(function (g) {
+  "use strict";
+
+  /* Clave, nombre, tensión habitual y qué pide ese tramo a quien narra. */
+  var TRAMOS = {
+    entrada: ["Entrada", 1, "presenta el objetivo común y una primera decisión fácil de tomar"],
+    exploracion: ["Exploración", 2, "reparte la información entre lugares y PNJ y deja más de un camino"],
+    reto: ["Reto", 3, "plantea un obstáculo que admite varias soluciones: combate, ingenio o palabra"],
+    interludio: ["Interludio", 1, "deja respirar: sin amenazas nuevas, con tiempo para descansar, hablar entre personajes, repartir botín y rehacer el plan"],
+    retorno: ["Retorno", 3, "devuelve al grupo a un lugar o asunto conocido que ha cambiado por lo que hizo o por lo que ahora sabe"],
+    climax: ["Clímax", 5, "reúne lo sembrado en una decisión, enfrentamiento o negociación con consecuencias visibles"],
+    cierre: ["Cierre", 1, "muestra las consecuencias y deja atados los cabos"]
+  };
+  var CLAVES = Object.keys(TRAMOS);
+
+  function es(k) { return typeof k === "string" && Object.prototype.hasOwnProperty.call(TRAMOS, k); }
+  function txt(v, n) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n || 200); }
+  function entre(v, a, b) { var n = parseInt(v, 10); return isFinite(n) ? Math.max(a, Math.min(b, n)) : 0; }
+  function sinTildes(s) { return txt(s, 40).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+
+  /* La IA puede escribir «Interludio», «pausa» o «jefe final»: se reduce a una de las claves o a nada. */
+  function tramo(v) {
+    var t = sinTildes(v);
+    if (!t) return "";
+    if (es(t)) return t;
+    if (/interlud|pausa|respiro|descanso|transici/.test(t)) return "interludio";
+    if (/cierre|epilogo/.test(t)) return "cierre";
+    if (/climax|jefe|desenlace/.test(t)) return "climax";
+    if (/retorno|regreso|vuelta/.test(t)) return "retorno";
+    if (/explor|investig/.test(t)) return "exploracion";
+    if (/entrada|inicio|gancho|llegada/.test(t)) return "entrada";
+    if (/reto|combate|puzle|prueba|pico/.test(t)) return "reto";
+    if (/final/.test(t)) return "climax";
+    return "";
+  }
+
+  /* Lo que se guarda de un capítulo: tramo (k), tensión de 1 a 5 (ten), interludio que lo acompaña (rest)
+     y, si se pidieron enemigos reactivos, cómo reaccionan (foes). Todo opcional. */
+  function leerCapitulo(x) {
+    x = x || {};
+    var k = tramo(x.tramo), o = {};
+    if (k) o.k = k;
+    var t = entre(x.tension, 1, 5);
+    if (t) o.ten = t; else if (k) o.ten = TRAMOS[k][1];
+    var r = txt(x.interludio, 240);
+    if (r && !/^(no|ninguno|ninguna|nada|-)\.?$/i.test(r)) o.rest = r;
+    var f = txt(x.enemigos, 500);
+    if (f && !/^(no|ninguno|nada|-)\.?$/i.test(f)) o.foes = f;
+    return o;
+  }
+
+  /* Un hito llega como texto o como {paso, dificultad}. Se devuelven en orden de dificultad creciente,
+     sin alterar el orden entre los que empatan o no la traen. */
+  function leerHitos(arr, max) {
+    var L = (Array.isArray(arr) ? arr : []).map(function (h, i) {
+      var o = h && typeof h === "object" ? h : { paso: h };
+      return { x: txt(o.paso || o.hito || o.texto, 160), d: entre(o.dificultad, 1, 5), i: i };
+    }).filter(function (h) { return h.x; }).slice(0, max || 5);
+    var hay = L.filter(function (h) { return h.d; }).length;
+    if (hay === L.length) L.sort(function (a, b) { return a.d - b.d || a.i - b.i; });
+    return L.map(function (h) { var o = { x: h.x }; if (h.d) o.d = h.d; return o; });
+  }
+
+  /* Reparto orientativo de tramos según el número de capítulos. No es una regla: la IA puede moverlo. */
+  function plantilla(n) {
+    if (n <= 3) return ["entrada y exploración, con un primer reto al final (tensión 2 a 3)", "segundo reto tras un interludio, con retorno a un lugar conocido (tensión 3 a 4)", "interludio breve antes del clímax y cierre (tensión 5)"];
+    if (n <= 5) return ["entrada y exploración (tensión 1 a 2)", "primer reto (tensión 3)", "interludio y segundo reto, donde se consigue la llave del final (tensión 2 a 4)", "retorno a un lugar conocido que ha cambiado (tensión 3 a 4)", "interludio breve, clímax y cierre (tensión 5)"];
+    return ["entrada (tensión 1)", "exploración (tensión 2)", "primer reto (tensión 3)", "interludio (tensión 1)", "segundo reto, donde se consigue la llave del final (tensión 4)", "retorno a un lugar conocido que ha cambiado (tensión 3)", "interludio largo y preparación (tensión 2)", "clímax y cierre (tensión 5)"];
+  }
+
+  /* Fundamentos que se piden siempre a una historia generada, haya plantilla de ritmo o no. */
+  function fundamentos() {
+    return "Fundamentos de la historia. El antagonista tiene un plan con pasos y un plazo: di en la sinopsis qué ocurrirá si el grupo no hace nada. Lo que el grupo necesita saber para avanzar debe poder descubrirse por al menos tres vías distintas (un PNJ, un lugar, un objeto), para que no dependa de una sola tirada. Ningún capítulo se resuelve de una única manera ni decide por los personajes: describe la situación, lo que está en juego y lo que cambia según el resultado, no lo que hacen los jugadores. Cada PNJ quiere algo concreto que choca o encaja con lo que quieren otros. Un fallo complica la historia, no la detiene. ";
+  }
+
+  /* Instrucciones de ritmo para el generador de historias. */
+  function ritmoHistoria(n) {
+    return "Ritmo de la historia. La tensión debe crecer de principio a fin con respiros intercalados: no es una línea recta ni una sucesión de combates. Cada capítulo lleva «tramo» (una de estas claves: " + CLAVES.join(", ") + ") y «tension» de 1 a 5. " +
+      "Un capítulo puede contener varias escenas, así que un pico de tensión no equivale a un capítulo. Reparto orientativo para " + n + " capítulos: " + plantilla(n).map(function (t, i) { return (i + 1) + ") " + t; }).join("; ") + ". " +
+      "Reglas del ritmo: cada reto es más exigente que el anterior y pide algo distinto (si el primero fue combate, el segundo que sea ingenio o negociación); entre dos retos hay siempre un interludio; el interludio previo al clímax es el más largo; el clímax es el momento de mayor tensión y no tiene por qué ser un combate ni un jefe. " +
+      "Los interludios quedan marcados: en «interludio» de cada capítulo escribe en una frase la pausa que lo acompaña (dónde descansa el grupo, qué puede hablar, preparar o descubrir con calma), o déjalo vacío si ese capítulo no tiene ninguna. Un interludio no es tiempo muerto: sirve para que los personajes hablen, para sembrar una pista o para que se vea una consecuencia de lo ya hecho. " +
+      "En el retorno el grupo vuelve a un sitio o a un asunto que ya conoce y lo encuentra cambiado. En el segundo reto se consigue lo que abre el final: una llave, un pacto, un dato o un recurso. " +
+      "Hitos con dificultad creciente: cada hito lleva «dificultad» de 1 a 5 y dentro de cada misión van de menor a mayor. El primer hito de la misión principal es asequible (1 o 2) y el último es el más difícil de toda la historia (5). La dificultad del hito debe corresponder a la tensión del capítulo donde se logra. ";
+  }
+
+  function enemigosReactivos() {
+    return "Enemigos reactivos. En «enemigos» de los capítulos con adversarios describe, en tres frases como máximo y solo para el máster: qué grupos hay y dónde está cada uno (quieto, de guardia o de patrulla); qué los alerta (ruido, un grito, una alarma, un avistamiento) y cuánto tardan en llegar; qué señal avisa a los jugadores antes de que ocurra; y cómo se evita que se junten (sigilo, distracción, negociación, otra ruta o retirada). Si dos grupos pueden unirse, dilo con la palabra «convergencia» y advierte de que el combate conjunto es bastante más peligroso que la suma por separado. No des por equilibrado ningún encuentro: eso lo decide el máster con el manual. Deja «enemigos» vacío donde no haya adversarios. ";
+  }
+
+  /* Cómo debe ser el mapa de batalla según el tramo. En inglés: va al generador de imágenes. */
+  var MAPA = {
+    entrada: "an arrival area with one obvious way in and two or three visible ways onward, open and readable, few obstacles",
+    exploracion: "a branching layout with several connected areas, at least two alternative routes, a hidden or secondary passage and points of interest to investigate",
+    reto: "a tactical space with a clear obstacle in the middle, cover, a chokepoint and a flanking route, so it can be solved by fighting, sneaking or cleverness",
+    interludio: "a safe, sheltered place to rest: warm light, a fire or lamps, seats or bedrolls, a single defensible entrance, no hazards",
+    retorno: "a place already visited that has visibly changed: damage, flooding, fire, barricades or new occupants, with a route that used to be open now blocked and a new one opened",
+    climax: "a large dramatic set-piece arena with different heights, environmental hazards, scattered cover, a central focal feature and more than one way in and out",
+    cierre: "a calm aftermath scene, wide and open, with signs of what just happened"
+  };
+  function mapaTramo(k) { return es(k) ? MAPA[k] : ""; }
+
+  /* Para la descripción de «mapa_sugerido» al generar la historia. */
+  function mapaHistoria() {
+    return "El mapa de cada capítulo debe servir a su tramo: en la exploración, varias zonas conectadas y más de una ruta; en un reto, un obstáculo central con coberturas, un paso estrecho y un flanco; en un interludio, un refugio con una sola entrada y sin peligros; en el retorno, el mismo lugar de antes con cambios visibles; en el clímax, un escenario grande con alturas, peligros del entorno y más de una salida. ";
+  }
+
+  function etiqueta(c) {
+    if (!c || !es(c.k)) return "";
+    return TRAMOS[c.k][0] + (c.ten ? ", tensión " + c.ten + " de 5" : "");
+  }
+
+  /* Línea de un capítulo para el contexto del máster IA. */
+  function ctxCapitulo(c) {
+    if (!c) return "";
+    var o = "";
+    if (es(c.k)) o += " [tramo: " + TRAMOS[c.k][0].toLowerCase() + (c.ten ? ", tensión " + c.ten + "/5" : "") + "]";
+    if (c.rest) o += " [interludio: " + c.rest + "]";
+    if (c.foes) o += " [enemigos, solo para ti: " + c.foes + "]";
+    return o;
+  }
+
+  /* Indicaciones de ritmo para el máster IA cuando la historia tiene tramos marcados. */
+  function ctxNarrador(caps, actual) {
+    caps = Array.isArray(caps) ? caps : [];
+    if (!caps.some(function (c) { return c && (es(c.k) || c.rest); })) return "";
+    var c = caps[actual] || null, o = "RITMO DE LA HISTORIA. La tensión crece de capítulo en capítulo con interludios marcados: respétalos. ";
+    if (c && es(c.k)) o += "El capítulo en curso es de tramo «" + TRAMOS[c.k][0].toLowerCase() + "»" + (c.ten ? ", tensión " + c.ten + " de 5" : "") + ": " + TRAMOS[c.k][2] + ". ";
+    if (c && c.rest) o += "Interludio previsto en este capítulo: " + c.rest + " Ofrécelo cuando el grupo supere el reto o lo pida, y no lo interrumpas con una amenaza nueva. ";
+    o += "Ajusta la dureza de cada escena a la tensión del capítulo y a la dificultad del siguiente hito: lo primero se logra con poco, lo último exige todo lo aprendido. No encadenes dos escenas de máxima tensión sin un respiro entre ellas. ";
+    if (caps.some(function (x) { return x && x.foes; })) o += "Los enemigos reaccionan a lo que hace el grupo según lo anotado en cada capítulo: antes de que lleguen refuerzos da siempre una señal que los jugadores puedan percibir y deja una forma de evitarlo. ";
+    return o;
+  }
+
+  /* Revisión de la curva. Solo mira la estructura (tramos, tensiones, interludios, dificultades):
+     no juzga si la historia es buena. Devuelve [{l:"warn"|"info", t:texto}]. */
+  function revisar(caps, misiones) {
+    caps = Array.isArray(caps) ? caps : [];
+    var I = [], add = function (l, t) { I.push({ l: l, t: t }); };
+    var con = caps.filter(function (c) { return c && es(c.k); });
+    if (con.length) {
+      var pausa = function (c) { return !!c && (c.k === "interludio" || !!c.rest); };
+      if (!caps.some(pausa)) add("warn", "La historia no tiene ningún interludio marcado: el grupo no tiene dónde respirar entre retos.");
+      var max = 0, donde = -1;
+      caps.forEach(function (c, i) { var t = (c && c.ten) || 0; if (t >= max) { max = t; donde = i; } });
+      var ult = caps.length - 1;
+      if (max && donde < ult - 1) add("warn", "La tensión más alta está en el capítulo " + (donde + 1) + " y no cerca del final: lo que viene después puede saber a poco.");
+      if (!caps.some(function (c) { return c && c.k === "climax"; })) add("info", "Ningún capítulo está marcado como clímax.");
+      for (var i = 1; i < caps.length; i++) {
+        var a = caps[i - 1] || {}, b = caps[i] || {};
+        if ((a.ten || 0) >= 4 && (b.ten || 0) >= 4 && !pausa(a) && !pausa(b)) add("warn", "Los capítulos " + i + " y " + (i + 1) + " son los dos de tensión alta y no hay interludio entre ellos.");
+      }
+      if (caps.length !== con.length) add("info", (caps.length - con.length) + " capítulos no tienen tramo asignado.");
+    }
+    (Array.isArray(misiones) ? misiones : []).forEach(function (q) {
+      var D = ((q && q.steps) || []).map(function (h) { return (h && h.d) || 0; }).filter(Boolean);
+      for (var j = 1; j < D.length; j++) if (D[j] < D[j - 1]) { add("info", "Los hitos de «" + txt(q.title, 90) + "» no van de menor a mayor dificultad."); break; }
+    });
+    return I;
+  }
+
+  g.RITMO = {
+    TRAMOS: TRAMOS, CLAVES: CLAVES, tramo: tramo, leerCapitulo: leerCapitulo, leerHitos: leerHitos, plantilla: plantilla,
+    fundamentos: fundamentos, ritmoHistoria: ritmoHistoria, enemigosReactivos: enemigosReactivos, mapaTramo: mapaTramo,
+    mapaHistoria: mapaHistoria, etiqueta: etiqueta, ctxCapitulo: ctxCapitulo, ctxNarrador: ctxNarrador, revisar: revisar
+  };
+})(typeof window !== "undefined" ? window : globalThis);
