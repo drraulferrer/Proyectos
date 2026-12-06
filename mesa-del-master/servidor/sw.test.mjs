@@ -1,0 +1,84 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const CODIGO = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+
+/* Monta el service worker con una caché, una red y unas ventanas de mentira. */
+function montar({ guardada, red, falla }) {
+  const oyentes = {}, mensajes = [], almacen = new Map(), esperas = [];
+  if (guardada) almacen.set("index.html", guardada);
+  const cache = {
+    match: async (k) => { const r = almacen.get(typeof k === "string" ? k : k.url); return r ? r.clone() : undefined; },
+    put: async (k, v) => { almacen.set(typeof k === "string" ? k : k.url, v); },
+    addAll: async () => {},
+  };
+  const self = {
+    addEventListener: (t, f) => { oyentes[t] = f; },
+    skipWaiting: async () => {},
+    clients: { claim: async () => {}, matchAll: async () => [{ postMessage: (m) => mensajes.push(m) }] },
+  };
+  const caches = { open: async () => cache, keys: async () => [], delete: async () => true, match: (k) => cache.match(k) };
+  const fetch = async () => { if (falla) throw new Error("sin red"); return red.clone(); };
+  const reloj = [];
+  new Function("self", "caches", "fetch", "location", "setTimeout", "URL", "Response", "Promise", CODIGO)(
+    self, caches, fetch, { origin: "https://app.test" }, (f) => { reloj.push(f); }, URL, Response, Promise);
+  const pedir = async (ruta) => {
+    let respuesta;
+    oyentes.fetch({
+      request: { url: "https://app.test" + ruta, method: "GET", mode: "navigate" },
+      respondWith: (p) => { respuesta = p; },
+      waitUntil: (p) => { esperas.push(p); },
+    });
+    const r = await respuesta;
+    await Promise.all(esperas);
+    reloj.splice(0).forEach((f) => f());
+    await new Promise((ok) => setImmediate(ok));
+    return r;
+  };
+  return { pedir, mensajes, almacen };
+}
+
+const pagina = (texto, etag) => new Response(texto, { status: 200, headers: etag ? { etag } : {} });
+
+test("con copia guardada, la página sale de la copia aunque la red traiga otra", async () => {
+  const sw = montar({ guardada: pagina("vieja", "a"), red: pagina("nueva", "b") });
+  assert.equal(await (await sw.pedir("/")).text(), "vieja");
+  assert.equal(await sw.almacen.get("index.html").text(), "nueva");
+  assert.deepEqual(sw.mensajes, [{ t: "version" }]);
+});
+
+test("si la versión es la misma no se avisa", async () => {
+  const sw = montar({ guardada: pagina("igual", "a"), red: pagina("igual", "a") });
+  assert.equal(await (await sw.pedir("/?m=abc")).text(), "igual");
+  assert.deepEqual(sw.mensajes, []);
+});
+
+test("sin cabecera de versión se compara el contenido", async () => {
+  const cambia = montar({ guardada: pagina("uno"), red: pagina("dos") });
+  await cambia.pedir("/");
+  assert.deepEqual(cambia.mensajes, [{ t: "version" }]);
+  const igual = montar({ guardada: pagina("uno"), red: pagina("uno") });
+  await igual.pedir("/");
+  assert.deepEqual(igual.mensajes, []);
+});
+
+test("sin copia guardada se espera a la red y no se avisa", async () => {
+  const sw = montar({ red: pagina("primera", "a") });
+  assert.equal(await (await sw.pedir("/")).text(), "primera");
+  assert.equal(await sw.almacen.get("index.html").text(), "primera");
+  assert.deepEqual(sw.mensajes, []);
+});
+
+test("sin red, la copia guardada sigue abriendo la app", async () => {
+  const sw = montar({ guardada: pagina("vieja", "a"), falla: true });
+  assert.equal(await (await sw.pedir("/")).text(), "vieja");
+  assert.deepEqual(sw.mensajes, []);
+});
+
+test("una respuesta de error de la red no pisa la copia", async () => {
+  const sw = montar({ guardada: pagina("vieja", "a"), red: new Response("caído", { status: 503 }) });
+  assert.equal(await (await sw.pedir("/")).text(), "vieja");
+  assert.equal(await sw.almacen.get("index.html").text(), "vieja");
+  assert.deepEqual(sw.mensajes, []);
+});
