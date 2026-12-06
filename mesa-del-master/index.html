@@ -816,7 +816,7 @@ label{display:flex;flex-direction:column;gap:3px}
     <a href="#chuleta"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h9l2 2v12H5zM8 7h5M8 10h5M8 13h3"/></svg>Reglas</a>
   </nav>
   <div class="sep">Herramientas</div>
-  <button type="button" class="tool" id="gs-btn" title="Busca en toda la campaña y en las reglas"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.500" cy="8.500" r="5.500"/><path d="M13 13l4.500 4.500"/></svg>Buscar<kbd>/</kbd></button>
+  <button type="button" class="tool" id="gs-btn" title="Busca en tus historias y en las reglas"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.500" cy="8.500" r="5.500"/><path d="M13 13l4.500 4.500"/></svg>Buscar<kbd>/</kbd></button>
   <button type="button" class="tool" id="btn-dice" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3"/><circle cx="7" cy="7" r=".9" fill="currentColor"/><circle cx="13" cy="13" r=".9" fill="currentColor"/><circle cx="10" cy="10" r=".9" fill="currentColor"/></svg>Dados</button>
   <button type="button" class="tool" id="btn-help" aria-pressed="true" title="Explica las reglas y las opciones de los personajes"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M7.800 8a2.300 2.300 0 1 1 3.400 2c-.8.500-1.200 1-1.200 1.800M10 14.300v.2"/></svg>Explicaciones</button>
   <button type="button" class="tool" id="btn-players" aria-pressed="false" title="Oculta los PG de los monstruos y tus notas para enseñar la pantalla a la mesa"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="16" height="10" rx="1.500"/><path d="M7 17h6"/></svg>Pantalla de jugadores</button>
@@ -839,7 +839,7 @@ label{display:flex;flex-direction:column;gap:3px}
       <div class="card"><h2>Personajes en mesa</h2><ul class="list" id="p-party"></ul></div>
     </div>
     <div class="card dm"><h2>Copia de seguridad</h2>
-      <p class="sub">Toda la campaña vive en este navegador. Descarga una copia de vez en cuando; sirve también para pasarla a otro ordenador.</p>
+      <p class="sub">Todas tus historias viven en este navegador. Descarga una copia de vez en cuando; sirve también para pasarla a otro ordenador.</p>
       <div class="bar"><button type="button" id="bk-save" class="pri">Descargar copia</button><label>Restaurar desde un archivo<input id="bk-file" type="file" accept="application/json,.json"></label><button type="button" id="bk-go" class="hurt" hidden>Sustituir todo por esta copia</button></div>
       <p id="bk-msg" class="sub" role="status"></p></div>
   </section>
@@ -1281,7 +1281,7 @@ label{display:flex;flex-direction:column;gap:3px}
 
   <!-- CHULETA -->
   <section class="tab" id="tab-chuleta" hidden>
-    <div class="head"><div class="ttl"><h1>Reglas</h1><p class="sub">Chuleta para decidir rápido en mesa</p></div></div>
+    <div class="head"><div class="ttl"><h1>Reglas</h1><p class="sub">Para decidir rápido en la mesa</p></div></div>
     <div class="cols">
       <div>
         <h3>Clase de dificultad</h3>
@@ -1681,6 +1681,28 @@ label{display:flex;flex-direction:column;gap:3px}
   .ps-env{margin-top:max(24px,calc(50dvh - 33vw - 48px))}
 }
 </style>
+<style id="orden">
+/* orden: menú por momentos, vistas de la Mesa y Ajustes */
+.side nav a.nav-sub{display:none!important}
+#mesa-views{display:flex;gap:4px;margin:0 0 14px;padding:4px;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);width:max-content;max-width:100%}
+#mesa-views[hidden],body.solo #mesa-views,body.solo-cb #mesa-views{display:none}
+#mesa-views a{padding:7px 14px;border-radius:7px;color:var(--muted);text-decoration:none;font-size:.9rem;white-space:nowrap}
+#mesa-views a:hover{color:var(--ink)}
+#mesa-views a[aria-current="page"]{background:var(--raised);color:var(--brass)}
+#mesa-views a:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.map-row{align-items:flex-end}
+.fog-bar:has(>#fog-tools[hidden]){display:none}
+#tab-ajustes:not([hidden]){display:flex;flex-direction:column;gap:18px}
+#aj-ia{display:flex;flex-direction:column;gap:12px}
+.sj-ix{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:820px){
+  .side nav a[href="#ajustes"]{display:none!important}
+  .side nav a[href="#panel"],.side nav a[href="#chuleta"]{display:flex!important}
+  .side nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+  #mesa-views{width:auto;overflow-x:auto}
+  #mesa-views a{flex:1;text-align:center;padding:10px 8px}
+}
+</style>
 <script src="ritmo.js?v=2"></script>
 <script>
 (function(){
@@ -1715,7 +1737,7 @@ function norm(o){var b=blank();if(!o||typeof o!=="object")return b;
   if(o.fig3&&typeof o.fig3==="object")Object.keys(o.fig3).slice(0,400).forEach(function(k){var f=o.fig3[k];if(f&&typeof f.m==="string")b.fig3[k.slice(0,70)]={m:f.m,g:Math.abs(int(f.g,0))%4}});
   b.storyId=o.storyId||null;b.thumbs=o.thumbs&&typeof o.thumbs==="object"?o.thumbs:{};b.g18=o.g18&&typeof o.g18==="object"?{pos:arr(o.g18.pos).filter(function(x){return Array.isArray(x)&&x.length>=6}),pox:arr(o.g18.pox).filter(function(x){return Array.isArray(x)&&x.length>=3})}:{pos:[],pox:[]};b.show=o.show&&typeof o.show==="object"?o.show:null;b.spot=o.spot&&typeof o.spot==="object"&&o.spot.c?o.spot:{k:"",c:{}};b.activity=arr(o.activity);
   b.party.forEach(function(p){if(!p.status)p.status="activo"});
-  if(!b.stories.length&&(b.party.length||b.notes||b.ia.premise)){var st=mkStory("Mi campaña",0);st.desc=b.ia.premise;
+  if(!b.stories.length&&(b.party.length||b.notes||b.ia.premise)){var st=mkStory("Mi historia",0);st.desc=b.ia.premise;
     if(b.notes)st.notes.push({id:uid(),title:"Notas de la partida",text:b.notes,t:Date.now()});
     b.party.forEach(function(p){if(!p.story)p.story=st.id});b.stories=[st];b.storyId=st.id}
   b.notes="";return b}
@@ -1826,6 +1848,7 @@ var ST={activa:["Activa","ok"],pausa:["En pausa","pause"],completada:["Completad
 var CST={pend:["Pendiente","done"],curso:["En curso","pause"],hecho:["Completado","ok"]};
 var QST={abierta:["Abierta","pause"],hecha:["Completada","ok"],fallida:["Fallida","done"]},NST={neutral:["Neutral","done"],aliado:["Aliado","ok"],hostil:["Hostil","bad"],muerto:["Muerto","done"]};
 var stFilter="todas", chFilter="", chQ="", chEdit=null;
+function motorGo(){location.hash="ajustes";setTimeout(function(){var m=$("#motor");if(!m)return;m.open=true;m.scrollIntoView({block:"center"});var i=$("#mo-base");if(i)i.focus()},80)}
 function story(){for(var i=0;i<S.stories.length;i++)if(S.stories[i].id===S.storyId)return S.stories[i];return S.stories[0]||null}
 function storyById(id){for(var i=0;i<S.stories.length;i++)if(S.stories[i].id===id)return S.stories[i];return null}
 function roster(){var s=story();return S.party.filter(function(p){return p.status!=="pausa"&&(!s||!p.story||p.story===s.id)})}
@@ -1860,7 +1883,7 @@ function drawPanel(){var s=story(),act=0,ses=0,hrs=0,R=roster();
   else{var ci=curChap(s),p=prog(s);
     $("#p-cont").innerHTML='<div class="card cont"><img src="'+coverOf(s)+'" alt=""><div class="body"><div class="rowb">'+badge(s.status)+'<span>'+(s.chapters.length?(ci>=0?"Capítulo "+(ci+1)+" de "+s.chapters.length:"Todos los capítulos completados"):"Sin capítulos todavía")+'</span></div>'+
       '<h2>'+esc(s.title)+'</h2><p class="sub">'+esc((s.desc||"Añade una descripción en «Editar historia» para que el máster IA sepa de qué va.").slice(0,220))+'</p>'+
-      '<div><div class="rowb"><span>Progreso de la campaña</span><b>'+p+'%</b></div><div class="bar2"><i style="width:'+p+'%"></i></div></div>'+
+      '<div><div class="rowb"><span>Progreso de la historia</span><b>'+p+'%</b></div><div class="bar2"><i style="width:'+p+'%"></i></div></div>'+
       '<div class="rowb" style="align-items:center"><span>'+meta(s)+'</span><span class="bar">'+startBtn(s)+'<button type="button" data-story="'+s.id+'">Abrir</button></span></div></div></div>';
     $("#p-next").innerHTML='<div class="card"><span class="eyebrow">Próxima sesión</span><div><h2 style="font-size:1.25rem">'+(s.next.date?esc(fdate(s.next.date)):"Sin fecha")+'</h2><p class="sub">'+(s.next.time?esc(s.next.time)+" | ":"")+esc(s.title)+'</p></div>'+
       '<div style="border-top:1px solid var(--divider);padding-top:12px" class="stack" style="gap:8px"><span class="sub">Jugadores en mesa</span><div class="chips">'+(R.length?R.map(function(x){return pcAva(x,1)}).join(""):'<span class="sub">Ninguno todavía</span>')+'</div></div>'+
@@ -1869,7 +1892,7 @@ function drawPanel(){var s=story(),act=0,ses=0,hrs=0,R=roster();
   $("#p-party").innerHTML=R.length?R.slice(0,5).map(function(x){return'<li>'+pcAva(x)+'<span class="t"><b>'+esc(x.name||"Sin nombre")+'</b><small>'+esc(pcSub(x))+'</small></span><span class="badge done">Nv '+esc(x.level)+'</span></li>'}).join(""):'<li><span class="t sub">Añade personajes en «Personajes» y asígnalos a la historia.</span></li>'}
 
 function drawStories(){var act=S.stories.filter(function(x){return x.status==="activa"}).length,cur=story();
-  $("#st-sub").textContent=S.stories.length+(S.stories.length===1?" campaña":" campañas")+" | "+act+(act===1?" activa":" activas");
+  $("#st-sub").textContent=S.stories.length+(S.stories.length===1?" historia":" historias")+" | "+act+(act===1?" activa":" activas");
   $("#st-filters").innerHTML=[["todas","Todas"],["activa","Activas"],["pausa","En pausa"],["completada","Completadas"],["borrador","Borradores"]].map(function(f){return'<button type="button" class="fchip" data-stf="'+f[0]+'" aria-pressed="'+(stFilter===f[0])+'">'+f[1]+'</button>'}).join("");
   var L=S.stories.filter(function(x){return stFilter==="todas"||x.status===stFilter});
   $("#st-cards").innerHTML=L.length?'<div class="scards">'+L.map(function(s){var p=prog(s);return'<button type="button" class="scard'+(cur&&cur.id===s.id?" on":"")+'" data-story="'+s.id+'"><img src="'+coverOf(s)+'" alt="" loading="lazy">'+badge(s.status)+
@@ -2136,7 +2159,7 @@ $("#map-ai").onclick=function(){var m=curMap(),el=$("#map-ai-msg");if(busy){el.t
 /* modo explicación */
 var HELP_ACTS=[["Atacar","Golpeas o disparas. Tiras un d20 y sumas tu bono; si igualas o superas la CA del objetivo, impactas y tiras el daño."],["Lanzar un conjuro","Usas un hechizo de tu lista. Unos piden tirada de ataque y otros obligan al enemigo a una tirada de salvación."],["Correr","Te mueves el doble este turno, pero no atacas."],["Destrabarse","Te alejas de un enemigo sin que pueda darte un golpe gratis al irte."],["Esquivar","Te centras en defenderte: quien te ataque tira con desventaja hasta tu próximo turno."],["Ayudar","Echas una mano a un compañero: su próxima prueba o ataque tira con ventaja."],["Esconderse","Intentas que no te vean, con una prueba de Sigilo."],["Preparar","Guardas tu acción para reaccionar cuando pase algo concreto, por ejemplo «disparo si abre la puerta»."],["Buscar o estudiar","Observas el entorno o recuerdas algo, con una prueba de Sabiduría o de Inteligencia."],["Usar un objeto","Bebes una poción, tiras de una palanca, enciendes una antorcha."]];
 var GLOSS=[["d20","El dado de veinte caras. Casi todo se decide tirándolo y sumando un número de tu hoja."],["PG","Puntos de golpe: cuánto daño aguantas. A 0 caes inconsciente."],["CA","Clase de armadura: lo difícil que es darte. El atacante tiene que igualarla o superarla con su tirada."],["Bono o modificador","El número que sumas al dado, por ejemplo +5. Sale de tus características y de lo que sabes hacer."],["Iniciativa","La tirada que decide el orden de los turnos al empezar un combate."],["CD","Clase de dificultad: el número que hay que igualar o superar en una prueba. 10 es fácil, 15 medio, 20 difícil."],["Tirada de salvación","Una tirada para resistir algo malo, como un veneno o una bola de fuego."],["Ventaja y desventaja","Con ventaja tiras dos d20 y te quedas el mejor. Con desventaja, el peor."],["Crítico","Sacar un 20 en el dado al atacar: impactas seguro y tiras el doble de dados de daño."],["Acción adicional","Una acción extra y rápida que solo tienes si un rasgo o conjuro te la da."],["Reacción","Algo que haces fuera de tu turno, una vez por ronda. La más común es el ataque de oportunidad."],["Salvación contra muerte","Si empiezas tu turno a 0 PG tiras un d20: con 10 o más es un éxito. Tres éxitos te estabilizan, tres fallos te matan."],["Descanso","Corto, una hora, para recuperar algo. Largo, ocho horas, para recuperar todos los PG."]];
-function helpHtml(intro){return'<h2>Modo explicación</h2><p class="sub">'+intro+' Se apaga con «Explicaciones» en el menú.</p><details><summary>Qué puede hacer tu personaje en su turno</summary><p class="sub" style="margin:8px 0">En tu turno te mueves hasta tu velocidad, normalmente 9 m o seis casillas, y haces una de estas acciones, antes o después de moverte:</p><dl>'+HELP_ACTS.map(function(a){return'<dt>'+a[0]+'</dt><dd>'+a[1]+'</dd>'}).join("")+'</dl></details><details><summary>Qué significa cada palabra</summary><dl style="margin-top:8px">'+GLOSS.map(function(a){return'<dt>'+a[0]+'</dt><dd>'+a[1]+'</dd>'}).join("")+'</dl></details>'}
+function helpHtml(intro){return'<h2>Explicaciones</h2><p class="sub">'+intro+' Se apaga con «Explicaciones» en el menú.</p><details><summary>Qué puede hacer tu personaje en su turno</summary><p class="sub" style="margin:8px 0">En tu turno te mueves hasta tu velocidad, normalmente 9 m o seis casillas, y haces una de estas acciones, antes o después de moverte:</p><dl>'+HELP_ACTS.map(function(a){return'<dt>'+a[0]+'</dt><dd>'+a[1]+'</dd>'}).join("")+'</dl></details><details><summary>Qué significa cada palabra</summary><dl style="margin-top:8px">'+GLOSS.map(function(a){return'<dt>'+a[0]+'</dt><dd>'+a[1]+'</dd>'}).join("")+'</dl></details>'}
 $("#help-combat").innerHTML=helpHtml("Guía rápida para quien no ha jugado nunca.");
 $("#help-ia").innerHTML=helpHtml("Con este modo el máster IA explica las reglas que usa y propone opciones a los personajes.");
 $("#btn-help").onclick=function(){helpOn=!helpOn;try{localStorage.setItem(LS+"-ayuda",helpOn?"1":"0")}catch(e){}draw()};
@@ -2308,7 +2331,7 @@ function setSoloCb(on){if(on){location.hash="combate-completo";var d=document.do
   else{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});location.hash="combate"}}
 $("#cb-full").onclick=function(){setSoloCb(true)};$("#cb-exit").onclick=function(){setSoloCb(false)};
 $("#cb-tab").hidden=!!(window.claude&&window.claude.use);
-if(window.claude&&window.claude.use){$("#bk-save").hidden=true;$("#bk-msg").textContent="En esta página tu campaña ya se guarda en tu cuenta de Claude. La descarga de la copia está en la web de GitHub."}
+if(window.claude&&window.claude.use){$("#bk-save").hidden=true;$("#bk-msg").textContent="En esta página tus historias ya se guardan en tu cuenta de Claude. La descarga de la copia está en la web de GitHub."}
 
 /* ---- subida de nivel guiada ---- */
 var LVX=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000],lvlUp=null;
@@ -3318,7 +3341,7 @@ function playersBtn(){var tab=false;try{tab=sessionStorage.getItem(LS+"-jug")===
     ids.forEach(function(id){var e=document.getElementById(id);if(!e)return;var n=e.closest("label")&&e.tagName!=="BUTTON"?e.closest("label"):e;b.appendChild(n)});bar.appendChild(g)}
   grp("En esta escena",["ia-opt-btn","ia-ctx-btn","img-open","ia-recap-btn"]);grp("Sesión",["ia-start","ia-endses","ia-sum","ia-clear"]);grp("Lectura en voz alta",["ia-autoread","vz-rate","vz-again"]);
   var w=document.createElement("div");w.id="ia-setup";w.className="setup";w.hidden=true;w.innerHTML='<div><b>Falta configurar el motor de IA.</b><p class="sub">Sin un motor, el máster IA no puede narrar ni pedir tiradas. Puedes usar Ollama en tu ordenador, Hermes u otro servicio compatible.</p></div><button type="button" class="pri" id="ia-setup-go">Configurar el motor</button>';
-  $("#ia-modes").parentNode.insertBefore(w,$("#ia-modes"));$("#ia-setup-go").onclick=function(){var m=$("#motor");m.open=true;m.scrollIntoView({block:"center"});var i=$("#mo-base");if(i)i.focus()};
+  $("#ia-modes").parentNode.insertBefore(w,$("#ia-modes"));$("#ia-setup-go").onclick=function(){motorGo()};
   $("#tab-ia").appendChild($("#help-ia"))})();
 var drawIA0=drawIA;drawIA=function(){drawIA0();var w=$("#ia-setup");if(w)w.hidden=inArtifact||canAsk()||players};
 
@@ -3500,7 +3523,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-coac
   else if(k==="import"){$("#imp-btn").click();location.hash="personajes"}
   else if(k==="addpc"){location.hash="personajes";setTimeout(function(){$("#btn-addpc").click()},60)}
   else if(k==="demoparty")demoParty();
-  else if(k==="motor"){location.hash="ia";setTimeout(function(){var m=$("#motor");m.open=true;m.scrollIntoView({block:"center"})},80)}
+  else if(k==="motor")motorGo();
   else if(k==="manual"){coachManual=true;try{localStorage.setItem(LS+"-manual","1")}catch(x){}draw()}
   else if(k==="zero"&&s)openZero(s,true);
   else if(k==="players")playersBtn();
@@ -3515,7 +3538,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-coac
   else if(k==="level")location.hash="personajes";
   else if(k==="next"&&s){sdTab="not";try{localStorage.setItem(LS+"-sdt","not")}catch(x){}openStory(s.id);setTimeout(function(){sdApply();var ed=$("#sd-edit");ed.open=true;var dt=$("#st-date");if(dt){dt.scrollIntoView({block:"center"});dt.focus()}},80)}});
 (function(){var k=document.createElement("div");k.id="coach-panel";$("#kpis").parentNode.insertBefore(k,$("#kpis"));var i=document.createElement("div");i.id="coach-ia";$("#ia-modes").parentNode.insertBefore(i,$("#ia-modes"))})();
-function coachDraw(){if(players){$("#coach-panel").innerHTML="";$("#coach-ia").innerHTML="";return}$("#coach-panel").innerHTML=coachHtml(false);$("#coach-ia").innerHTML=mesa?"":coachHtml(true);var sp=$("#spot-ia");if(sp)sp.innerHTML=mesa?"":spotHtml()}
+function coachDraw(){if(players){$("#coach-panel").innerHTML="";$("#coach-ia").innerHTML="";return}$("#coach-panel").innerHTML=coachHtml(false);$("#coach-ia").innerHTML="";var sp=$("#spot-ia");if(sp)sp.innerHTML=mesa?"":spotHtml()}
 (function(){var w=$("#ia-whobar");if(w){var d=document.createElement("div");d.id="spot-ia";d.style.flex="1 1 100%";w.appendChild(d)}})();
 var mesaHtmlW=mesaHtml;mesaHtml=function(){var s=story();return mesaHtmlW()+(s?'<button type="button" data-ho-open>Enseñar a los jugadores</button>'+(S.show?'<span class="sub ho-on">En pantalla: '+esc(hoLabel(S.show))+' <button type="button" class="ghost" data-ho="clear" style="min-height:26px;padding:0 6px">Retirar</button></span>':""):"")+'<div class="mb-coach">'+coachHtml(true)+'</div>'+(s&&s.live?'<div class="mb-spot">'+spotHtml()+'</div>':"")};
 var drawW=draw;draw=function(){drawW();coachDraw();hoDraw();if(!$("#ho-dlg").hidden)hoList()};
@@ -3868,7 +3891,7 @@ function guarroDraw(){var el=$("#guarro");if(!el)return;var sick=S.party.filter(
   el.innerHTML='<h2>Modo guarro <span class="g18">+18</span></h2><p class="sub">'+(GUARRO?"Activado. La IA escribe con humor verde y soez, hay monstruos que contagian enfermedades venéreas de fantasía con efecto en las reglas, objetos mágicos picantes en el botín y el tono «Guarro» al generar historias.":"Humor verde y soez para mesas de adultos: tono de la IA, enfermedades venéreas de fantasía en los combates, monstruos y objetos mágicos picantes. Solo si todas las personas que juegan son mayores de 18 años.")+'</p>'+
     (GUARRO&&sick.length?'<ul class="list">'+sick.map(function(p){return'<li><b>'+esc(p.name)+'</b>: '+p.ets.map(function(k){return'<button type="button" class="chip" data-pox="'+esc(p.id)+'" data-k="'+esc(k)+'" title="Curar con un bálsamo o restauración menor">'+esc(k)+' · curar</button>'}).join(" ")+'</li>'}).join("")+'</ul>':"")+
     '<div class="bar"><button type="button" id="guarro-sw" class="'+(GUARRO?"":"pri")+'">'+(GUARRO?"Desactivar el modo guarro":"Activar el modo guarro")+'</button></div>'}
-$("#tab-panel").addEventListener("click",function(e){var b=e.target.closest("#guarro-sw"),x=e.target.closest("[data-pox]");
+document.addEventListener("click",function(e){var b=e.target.closest("#guarro-sw"),x=e.target.closest("[data-pox]");
   if(x){var p=pc(x.dataset.pox);if(p){p.ets=(p.ets||[]).filter(function(k){return k!==x.dataset.k});if(S.combat&&S.combat.list)S.combat.list.forEach(function(c){if(c.pcId===p.id)delCond(c,x.dataset.k)});touch();guarroDraw()}return}
   if(!b)return;if(!GUARRO&&!confirm("El modo guarro mete humor sexual, tacos y enfermedades venéreas de fantasía en la partida.\n\n¿Confirmas que todas las personas que van a jugar son mayores de 18 años?"))return;
   try{localStorage.setItem(LS+"-guarro",GUARRO?"0":"1")}catch(e){}location.reload()});
@@ -4253,11 +4276,11 @@ function dashWorld(s){var m=curMap(),n=function(v,l,h){return'<a class="dmini" h
     '<div class="rowb sm"><span>Mapa en uso</span><b>'+esc(m&&m.name||"Sin mapa")+'</b></div><span class="sub">'+(m&&m.tokens?m.tokens.length:0)+' figuras en el mapa</span>'}
 function dashShort(){var L=[["#mesa","Mesa de juego"],["#ia","Máster IA"],["#combate","Combate"],["#mapa","Mapa"],["#personajes","Personajes"],["#chuleta","Reglas"]];
   return'<div class="dshort">'+L.map(function(x){return'<a class="btn" href="'+x[0]+'">'+x[1]+'</a>'}).join("")+'<button type="button" data-dash="players">Pantalla de jugadores</button><button type="button" data-dash="dice">Dados</button>'+(story()?'<button type="button" data-doc="story">Documentación</button>':"")+'</div>'}
-function dashDraw(){var el=$("#dash");if(!el)return;var s=story(),R=roster();if(!s){el.innerHTML=dCard("d-short","Atajos",dashShort());return}
-  el.innerHTML='<div class="dgrid">'+dCard("d-quests","Misiones",dashQuests(s),["#historia","Ver todas"])+dCard("d-alerts","Pendiente",dashAlerts(s,R))+'</div>'+
+function dashDraw(){var el=$("#dash");if(!el)return;var s=story(),R=roster();if(!s){el.innerHTML="";return}
+  el.innerHTML=((s.quests||[]).length?'<div class="dgrid">'+dCard("d-quests","Misiones",dashQuests(s),["#historia","Ver todas"])+dCard("d-alerts","Pendiente",dashAlerts(s,R))+'</div>':dCard("d-alerts","Pendiente",dashAlerts(s,R)))+
     dCard("d-party","El grupo",dashParty(R),["#personajes","Fichas"])+
     '<div class="dgrid">'+dCard("d-chap","Capítulos",dashChapters(s),["#historia","Ver los capítulos"])+dCard("d-combat","Combate",dashCombat(),["#combate","Abrir el combate"])+'</div>'+
-    '<div class="dgrid">'+dCard("d-world","El mundo de la historia",dashWorld(s))+dCard("d-short","Atajos",dashShort())+'</div>'}
+    dCard("d-world","El mundo de la historia",dashWorld(s))}
 $("#tab-panel").addEventListener("click",function(e){var b=e.target.closest("[data-dash]");if(!b)return;if(b.dataset.dash==="players")$("#btn-players").click();else $("#btn-dice").click()});
 var drawPanelAJ=drawPanel;drawPanel=function(){drawPanelAJ();dashDraw();var s=story(),R=roster(),k=$("#kpis");if(!k||!s)return;
   var Q=s.quests||[],qo=Q.filter(function(q){return qState(q)==="open"}).length,hp=0,mx=0;R.forEach(function(p){hp+=Math.max(0,int(p.hp,0));mx+=int(p.max,0)});
@@ -4601,7 +4624,7 @@ function startStory(id){var s=storyById(id);if(!s||busy)return;adoptParty(s);if(
   placeParty();placeNpcs(s,true);touch(false);if(location.hash!=="#ia"&&location.hash!=="#mesa")location.hash="ia";route();draw();window.scrollTo(0,0);
   if(S.ia.log.length){note("La historia sigue donde la dejasteis. Escribid qué hacéis.");if(s.sessions.length)recap();return}
   if(!canAsk()){if(inArtifact)note(iaKnown?"Claude no está disponible en esta vista.":"Conectando con Claude. Pulsa «Empezar la aventura» en unos segundos.");
-    else{note("Falta un paso: elige aquí arriba el motor de IA y pulsa «Empezar la aventura».");$("#motor").open=true}return}
+    else{note("Falta un paso: elige el motor de IA en «Ajustes» y pulsa «Empezar la aventura».");motorGo()}return}
   logAct("Historia iniciada: "+s.title);say(START);
   if(!roster().length)note("No hay personajes apuntados en esta historia: el máster IA narrará sin conocerlos.")}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-start-story]");if(b)startStory(b.dataset.startStory)});
@@ -4671,8 +4694,8 @@ $("#imp-file").onchange=function(){var f=this.files&&this.files[0];this.value=""
 /* personajes */
 var PF=[["name","Nombre","t"],["race","Especie","t"],["cls","Clase","t"],["player","Jugador","t"],["level","Nivel","n"],["ac","CA","n"],["hp","PG actuales","n"],["max","PG máx.","n"],["pp","Percepción pasiva","n"],["init","Mod. iniciativa","n"],["xp","Experiencia (PX)","n"]];
 function drawChars(){var camps={},n=0;S.party.forEach(function(p){if(p.story&&storyById(p.story)){if(!camps[p.story])n++;camps[p.story]=1}});
-  $("#ch-sub").textContent=S.party.length+(S.party.length===1?" personaje":" personajes")+(n?" en "+n+(n===1?" campaña":" campañas"):"");
-  $("#ch-filters").innerHTML=S.stories.length?'<button type="button" class="fchip" data-chf="" aria-pressed="'+(chFilter==="")+'">Todas las campañas</button>'+S.stories.map(function(s){return'<button type="button" class="fchip" data-chf="'+s.id+'" aria-pressed="'+(chFilter===s.id)+'">'+esc(s.title)+'</button>'}).join(""):"";
+  $("#ch-sub").textContent=S.party.length+(S.party.length===1?" personaje":" personajes")+(n?" en "+n+(n===1?" historia":" historias"):"");
+  $("#ch-filters").innerHTML=S.stories.length?'<button type="button" class="fchip" data-chf="" aria-pressed="'+(chFilter==="")+'">Todas las historias</button>'+S.stories.map(function(s){return'<button type="button" class="fchip" data-chf="'+s.id+'" aria-pressed="'+(chFilter===s.id)+'">'+esc(s.title)+'</button>'}).join(""):"";
   var q=chQ.toLowerCase(),L=S.party.filter(function(p){return(!chFilter||p.story===chFilter)&&(!q||[p.name,p.race,p.cls,p.player].join(" ").toLowerCase().indexOf(q)>=0)});
   $("#ch-cards").innerHTML=L.length?'<div class="pcards">'+L.map(function(p){var r=p.max?Math.max(0,Math.min(1,p.hp/p.max)):0,s=storyById(p.story),ed=chEdit===p.id&&!players;
     return'<article class="pcard"><div class="pc-top">'+pcAva(p)+'<span class="t"><b>'+esc(p.name||"Sin nombre")+'</b><span class="sub">'+esc(pcSub(p))+'</span></span>'+(p.status==="pausa"?'<span class="badge pause">En pausa</span>':'<span class="badge ok">Activo</span>')+'</div>'+
@@ -4747,7 +4770,7 @@ MSG.network="No se puede conectar con el motor. Comprueba que está encendido, l
 var inArtifact=!!(window.claude&&window.claude.use), cfg={base:"",model:"",key:""};
 try{var mc=JSON.parse(localStorage.getItem(LS+"-motor")||"{}");["base","model","key"].forEach(function(k){if(typeof mc[k]==="string")cfg[k]=mc[k]})}catch(e){}
 function canAsk(){return useSample()?!!sample:!!(cfg.base&&cfg.model)}
-function ready(){if(busy)return false;if(canAsk())return true;if(!inArtifact){note("Configura primero el motor de IA.");$("#motor").open=true}return false}
+function ready(){if(busy)return false;if(canAsk())return true;if(!inArtifact){note("Configura primero el motor de IA en «Ajustes».");motorGo()}return false}
 function url(p){return cfg.base.replace(/\/+$/,"")+p}
 function heads(){var h={"Content-Type":"application/json"};if(cfg.key)h.Authorization="Bearer "+cfg.key;return h}
 function httpCode(s){return s===401||s===403?"auth":s===429?"rate_other":s===404||s===400?"model":"upstream_error"}
@@ -5046,7 +5069,7 @@ function drvLoad(more){var top=DRV.stack[DRV.stack.length-1],key=$("#drv-key").v
       b.dataset.name=f.name;box.appendChild(b)});
     $("#drv-nav").hidden=false;$("#drv-more").hidden=!DRV.token;$("#drv-up").disabled=DRV.stack.length<2;
     $("#drv-path").textContent=DRV.stack.map(function(x){return x.name}).join(" / ");
-    drvMsg(box.children.length?"Pulsa un mapa para añadirlo a tu campaña.":DRV.q?"Nada con ese nombre en esta carpeta.":"Esta carpeta está vacía.")},
+    drvMsg(box.children.length?"Pulsa un mapa para añadirlo a tus mapas.":DRV.q?"Nada con ese nombre en esta carpeta.":"Esta carpeta está vacía.")},
   function(e){var s=e&&e.s;drvMsg(s===404?"No se encuentra la carpeta. Comprueba que esté compartida con «cualquier persona con el enlace».":s===400||s===403?"Google ha rechazado la clave. Comprueba que sea correcta, que tenga activada la API de Google Drive y que admita esta página.":"No se puede conectar con Google Drive.")})}
 $("#drv-open").onclick=function(){var u=$("#drv-folder").value.trim(),k=$("#drv-key").value.trim(),g=/folders\/([\w-]{20,})/.exec(u)||/[?&]id=([\w-]{20,})/.exec(u)||/^([\w-]{20,})$/.exec(u);
   if(!g){drvMsg("Pega el enlace de la carpeta de Drive.");return}if(!k){drvMsg("Falta la clave de API de Google.");return}
@@ -5059,7 +5082,7 @@ $("#drv-more").onclick=function(){drvLoad(true)};
 $("#drv-list").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
   if(b.dataset.fold){DRV.stack.push({id:b.dataset.fold,name:b.dataset.name});DRV.q="";$("#drv-q").value="";drvLoad(false);return}
   var n=b.dataset.name.replace(/\.[a-z0-9]+$/i,"").slice(0,60),old=null;S.maps.forEach(function(o){if(o.src&&o.src.t==="url"&&o.src.v.indexOf(b.dataset.img)>=0)old=o});
-  if(old){S.mapId=old.id;V.fit=false;touch(false);drawMapUI();mapMsg("Ese mapa ya estaba en tu campaña.")}
+  if(old){S.mapId=old.id;V.fit=false;touch(false);drawMapUI();mapMsg("Ese mapa ya estaba entre tus mapas.")}
   else{var m=newMap(n);S.maps.push(m);S.mapId=m.id;selTok=null;setImage(m,{t:"url",v:"https://lh3.googleusercontent.com/d/"+b.dataset.img+"=w4096"},b.dataset.name);mapMsg("Mapa «"+n+"» añadido. Ajusta las casillas a lo ancho en «Ajustes de este mapa».")}
   board.scrollIntoView({block:"center"})});
 function mapCtx(){var m=curMap(),L=[];if(!m.src&&!m.tokens.length&&!m.desc&&S.maps.length<2)return"";
@@ -5219,8 +5242,8 @@ var drawZQ=draw;draw=function(){drawZQ();raDecor();djDraw()};
 
 /* ---- buscador global ---- */
 var gsIdx=[],gsRes=[],gsSel=0,gsSrd={g:null,c:null,m:null,asked:false},gsPrev=null;
-var GSEC=[["panel","Panel"],["historias","Historias"],["personajes","Personajes"],["combate","Combate"],["mapa","Mapa"],["ia","Máster IA"],["chuleta","Reglas"],["diario","Diario de campaña"],["mesa","Modo mesa"]];
-(function(){var d=document.createElement("div");d.id="gs";d.hidden=true;d.setAttribute("role","dialog");d.setAttribute("aria-label","Buscar en la campaña");
+var GSEC=[["panel","Panel"],["historias","Historias"],["personajes","Personajes"],["combate","Combate"],["mapa","Mapa"],["ia","Máster IA"],["chuleta","Reglas"],["diario","Diario de campaña"],["mesa","Mesa de juego"],["ajustes","Ajustes"]];
+(function(){var d=document.createElement("div");d.id="gs";d.hidden=true;d.setAttribute("role","dialog");d.setAttribute("aria-label","Buscar en tus historias");
   d.innerHTML='<div class="gs-in"><div class="gs-top"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.500" cy="8.500" r="5.500"/><path d="M13 13l4.500 4.500"/></svg>'+
     '<input id="gs-q" type="text" autocomplete="off" spellcheck="false" placeholder="Busca un PNJ, una nota, una misión, un conjuro, una regla…" aria-label="Buscar" aria-controls="gs-list"><button type="button" class="ghost" id="gs-x" aria-label="Cerrar">✕</button></div>'+
     '<div class="gs-body" id="gs-body"><ul id="gs-list" role="listbox" aria-label="Resultados"></ul><div id="gs-pv" aria-live="polite"></div></div>'+
@@ -5472,7 +5495,7 @@ function cuEnter(d){if(!/^s_[0-9a-f]{48}$/.test(d&&d.token)){$("#cu-msg").textCo
   ["cu-p","cu-alta","cu-rec","cu-np"].forEach(function(i){$("#"+i).value=""});$("#cu-msg").textContent="";cuSync();draw()}
 function cuCall(path,body,el,btn){btn.disabled=true;el.textContent="Un momento…";
   psApi("POST",path,body).then(function(d){btn.disabled=false;el.textContent="";cuEnter(d)},function(e){btn.disabled=false;el.textContent=e.message})}
-function cuDraw(){var c=$("#cu-card"),tab=$("#tab-sitio");if(!c||!tab||tab.hidden)return;
+function cuDraw(){var c=$("#cu-card"),tab=c&&c.closest(".tab");if(!c||!tab||tab.hidden)return;
   var show=!inArtifact&&((sjSrv==="ok"&&sjCuentas)||!!cu);c.hidden=!show;if(!show)return;
   $("#cu-out").hidden=!!cu;$("#cu-code").hidden=!cu||!cuCode;$("#cu-pick").hidden=!cu||!!cuCode||!cuPend;$("#cu-on").hidden=!cu||!!cuCode||!!cuPend;
   $("#cu-alta-l").hidden=!sjAlta;
@@ -5815,6 +5838,53 @@ function psLoad(){psApi("GET","mesas/"+PS.id).then(function(d){PS.snap=d.snap&&t
   psCfg={srv:"",mesas:{}}; /* la página de jugadores habla siempre con el servidor de su propia dirección */
   var root=document.createElement("div");root.id="ps";root.setAttribute("role","main");document.body.appendChild(root);document.body.classList.add("ps-on");
   root.innerHTML='<p class="ps-hint" style="margin-top:20vh">Abriendo la mesa…</p>';psLoad()})();
+/* ---- orden: menú por momentos, vistas de la Mesa y Ajustes ----
+   Combate, Mapa y Máster IA dejan el menú y pasan a ser vistas de la Mesa de juego.
+   Cuenta, motor de IA, voz, copia de seguridad y modo +18 se reúnen en «Ajustes». */
+TABS.push("ajustes");
+var MV=[["mesa","Todo"],["mapa","Mapa"],["combate","Combate"],["ia","Máster IA"]];
+(function(){var main=document.querySelector("main"),nav=$(".side nav");if(!main||!nav)return;
+  var t=document.createElement("section");t.className="tab";t.id="tab-ajustes";t.hidden=true;
+  t.innerHTML='<div class="head"><div class="ttl"><h1>Ajustes</h1></div></div><div class="card dm" id="aj-ia"><h2>IA y voz</h2></div>';
+  main.appendChild(t);
+  var cuC=$("#cu-card");if(cuC)t.insertBefore(cuC,$("#aj-ia"));
+  ["motor","kie","voz"].forEach(function(id){var d=$("#"+id);if(d)$("#aj-ia").appendChild(d)});
+  var bk=$("#bk-save");bk=bk&&bk.closest(".card");if(bk)t.appendChild(bk);
+  var g=$("#guarro");if(g)t.appendChild(g);
+  function link(h){return nav.querySelector('a[href="#'+h+'"]')}
+  function sep(x){var d=document.createElement("div");d.className="sep";d.textContent=x;return d}
+  var aj=document.createElement("a");aj.href="#ajustes";aj.className="dm";
+  aj.innerHTML='<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/></svg>Ajustes';
+  all(".sep",nav).forEach(function(x){nav.removeChild(x)});
+  var rest=all("*",nav).filter(function(x){return x.parentNode===nav}),used=[];
+  ["panel",sep("Preparar"),"historias","personajes","sitio",sep("Jugar"),"mesa","mapa","combate","ia",sep("Consultar"),"chuleta","diario",aj].forEach(function(x){var n=typeof x==="string"?link(x):x;if(n){nav.appendChild(n);used.push(n)}});
+  rest.forEach(function(x){if(used.indexOf(x)<0)nav.appendChild(x)});
+  ["mapa","combate","ia"].forEach(function(h){var a=link(h);if(a)a.classList.add("nav-sub")});
+  var sh=$("#more-sheet");if(sh){all('a.sheet-link[href="#panel"],a.sheet-link[href="#chuleta"]',sh).forEach(function(x){sh.removeChild(x)});
+    var l=document.createElement("a");l.href="#ajustes";l.className="tool sheet-link dm";l.textContent="Ajustes";sh.insertBefore(l,sh.firstChild)}
+  var mv=document.createElement("nav");mv.id="mesa-views";mv.setAttribute("aria-label","Vistas de la mesa");mv.hidden=true;
+  mv.innerHTML=MV.map(function(x){return'<a href="#'+x[0]+'">'+x[1]+'</a>'}).join("");main.parentNode.insertBefore(mv,main);
+  /* barra del mapa en dos filas: mapa y niebla arriba, herramientas y efectos debajo */
+  var tools=$("#map-tools"),fog=$("#fog-on"),sel=$("#map-sel"),bar=sel&&sel.closest(".bar");
+  if(tools&&fog&&bar){var fogBar=fog.closest(".bar"),lab=fog.closest("label"),row=document.createElement("div"),sp=document.createElement("span");
+    row.className="bar map-row";tools.parentNode.insertBefore(row,tools);row.appendChild(tools);sp.style.flex="1";row.appendChild(sp);
+    [$("#fx-m")&&$("#fx-m").closest("label"),$("#fx-undo"),$("#fx-clear")].forEach(function(n){if(n)row.appendChild(n)});
+    if(lab&&fogBar&&fogBar!==bar){lab.classList.add("dm");bar.appendChild(lab);fogBar.classList.add("fog-bar")}}
+  /* índice del sitio de jugadores */
+  var on=$("#sj-on");if(on){var ix=document.createElement("div");ix.className="sj-ix";ix.setAttribute("role","group");ix.setAttribute("aria-label","Apartados del sitio");
+    all("*",on).filter(function(c){return c.parentNode===on}).forEach(function(c,i){var h=c.querySelector("h2,h3,summary");if(!h||!i)return;
+      var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=h.textContent;b.onclick=function(){c.scrollIntoView({block:"start"})};ix.appendChild(b)});
+    on.insertBefore(ix,on.firstChild)}
+})();
+var routeOrd=route;route=function(){routeOrd();var h=location.hash.replace("#","")||"panel",on=false,mv=$("#mesa-views");
+  MV.forEach(function(x){if(x[0]===h)on=true});
+  if(mv){mv.hidden=!on;all("a",mv).forEach(function(a){if(a.getAttribute("href")==="#"+h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
+  if(on&&h!=="mesa"){var m=$('.side nav a[href="#mesa"]');if(m)m.setAttribute("aria-current","page")}
+  if(h==="ajustes"&&sjSrv===null&&!inArtifact)sjPing()};
+var drawOrd=draw;draw=function(){drawOrd();var k=$("#kpis"),n=0,aj=$("#tab-ajustes");
+  S.stories.forEach(function(x){n+=(x.sessions||[]).length});if(k)k.hidden=!n;
+  if(aj&&!aj.hidden)cuDraw()};
+
 })()}catch(e){if(window.console)console.error("Crónicas · ampliación",e)}
 route();draw();
 })();
