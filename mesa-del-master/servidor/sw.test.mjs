@@ -82,3 +82,10 @@ test("una respuesta de error de la red no pisa la copia", async () => {
   assert.equal(await sw.almacen.get("index.html").text(), "vieja");
   assert.deepEqual(sw.mensajes, []);
 });
+
+test("otra página, como el manual, no se sirve de la copia de la app ni la pisa", async () => {
+  const sw = montar({ guardada: pagina("app", "a"), red: pagina("manual", "m") });
+  assert.equal(await sw.pedir("/manual.html?m=abc"), undefined);
+  assert.equal(await sw.almacen.get("index.html").text(), "app");
+  assert.deepEqual(sw.mensajes, []);
+});

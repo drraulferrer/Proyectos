@@ -5810,6 +5810,7 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
     '<label>Tu personaje<select id="ps-pc"><option value="">Todavía no lo sé</option>'+party.map(function(p){var n=psStr(p&&p.name,60);return n?'<option value="'+esc(n)+'">'+esc(n)+(p.info?" · "+esc(psStr(p.info,90)):"")+'</option>':""}).join("")+'</select></label>'+
     '<p class="dj-k" style="margin:0">¿Vienes?</p>'+psRsvpBtns(PS.rsvp)+
     '<button type="submit" class="pri">Entrar en la mesa</button><p class="ps-err" id="ps-jmsg" role="alert"></p>'+
+    '<p class="dj-m"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p>'+
     '<p class="dj-m">Tu nombre y tu respuesta los ven el máster y el resto del grupo. No hace falta cuenta ni contraseña: este navegador recordará quién eres.</p></form></article>';
   root.querySelector(".ps-rsvp").addEventListener("click",function(e){var b=e.target.closest("[data-ps-rsvp]");if(!b)return;var v=b.getAttribute("data-ps-rsvp");PS.rsvp=PS.rsvp===v?"":v;
     [].forEach.call(this.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x.getAttribute("data-ps-rsvp")===PS.rsvp)})});
@@ -5824,7 +5825,7 @@ function psSiteBuild(){var root=$("#ps");PS.built=true;if(TB.v3){TB.v3.cerrar();
     '<div class="ps-pane" id="ps-p-diario"><div class="dj-tabs" id="ps-dtabs" role="group" aria-label="Secciones del diario"></div><div class="dj-book" id="ps-book"></div><div class="dj-nav"><button type="button" id="ps-prev">← Anterior</button><span id="ps-pos" role="status"></span><button type="button" id="ps-next-pg">Siguiente →</button></div></div>'+
     '<div class="ps-pane" id="ps-p-tablero"><div class="ps-box"><div class="tb-bar" id="tb-bar"></div><div id="tb-3d" hidden></div><div class="tb-wrap" id="tb-wrap"><div class="tb-stage" id="tb-stage"><img id="tb-img" alt="" hidden><svg id="tb-svg" xmlns="http://www.w3.org/2000/svg"></svg></div></div><p class="sub" id="tb-msg" role="status"></p></div></div>'+
     '<div class="ps-pane" id="ps-p-chat"><div class="ps-box"><div id="ps-chat"></div></div></div>'+
-    '<p class="ps-hint"><button type="button" class="ghost" id="ps-leave">Salir de esta mesa en este navegador</button></p>';
+    '<p class="ps-hint"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p><p class="ps-hint"><button type="button" class="ghost" id="ps-leave">Salir de esta mesa en este navegador</button></p>';
   root.querySelector(".ps-tabs").addEventListener("click",function(e){var b=e.target.closest("[data-ps-tab]");if(!b)return;PS.tab=b.getAttribute("data-ps-tab");if(PS.tab==="chat")PS.unread=false;psSite();
     if(PS.tab==="chat"){var l=$("#ps-chat .ch-list");if(l)l.scrollTop=l.scrollHeight}});
   $("#ps-myrsvp").addEventListener("click",function(e){var b=e.target.closest("[data-ps-rsvp]");if(!b||!PS.me)return;var mine=psMine(),v=b.getAttribute("data-ps-rsvp");if(mine&&mine.rsvp===v)v="";

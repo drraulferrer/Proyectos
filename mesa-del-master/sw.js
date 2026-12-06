@@ -19,7 +19,9 @@ self.addEventListener("fetch", function (e) {
   var r = e.request, u = new URL(r.url);
   if (r.method !== "GET" || u.origin !== location.origin) return;
   if (/\/api\//.test(u.pathname)) return; // el sitio de jugadores nunca se sirve de la copia
-  if (r.mode === "navigate" || /\/(index\.html)?$/.test(u.pathname)) {
+  var app = /\/(index\.html)?$/.test(u.pathname);
+  if (r.mode === "navigate" && !app) return; // otras páginas, como el manual, las abre el navegador sin pasar por la copia
+  if (app) {
     /* La página se sirve al instante de la copia guardada y se refresca por detrás.
        Si la red trae una versión distinta, se avisa a la página para que ofrezca recargar. */
     e.respondWith(caches.open(V).then(function (c) {
