@@ -5942,7 +5942,7 @@ function v3Meshy(f,key,out){var cfg=sjMesa(story());
     var pre=$("#v3-ed-pre").value,b=pre?V3E.M.ter.terreno(pre,c,r):E.nuevo(c,r,$("#v3-ed-base").value,m.ter||null);if(!b){v3EdMsg("El escenario admite mapas de hasta 80 casillas de lado; este tiene "+c+" × "+r+".");return}
     m.b3=b;V3E.undo=[];touch(false);edOn(true);v3DmSync();v3EdMsg(pre?"Escenario creado a partir del terreno elegido.":"Escenario creado. Los muros y coberturas del plano ya están levantados.")};
   $("#v3-ed-tog").onclick=function(){edOn(!V3E.on);v3EdMsg("")};
-  $("#v3-ed-undo").onclick=function(){var m=curMap();if(!V3E.undo.length)return;m.b3=V3E.undo.pop();touch(false);v3DmSync()};
+  $("#v3-ed-undo").onclick=function(){var m=curMap();if(!V3E.undo.length)return;m.b3=V3E.undo.pop();V3E.st=null;touch(false);v3DmSync();v3EdMsg("Último cambio deshecho.")};
   $("#v3-ed-del").onclick=function(){var b=this,m=curMap();if(Date.now()-V3E.del>4000){V3E.del=Date.now();b.textContent="Pulsa otra vez para quitarlo";setTimeout(function(){b.textContent="Quitar escenario"},4000);return}
     V3E.del=0;b.textContent="Quitar escenario";delete m.b3;V3E.undo=[];touch(false);edOn(false);v3DmSync();v3EdMsg("Escenario quitado. Se vuelve a ver la imagen del mapa.")};
   $("#v3-ed-tools").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var f=b.getAttribute("data-f"),p=b.getAttribute("data-p"),o=b.getAttribute("data-op");if(f===null&&p===null&&o===null)return;
