@@ -1110,7 +1110,7 @@ label{display:flex;flex-direction:column;gap:3px}
       <div id="zoom"><button type="button" data-z="in" aria-label="Acercar">+</button><button type="button" data-z="out" aria-label="Alejar">−</button><button type="button" data-z="fit">Ajustar</button><button type="button" data-z="exit" class="solo-only">Salir</button></div>
       <div id="v3-dm" hidden><div id="v3-dm-c"></div><p id="v3-dm-msg">Toca una figura y después la casilla de destino. Arrastra para girar la cámara; con dos dedos o la rueda, te acercas.</p><button type="button" id="v3-dm-fit">Centrar</button>
         <details id="v3-ed" open><summary>Escenario 3D</summary>
-          <div id="v3-ed-none"><div class="bar"><label>Suelo de partida<select id="v3-ed-base"><option value="s">Losas de mazmorra</option><option value="c">Roca de cueva</option><option value="g">Hierba</option><option value="d">Tierra</option><option value="w">Madera</option><option value="a">Arena</option><option value="n">Nieve</option></select></label><button type="button" id="v3-ed-new">Crear escenario</button></div></div>
+          <div id="v3-ed-none"><div class="bar"><label>Suelo de partida<select id="v3-ed-base"><option value="s">Losas de mazmorra</option><option value="c">Roca de cueva</option><option value="g">Hierba</option><option value="d">Tierra</option><option value="w">Madera</option><option value="a">Arena</option><option value="n">Nieve</option></select></label><label>Terreno<select id="v3-ed-pre"><option value="">Liso, con los muros del plano</option></select></label><button type="button" id="v3-ed-new">Crear escenario</button></div></div>
           <div id="v3-ed-has" hidden>
             <div class="v3-pal"><button type="button" id="v3-ed-tog" aria-pressed="false">Editar</button><button type="button" id="v3-ed-undo">Deshacer</button><button type="button" id="v3-ed-del">Quitar escenario</button></div>
             <div id="v3-ed-tools" hidden>
@@ -1119,14 +1119,20 @@ label{display:flex;flex-direction:column;gap:3px}
               <b>Pintar suelo</b><div class="v3-pal" id="v3-ed-f"></div>
               <b>Agua</b><div class="v3-pal"><button type="button" data-op="inunda">Inundar</button><button type="button" data-op="talla">Tallar cauce</button><button type="button" data-op="nivela" title="Inunda hasta la altura elegida arriba">Fijar nivel</button><button type="button" data-op="seca">Secar</button></div>
               <b>Construcción</b><div class="v3-pal" id="v3-ed-p"></div>
-              <b>Objetos</b><div class="v3-pal"><select id="v3-ed-o" aria-label="Objeto"></select><button type="button" data-op="obj">Colocar</button><button type="button" id="v3-ed-rot">Orientación 0°</button></div>
+              <b>Objetos</b><div class="v3-pal"><button type="button" id="v3-ed-lib">Biblioteca</button><select id="v3-ed-o" aria-label="Objeto"></select><button type="button" data-op="obj">Colocar</button><button type="button" id="v3-ed-rot">Orientación 0°</button></div>
               <div class="v3-pal"><button type="button" data-op="mueve" title="Arrastra una pieza o un objeto hasta su sitio">Mover</button><button type="button" data-op="gira">Girar</button><button type="button" data-op="quita">Borrar</button></div>
               <b>Escena</b><div class="v3-pal"><label>Luz y niebla<select id="v3-ed-amb"></select></label><label>Base<select id="v3-ed-bs"></select></label></div>
+              <div class="v3-pal"><label>Terreno de partida<select id="v3-ed-pre2"></select></label><button type="button" id="v3-ed-pre-go" title="Sustituye el escenario actual; se puede deshacer">Cargar</button></div>
               <div class="v3-pal"><button type="button" id="v3-ed-exp">Exportar</button><button type="button" id="v3-ed-imp">Importar</button><input type="file" id="v3-ed-file" accept=".json,application/json" hidden></div>
             </div>
           </div>
           <p id="v3-ed-msg" role="status"></p>
         </details>
+        <div id="v3-lib" role="dialog" aria-label="Biblioteca de objetos" hidden>
+          <div class="v3-lib-h"><input id="v3-lib-q" type="search" placeholder="Buscar por nombre o categoría" aria-label="Buscar objeto"><button type="button" id="v3-lib-x" aria-label="Cerrar la biblioteca">✕</button></div>
+          <div class="v3-pal" id="v3-lib-c"></div>
+          <div id="v3-lib-g"></div>
+        </div>
         <div id="v3-dm-bar"><label>Relieve<select id="v3-rl"><option value="0">Plano</option><option value="1">Suave</option><option value="2">Medio</option><option value="3">Alto</option></select></label>
           <label class="v3-ck"><input id="v3-inv" type="checkbox"> Lo claro es lo alto</label>
           <label class="v3-ck" title="Los muros y coberturas que marcas en el mapa se levantan como bloques. Sin marcar, solo los ves tú"><input id="v3-wl" type="checkbox"> Los jugadores ven muros y coberturas</label></div></div>
@@ -1512,6 +1518,17 @@ label{display:flex;flex-direction:column;gap:3px}
   .v3-pal select{min-height:32px;max-width:150px;font-size:.85rem;padding:2px 6px}
   .v3-pal button[aria-pressed="true"]{background:var(--brass);color:var(--brass-ink);border-color:var(--brass)}
   .v3-pal i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(255,255,255,.3)}
+  #v3-lib{position:absolute;inset:8px;z-index:3;display:flex;flex-direction:column;gap:8px;background:rgba(14,11,22,.97);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+  #v3-lib[hidden]{display:none}
+  .v3-lib-h{display:flex;gap:8px}.v3-lib-h input{flex:1;min-width:0}
+  #v3-lib-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;overflow:auto;align-content:start;flex:1}
+  #v3-lib-g:empty::after{content:"Ningún objeto coincide.";color:var(--muted);font-size:.9rem}
+  .v3-it{position:relative}
+  .v3-it>button:first-child{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;height:100%;padding:6px 4px;font-size:.8rem;line-height:1.2;text-align:center}
+  .v3-it img{width:72px;height:72px;object-fit:contain}
+  .v3-it small{color:var(--muted);font-size:.7rem}
+  .v3-it .v3-fav{position:absolute;top:2px;right:2px;min-height:26px;width:26px;padding:0;border:0;background:none;color:var(--muted);font-size:1rem}
+  .v3-it .v3-fav[aria-pressed="true"]{color:var(--brass)}
   #v3-ed-msg{margin:4px 0 0;font-size:.82rem;color:var(--muted)}
   #v3-ed-msg:empty{display:none}
   #v3-dm-bar{position:absolute;left:10px;top:8px;right:10px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:end;pointer-events:none}
@@ -5772,7 +5789,7 @@ function tbTick(){var s=story(),cfg=sjMesa(s);if(!cfg||!cfg.tab||!cfg.tab.on||TB
 /* ---- vista 3D y figuras importadas ---- */
 var V3={dm:null,h:"",cache:{},load:null,tok:""},V3OK=!inArtifact&&typeof ResizeObserver==="function";
 function v3Load(){if(V3.load)return V3.load;
-  V3.load=new Promise(function(ok,ko){if(window.V3M){ok(window.V3M);return}var s=document.createElement("script");s.type="module";s.src="vista3d.js?v=6"+(V3.fail?"&r="+V3.fail:"");
+  V3.load=new Promise(function(ok,ko){if(window.V3M){ok(window.V3M);return}var s=document.createElement("script");s.type="module";s.src="vista3d.js?v=7"+(V3.fail?"&r="+V3.fail:"");
     s.onload=function(){if(window.V3M)ok(window.V3M);else ko(new Error("vista3d"))};s.onerror=function(){ko(new Error("vista3d"))};document.head.appendChild(s)});
   V3.load.catch(function(){V3.load=null;V3.fail=(V3.fail||0)+1});return V3.load}
 function v3Id(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{4,40}$/.test(v)?v:""}
@@ -5800,7 +5817,7 @@ function v3R3(m){var r=m.r3&&typeof m.r3==="object"?m.r3:null;return{a:r?Math.ma
 function v3Rl(m){var r=v3R3(m);return{a:r.a,i:r.i}}
 /* muros (1) y coberturas (2) marcados en el mapa; con niebla, a los jugadores solo los de casillas despejadas */
 /* escenario 3D hecho a mano (m.b3): formato en escenario-calc.js */
-var B3RE={f:/^[scdgwanuv ]*$/,l:/^[0-9a-c]*$/,a:/^[.0-9a-c]*$/,p:/^[.wdovgqcpstibramlxe]*$/,r:/^[0-3]*$/},B3K=["f","l","a","p","r"],B3ID=/^[a-z_]{1,20}$/,B3TXT=/^[a-z]{0,12}$/,
+var B3RE={f:/^[scdgwanuv ]*$/,l:/^[0-9a-c]*$/,a:/^[.0-9a-c]*$/,p:/^[.wdovgqchjpstibramlxe]*$/,r:/^[0-3]*$/},B3K=["f","l","a","p","r"],B3ID=/^[a-z_]{1,20}$/,B3TXT=/^[a-z]{0,12}$/,
   V3E={on:false,op:{t:"suelo",v:"s"},undo:[],E:null,del:0,n:1,h:4,rot:0,st:null};
 /* los escenarios guardados con el formato v1 medían la altura en medias casillas y no tenían agua ni objetos */
 function b3Up(b){if(!b||typeof b!=="object"||b.v===2||!Array.isArray(b.l)||!Array.isArray(b.f))return b;
@@ -5832,13 +5849,26 @@ function v3EdSync(m){var has=!!m.b3;$("#v3-ed-none").hidden=has;$("#v3-ed-has").
   $("#v3-ed-rot").textContent="Orientación "+V3E.rot*90+"°";
   if(has){if(document.activeElement!==$("#v3-ed-amb"))$("#v3-ed-amb").value=m.b3.amb||"";if(document.activeElement!==$("#v3-ed-bs"))$("#v3-ed-bs").value=m.b3.base||""}
   $("#v3-dm-msg").textContent=V3E.on?(V3HINT[V3E.op.t]||"Arrastra con el botón izquierdo o con un dedo. La cámara se gira con el botón derecho, con dos dedos o manteniendo la barra espaciadora."):"Toca una figura y después la casilla de destino. Arrastra para girar la cámara; con dos dedos o la rueda, te acercas."}
-function v3EdBuild(E){V3E.E=E;if($("#v3-ed-f").firstChild)return;var opt=function(L){return L.map(function(x){return'<option value="'+esc(x.id)+'">'+esc(x.nombre)+'</option>'}).join("")},cats=[],h="",i;
+function v3EdBuild(M){var E=M.esc;V3E.E=E;V3E.M=M;if($("#v3-ed-f").firstChild)return;var opt=function(L){return L.map(function(x){return'<option value="'+esc(x.id)+'">'+esc(x.nombre)+'</option>'}).join("")},cats=[],h="",i;
   $("#v3-ed-f").innerHTML=E.SUELOS.map(function(s){return'<button type="button" data-f="'+esc(s.id)+'"><i style="background:#'+("00000"+s.color.toString(16)).slice(-6)+'"></i>'+esc(s.nombre)+'</button>'}).join("");
   $("#v3-ed-p").innerHTML=E.PIEZAS.map(function(p){return'<button type="button" data-p="'+esc(p.id)+'">'+esc(p.nombre)+'</button>'}).join("");
   E.OBJETOS.forEach(function(o){if(cats.indexOf(o.cat)<0)cats.push(o.cat)});
   $("#v3-ed-o").innerHTML=cats.map(function(c){return'<optgroup label="'+esc(c)+'">'+E.OBJETOS.filter(function(o){return o.cat===c}).map(function(o){return'<option value="'+esc(o.id)+'">'+esc(o.nombre)+(o.w*o.d>1?" ("+o.w+" × "+o.d+")":"")+'</option>'}).join("")+'</optgroup>'}).join("");
-  $("#v3-ed-amb").innerHTML=opt(E.AMBIENTES);$("#v3-ed-bs").innerHTML=opt(E.BASES);
+  $("#v3-ed-amb").innerHTML=opt(E.AMBIENTES);$("#v3-ed-bs").innerHTML=opt(E.BASES);$("#v3-ed-pre").insertAdjacentHTML("beforeend",opt(M.ter.TERRENOS));$("#v3-ed-pre2").innerHTML=opt(M.ter.TERRENOS);
   for(i=0;i<=E.MAX_NIVEL;i++)h+='<option value="'+i+'">'+(i*E.PASO*1.5).toFixed(1).replace(".",",")+' m</option>';$("#v3-ed-h").innerHTML=h;$("#v3-ed-h").value=V3E.h;$("#v3-ed-n").value=V3E.n}
+/* biblioteca de objetos: buscador, categorías, favoritos y recientes, con una miniatura de cada modelo */
+var V3L={cat:"",q:"",fav:lsList("-v3fav"),rec:lsList("-v3rec")};
+function lsList(k){try{var L=JSON.parse(localStorage.getItem(LS+k)||"[]");return Array.isArray(L)?L.filter(function(x){return typeof x==="string"}).slice(0,60):[]}catch(e){return[]}}
+function lsPut(k,L){try{localStorage.setItem(LS+k,JSON.stringify(L))}catch(e){}}
+function v3Plain(t){return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function v3LibDraw(){var E=V3E.E,M=V3E.M,cats=["","fav","rec"],q=v3Plain(V3L.q.trim()),L;if(!E)return;E.OBJETOS.forEach(function(o){if(cats.indexOf(o.cat)<0)cats.push(o.cat)});
+  $("#v3-lib-c").innerHTML=cats.map(function(c){return'<button type="button" data-cat="'+esc(c)+'" aria-pressed="'+(V3L.cat===c)+'">'+esc(c===""?"Todo":c==="fav"?"Favoritos":c==="rec"?"Recientes":c)+'</button>'}).join("");
+  L=V3L.cat==="rec"?V3L.rec.map(function(id){return E.OBJETOS.filter(function(o){return o.id===id})[0]}).filter(Boolean):E.OBJETOS.filter(function(o){return V3L.cat===""||(V3L.cat==="fav"?V3L.fav.indexOf(o.id)>=0:o.cat===V3L.cat)});
+  if(q)L=L.filter(function(o){return v3Plain(o.nombre+" "+o.cat).indexOf(q)>=0});
+  $("#v3-lib-g").innerHTML=L.map(function(o){var f=V3L.fav.indexOf(o.id)>=0;return'<div class="v3-it"><button type="button" data-lib="'+esc(o.id)+'"><img alt="" data-mini="'+esc(o.id)+'" width="72" height="72"><span>'+esc(o.nombre)+'</span><small>'+o.w+" × "+o.d+'</small></button><button type="button" class="v3-fav" data-fav="'+esc(o.id)+'" aria-pressed="'+f+'" aria-label="'+(f?"Quitar de favoritos":"Añadir a favoritos")+'">'+(f?"★":"☆")+'</button></div>'}).join("");
+  all("#v3-lib-g img").forEach(function(im){var id=im.getAttribute("data-mini");M.miniatura(id).then(function(u){if(im.isConnected)im.src=u},function(){})})}
+function v3LibOpen(on){$("#v3-lib").hidden=!on;if(on){v3LibDraw();if($("#board").clientWidth>=700)$("#v3-lib-q").focus()}}
+function v3LibPick(id){$("#v3-ed-o").value=id;V3E.op={t:"obj"};V3L.rec=[id].concat(V3L.rec.filter(function(x){return x!==id})).slice(0,12);lsPut("-v3rec",V3L.rec);v3LibOpen(false);v3EdMsg("");v3EdSync(curMap());v3EdMark()}
 /* un trazo: de «ini» a soltar. Cada casilla recibe la herramienta una sola vez y todo el trazo se deshace de una */
 function v3Set(nb,ref){var m=curMap();if(!nb||nb===m.b3)return;var S=V3E.st;if(!S||!S.pushed){V3E.undo.push(ref||m.b3);if(V3E.undo.length>80)V3E.undo.shift();if(S)S.pushed=true}m.b3=nb;touch(false);v3DmSync()}
 function v3Paint(x,y,fase){var m=curMap(),E=V3E.E,op=V3E.op,t=op.t,S=V3E.st,nb,L,real;if(!E||!V3E.on||!b3Of(m))return;
@@ -5856,10 +5886,10 @@ function v3Drop(){var S=V3E.st,m=curMap(),E=V3E.E,nb;V3E.st=null;if(!S||!E||!V3E
 function v3DmSync(){if(!V3.dm)return;var m=curMap(),st=v3DmState(m),R=v3R3(m);v3EdSync(m);
   if(document.activeElement!==$("#v3-rl"))$("#v3-rl").value=R.a;$("#v3-inv").checked=R.i;$("#v3-wl").checked=R.w;var h=m.id+psHash(st)+(m.src?m.src.t+String(m.src.v||"").length:"");if(h===V3.h)return;V3.h=h;
   function put(u){if(V3.dm&&V3.h===h)V3.dm.poner(st,u||"")}if(m.src)mapSrc(m,put);else put("")}
-function v3DmClose(){V3E.on=false;if(V3.dm){V3.dm.cerrar();V3.dm=null}$("#v3-dm").hidden=true;$("#map-3d").textContent="Ver en 3D"}
+function v3DmClose(){V3E.on=false;$("#v3-lib").hidden=true;if(V3.dm){V3.dm.cerrar();V3.dm=null}$("#v3-dm").hidden=true;$("#map-3d").textContent="Ver en 3D"}
 function v3DmOpen(){$("#v3-dm").hidden=false;$("#v3-ed").open=$("#board").clientWidth>=520;$("#map-3d").textContent="Volver al plano";
   v3Load().then(function(M){if($("#v3-dm").hidden||V3.dm)return;
-    try{v3EdBuild(M.esc);V3.dm=M.crear($("#v3-dm-c"),{alPintar:v3Paint,alSoltar:v3Drop,alPasear:function(on){if(V3.dm)V3.dm.pasear(on||V3E.op.t==="nav")},puedeMover:function(){return true},datos:v3Data,elegir:function(id){selTok=id;drawSvg();tokBar()},
+    try{v3EdBuild(M);V3.dm=M.crear($("#v3-dm-c"),{alPintar:v3Paint,alSoltar:v3Drop,alPasear:function(on){if(V3.dm)V3.dm.pasear(on||V3E.op.t==="nav")},puedeMover:function(){return true},datos:v3Data,elegir:function(id){selTok=id;drawSvg();tokBar()},
       alMover:function(t,x,y){var k=tokGet(t.i);if(!k)return;k.x=x;k.y=y;fogAuto(curMap(),k);touch(false);drawSvg();tokBar();v3DmSync()}})}
     catch(e){v3DmClose();msg("Este navegador no puede mostrar la vista 3D.");return}V3.h="";v3DmSync()},
     function(){v3DmClose();msg("No se ha podido cargar la vista 3D. Hace falta conexión.")})}
@@ -5900,9 +5930,17 @@ function v3Meshy(f,key,out){var cfg=sjMesa(story());
   function r3(fn){var m=curMap(),r=v3R3(m);fn(r);m.r3=r;touch(false);v3DmSync()}
   $("#v3-ed-none").appendChild($("#v3-dm-bar"));
   function edOn(on){V3E.on=!!on;V3E.st=null;if(V3.dm)V3.dm.editar(V3E.on);v3EdSync(curMap());v3EdMark()}
+  $("#v3-ed-lib").onclick=function(){v3LibOpen(true)};$("#v3-lib-x").onclick=function(){v3LibOpen(false)};
+  $("#v3-lib-q").oninput=function(){V3L.q=this.value;v3LibDraw()};
+  $("#v3-lib").addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();v3LibOpen(false);$("#v3-ed-lib").focus()}});
+  $("#v3-lib-c").addEventListener("click",function(e){var b=e.target.closest("[data-cat]");if(!b)return;V3L.cat=b.getAttribute("data-cat");v3LibDraw()});
+  $("#v3-lib-g").addEventListener("click",function(e){var f=e.target.closest("[data-fav]"),b=e.target.closest("[data-lib]"),id;
+    if(f){id=f.getAttribute("data-fav");V3L.fav=V3L.fav.indexOf(id)>=0?V3L.fav.filter(function(x){return x!==id}):V3L.fav.concat([id]);lsPut("-v3fav",V3L.fav);v3LibDraw()}else if(b)v3LibPick(b.getAttribute("data-lib"))});
+  $("#v3-ed-pre-go").onclick=function(){var m=curMap(),M=V3E.M,c=Math.ceil(m.w/m.cell),r=Math.ceil(m.h/m.cell),b;if(!M||!b3Of(m))return;b=M.ter.terreno($("#v3-ed-pre2").value,c,r);if(!b)return;
+    V3E.st=null;v3Set(b);v3EdMsg("Terreno cargado. Si no era lo que querías, pulsa «Deshacer».")};
   $("#v3-ed-new").onclick=function(){var m=curMap(),E=V3E.E,c=Math.ceil(m.w/m.cell),r=Math.ceil(m.h/m.cell);if(!E||!V3.dm)return;
-    var b=E.nuevo(c,r,$("#v3-ed-base").value,m.ter||null);if(!b){v3EdMsg("El escenario admite mapas de hasta 80 casillas de lado; este tiene "+c+" × "+r+".");return}
-    m.b3=b;V3E.undo=[];touch(false);edOn(true);v3DmSync();v3EdMsg("Escenario creado. Los muros y coberturas del plano ya están levantados.")};
+    var pre=$("#v3-ed-pre").value,b=pre?V3E.M.ter.terreno(pre,c,r):E.nuevo(c,r,$("#v3-ed-base").value,m.ter||null);if(!b){v3EdMsg("El escenario admite mapas de hasta 80 casillas de lado; este tiene "+c+" × "+r+".");return}
+    m.b3=b;V3E.undo=[];touch(false);edOn(true);v3DmSync();v3EdMsg(pre?"Escenario creado a partir del terreno elegido.":"Escenario creado. Los muros y coberturas del plano ya están levantados.")};
   $("#v3-ed-tog").onclick=function(){edOn(!V3E.on);v3EdMsg("")};
   $("#v3-ed-undo").onclick=function(){var m=curMap();if(!V3E.undo.length)return;m.b3=V3E.undo.pop();touch(false);v3DmSync()};
   $("#v3-ed-del").onclick=function(){var b=this,m=curMap();if(Date.now()-V3E.del>4000){V3E.del=Date.now();b.textContent="Pulsa otra vez para quitarlo";setTimeout(function(){b.textContent="Quitar escenario"},4000);return}
