@@ -14,6 +14,7 @@ export const LIM = {
   jugadores: 12,
   mensajes: 500, // se conservan los últimos
   porMinuto: 12, // mensajes por autor
+  dmPorMinuto: 40, // el máster tira muchos dados seguidos en un combate
   mesas: 200,
   altasPorMinuto: 5, // jugadores nuevos por mesa
   mesaPorMinuto: 60, // mensajes por mesa, entre todos
@@ -448,11 +449,13 @@ function dado(caras) {
   return (b[0] % caras) + 1;
 }
 /* "2d6+3", "d20", "1d20+1d4-1". Devuelve el texto del mensaje o lanza un Fallo. */
-export function tirar(expr) {
+/* Con «dadas» (un grupo de resultados por término de dados) no se tira: se comprueba y se escribe lo que salió en la mesa del máster. */
+export function tirar(expr, dadas) {
   const e = String(expr || "").toLowerCase().replace(/\s+/g, "");
   if (!e || e.length > 60 || !/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/.test(e)) throw new Fallo(400, "No entiendo esa tirada. Prueba con /roll 2d6+3.");
   let total = 0;
   let n = 0;
+  let grupo = 0;
   const partes = [];
   for (const m of e.matchAll(/([+-]?)(?:(\d*)d(\d+)|(\d+))/g)) {
     const signo = m[1] === "-" ? -1 : 1;
@@ -467,11 +470,24 @@ export function tirar(expr) {
     const caras = parseInt(m[3], 10);
     n += cuantos;
     if (cuantos < 1 || n > LIM.dados || caras < 2 || caras > 1000) throw new Fallo(400, "Como mucho " + LIM.dados + " dados por tirada, de 2 a 1000 caras.");
-    const r = Array.from({ length: cuantos }, () => dado(caras));
+    const r = dadas ? dadas[grupo++] : Array.from({ length: cuantos }, () => dado(caras));
+    if (dadas && (!Array.isArray(r) || r.length !== cuantos || r.some((x) => !Number.isInteger(x) || x < 1 || x > caras))) throw new Fallo(400, "Esa tirada no cuadra con sus dados.");
     total += signo * r.reduce((a, x) => a + x, 0);
     partes.push((signo < 0 ? "− " : partes.length ? "+ " : "") + "[" + r.join(", ") + "]");
   }
+  if (dadas && grupo !== dadas.length) throw new Fallo(400, "Esa tirada no cuadra con sus dados.");
   return DADO + e + ": " + partes.join(" ") + " = " + total;
+}
+/* Tirada hecha en la caja de dados del máster: {e:"2d6+3", r:[[3,5]]} o {modo:"adv"|"dis", r:[[a,b]], k:modificador}. */
+export function deMesa(m) {
+  const r = m && Array.isArray(m.r) ? m.r : null;
+  if (!r || !r.length || r.length > 20) throw new Fallo(400, "Esa tirada no es válida.");
+  if (m.modo !== "adv" && m.modo !== "dis") return tirar(m.e, r);
+  const p = r[0];
+  const k = m.k === undefined ? 0 : m.k;
+  if (r.length !== 1 || !Array.isArray(p) || p.length !== 2 || p.some((x) => !Number.isInteger(x) || x < 1 || x > 20) || !Number.isInteger(k) || Math.abs(k) > 10000) throw new Fallo(400, "Esa tirada no es válida.");
+  const queda = m.modo === "adv" ? Math.max(p[0], p[1]) : Math.min(p[0], p[1]);
+  return DADO + "d20 con " + (m.modo === "adv" ? "ventaja" : "desventaja") + ": [" + p[0] + ", " + p[1] + "]" + (k ? (k > 0 ? " + " : " − ") + Math.abs(k) : "") + " = " + (queda + k);
 }
 const DADO = "🎲 ";
 
@@ -481,18 +497,24 @@ async function escribir(db, mesa, q, req) {
   let texto = typeof b.texto === "string" ? b.texto.replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200f\u2060\ufeff]/g, "").trim().slice(0, LIM.texto) : "";
   // el dado al principio queda reservado a las tiradas de verdad
   while (texto.startsWith(DADO.trim())) texto = texto.slice(DADO.trim().length).trim();
-  if (!texto) throw new Fallo(400, "El mensaje está vacío.");
-  const orden = /^\/(roll|r|tira|tirar|secreta)\s+(.+)$/i.exec(texto);
+  const mesaDm = b.mesa && typeof b.mesa === "object";
+  if (mesaDm && !q.dm) throw new Fallo(403, "Solo el máster tira en la mesa.");
+  if (!texto && !mesaDm) throw new Fallo(400, "El mensaje está vacío.");
+  const orden = mesaDm ? null : /^\/(roll|r|tira|tirar|secreta)\s+(.+)$/i.exec(texto);
   let secreta = false;
   if (orden) {
     secreta = orden[1].toLowerCase() === "secreta" || b.secreta === true;
     if (secreta && !q.dm) throw new Fallo(403, "Las tiradas secretas son del máster.");
     texto = tirar(orden[2]);
   }
+  if (mesaDm) {
+    secreta = b.secreta === true;
+    texto = deMesa(b.mesa);
+  }
   const de = q.dm ? "dm" : q.j.id;
   const ahora = Date.now();
   const rec = await db.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE mesa=? AND de=? AND t>?").bind(mesa.id, de, ahora - 60000).first();
-  if (rec && rec.n >= LIM.porMinuto) throw new Fallo(429, "Vas muy deprisa. Espera un momento.");
+  if (rec && rec.n >= (q.dm ? LIM.dmPorMinuto : LIM.porMinuto)) throw new Fallo(429, "Vas muy deprisa. Espera un momento.");
   const todos = await db.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE mesa=? AND t>?").bind(mesa.id, ahora - 60000).first();
   if (todos && todos.n >= LIM.mesaPorMinuto) throw new Fallo(429, "El chat va muy cargado. Espera un momento.");
   const r = await db
@@ -599,6 +621,12 @@ async function jugar(db, mesa, q, req) {
     }
     const color = Number.isInteger(b.c) && b.c >= 0 && b.c < 6 ? b.c : 0;
     datos = { c: color, p: p.map((n) => Math.round(n)) };
+  } else if (b.tipo === "borrar") {
+    if (e.dr !== true) throw new Fallo(403, "El máster no ha dado permiso para dibujar.");
+    const x = Number(b.x);
+    const y = Number(b.y);
+    if (!isFinite(x) || !isFinite(y) || x < 0 || y < 0 || x > w || y > h) throw new Fallo(400, "Ese punto queda fuera del mapa.");
+    datos = { x: Math.round(x), y: Math.round(y) };
   } else throw new Fallo(400, "Jugada desconocida.");
   const ahora = Date.now();
   const mias = await db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=? AND de=? AND t>?").bind(mesa.id, q.j.id, ahora - 60000).first();

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { atender, LIM, tirar } from "../functions/api/[[ruta]].js";
+import { atender, LIM, tirar, deMesa } from "../functions/api/[[ruta]].js";
 
 function d1() {
   const db = new DatabaseSync(":memory:");
@@ -626,4 +626,38 @@ test("Meshy: crear más mesas no da más figuras, hay un tope para el servidor e
   }
   assert.equal(ultimo, 429);
   assert.equal(hechas, 60);
+});
+
+test("la tirada de mesa del máster escribe lo que salió y rechaza lo que no cuadra", () => {
+  assert.equal(deMesa({ e: "2d6+1d8+3", r: [[3, 5], [7]] }), "🎲 2d6+1d8+3: [3, 5] + [7] + 3 = 18");
+  assert.equal(deMesa({ modo: "adv", r: [[20, 5]] }), "🎲 d20 con ventaja: [20, 5] = 20");
+  assert.equal(deMesa({ modo: "dis", r: [[20, 5]], k: -2 }), "🎲 d20 con desventaja: [20, 5] − 2 = 3");
+  for (const mala of [{ e: "2d6", r: [[3]] }, { e: "2d6", r: [[3, 7]] }, { e: "2d6", r: [[3, 4], [1]] }, { e: "2d6", r: [[3, 2.5]] }, { e: "2d6" }, { e: "hola", r: [[1]] }, { modo: "adv", r: [[21, 5]] }, { modo: "adv", r: [[2, 5]], k: "x" }, null])
+    assert.throws(() => deMesa(mala));
+});
+
+test("la tirada de mesa llega al chat de los jugadores, y la oculta solo al máster", async () => {
+  const { api, id, clave, jtk } = await conJugador();
+  const chat = "mesas/" + id + "/chat";
+  assert.equal((await api("POST", chat, { mesa: { e: "1d6", r: [[4]] } }, jtk)).estado, 403);
+  assert.equal((await api("POST", chat, { mesa: { e: "1d6", r: [[9]] } }, clave)).estado, 400);
+  assert.equal((await api("POST", chat, { mesa: { e: "1d6", r: [[4]] } }, clave)).estado, 200);
+  assert.equal((await api("POST", chat, { mesa: { e: "1d20", r: [[17]] }, secreta: true }, clave)).estado, 200);
+  const ve = (await api("GET", chat, undefined, jtk)).data.mensajes.map((m) => m.texto);
+  assert.deepEqual(ve, ["🎲 1d6: [4] = 4"]);
+  const dm = (await api("GET", chat, undefined, clave)).data.mensajes;
+  assert.deepEqual(dm.map((m) => [m.texto, m.secreta]), [["🎲 1d6: [4] = 4", false], ["🎲 1d20: [17] = 17", true]]);
+});
+
+test("borrar un dibujo pide permiso de dibujo y un punto dentro del mapa", async () => {
+  const { api, id, clave, jtk } = await conJugador();
+  const ruta = "mesas/" + id + "/tablero/jugadas";
+  await api("PUT", "mesas/" + id + "/tablero", { estado: TAB }, clave);
+  assert.equal((await api("POST", ruta, { tipo: "borrar", x: 20.4, y: 30 }, jtk)).estado, 200);
+  assert.equal((await api("POST", ruta, { tipo: "borrar", x: -1, y: 30 }, jtk)).estado, 400);
+  assert.equal((await api("POST", ruta, { tipo: "borrar", x: "a", y: 30 }, jtk)).estado, 400);
+  const dm = (await api("GET", "mesas/" + id + "/tablero?v=1", undefined, clave)).data;
+  assert.deepEqual(dm.jugadas.map((x) => [x.tipo, x.datos]), [["borrar", { x: 20, y: 30 }]]);
+  await api("PUT", "mesas/" + id + "/tablero", { estado: { ...TAB, dr: false } }, clave);
+  assert.equal((await api("POST", ruta, { tipo: "borrar", x: 20, y: 30 }, jtk)).estado, 403);
 });
