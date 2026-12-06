@@ -6,6 +6,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { leerStl, deSopa, desempaquetar, MAX_ARCHIVO } from "./figura3d.js?v=2";
 import { alturasDe, muestra, rejillaPara } from "./relieve3d.js?v=1";
+import * as esc from "./escenario-calc.js?v=1";
+import { construir, casillaEn } from "./escenario3d.js?v=1";
 
 const COLOR = { pc: 0x3f7fc0, mon: 0xb84444, oth: 0x7d7494, chest: 0xb8862e };
 const TRAZO = [0xe8c36a, 0xe25d5d, 0x5db4e2, 0x7bd67b, 0xc58be8, 0xffffff];
@@ -111,6 +113,8 @@ export function crear(caja, o) {
   const cam = new THREE.PerspectiveCamera(45, 1, 0.5, 2000);
   const rend = new THREE.WebGLRenderer({ antialias: true });
   rend.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  rend.shadowMap.enabled = true;
+  rend.shadowMap.type = THREE.PCFSoftShadowMap;
   const lienzo = rend.domElement;
   lienzo.style.cssText = "display:block;width:100%;height:100%;touch-action:none;outline:none";
   caja.appendChild(lienzo);
@@ -120,7 +124,7 @@ export function crear(caja, o) {
   escena.add(new THREE.HemisphereLight(0xffffff, 0x3a3048, 1.3));
   const sol = new THREE.DirectionalLight(0xffffff, 1.5);
   sol.position.set(-6, 14, 8);
-  escena.add(sol);
+  escena.add(sol, sol.target);
 
   const plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const rayo = new THREE.Raycaster();
@@ -129,9 +133,13 @@ export function crear(caja, o) {
   let st = null, tam = "", clave = "", claveVelo = "", claveTrazos = "", claveMuros = "", sel = "", vivo = true, pendiente = false;
   let suelo = null, rejilla = null, velo = [], trazos = null, muros = [], bajado = null;
   let alt = null, amp = 0;
+  /* escenario hecho a mano (e.b3): sustituye a la imagen con relieve */
+  let esce = null, claveEsc = "", editando = false, pintando = false, ultima = "", cursor = null;
+  const dedos = new Set();
 
   /* altura del terreno en un punto del mapa, en casillas */
   function h(x, z) {
+    if (esce && st && st.b3) return esc.alto(st.b3, x - st.ox / st.c, z - st.oy / st.c);
     return alt && st ? muestra(alt, x / (st.w / st.c), z / (st.h / st.c)) * amp : 0;
   }
   function leerAlturas(img, e) {
@@ -281,7 +289,8 @@ export function crear(caja, o) {
 
   /* niebla: «0» tapa del todo, «1» deja entrever, «2» está despejado */
   function tapar(e) {
-    const k = (e.fog ? e.fog.join("/") : "") + "|" + amp;
+    const tope = esce ? esce.techo : amp;
+    const k = (e.fog ? e.fog.join("/") : "") + "|" + tope;
     if (k === claveVelo) return;
     claveVelo = k;
     velo.forEach(quitar);
@@ -290,7 +299,7 @@ export function crear(caja, o) {
     /* cada casilla tapada es un bloque que llega por encima del relieve, para que no asome nada */
     const losa = new THREE.BoxGeometry(1, 1, 1);
     const m4 = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
-    [["0", { color: 0x07050b }, amp + 0.06], ["1", { color: 0x07050b, transparent: true, opacity: 0.52, depthWrite: false }, amp + 0.05]].forEach(([c, mat, y]) => {
+    [["0", { color: 0x07050b }, tope + 0.06], ["1", { color: 0x07050b, transparent: true, opacity: 0.52, depthWrite: false }, tope + 0.05]].forEach(([c, mat, y]) => {
       const sitios = [];
       e.fog.forEach((fila, fy) => { for (let x = 0; x < fila.length; x++) if (fila.charAt(x) === c) sitios.push(x, fy); });
       if (!sitios.length) return;
@@ -373,6 +382,7 @@ export function crear(caja, o) {
     nombre.position.y = PEANA + 0.95 * t.s + 0.3;
     g.add(nombre);
     velar(g, t);
+    g.traverse((x) => { if (x.isMesh) x.castShadow = true; });
     if (t.m) {
       g.userData.figura = "espera";
       malla(t.m).then((m) => {
@@ -386,6 +396,7 @@ export function crear(caja, o) {
         fig.scale.setScalar(k);
         fig.position.y = PEANA;
         fig.rotation.y = ((t.g | 0) * Math.PI) / 2;
+        fig.castShadow = true;
         g.remove(peon);
         soltar(peon);
         g.add(fig);
@@ -431,23 +442,107 @@ export function crear(caja, o) {
     resaltar();
   }
 
+  /* levanta el escenario hecho a mano, o lo retira si el mapa ya no lo tiene */
+  function escenificar(e) {
+    const k = e.b3 ? JSON.stringify(e.b3) + "|" + e.ox + "|" + e.oy + "|" + e.c : "";
+    if (k === claveEsc) return;
+    claveEsc = k;
+    if (esce) { quitar(esce.grupo); esce = null; }
+    if (suelo) suelo.visible = !e.b3;
+    if (rejilla) rejilla.visible = !e.b3;
+    sol.castShadow = !!e.b3;
+    if (e.b3) {
+      esce = construir(e.b3, e);
+      escena.add(esce.grupo);
+      const W = e.w / e.c, H = e.h / e.c, m = Math.max(W, H) * 0.75 + 4, sc = sol.shadow.camera;
+      sol.position.set(W / 2 - m * 0.5, m * 1.3, H / 2 + m * 0.6);
+      sol.target.position.set(W / 2, 0, H / 2);
+      sc.left = -m; sc.right = m; sc.top = m; sc.bottom = -m; sc.near = 0.5; sc.far = m * 4; sc.updateProjectionMatrix();
+      sol.shadow.mapSize.setScalar(2048); sol.shadow.bias = -0.0005; sol.shadow.normalBias = 0.03;
+    } else { sol.position.set(-6, 14, 8); sol.target.position.set(0, 0, 0); }
+    sol.target.updateMatrixWorld();
+    claveVelo = claveTrazos = "\u0000";
+    e.tk.forEach((t) => {
+      const g = fichas.get(t.i);
+      if (!g) return;
+      if (g.userData.destino) g.userData.destino = sitio(e, t);
+      else g.position.copy(sitio(e, t));
+    });
+  }
+
   function poner(e, img) {
     if (!vivo || !e) return;
     st = e;
-    const k = [e.w, e.h, e.c, e.ox, e.oy, img ? img.length + ":" + img.slice(-48) : "", e.rl ? (e.rl.a | 0) + (e.rl.i ? "i" : "") : ""].join("|");
-    if (k !== clave) { clave = k; base(e, img); }
+    const k = [e.w, e.h, e.c, e.ox, e.oy, e.b3 ? "b3" : img ? img.length + ":" + img.slice(-48) : "", e.rl ? (e.rl.a | 0) + (e.rl.i ? "i" : "") : ""].join("|");
+    if (k !== clave) { clave = k; claveEsc = "\u0000"; base(e, e.b3 ? "" : img); }
+    escenificar(e);
     const t = e.w + "x" + e.h + "x" + e.c;
     if (t !== tam) { tam = t; medir(); encuadrar(); }
     tapar(e);
     dibujar(e);
-    amurallar(e);
+    amurallar(e.b3 ? { wl: [] } : e);
     colocar(e);
     pedir();
   }
 
-  function tocar(ev) {
+  function apuntar(ev) {
     const r = lienzo.getBoundingClientRect();
     rayo.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), cam);
+  }
+  /* casilla bajo el rayo ya apuntado, o null si cae fuera del mapa */
+  function casilla() {
+    let c = esce ? casillaEn(rayo, esce.suelos) : null;
+    if (!c) {
+      const p = new THREE.Vector3(), toque = !esce && suelo && rayo.intersectObject(suelo)[0];
+      if (toque) p.copy(toque.point);
+      else if (!rayo.ray.intersectPlane(plano, p)) return null;
+      c = { x: Math.floor(p.x - st.ox / st.c), y: Math.floor(p.z - st.oy / st.c) };
+    }
+    return c.x < 0 || c.y < 0 || c.x >= Math.ceil(st.w / st.c) || c.y >= Math.ceil(st.h / st.c) ? null : c;
+  }
+
+  /* modo edición: el botón izquierdo (o un dedo) pinta casillas; se gira con el derecho o con dos dedos */
+  function editar(on) {
+    editando = !!on; pintando = false;
+    ctl.mouseButtons.LEFT = editando ? -1 : THREE.MOUSE.ROTATE;
+    ctl.mouseButtons.RIGHT = editando ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN;
+    ctl.touches.ONE = editando ? -1 : THREE.TOUCH.ROTATE;
+    lienzo.style.cursor = editando ? "crosshair" : "";
+    if (cursor) cursor.visible = false;
+    pedir();
+  }
+  function marcar(c) {
+    if (!cursor) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1], 3));
+      cursor = new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: 0xe9a65b }));
+      escena.add(cursor);
+    }
+    const x0 = st.ox / st.c + c.x, z0 = st.oy / st.c + c.y;
+    cursor.position.set(x0, h(x0 + 0.5, z0 + 0.5) + 0.04, z0);
+    cursor.visible = true;
+    pedir();
+  }
+  function pinta(ev) {
+    apuntar(ev);
+    const c = casilla();
+    if (!c) return;
+    const k = c.x + "," + c.y;
+    if (k === ultima) return;
+    ultima = k;
+    if (o.alPintar) o.alPintar(c.x, c.y);
+    marcar(c);
+  }
+  function mueve(ev) {
+    if (!editando || !st) return;
+    if (dedos.size > 1) pintando = false;
+    if (pintando) pinta(ev);
+    else if (ev.pointerType === "mouse" && !ev.buttons) { apuntar(ev); const c = casilla(); if (c) marcar(c); }
+  }
+  function suelta(ev) { dedos.delete(ev.pointerId); pintando = false; }
+
+  function tocar(ev) {
+    apuntar(ev);
     const hit = rayo.intersectObjects([...fichas.values()], true)[0];
     let id = "";
     for (let x = hit && hit.object; x && !id; x = x.parent) id = x.userData.id || "";
@@ -462,11 +557,9 @@ export function crear(caja, o) {
       if (!sel) { if (t && o.noMueve) o.noMueve(t); return; }
     }
     if (!sel) return;
-    const p = new THREE.Vector3(), toque = suelo && rayo.intersectObject(suelo)[0];
-    if (toque) p.copy(toque.point);
-    else if (!rayo.ray.intersectPlane(plano, p)) return;
-    const x = Math.floor(p.x - st.ox / st.c), y = Math.floor(p.z - st.oy / st.c);
-    if (x < 0 || y < 0 || x >= Math.ceil(st.w / st.c) || y >= Math.ceil(st.h / st.c)) return;
+    const cas = casilla();
+    if (!cas) return;
+    const x = cas.x, y = cas.y;
     const t = st.tk.find((q) => q.i === sel), g = fichas.get(sel);
     sel = "";
     if (t && g) {
@@ -475,14 +568,22 @@ export function crear(caja, o) {
     }
     resaltar(); pedir();
   }
-  function abajo(ev) { bajado = ev.button ? null : { x: ev.clientX, y: ev.clientY }; }
+  function abajo(ev) {
+    dedos.add(ev.pointerId);
+    if (editando) { bajado = null; ultima = ""; pintando = !ev.button && dedos.size === 1 && !!st; if (pintando) pinta(ev); return; }
+    bajado = ev.button ? null : { x: ev.clientX, y: ev.clientY };
+  }
   function arriba(ev) {
+    dedos.delete(ev.pointerId);
+    if (editando) { pintando = false; return; }
     const b = bajado;
     bajado = null;
     if (b && st && Math.hypot(ev.clientX - b.x, ev.clientY - b.y) < 7) tocar(ev);
   }
   lienzo.addEventListener("pointerdown", abajo);
   lienzo.addEventListener("pointerup", arriba);
+  lienzo.addEventListener("pointermove", mueve);
+  lienzo.addEventListener("pointercancel", suelta);
 
   function cerrar() {
     if (!vivo) return;
@@ -490,6 +591,8 @@ export function crear(caja, o) {
     ojo.disconnect();
     lienzo.removeEventListener("pointerdown", abajo);
     lienzo.removeEventListener("pointerup", arriba);
+    lienzo.removeEventListener("pointermove", mueve);
+    lienzo.removeEventListener("pointercancel", suelta);
     ctl.dispose();
     soltar(escena);
     rend.forceContextLoss();
@@ -498,7 +601,7 @@ export function crear(caja, o) {
   }
 
   medir();
-  return { poner, cerrar, encuadrar: () => { encuadrar(); pedir(); } };
+  return { poner, cerrar, editar, encuadrar: () => { encuadrar(); pedir(); } };
 }
 
-window.V3M = { crear, leerFigura };
+window.V3M = { crear, leerFigura, esc };
