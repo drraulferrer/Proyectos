@@ -3492,7 +3492,7 @@ function coachAfter(){var s=story();if(!s||s.live||!s.sessions.length)return nul
 function coachNow(){var c=coach();if(c&&c.ph===1&&!story().live){var a=coachAfter();if(a&&story().sessions.length&&(story().zeroDone||started(story())))return a}return c}
 function coachHtml(compact){var c=coachNow(),ph=["Preparar","Sesión 0","Jugar","Cerrar"],s=story();if(!c)return"";var done=function(i){return i<c.ph||(i===1&&s&&(s.zeroDone||started(s))&&c.ph>=1)};
   return'<div class="coach'+(compact?" compact":"")+'"><ol class="coach-ph">'+ph.map(function(t,i){return'<li class="'+(i===c.ph?"now":done(i)?"done":"")+'">'+t+'</li>'}).join("")+'</ol>'+
-    '<div class="coach-b"><span class="eyebrow">Qué hacer ahora</span><h3>'+esc(c.t)+'</h3>'+(compact?"":'<p>'+esc(c.x)+'</p>')+'</div>'+(compact?'<p class="coach-x">'+esc(c.x)+'</p>':"")+
+    '<div class="coach-b"><h3>'+esc(c.t)+'</h3>'+(compact?"":'<p>'+esc(c.x)+'</p>')+'</div>'+(compact?'<p class="coach-x">'+esc(c.x)+'</p>':"")+
     (c.b.length?'<div class="bar">'+c.b.map(function(b){return'<button type="button" data-coach="'+b[0]+'"'+(b[2]?' class="pri"':"")+'>'+esc(b[1])+'</button>'}).join("")+'</div>':"")+'</div>'}
 function demoParty(){var ds=story();S.party=S.party.concat([["Brenna","Guerrera",16,12,10,2],["Tobías","Mago",12,8,13,2],["Sira","Pícara",14,9,14,3],["Hermano Odo","Clérigo",16,10,13,0]].map(function(x){return{id:uid(),name:x[0]+" (ejemplo)",player:"",cls:x[1],level:1,ac:x[2],hp:x[3],max:x[3],pp:x[4],init:x[5],race:"",story:ds?ds.id:"",status:"activo"}}));logAct("Grupo de ejemplo cargado");touch()}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-coach]");if(!b)return;var k=b.dataset.coach,s=story();
@@ -4224,7 +4224,7 @@ function srdImport(f){var msg=$("#srd-msg");if(!f)return;var r=new FileReader();
 /* ---- Panel como cuadro de mando ---- */
 (function(){var g=$("#p-cont");g=g&&g.closest(".grid2");if(g)g.insertAdjacentHTML("afterend",'<div id="dash" class="dash"></div>');var pp=$("#p-party");if(pp){var c=pp.closest(".card");if(c)c.classList.add("dash-old")}})();
 function meter(v,max,cls,lab){var r=max>0?Math.max(0,Math.min(1,v/max)):0;return'<div class="mtr'+(cls?" "+cls:"")+'" role="img" aria-label="'+esc(lab||(v+" de "+max))+'" title="'+esc(lab||(v+" de "+max))+'"><i style="width:'+Math.round(r*100)+'%"></i></div>'}
-function dCard(id,title,body,link){return'<section class="card dcard" id="'+id+'"><div class="dhead"><h2>'+title+'</h2>'+(link?'<a href="'+link[0]+'" class="dlink">'+link[1]+' →</a>':"")+'</div>'+body+'</section>'}
+function dCard(id,title,body,link){return'<section class="card dcard" id="'+id+'"><div class="dhead"><h2>'+title+'</h2>'+(link?'<a href="'+link[0]+'" class="dlink">'+link[1]+'</a>':"")+'</div>'+body+'</section>'}
 function qState(q){var st=flat(q.st||"");return/hech|cumpl/.test(st)?"done":/fall/.test(st)?"fail":"open"}
 function dashQuests(s){var Q=(s.quests||[]).slice().sort(function(a,b){return(b.main?1:0)-(a.main?1:0)}),open=Q.filter(function(q){return qState(q)==="open"}),done=Q.length-open.length;
   if(!Q.length)return'<p class="sub">Esta historia no tiene misiones. Son el objetivo del juego: añádelas en la ficha de la historia.</p>';
@@ -4256,7 +4256,7 @@ function dashShort(){var L=[["#mesa","Mesa de juego"],["#ia","Máster IA"],["#co
 function dashDraw(){var el=$("#dash");if(!el)return;var s=story(),R=roster();if(!s){el.innerHTML=dCard("d-short","Atajos",dashShort());return}
   el.innerHTML='<div class="dgrid">'+dCard("d-quests","Misiones",dashQuests(s),["#historia","Ver todas"])+dCard("d-alerts","Pendiente",dashAlerts(s,R))+'</div>'+
     dCard("d-party","El grupo",dashParty(R),["#personajes","Fichas"])+
-    '<div class="dgrid">'+dCard("d-chap","Capítulos",dashChapters(s),["#historia","Abrir"])+dCard("d-combat","Combate",dashCombat(),["#combate","Ir"])+'</div>'+
+    '<div class="dgrid">'+dCard("d-chap","Capítulos",dashChapters(s),["#historia","Ver los capítulos"])+dCard("d-combat","Combate",dashCombat(),["#combate","Abrir el combate"])+'</div>'+
     '<div class="dgrid">'+dCard("d-world","El mundo de la historia",dashWorld(s))+dCard("d-short","Atajos",dashShort())+'</div>'}
 $("#tab-panel").addEventListener("click",function(e){var b=e.target.closest("[data-dash]");if(!b)return;if(b.dataset.dash==="players")$("#btn-players").click();else $("#btn-dice").click()});
 var drawPanelAJ=drawPanel;drawPanel=function(){drawPanelAJ();dashDraw();var s=story(),R=roster(),k=$("#kpis");if(!k||!s)return;
