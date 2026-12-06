@@ -1702,6 +1702,40 @@ label{display:flex;flex-direction:column;gap:3px}
   #mesa-views{width:auto;overflow-x:auto}
   #mesa-views a{flex:1;text-align:center;padding:10px 8px}
 }
+/* apartado activo sin franja lateral */
+.side nav a[aria-current="page"]{box-shadow:none}
+/* menú lateral plegable y Mesa con el mapa delante */
+#side-hide,#side-show{display:none}
+@media (min-width:821px){
+  #side-hide{display:grid;place-items:center;position:absolute;top:14px;right:10px;width:34px;height:34px;min-height:0;padding:0;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer}
+  #side-hide:hover{background:var(--raised);color:var(--ink)}
+  #side-show{position:fixed;top:14px;left:12px;z-index:30;width:38px;height:38px;min-height:0;padding:0;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer}
+  #side-show:hover{border-color:var(--brass);color:var(--brass)}
+  #side-hide:focus-visible,#side-show:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+  body.side-off .side{display:none}
+  body.side-off #side-show{display:grid}
+  body.side-off .app{grid-template-columns:minmax(0,1fr)}
+  body.side-off .app.dice-on{grid-template-columns:minmax(0,1fr) 304px!important}
+  body.side-off .content{padding-left:64px}
+  body.side-off .content>main{max-width:1700px}
+  body.side-off.mesa .content>main{max-width:none}
+  body.solo #side-show,body.solo-cb #side-show{display:none!important}
+}
+@media (min-width:821px) and (max-width:1100px){body.side-off .app.dice-on{grid-template-columns:minmax(0,1fr)!important}body.side-off .dicebox{grid-column:1}}
+@media (min-width:1101px){
+  body.mesa main{grid-template-columns:minmax(0,1.75fr) minmax(340px,1fr);gap:16px}
+  body.mesa #tab-mapa{grid-column:1;top:10px}
+  body.mesa #tab-ia,body.mesa #tab-combate{grid-column:2;position:sticky;top:10px;max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain;padding:16px;border:1px solid var(--line);border-radius:var(--rc);background:var(--surface)}
+  body.mesa #board{height:calc(100dvh - 150px)}
+}
+body.mesa .mesa-bar{position:relative;overflow:hidden;gap:10px 16px;padding:12px 16px;margin-bottom:12px;background:var(--surface)}
+body.mesa .mesa-bar::before{content:"";position:absolute;inset:0;background:var(--cov,none) center/cover;opacity:.28;pointer-events:none}
+body.mesa .mesa-bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--surface) 30%,transparent);pointer-events:none}
+body.mesa .mesa-bar>*{position:relative;z-index:1}
+body.mesa .mb-t b{font-size:1.45rem}
+body.mesa .mb-coach .coach{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 12px;background:rgba(11,11,13,.55)}
+body.mesa .mb-coach .coach-ph,body.mesa .mb-coach .coach-x{display:none}
+body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
 <script src="ritmo.js?v=2"></script>
 <script>
@@ -5884,6 +5918,16 @@ var routeOrd=route;route=function(){routeOrd();var h=location.hash.replace("#","
 var drawOrd=draw;draw=function(){drawOrd();var k=$("#kpis"),n=0,aj=$("#tab-ajustes");
   S.stories.forEach(function(x){n+=(x.sessions||[]).length});if(k)k.hidden=!n;
   if(aj&&!aj.hidden)cuDraw()};
+
+/* ---- menú lateral plegable y portada en la barra de la Mesa ---- */
+var sideOff=false;try{sideOff=localStorage.getItem(LS+"-lateral")==="0"}catch(e){}
+(function(){var side=$(".side");if(!side)return;
+  var ic='<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.500 3.500v13"/></svg>';
+  var h=document.createElement("button");h.type="button";h.id="side-hide";h.setAttribute("aria-label","Ocultar el menú");h.title="Ocultar el menú";h.innerHTML=ic;side.insertBefore(h,side.firstChild);
+  var s=document.createElement("button");s.type="button";s.id="side-show";s.setAttribute("aria-label","Mostrar el menú");s.title="Mostrar el menú";s.innerHTML=ic;document.body.appendChild(s);
+  function set(off){sideOff=off;try{localStorage.setItem(LS+"-lateral",off?"0":"1")}catch(e){}document.body.classList.toggle("side-off",off);V.fit=false;draw();(off?s:h).focus()}
+  h.onclick=function(){set(true)};s.onclick=function(){set(false)};document.body.classList.toggle("side-off",sideOff)})();
+var mesaDrawOrd=mesaDraw;mesaDraw=function(){mesaDrawOrd();var b=$("#mesa-bar"),s=story();if(b)b.style.setProperty("--cov",s?'url("'+String(coverOf(s,1)).replace(/["\\\n]/g,"")+'")':"none")};
 
 })()}catch(e){if(window.console)console.error("Crónicas · ampliación",e)}
 route();draw();
