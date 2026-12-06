@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<title>Cómo se usa · Crónicas D&amp;D</title>
+<link rel="icon" type="image/png" href="img/app/icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oranienbaum&family=Liter&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0d;--surface:#141419;--raised:#1c1c23;--sunk:#08080a;--line:#26262b;--divider:#1d1d22;--ink:#f1e9da;--muted:#9b968d;--brass:#e9a65b;--brass-ink:#17120c;--heal:#72c49a;--hurt:#f16d64;--display:"Oranienbaum",Georgia,serif;--body:"Liter",system-ui,sans-serif;--r:10px;--rc:16px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,7vw,3rem)}
+h2{font-size:clamp(1.5rem,5vw,2rem)}
+h3{font-size:1.15rem}
+p{margin:0}
+a{color:var(--brass)}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left,0px)) calc(64px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-right,0px))}
+header.top{padding:40px 0 20px;display:flex;flex-direction:column;gap:12px}
+header.top p{color:var(--muted);max-width:56ch}
+.idx{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--divider);margin:0 calc(-1*max(18px,env(safe-area-inset-left,0px)));padding:10px max(18px,env(safe-area-inset-left,0px));display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.idx::-webkit-scrollbar{display:none}
+.idx a{flex:none;padding:8px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;font-size:.9rem;white-space:nowrap}
+.idx a:hover,.idx a[aria-current="true"]{color:var(--brass-ink);background:var(--brass);border-color:var(--brass)}
+section{padding:36px 0 8px;display:flex;flex-direction:column;gap:14px}
+section>p,section li{max-width:62ch}
+ol,ul{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
+.demo{border:1px solid var(--line);border-radius:var(--rc);background:var(--surface);padding:18px;display:flex;flex-direction:column;gap:14px}
+.demo>.note{color:var(--muted);font-size:.9rem}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--raised);cursor:pointer}
+button:hover{border-color:var(--brass)}
+button.pri{background:var(--brass);border-color:var(--brass);color:var(--brass-ink);font-weight:600}
+button[aria-pressed="true"],button[aria-selected="true"]{background:var(--brass);border-color:var(--brass);color:var(--brass-ink)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+label{display:flex;flex-direction:column;gap:6px;font-size:.9rem;color:var(--muted)}
+input,select{min-height:44px;padding:0 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--sunk);color:var(--ink);font-size:16px;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.out{min-height:1.6em;color:var(--heal)}
+/* sobre */
+.env{align-self:center;width:min(100%,320px);aspect-ratio:3/2;border-radius:12px;background:#2a2118;border:1px solid #4a3a26;position:relative;display:grid;place-items:center;overflow:hidden}
+.env::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49.6%,#4a3a26 50%,transparent 50.4%),linear-gradient(to bottom left,transparent 49.6%,#4a3a26 50%,transparent 50.4%)}
+.seal{position:relative;width:72px;height:72px;min-height:0;padding:0;border-radius:50%;background:#8a2f25;border-color:#b5483b;color:#f6d9c9;font-family:var(--display);font-size:1.5rem}
+.letter{display:flex;flex-direction:column;gap:12px}
+.letter .k{color:var(--muted);font-size:.85rem}
+/* pestañas */
+.tabs{display:flex;gap:6px;overflow-x:auto}
+.tabs button{flex:1 0 auto}
+.pane{display:flex;flex-direction:column;gap:8px}
+/* chat */
+.log{background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);padding:12px;min-height:96px;max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:.95rem}
+.log .me{color:var(--muted)}
+.log b{font-variant-numeric:tabular-nums}
+.chat{display:flex;gap:8px}.chat input{flex:1;min-width:0}
+.dice button{min-height:40px;padding:0 12px}
+/* tablero */
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:var(--sunk);padding:6px;border-radius:var(--r);border:1px solid var(--line);max-width:420px;width:100%;align-self:center}
+.board button{aspect-ratio:1;min-height:0;padding:0;border-radius:4px;background:#b9ad92;border:0;display:grid;place-items:center}
+.board button.wall{background:#17171c;cursor:default}
+.board button.goal{box-shadow:inset 0 0 0 3px var(--brass)}
+.tk{width:70%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:.7rem;font-weight:700;color:#fff;background:#3d6b52;pointer-events:none}
+.tk.mine{box-shadow:0 0 0 3px var(--brass)}
+.tk.other{background:#4a4f8c}
+details{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:0 16px}
+details[open]{padding-bottom:14px}
+summary{cursor:pointer;padding:14px 0;font-weight:600;min-height:44px}
+details p{color:var(--muted)}
+footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--divider);color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a id="back" href="./" hidden>Volver a mi mesa</a>
+    <h1>Cómo se usa</h1>
+    <p>Has recibido un enlace del máster. Con él entras en la mesa desde el móvil, sin cuenta ni contraseña. Aquí puedes ensayar cada paso antes de hacerlo de verdad: nada de lo que toques en esta página llega a tu mesa.</p>
+  </header>
+  <nav class="idx" aria-label="Apartados">
+    <a href="#entrar">Entrar</a><a href="#pestanas">Las pestañas</a><a href="#jugar">Durante la sesión</a><a href="#entre">Entre sesiones</a><a href="#fallos">Si algo falla</a><a href="#nuevo">Nunca he jugado</a>
+  </nav>
+
+  <section id="entrar">
+    <h2>Entrar por primera vez</h2>
+    <p>Al abrir el enlace aparece un sobre. Dentro está la invitación, con la fecha, el lugar y el mensaje del máster si los ha puesto. Pruébalo con esta mesa de ejemplo (me la invento).</p>
+    <div class="demo" id="d-env">
+      <div class="env" id="env"><button type="button" class="seal" id="seal" aria-label="Abrir la invitación">C</button></div>
+      <p class="note" id="env-hint">Toca el sello para abrir la invitación.</p>
+      <div class="letter" id="letter" hidden>
+        <p class="k">Estás invitado a la mesa de</p>
+        <h3>La cripta de Vael</h3>
+        <p>Viernes, 20:00 · En casa de Marta</p>
+        <label>Tu nombre<input id="e-name" maxlength="40" autocomplete="off"></label>
+        <label>Tu personaje<select id="e-pc"><option value="">Todavía no lo sé</option><option>Brenna · Guerrera</option><option>Tobías · Mago</option></select></label>
+        <p class="k">¿Vienes?</p>
+        <div class="row" id="e-rsvp" role="group" aria-label="¿Vienes?"><button type="button" aria-pressed="false">Voy</button><button type="button" aria-pressed="false">Quizá</button><button type="button" aria-pressed="false">No puedo</button></div>
+        <button type="button" class="pri" id="e-go">Entrar en la mesa</button>
+        <p class="out" id="e-out" role="status"></p>
+      </div>
+    </div>
+    <ol>
+      <li>Escribe tu nombre. Lo ven el máster y el resto del grupo.</li>
+      <li>Elige tu personaje si ya está en la lista. Si no lo sabes, deja «Todavía no lo sé». Cada personaje lo lleva una sola persona, y la ficha la prepara el máster, no esta pantalla.</li>
+      <li>Responde «Voy», «Quizá» o «No puedo», ahora o más tarde.</li>
+      <li>Toca «Entrar en la mesa». Ese navegador te recordará la próxima vez.</li>
+    </ol>
+    <p>Guarda el enlace y pásalo solo a quien juegue: quien lo tiene puede entrar.</p>
+  </section>
+
+  <section id="pestanas">
+    <h2>Las pestañas</h2>
+    <p>Una vez dentro hay cuatro. Arriba quedan siempre el nombre de la mesa, la próxima sesión y tus botones de asistencia.</p>
+    <div class="demo">
+      <div class="tabs" role="tablist" aria-label="Pestañas de la mesa" id="tabs">
+        <button type="button" role="tab" aria-selected="true" aria-controls="p-mesa" id="t-mesa">La mesa</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="p-tablero" id="t-tablero" tabindex="-1">Tablero</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="p-diario" id="t-diario" tabindex="-1">Diario</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="p-chat" id="t-chat" tabindex="-1">Chat</button>
+      </div>
+      <div class="pane" role="tabpanel" id="p-mesa" aria-labelledby="t-mesa"><h3>La mesa</h3><p>El mensaje del máster, quién ha entrado, qué ha respondido cada persona y los personajes del grupo con su especie, clase o nivel.</p></div>
+      <div class="pane" role="tabpanel" id="p-tablero" aria-labelledby="t-tablero" hidden><h3>Tablero</h3><p>Solo aparece cuando el máster comparte un mapa en vivo. Ves el mapa y las figuras que no están ocultas. Si el máster deja de compartirlo, la pestaña desaparece.</p></div>
+      <div class="pane" role="tabpanel" id="p-diario" aria-labelledby="t-diario" hidden><h3>Diario</h3><p>Lo que el máster ha publicado de la historia: crónica de las sesiones, gente, lugares y misiones. Se pasa de página con «← Anterior» y «Siguiente →». No incluye sus notas privadas ni los secretos de los personajes que él interpreta.</p></div>
+      <div class="pane" role="tabpanel" id="p-chat" aria-labelledby="t-chat" hidden><h3>Chat</h3><p>Mensajes y tiradas de todo el grupo. Se actualiza mientras tienes la página abierta; con la página cerrada no avisa. El máster puede borrar mensajes.</p></div>
+    </div>
+  </section>
+
+  <section id="jugar">
+    <h2>Durante la sesión</h2>
+    <h3>Tirar dados</h3>
+    <p>Cuando el máster pida una tirada, usa los dados del chat o escribe la fórmula, por ejemplo <code>/roll 2d6+3</code>: dos dados de seis caras más 3. En tu mesa la tirada la hace el servidor y la ve todo el grupo. Aquí se tira en tu móvil, solo para practicar.</p>
+    <div class="demo">
+      <div class="log" id="log" role="log" aria-live="polite" tabindex="0"><span class="me">Todavía no has tirado nada.</span></div>
+      <form class="chat" id="chat" autocomplete="off"><input id="chat-in" maxlength="60" placeholder="Escribe al grupo, o /roll 2d6+3" aria-label="Mensaje para el grupo"><button type="submit" class="pri">Enviar</button></form>
+      <div class="row dice" id="dice" role="group" aria-label="Tirar dados"></div>
+    </div>
+    <h3>Mover tu figura</h3>
+    <p>Si el máster te da permiso, en «Tablero» tocas tu figura (la del borde dorado) y después la casilla de destino. Solo puedes mover la tuya. Prueba a llevar a Brenna hasta la casilla marcada.</p>
+    <div class="demo">
+      <div class="board" id="board" role="group" aria-label="Tablero de ensayo"></div>
+      <p class="out" id="b-out" role="status">Toca primero a Brenna (B).</p>
+    </div>
+    <p>Si el máster permite dibujar, «Dibujar» te deja trazar sobre el mapa con el dedo. Con «−» y «+» alejas y acercas. Cuando aparece «Ver en 3D», arrastras para girar la cámara y pellizcas para acercarte; «Ver en plano» te devuelve al mapa.</p>
+  </section>
+
+  <section id="entre">
+    <h2>Entre sesiones</h2>
+    <p>Abre el mismo enlace para leer el «Diario» y repasar lo ocurrido. Lo que el máster prepara no aparece hasta que lo publica.</p>
+    <p>Para la próxima sesión, toca «Voy», «Quizá» o «No puedo» arriba. Puedes cambiar de respuesta cuando quieras, y si tocas otra vez la que tenías marcada se queda sin responder.</p>
+  </section>
+
+  <section id="fallos">
+    <h2>Si algo falla</h2>
+    <details><summary>He perdido el enlace</summary><p>Pídeselo otra vez al máster. Si lo abres en el mismo navegador, vuelves con tu nombre y tu personaje.</p></details>
+    <details><summary>He cambiado de móvil o de navegador</summary><p>Tu acceso vive en el navegador anterior, no en una cuenta. Abre el enlace y entra de nuevo. Si tu personaje sigue ocupado por tu entrada antigua, pide al máster que la retire.</p></details>
+    <details><summary>No se abre la mesa</summary><p>Comprueba la conexión y toca «Reintentar». Si sigue igual, pregunta al máster si el enlace es el bueno y la mesa sigue abierta.</p></details>
+    <details><summary>No veo el tablero, o no puedo mover ni dibujar</summary><p>El máster tiene que estar compartiendo el tablero y dar permiso para cada cosa. Comprueba también que elegiste personaje al entrar.</p></details>
+    <details><summary>La vista en 3D no carga</summary><p>Necesita conexión y un navegador reciente. Puedes seguir jugando en el plano.</p></details>
+    <details><summary>Quiero cambiar de personaje</summary><p>Dentro no hay selector para cambiarlo. Habla con el máster: puede retirar tu entrada para que vuelvas a entrar y elijas otro.</p></details>
+    <details><summary>Quiero salir en este móvil</summary><p>Toca «Salir de esta mesa en este navegador» y confirma. El navegador olvida tu acceso; tu nombre sigue en la lista hasta que el máster lo quite.</p></details>
+  </section>
+
+  <section id="nuevo">
+    <h2>Si nunca has jugado a rol</h2>
+    <p>Tu personaje es alguien que interpretas dentro de la aventura: dices qué intenta hacer y cómo reacciona. El máster describe el mundo, da voz a quienes encontráis y cuenta qué pasa con lo que decidís.</p>
+    <p>Cuando no está claro si algo sale bien, el máster pide una tirada de un dado de 20 caras, el d20. Sacas un número del 1 al 20, sumas lo que él te diga de tu ficha y lo comparas con la dificultad que haya puesto. Prueba con una dificultad de 12.</p>
+    <div class="demo">
+      <div class="row"><button type="button" class="pri" id="n-roll">Tirar el d20</button><p class="out" id="n-out" role="status"></p></div>
+    </div>
+    <p>Si dudas, pregunta en la mesa antes de actuar. Nadie espera que conozcas las reglas el primer día.</p>
+  </section>
+
+  <footer><p>Crónicas D&amp;D · manual para jugadores</p></footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  function $(q){return document.querySelector(q)}
+  function rnd(n){var a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n+1}
+  /* volver a la mesa: solo con un código con la forma que usa el sitio */
+  var m=/[?&]m=([a-z0-9]{12})(?:&|$)/.exec(location.search),back=$("#back");
+  if(m){back.href="./?m="+m[1];back.hidden=false}
+  /* sobre e invitación */
+  $("#seal").onclick=function(){$("#env").hidden=true;$("#env-hint").hidden=true;$("#letter").hidden=false;$("#e-name").focus()};
+  $("#e-rsvp").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var was=b.getAttribute("aria-pressed")==="true";
+    [].forEach.call(this.children,function(x){x.setAttribute("aria-pressed","false")});if(!was)b.setAttribute("aria-pressed","true")});
+  $("#e-go").onclick=function(){var n=$("#e-name").value.trim(),o=$("#e-out");
+    if(!n){o.style.color="var(--hurt)";o.textContent="Falta tu nombre.";$("#e-name").focus();return}
+    o.style.color="";o.textContent="Así entrarías, "+n+". En tu mesa, este botón te lleva a las pestañas."};
+  /* pestañas */
+  var tabs=[].slice.call(document.querySelectorAll("#tabs [role=tab]"));
+  function pick(t,focus){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute("aria-controls")).hidden=!on});if(focus)t.focus()}
+  $("#tabs").addEventListener("click",function(e){var b=e.target.closest("[role=tab]");if(b)pick(b)});
+  $("#tabs").addEventListener("keydown",function(e){var i=tabs.indexOf(document.activeElement);if(i<0)return;
+    if(e.key==="ArrowRight")pick(tabs[(i+1)%tabs.length],true);else if(e.key==="ArrowLeft")pick(tabs[(i+tabs.length-1)%tabs.length],true);else return;e.preventDefault()});
+  /* dados y chat */
+  var log=$("#log"),first=true;
+  function say(html){if(first){log.textContent="";first=false}var d=document.createElement("div");d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight}
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function roll(n,c,mod){var R=[],t=0,i;for(i=0;i<n;i++){var r=rnd(c);R.push(r);t+=r}t+=mod;
+    say("Tú tiras "+n+"d"+c+(mod?(mod>0?"+":"")+mod:"")+": "+(n>1||mod?R.join(" + ")+(mod?(mod>0?" + ":" − ")+Math.abs(mod):"")+" = ":"")+"<b>"+t+"</b>")}
+  [4,6,8,10,12,20,100].forEach(function(c){var b=document.createElement("button");b.type="button";b.textContent="d"+c;b.onclick=function(){roll(1,c,0)};$("#dice").appendChild(b)});
+  $("#chat").addEventListener("submit",function(e){e.preventDefault();var i=$("#chat-in"),v=i.value.trim();if(!v)return;
+    var r=/^\/roll\s+(\d{1,2})?d(\d{1,3})\s*([+-]\s*\d{1,3})?$/i.exec(v);
+    if(r){var n=Math.max(1,Math.min(20,+(r[1]||1))),c=+r[2],mod=r[3]?+r[3].replace(/\s/g,""):0;if(c<2){say('<span class="me">Ese dado no existe.</span>')}else roll(n,c,mod)}
+    else if(/^\/roll/i.test(v))say('<span class="me">No entiendo esa tirada. Prueba con /roll 2d6+3.</span>');
+    else say("Tú: "+esc(v));i.value=""});
+  /* tablero de ensayo: 6 x 4 */
+  var W=6,H=4,walls=[8,9,14],goal=17,me=6,other=3,sel=false,B=$("#board"),bo=$("#b-out");
+  function drawB(){B.textContent="";for(var i=0;i<W*H;i++){var b=document.createElement("button");b.type="button";b.dataset.i=i;
+      var wall=walls.indexOf(i)>=0;if(wall){b.className="wall";b.disabled=true;b.setAttribute("aria-label","Muro")}
+      else if(i===me){b.innerHTML='<span class="tk mine">B</span>';b.setAttribute("aria-label","Brenna, tu figura");b.setAttribute("aria-pressed",sel)}
+      else if(i===other){b.innerHTML='<span class="tk other">T</span>';b.setAttribute("aria-label","Tobías, la figura de otro jugador")}
+      else b.setAttribute("aria-label","Casilla "+(i%W+1)+", fila "+(Math.floor(i/W)+1)+(i===goal?", destino":""));
+      if(i===goal&&i!==me)b.classList.add("goal");B.appendChild(b)}}
+  B.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;var i=+b.dataset.i;
+    if(i===other){bo.textContent="Esa es la figura de Tobías. Solo puedes mover la tuya.";return}
+    if(i===me){sel=!sel;bo.textContent=sel?"Ahora toca la casilla de destino.":"Toca primero a Brenna (B).";drawB();return}
+    if(!sel){bo.textContent="Toca primero a Brenna (B).";return}
+    me=i;sel=false;bo.textContent=i===goal?"Brenna ha llegado. Así se mueve en el tablero de tu mesa.":"Movida. Llévala a la casilla del borde dorado.";drawB()});
+  drawB();
+  /* d20 contra dificultad */
+  $("#n-roll").onclick=function(){var r=rnd(20),o=$("#n-out");o.style.color=r>=12?"":"var(--hurt)";o.textContent="Sacas un "+r+": "+(r>=12?"lo consigues.":"no llega a 12, esta vez no sale.")};
+  /* índice: marca el apartado visible */
+  var links=[].slice.call(document.querySelectorAll(".idx a"));
+  if("IntersectionObserver" in window){var io=new IntersectionObserver(function(E){E.forEach(function(en){if(!en.isIntersecting)return;
+      links.forEach(function(a){if(a.getAttribute("href")==="#"+en.target.id)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")})})},{rootMargin:"-30% 0px -60% 0px"});
+    [].forEach.call(document.querySelectorAll("section[id]"),function(s){io.observe(s)})}
+})();
+</script>
+</body>
+</html>
