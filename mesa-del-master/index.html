@@ -1,8 +1,8 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16131f"><link rel="icon" type="image/png" href="img/app/icono-192.png"><link rel="apple-touch-icon" href="img/app/apple-touch-icon.png"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0b0d"><link rel="icon" type="image/png" href="img/app/icono-192.png"><link rel="apple-touch-icon" href="img/app/apple-touch-icon.png"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>Crónicas D&amp;D</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Liter&family=Inter:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oranienbaum&family=Liter&family=Inter:wght@500;600;700&display=swap">
 <style>
 p{margin:0}
 .num{font-variant-numeric:tabular-nums}
@@ -651,19 +651,20 @@ body.players .dm{display:none!important}
 /* Crónicas: barra lateral fija, cabecera por pantalla en Cinzel, tarjetas oscuras con acento dorado. Un solo tema, oscuro. */
 :root{
   color-scheme:dark;
-  --bg:#0e0c14; --side:#131019; --surface:#181522; --raised:#211c30; --sunk:#0b0910; --line:#272233; --divider:#201b2b;
-  --ink:#ece7f3; --muted:#a39cb6; --faint:#6e6680;
-  --brass:#c9a45c; --brass-ink:#1c1508; --gold-soft:#2d2522;
-  --heal:#8fbf9b; --ok-soft:#1f2e2a; --warn:#d9a05b; --pause-soft:#32282a; --hurt:#e2796f; --done-soft:#231f31;
-  --display:"Cinzel","Trajan Pro",Georgia,serif;
+  /* «Obsidiana viva»: basalto, marfil y ámbar de brasa. Base neutra, superficies funcionales y un solo acento. */
+  --bg:#0b0b0d; --side:#0d0d10; --surface:#141419; --raised:#1c1c23; --sunk:#08080a; --line:#26262b; --divider:#1d1d22;
+  --ink:#f1e9da; --muted:#9b968d; --faint:#7f7a73;
+  --brass:#e9a65b; --brass-ink:#17120c; --gold-soft:#241b12; --ember:#c65d3b;
+  --heal:#72c49a; --ok-soft:#14231c; --warn:#e9a65b; --pause-soft:#2a1f14; --hurt:#f16d64; --done-soft:#1c1c23;
+  --display:"Oranienbaum","Cinzel","Trajan Pro",Georgia,serif;
   --body:"Liter","Inter","Segoe UI",system-ui,sans-serif;
-  --r:8px; --rc:14px;
+  --r:10px; --rc:16px;
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--side)}
 h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance}
-h1{font-family:var(--display);font-weight:500;font-size:1.7rem;letter-spacing:.03em}
+h1{font-family:var(--display);font-weight:400;font-size:2.15rem;letter-spacing:0;line-height:1.05}
 h2{font-family:var(--body);font-size:1rem;font-weight:700}
 h3{font-family:var(--body);font-size:.95rem;font-weight:700}
 a{color:var(--brass)}
@@ -672,13 +673,14 @@ a{color:var(--brass)}
 .app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100dvh;align-items:start}
 .app.dice-on{grid-template-columns:236px minmax(0,1fr) 304px}
 .side{position:sticky;top:env(safe-area-inset-top,0px);height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));background:var(--side);border-right:1px solid var(--divider);display:flex;flex-direction:column;gap:6px;padding:22px 14px 16px;overflow-y:auto}
-.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:1.15rem;letter-spacing:.12em;padding:0 8px 16px;color:var(--ink);text-decoration:none}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--body);font-weight:700;font-size:.86rem;letter-spacing:.22em;text-transform:uppercase;padding:0 8px 16px;color:var(--ink);text-decoration:none}
 .logo svg{color:var(--brass);flex:none}
 .side nav{display:flex;flex-direction:column;gap:2px}
 .side nav a,.side .tool{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:var(--r);color:var(--muted);text-decoration:none;font-weight:500;border:0;background:transparent;min-height:40px;text-align:left;width:100%;font-size:inherit}
 .side nav a svg,.side .tool svg{flex:none;opacity:.85}
 .side nav a:hover,.side .tool:hover{color:var(--ink)}
-.side nav a[aria-current="page"],.side .tool[aria-pressed="true"]{background:var(--gold-soft);color:var(--brass)}
+.side nav a[aria-current="page"],.side .tool[aria-pressed="true"]{background:var(--gold-soft);color:var(--ink)}
+.side nav a[aria-current="page"]{box-shadow:inset 3px 0 0 var(--brass)}.side nav a[aria-current="page"] svg,.side .tool[aria-pressed="true"] svg{color:var(--brass);opacity:1}
 .side .sep{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);padding:14px 12px 4px}
 .side .grow{flex:1}
 #status{color:var(--faint);font-size:.78rem;padding:4px 12px}
@@ -750,7 +752,7 @@ dt{color:var(--ink)} dd{color:var(--muted)}
 .cont .body{padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .cont h2{font-family:var(--display);font-weight:500;font-size:1.3rem;letter-spacing:.02em}
 @media (max-width:620px){ .cont{grid-template-columns:minmax(0,1fr)} .cont img{max-height:160px} }
-.eyebrow{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--brass);font-weight:700}
+.eyebrow{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);font-weight:600}
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .list li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--divider);min-width:0}
 .list li:last-child{border-bottom:0} .list .t{flex:1;min-width:0;overflow-wrap:anywhere} .list .t small,.list time{display:block;color:var(--faint);font-size:.78rem}
@@ -1629,6 +1631,11 @@ label{display:flex;flex-direction:column;gap:3px}
 </div>
 
 <div id="lightbox" hidden><figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure></div>
+<style id="obsidiana">
+/* Oranienbaum solo tiene un peso: los títulos van en 400 para que el navegador no invente la negrita */
+.coach h3,.dlg-in h2,.ho-card h2,.st-over h2,#lightbox figcaption,.mb-t b,.who b,.st-name,.lf-h,.hang h3,.st-turn{font-weight:400}
+.coach h3{font-size:1.55rem;letter-spacing:0}.who b{font-size:1.3rem}
+</style>
 <style id="movil">
 /* ---- teléfono: ajustes que van al final para ganar a las reglas anteriores ---- */
 @media (max-width:820px){
@@ -1643,7 +1650,8 @@ label{display:flex;flex-direction:column;gap:3px}
   .content{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
   #dice-fab{width:50px;height:50px}
   /* cabecera de cada apartado: título más corto y acciones en una tira que se desliza */
-  .head h1{font-size:1.65rem}
+  .head h1{font-size:1.9rem}
+  .side nav a[aria-current="page"]{box-shadow:none;color:var(--brass)}
   #map-tab,#cb-tab{display:none!important}
   .head .acts,#tab-mapa>.bar,#map-tools,.sdtabs{display:flex;flex-wrap:nowrap!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:-22px;padding-inline:22px;scroll-padding-inline:22px;-webkit-overflow-scrolling:touch}
   .head .acts::-webkit-scrollbar,#tab-mapa>.bar::-webkit-scrollbar,#map-tools::-webkit-scrollbar,.sdtabs::-webkit-scrollbar{display:none}
