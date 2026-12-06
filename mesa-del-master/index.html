@@ -918,7 +918,8 @@ label{display:flex;flex-direction:column;gap:3px}
             <form id="chap-form" class="bar dm" autocomplete="off"><label style="flex:1 1 14em">Nuevo capítulo<input id="chap-title" placeholder="Las criptas del rey" style="width:100%"></label><button type="submit">Añadir</button></form></div>
           <div class="card"><h2>Lugares y mapas</h2><div id="sd-places"></div>
             <form id="place-form" class="bar dm" autocomplete="off"><label style="flex:1 1 10em">Nuevo lugar<input id="pl-name" placeholder="Taberna del puerto" style="width:100%"></label><label style="flex:2 1 14em">Cómo es<input id="pl-hint" placeholder="Sala con chimenea, barra y escalera al piso de arriba" style="width:100%"></label><button type="submit">Añadir</button></form>
-            <div class="bar dm"><button type="button" id="place-review" class="pri">Revisar qué mapas hacen falta</button></div>
+            <div class="bar dm"><button type="button" id="place-review" class="pri">Revisar qué mapas hacen falta</button><button type="button" id="place-all" class="kie-only">Generar los mapas que faltan</button><button type="button" id="place-stop" class="ghost" hidden>Parar</button></div>
+            <p id="place-lote" class="sub dm" role="status"></p>
             <p id="place-msg" class="sub dm" role="status"></p></div>
           <div class="card"><h2>Misiones</h2><div id="sd-quests"></div><p id="q-msg" class="sub" role="status"></p>
             <form id="quest-form" class="stack dm" style="gap:8px" autocomplete="off">
@@ -930,7 +931,8 @@ label{display:flex;flex-direction:column;gap:3px}
               <div class="fgrid"><label>Nombre<input id="n-name" placeholder="Maese Ordul"></label><label>Papel<input id="n-role" placeholder="Farero retirado"></label><label>Dónde está<input id="n-where" placeholder="El faro viejo"></label></div>
               <label class="wide">Qué quiere<input id="n-wants" placeholder="Que nadie baje a la cripta"></label>
               <label class="wide">Secreto, solo para ti<input id="n-secret" placeholder="Fue él quien hundió la campana"></label>
-              <div class="bar"><button type="submit">Añadir PNJ</button><button type="button" id="npc-ai" class="ghost">Proponer uno con la IA</button></div>
+              <div class="bar"><button type="submit">Añadir PNJ</button><button type="button" id="npc-ai" class="ghost">Proponer uno con la IA</button><button type="button" id="npc-all" class="kie-only">Generar los retratos que faltan</button><button type="button" id="npc-stop" class="ghost" hidden>Parar</button></div>
+              <p id="npc-lote" class="sub" role="status"></p>
               <p id="npc-msg" class="sub" role="status"></p><input id="npc-pic-file" type="file" accept="image/*" hidden>
             </form></div>
           <div class="card"><h2>Criaturas de esta historia</h2><div id="sd-mons"></div>
@@ -2669,6 +2671,29 @@ $("#kie-test").onclick=function(){kieSave();var el=$("#kie-msg");if(!kie.key){el
   kieApi("/api/v1/chat/credit").then(function(c){el.textContent="Clave correcta. Te quedan "+fmt(+c||0)+" créditos. Cada imagen gasta unos 6,5."},function(e){el.textContent=kieErr(e)})};
 function kieRun(btn,el,prompt,aspect,done){if(!kieOn())return;if(!prompt){el.textContent="Crea primero el prompt.";return}var old=btn.textContent;btn.disabled=true;
   kieGen(prompt,aspect,function(t){el.textContent=t}).then(function(b){return done(b)}).then(function(){btn.disabled=false;btn.textContent=old;el.textContent="Imagen generada y colocada."},function(e){btn.disabled=false;btn.textContent=old;el.textContent=kieErr(e)})}
+/* generación de golpe: una cola que pide las imágenes de una en una y sigue aunque alguna falle.
+   Solo se detiene sola si Kie.ai rechaza la clave o no quedan créditos. K: {btn, stop, el, items(), nada} */
+var KIE_COSTE=6.5,lote=null;
+function loteSay(L,t){L.K.el.textContent=t}
+function loteEnd(L,why){lote=null;L.K.btn.disabled=false;L.K.stop.hidden=true;var f=L.fail.length;
+  loteSay(L,(why?why+" ":"")+"Hechas "+L.ok+" de "+L.items.length+"."+(f?" Han fallado: "+L.fail.slice(0,6).join(", ")+(f>6?" y "+(f-6)+" más":"")+". Vuelve a pulsar el botón para reintentarlas.":""));drawStory()}
+function loteNext(L){if(lote!==L)return;if(L.halt){loteEnd(L,"Parado.");return}var it=L.items[L.i];if(!it){loteEnd(L,"");return}
+  var pre="Imagen "+(L.i+1)+" de "+L.items.length+", «"+it.label+"». ",s=story();
+  if(!s||s.id!==L.sid){loteEnd(L,"Has cambiado de historia y la cola se ha detenido.");return}
+  if(kieBusy){loteSay(L,pre+"Esperando a que acabe la imagen que ya se está generando…");setTimeout(function(){loteNext(L)},3000);return}
+  kieGen(it.prompt,it.aspect,function(t){if(lote===L)loteSay(L,pre+t)}).then(function(b){var s2=story();if(!s2||s2.id!==L.sid)throw{cambio:1};return it.done(b)}).then(function(){L.ok++;L.i++;loteNext(L)},function(e){
+    if(e&&e.cambio){loteEnd(L,"Has cambiado de historia y la cola se ha detenido.");return}
+    if(e&&(e.st===401||e.st===402)){loteEnd(L,kieErr(e));return}
+    L.fail.push(it.label);L.i++;if(e&&e.st===429)setTimeout(function(){loteNext(L)},20000);else loteNext(L)})}
+function loteGo(K){var s=story(),items;if(!s||!kieOn())return;if(lote){K.el.textContent="Ya hay una cola en marcha. Espera a que termine o párala.";return}items=K.items(s);
+  if(!items.length){K.el.textContent=K.nada;return}
+  if(K.btn.dataset.ok!==String(items.length)){K.btn.dataset.ok=String(items.length);K.el.textContent="Son "+items.length+" imágenes, unos "+fmt(Math.round(items.length*KIE_COSTE))+" créditos de Kie.ai, y cada una tarda alrededor de medio minuto. Pulsa otra vez para empezar.";
+    setTimeout(function(){delete K.btn.dataset.ok},8000);return}
+  delete K.btn.dataset.ok;lote={K:K,sid:s.id,items:items,i:0,ok:0,fail:[],halt:false};K.btn.disabled=true;K.stop.hidden=false;loteNext(lote)}
+function loteStop(){if(lote){lote.halt=true;loteSay(lote,"Se para al acabar la imagen en curso…")}}
+function placeSetMap(s,c,f){var m=null;S.maps.forEach(function(o){if(o.id===c.map&&!o.src)m=o});if(!m){m=newMap(c.title.slice(0,60));S.maps.push(m);c.map=m.id}m.story=s.id;if(!m.desc)m.desc=(c.mapHint||c.note||"").slice(0,400);
+  if(imgCache[m.id])URL.revokeObjectURL(imgCache[m.id]);imgCache[m.id]=URL.createObjectURL(f);m.src={t:"idb",v:String(Date.now())};touch(false);return idbPut(m.id,f).then(null,function(){})}
+function npcPrompt(n){return PCSTYLE+[n.name,n.role,n.where?"found at "+n.where:""].filter(Boolean).join(", ")+", fantasy non-player character"}
 function setMonPic(i,blob){var s=story();if(!s||!s.mons[i])return Promise.reject();return imgPrep(blob,900).then(function(r){var id=s.mons[i][9]||uid();return idbPut("mon-"+id,r.blob).then(function(){delete picCache[id];stEdit(function(x){x.mons[i][9]=id})})})}
 function setPcPic(p,blob){return imgPrep(blob,900).then(function(r){return idbPut("pc-"+p.id,r.blob).then(function(){delete picCache["pc-"+p.id];p.pic=Date.now();touch()})})}
 function setNpcPic(id,blob){return imgPrep(blob,900).then(function(r){return idbPut("npc-"+id,r.blob).then(function(){delete picCache["npc-"+id];stEdit(function(s){s.npcs.forEach(function(n){if(n.id===id)n.pic="propia"})})})})}
@@ -2678,7 +2703,12 @@ $("#ch-cards").addEventListener("click",function(e){var b=e.target.closest("[dat
   var lk=$("#c-"+p.id+"-look");if(lk&&lk.value.trim()!==(p.look||"")){p.look=lk.value.trim();touch(false)}
   var pr=pcGenId===p.id&&pcGenText?pcGenText:PCSTYLE+([p.race,p.cls].filter(Boolean).join(" ")||"adventurer")+(p.look?", "+p.look:"");kieRun(b,$("#ch-msg"),pr,"1:1",function(bl){return setPcPic(p,bl)})});
 $("#sd-npcs").addEventListener("click",function(e){var b=e.target.closest("[data-npc-kie]"),n=b&&npcById(b.dataset.npcKie);if(!n)return;
-  kieRun(b,$("#npc-msg"),PCSTYLE+[n.name,n.role,n.where?"found at "+n.where:""].filter(Boolean).join(", ")+", fantasy non-player character","1:1",function(bl){return setNpcPic(n.id,bl)})});
+  kieRun(b,$("#npc-msg"),npcPrompt(n),"1:1",function(bl){return setNpcPic(n.id,bl)})});
+$("#npc-all").onclick=function(){loteGo({btn:this,stop:$("#npc-stop"),el:$("#npc-lote"),nada:"Todos los PNJ de esta historia tienen ya retrato propio.",items:function(s){return(s.npcs||[]).filter(function(n){return n.pic!=="propia"}).map(function(n){
+  return{label:n.name,prompt:npcPrompt(n),aspect:"1:1",done:function(b){return setNpcPic(n.id,b)}}})}})};
+$("#place-all").onclick=function(){loteGo({btn:this,stop:$("#place-stop"),el:$("#place-lote"),nada:"Todos los lugares de esta historia tienen ya mapa. Si falta alguno, añádelo o pulsa «Revisar qué mapas hacen falta».",items:function(s){return(s.places||[]).filter(function(p){return!(p.map&&mapHasImg(p.map))}).map(function(p){
+  return{label:p.title,prompt:MAPSTYLE+(p.mapHint||p.title+(p.note?". "+p.note:""))+". Setting: "+String(s.title||"").slice(0,80),aspect:"16:9",done:function(b){var s2=story(),c=null;(s2.places||[]).forEach(function(x){if(x.id===p.id)c=x});return c?placeSetMap(s2,c,b):null}}})}})};
+$("#npc-stop").onclick=$("#place-stop").onclick=loteStop;
 kieDraw();
 
 /* ---- figuras: etiqueta con datos, cofres ---- */
