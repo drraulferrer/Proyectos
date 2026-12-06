@@ -38,6 +38,8 @@ export const PIEZAS = [
   { id: "g", nombre: "Reja", une: "m" },
   { id: "q", nombre: "Muro roto", une: "m" },
   { id: "c", nombre: "Medio muro", une: "c" },
+  { id: "h", nombre: "Verja", une: "h" },
+  { id: "j", nombre: "Portón de verja", une: "h" },
   { id: "p", nombre: "Pilar" },
   { id: "s", nombre: "Escalera" },
   { id: "t", nombre: "Árbol" },
@@ -81,6 +83,27 @@ export const OBJETOS = [
   { id: "estandarte_azul", nombre: "Estandarte azul", cat: "Luz y pared", w: 1, d: 1, pared: true },
   { id: "estanteria", nombre: "Estantería", cat: "Luz y pared", w: 1, d: 1, pared: true },
   { id: "panoplia", nombre: "Espada y escudo", cat: "Luz y pared", w: 1, d: 1, pared: true },
+  { id: "farol", nombre: "Farol", cat: "Luz y pared", w: 1, d: 1 },
+  { id: "farola", nombre: "Farola", cat: "Luz y pared", w: 1, d: 1 },
+  { id: "arbol", nombre: "Árbol", cat: "Naturaleza", w: 1, d: 1 },
+  { id: "abeto", nombre: "Abeto", cat: "Naturaleza", w: 1, d: 1 },
+  { id: "arbol_seco", nombre: "Árbol seco grande", cat: "Naturaleza", w: 1, d: 1 },
+  { id: "arbol_seco_2", nombre: "Árbol seco", cat: "Naturaleza", w: 1, d: 1 },
+  { id: "tocon", nombre: "Tocón", cat: "Naturaleza", w: 1, d: 1 },
+  { id: "pena", nombre: "Peña", cat: "Naturaleza", w: 1, d: 1 },
+  { id: "pozo", nombre: "Pozo", cat: "Naturaleza", w: 1, d: 1 },
+  { id: "calabaza", nombre: "Calabaza", cat: "Naturaleza", w: 1, d: 1 },
+  { id: "banco", nombre: "Banco", cat: "Muebles", w: 1, d: 1 },
+  { id: "tumba", nombre: "Tumba", cat: "Cementerio", w: 1, d: 1 },
+  { id: "tumba_2", nombre: "Tumba con cruz", cat: "Cementerio", w: 1, d: 1 },
+  { id: "lapida", nombre: "Lápida", cat: "Cementerio", w: 1, d: 1 },
+  { id: "cruz", nombre: "Cruz de madera", cat: "Cementerio", w: 1, d: 1 },
+  { id: "ataud", nombre: "Ataúd", cat: "Cementerio", w: 1, d: 2 },
+  { id: "cripta", nombre: "Cripta", cat: "Cementerio", w: 2, d: 3 },
+  { id: "calavera", nombre: "Calavera", cat: "Cementerio", w: 1, d: 1 },
+  { id: "calavera_vela", nombre: "Calavera con vela", cat: "Cementerio", w: 1, d: 1 },
+  { id: "hueso", nombre: "Hueso", cat: "Cementerio", w: 1, d: 1 },
+  { id: "poste_calavera", nombre: "Poste con calavera", cat: "Cementerio", w: 1, d: 1 },
 ];
 /* Ambientes: cielo, luz de ambiente [cielo, suelo, fuerza], sol [color, fuerza] y niebla [color, densidad]. */
 export const AMBIENTES = [
@@ -286,10 +309,15 @@ export function mover(b, de, a) {
    Formas de base: recto a lo largo del eje este-oeste · esquina con brazos al oeste y al sur ·
    te con brazos al este, al oeste y al sur · cruz. null si la pieza no es de las que se unen. */
 const RUMBOS = [[1, 0], [0, -1], [-1, 0], [0, 1]]; // este, norte, oeste, sur
-export function tramo(b, x, y) {
+/* Hacia qué rumbos (este, norte, oeste, sur) tiene la pieza de una casilla vecinas de su grupo. null si no se une. */
+export function vecinas(b, x, y) {
   const c = celda(b, x, y), d = c && PIEZA.get(c.p);
   if (!d || !d.une) return null;
-  const hay = RUMBOS.map(([i, j]) => { const v = celda(b, x + i, y + j), p = v && PIEZA.get(v.p); return !!p && p.une === d.une; });
+  return RUMBOS.map(([i, j]) => { const v = celda(b, x + i, y + j), p = v && PIEZA.get(v.p); return !!p && p.une === d.une; });
+}
+export function tramo(b, x, y) {
+  const c = celda(b, x, y), hay = vecinas(b, x, y);
+  if (!hay) return null;
   const n = hay.filter(Boolean).length, [E, N, O, S] = hay;
   const recto = (g) => ({ forma: "recto", giro: g, vecinos: n });
   if (c.p !== "w" && c.p !== "c") return recto(E || O ? 0 : N || S ? 1 : c.r % 2); // puertas y ventanas no hacen esquina

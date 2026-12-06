@@ -2,8 +2,8 @@
    El dato y sus reglas están en escenario-calc.js; aquí solo se convierte en mallas de three.js. */
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { SUELOS, PASO, VACIO, SIN_PIEZA, celda, techo, semilla, tramo, huella } from "./escenario-calc.js?v=2";
-import { MODELOS, RUTA } from "./escenario-kit.js?v=1";
+import { SUELOS, PASO, VACIO, SIN_PIEZA, celda, techo, semilla, tramo, vecinas, huella } from "./escenario-calc.js?v=3";
+import { MODELOS, KITS } from "./escenario-kit.js?v=2";
 
 const FONDO = 0.3; // lo que baja cada columna por debajo del nivel 0
 const HUNDIDO = 0.12; // el agua y la lava quedan por debajo del borde
@@ -71,35 +71,73 @@ const PARTES = {
   x: [caja(0.56, 0.56, 0.56, 0, 0, 0, C.madera), caja(0.6, 0.06, 0.6, 0, 0.25, 0, C.madera2)],
   e: [caja(0.6, 0.3, 0.6, 0, 0, 0, C.piedra2), cil(0.16, 0.75, 0, 0.3, 0, C.marmol), bola(0.17, 0, 1.2, 0, C.marmol), caja(0.5, 0.1, 0.14, 0, 0.8, 0, C.marmol)],
 };
-PARTES.o = PARTES.v = PARTES.g = PARTES.q = PARTES.w; // sin el modelo del kit, un bloque
+PARTES.o = PARTES.v = PARTES.g = PARTES.q = PARTES.w;
+PARTES.h = PARTES.j = PARTES.c; // sin el modelo del kit, un bloque
 const NATURAL = "tibr"; // piezas que cambian algo de tamaño y de giro en cada casilla
 
-/* ---- modelos del kit: se piden la primera vez que hacen falta y se guardan ----
-   Todos comparten el mismo atlas de color, así que se quedan con un único material. */
-const cargador = new GLTFLoader(), CACHE = new Map(), oyentes = new Set();
-let matKit = null;
-function modelo(f) {
-  if (CACHE.has(f)) return CACHE.get(f) || null;
-  CACHE.set(f, null);
-  cargador.load(RUTA + f + ".glb", (g) => {
-    const partes = [], caja = new THREE.Box3();
-    g.scene.updateMatrixWorld(true);
-    g.scene.traverse((x) => {
-      if (!x.isMesh) return;
-      if (!matKit) { matKit = x.material; matKit.roughness = 0.9; matKit.metalness = 0; matKit.userData.fijo = true; }
-      else if (x.material !== matKit) { if (x.material.map) x.material.map.dispose(); x.material.dispose(); }
-      x.geometry.userData.fijo = true;
-      partes.push({ geo: x.geometry, m: x.matrixWorld.clone() });
-      caja.expandByObject(x);
-    });
-    partes.centro = caja.getCenter(new THREE.Vector3());
-    CACHE.set(f, partes);
-    oyentes.forEach((fn) => fn());
-  }, undefined, () => { CACHE.set(f, false); if (window.console) console.warn("Crónicas · no se ha podido cargar el modelo", f); });
-  return null;
+/* ---- modelos de los kits: se piden la primera vez que hacen falta y se guardan ----
+   Los de un mismo kit comparten atlas de color, así que se quedan con un único material por kit. */
+const cargador = new GLTFLoader(), CACHE = new Map(), oyentes = new Set(), MAT = new Map();
+function pedir(spec) {
+  const kit = spec.k || "kaykit", clave = kit + "/" + spec.f;
+  if (CACHE.has(clave)) return CACHE.get(clave);
+  const e = { partes: null, promesa: null };
+  CACHE.set(clave, e);
+  e.promesa = new Promise((ok, ko) => {
+    cargador.load(KITS[kit].ruta + spec.f + KITS[kit].ext, (g) => {
+      const partes = [], caja = new THREE.Box3();
+      g.scene.updateMatrixWorld(true);
+      g.scene.traverse((x) => {
+        if (!x.isMesh) return;
+        if (!MAT.has(kit)) { x.material.roughness = 0.9; x.material.metalness = 0; x.material.userData.fijo = true; MAT.set(kit, x.material); }
+        else if (x.material !== MAT.get(kit)) { if (x.material.map) x.material.map.dispose(); x.material.dispose(); }
+        x.geometry.userData.fijo = true;
+        partes.push({ geo: x.geometry, m: x.matrixWorld.clone() });
+        caja.expandByObject(x);
+      });
+      partes.centro = caja.getCenter(new THREE.Vector3());
+      partes.caja = caja;
+      partes.mat = MAT.get(kit);
+      e.partes = partes;
+      ok(partes);
+      oyentes.forEach((fn) => fn());
+    }, undefined, () => { if (window.console) console.warn("Crónicas · no se ha podido cargar el modelo", clave); ko(new Error("modelo")); });
+  });
+  e.promesa.catch(() => {});
+  return e;
 }
+const modelo = (spec) => pedir(spec).partes;
 /* Avisa cuando llega un modelo, para volver a levantar el escenario. Devuelve cómo dejar de escuchar. */
 export function alCargarModelo(fn) { oyentes.add(fn); return () => oyentes.delete(fn); }
+
+/* ---- miniaturas para la biblioteca: cada objeto se dibuja una vez en un lienzo pequeño y se guarda como imagen ---- */
+const MINI = new Map();
+let foto = null;
+export function miniatura(id) {
+  if (MINI.has(id)) return MINI.get(id);
+  const spec = MODELOS[id];
+  const p = !spec ? Promise.reject(new Error("sin modelo")) : pedir(spec).promesa.then((partes) => {
+    if (!foto) {
+      const rend = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      rend.setSize(128, 128, false);
+      const escena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 0.1, 200), sol = new THREE.DirectionalLight(0xffffff, 2.2);
+      sol.position.set(-3, 6, 4);
+      escena.add(new THREE.HemisphereLight(0xffffff, 0x54496a, 1.6), sol);
+      foto = { rend, escena, cam };
+    }
+    const g = new THREE.Group();
+    for (const parte of partes) { const m = new THREE.Mesh(parte.geo, partes.mat); m.applyMatrix4(parte.m); g.add(m); }
+    const c = partes.centro, t = partes.caja.getSize(new THREE.Vector3()), r = Math.max(t.x, t.y, t.z) * 0.62 || 1, d = r / Math.tan((15 * Math.PI) / 180);
+    foto.escena.add(g);
+    foto.cam.position.set(c.x + d * 0.62, c.y + d * 0.5, c.z + d * 0.62);
+    foto.cam.lookAt(c);
+    foto.rend.render(foto.escena, foto.cam);
+    foto.escena.remove(g);
+    return foto.rend.domElement.toDataURL("image/png");
+  });
+  MINI.set(id, p);
+  return p;
+}
 
 /* Convierte un escenario en mallas. «e» es el estado del tablero (ox, oy, c). */
 export function construir(b, e) {
@@ -108,14 +146,24 @@ export function construir(b, e) {
   const m4 = new THREE.Matrix4(), base = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), eje = new THREE.Vector3(0, 1, 0);
   const luz = (x, y, z, fuerza) => { if (luces.length < MAX_LUCES) luces.push({ p: new THREE.Vector3(x, y, z), fuerza }); };
   /* una copia del modelo en un sitio: x, z en casillas del mapa, giro en cuartos de vuelta (sentido de three.js) */
-  const copia = (spec, partes, x, y, z, giro) => {
-    const s = spec.s, sx = Array.isArray(s) ? s : [s, s, s];
+  const copia = (spec, partes, x, y, z, giro, k, largo) => {
+    const s = spec.s, sx = Array.isArray(s) ? s : [s, s, s], e = k || 1;
     q.setFromAxisAngle(eje, (giro * Math.PI) / 2);
-    base.compose(v.set(x, y + (spec.y || 0), z), q, sc.set(sx[0], sx[1], sx[2]));
+    base.compose(v.set(x, y + (spec.y || 0), z), q, sc.set(sx[0] * e * (largo || 1), sx[1] * e, sx[2] * e));
     if (spec.centra) base.multiply(m4.makeTranslation(-partes.centro.x, 0, -partes.centro.z));
-    if (!porModelo.has(spec.f)) porModelo.set(spec.f, { partes, L: [] });
-    porModelo.get(spec.f).L.push(base.clone());
-    if (spec.luz) luz(x, y + (spec.y || 0) + 0.5, z, spec.luz);
+    const clave = (spec.k || "") + "/" + spec.f;
+    if (!porModelo.has(clave)) porModelo.set(clave, { partes, L: [] });
+    porModelo.get(clave).L.push(base.clone());
+    if (spec.luz) luz(x, y + (spec.y || 0) + (spec.yluz || 0.5), z, spec.luz);
+  };
+  /* piezas que se unen pero no traen esquina en el kit: un poste y medio tramo hacia cada vecina */
+  const RUMBO = [[1, 0], [0, -1], [-1, 0], [0, 1]];
+  const brazos = (id, cx, cy, cz, hay) => {
+    const tramoM = MODELOS[id + ":recto"], poste = MODELOS[id + ":poste"], pt = modelo(tramoM), pp = modelo(poste);
+    if (!pt || !pp) return false;
+    copia(poste, pp, cx, cy, cz, 0);
+    hay.forEach((si, i) => { if (si) copia(tramoM, pt, cx + RUMBO[i][0] * 0.25, cy, cz + RUMBO[i][1] * 0.25, i % 2, 1, 0.5); });
+    return true;
   };
   const simple = (id, x, y, z, giro, k) => {
     q.setFromAxisAngle(eje, (giro * Math.PI) / 2);
@@ -136,24 +184,28 @@ export function construir(b, e) {
     if (c.a > c.l) agua.push([x, y, c.l, c.a]);
     if (c.p === SIN_PIEZA || !PARTES[c.p]) continue;
     const cx = ox + x + 0.5, cz = oy + y + 0.5, cy = c.l * PASO, t = tramo(b, x, y);
+    if (t && t.forma !== "recto" && MODELOS[c.p + ":poste"] && !MODELOS[c.p + ":" + t.forma] && c.p !== "c") {
+      if (!brazos(c.p, cx, cy, cz, vecinas(b, x, y))) simple("c", cx, cy, cz, 0, 1);
+      continue;
+    }
     if (t) {
       /* el medio muro no tiene te ni cruz en el kit: dos tramos cruzados */
       const formas = c.p === "c" && (t.forma === "te" || t.forma === "cruz") ? [["recto", 0], ["recto", 1]] : c.p === "c" && t.forma === "recto" && !t.vecinos ? [["poste", t.giro]] : [[t.forma, t.giro]];
       for (const [forma, giro] of formas) {
-        const spec = MODELOS[c.p + ":" + forma], partes = spec && modelo(spec.f);
+        const spec = MODELOS[c.p + ":" + forma], partes = spec && modelo(spec);
         if (partes) copia(spec, partes, cx, cy, cz, giro);
         else simple(c.p, cx, cy, cz, giro, 1);
       }
       continue;
     }
-    const spec = MODELOS[c.p], partes = spec && modelo(spec.f), natural = NATURAL.includes(c.p), s = semilla(x, y);
-    if (partes) copia(spec, partes, cx, cy, cz, -c.r);
+    const spec = MODELOS[c.p], partes = spec && modelo(spec), natural = NATURAL.includes(c.p), s = semilla(x, y);
+    if (partes) copia(spec, partes, cx, cy, cz, natural ? s * 4 : -c.r, natural ? 0.85 + 0.35 * s : 1);
     else simple(c.p, cx, cy, cz, natural ? s * 4 : -c.r, natural ? 0.85 + 0.35 * s : 1);
   }
   for (const o of b.o) {
     const hu = huella(o), spec = MODELOS[o[0]], c = celda(b, o[1], o[2]);
     if (!hu || !spec || !c) continue;
-    const partes = modelo(spec.f), cx = ox + hu.x + hu.w / 2, cz = oy + hu.y + hu.d / 2, cy = c.l * PASO;
+    const partes = modelo(spec), cx = ox + hu.x + hu.w / 2, cz = oy + hu.y + hu.d / 2, cy = c.l * PASO;
     if (partes) copia(spec, partes, cx, cy, cz, -o[3]);
     else bultos.push([cx, cy, cz, hu.w, hu.d]);
   }
@@ -194,7 +246,7 @@ export function construir(b, e) {
     grupo.add(im);
   }
   for (const { partes, L } of porModelo.values()) for (const parte of partes) {
-    const im = new THREE.InstancedMesh(parte.geo, matKit, L.length);
+    const im = new THREE.InstancedMesh(parte.geo, partes.mat, L.length);
     L.forEach((m, i) => im.setMatrixAt(i, m4.multiplyMatrices(m, parte.m)));
     im.castShadow = im.receiveShadow = true;
     grupo.add(im);

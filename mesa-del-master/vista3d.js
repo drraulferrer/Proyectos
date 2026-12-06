@@ -6,8 +6,9 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { leerStl, deSopa, desempaquetar, MAX_ARCHIVO } from "./figura3d.js?v=2";
 import { alturasDe, muestra, rejillaPara } from "./relieve3d.js?v=1";
-import * as esc from "./escenario-calc.js?v=2";
-import { construir, casillaEn, alCargarModelo } from "./escenario3d.js?v=2";
+import * as esc from "./escenario-calc.js?v=3";
+import * as ter from "./escenario-terrenos.js?v=1";
+import { construir, casillaEn, alCargarModelo, miniatura } from "./escenario3d.js?v=3";
 
 const COLOR = { pc: 0x3f7fc0, mon: 0xb84444, oth: 0x7d7494, chest: 0xb8862e };
 const TRAZO = [0xe8c36a, 0xe25d5d, 0x5db4e2, 0x7bd67b, 0xc58be8, 0xffffff];
@@ -643,4 +644,4 @@ export function crear(caja, o) {
   return { poner, cerrar, editar, pasear, marca: marcaDe, encuadrar: () => { encuadrar(); pedir(); } };
 }
 
-window.V3M = { crear, leerFigura, esc };
+window.V3M = { crear, leerFigura, esc, miniatura, ter };

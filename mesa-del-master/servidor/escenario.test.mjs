@@ -88,6 +88,7 @@ test("los muros se unen solos: recto, esquina, te y cruz con su giro", () => {
   assert.deepEqual(tramo(con([[1, 0], [1, 1, "d"], [1, 2]]), 1, 1), { forma: "recto", giro: 1, vecinos: 2 }, "la puerta se alinea con el muro");
   assert.equal(tramo(con([[0, 1, "c"], [1, 1]]), 1, 1).vecinos, 0, "el medio muro no se une al muro");
   assert.equal(tramo(con([[1, 1, "t"]]), 1, 1), null);
+  assert.deepEqual(E.vecinas(con([[1, 1, "h"], [2, 1, "j"], [1, 2, "h"], [0, 1]]), 1, 1), [true, false, false, true], "la verja se une a su portón y no al muro");
 });
 
 test("los objetos ocupan su huella, giran, se mueven y no se salen del mapa", () => {
@@ -146,10 +147,13 @@ test("catálogos sin repetidos, techo, semilla y un modelo en disco por cada obj
   b = pintar(b, 1, 1, { t: "aplana", n: 4 });
   assert.equal(techo(b), t0 + 4 * PASO);
   assert.equal(semilla(3, 7), semilla(3, 7));
-  const { MODELOS } = await import("../escenario-kit.js");
+  const { MODELOS, KITS } = await import("../escenario-kit.js");
   for (const o of E.OBJETOS) assert.ok(MODELOS[o.id], "sin modelo: " + o.id);
-  const usados = new Set(Object.values(MODELOS).map((m) => m.f));
-  for (const f of usados) assert.ok(fs.existsSync(new URL("../kits/kaykit/" + f + ".glb", import.meta.url)), "falta el fichero " + f);
-  const sobran = fs.readdirSync(new URL("../kits/kaykit/", import.meta.url)).filter((f) => f.endsWith(".glb") && !usados.has(f.slice(0, -4)));
-  assert.deepEqual(sobran, [], "modelos descargados que nadie usa");
+  for (const [kit, { ruta, ext }] of Object.entries(KITS)) {
+    const dir = new URL("../" + ruta, import.meta.url), usados = new Set(Object.values(MODELOS).filter((m) => (m.k || "kaykit") === kit).map((m) => m.f));
+    for (const f of usados) assert.ok(fs.existsSync(new URL(f + ext, dir)), "falta el fichero " + ruta + f + ext);
+    assert.ok(fs.existsSync(new URL("LICENSE.txt", dir)), "falta la licencia de " + kit);
+    const sobran = fs.readdirSync(dir).filter((f) => f.endsWith(ext) && !usados.has(f.slice(0, -ext.length)));
+    assert.deepEqual(sobran, [], "modelos descargados que nadie usa en " + kit);
+  }
 });
