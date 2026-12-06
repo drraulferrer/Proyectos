@@ -6,8 +6,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { leerStl, deSopa, desempaquetar, MAX_ARCHIVO } from "./figura3d.js?v=2";
 import { alturasDe, muestra, rejillaPara } from "./relieve3d.js?v=1";
-import * as esc from "./escenario-calc.js?v=1";
-import { construir, casillaEn } from "./escenario3d.js?v=1";
+import * as esc from "./escenario-calc.js?v=2";
+import { construir, casillaEn, alCargarModelo } from "./escenario3d.js?v=2";
 
 const COLOR = { pc: 0x3f7fc0, mon: 0xb84444, oth: 0x7d7494, chest: 0xb8862e };
 const TRAZO = [0xe8c36a, 0xe25d5d, 0x5db4e2, 0x7bd67b, 0xc58be8, 0xffffff];
@@ -97,9 +97,9 @@ function etiqueta(texto) {
 function soltar(o) {
   o.traverse((x) => {
     if (x.isInstancedMesh) x.dispose();
-    if (x.geometry) x.geometry.dispose();
+    if (x.geometry && !x.geometry.userData.fijo) x.geometry.dispose();
     const m = x.material;
-    if (m) (Array.isArray(m) ? m : [m]).forEach((y) => { if (y.map) y.map.dispose(); y.dispose(); });
+    if (m) (Array.isArray(m) ? m : [m]).forEach((y) => { if (y.userData.fijo) return; if (y.map) y.map.dispose(); y.dispose(); });
   });
 }
 
@@ -121,7 +121,8 @@ export function crear(caja, o) {
   const ctl = new OrbitControls(cam, lienzo);
   ctl.maxPolarAngle = Math.PI / 2 - 0.06;
   ctl.minDistance = 2;
-  escena.add(new THREE.HemisphereLight(0xffffff, 0x3a3048, 1.3));
+  const cielo = new THREE.HemisphereLight(0xffffff, 0x3a3048, 1.3);
+  escena.add(cielo);
   const sol = new THREE.DirectionalLight(0xffffff, 1.5);
   sol.position.set(-6, 14, 8);
   escena.add(sol, sol.target);
@@ -134,7 +135,8 @@ export function crear(caja, o) {
   let suelo = null, rejilla = null, velo = [], trazos = null, muros = [], bajado = null;
   let alt = null, amp = 0;
   /* escenario hecho a mano (e.b3): sustituye a la imagen con relieve */
-  let esce = null, claveEsc = "", editando = false, pintando = false, ultima = "", cursor = null;
+  let esce = null, claveEsc = "", editando = false, pintando = false, ultima = "", cursor = null, paseo = false;
+  const marca = { w: 1, d: 1, centrada: true }; // tamaño del cursor: el pincel o la huella del objeto
   const dedos = new Set();
 
   /* altura del terreno en un punto del mapa, en casillas */
@@ -442,6 +444,21 @@ export function crear(caja, o) {
     resaltar();
   }
 
+  /* luz y niebla del escenario; sin escenario, la mesa de juego de siempre */
+  function ambientar(id) {
+    const a = esc.AMBIENTES.find((x) => x.id === id) || esc.AMBIENTES[0];
+    escena.background.setHex(a.cielo);
+    cielo.color.setHex(a.hemi[0]); cielo.groundColor.setHex(a.hemi[1]); cielo.intensity = a.hemi[2];
+    sol.color.setHex(a.sol[0]); sol.intensity = a.sol[1];
+    escena.fog = a.niebla ? new THREE.FogExp2(a.niebla[0], a.niebla[1]) : null;
+  }
+  /* cuando llega un modelo del kit hay que volver a levantar el escenario; varios seguidos, de una vez */
+  let llegada = 0;
+  const dejarDeOir = alCargarModelo(() => {
+    clearTimeout(llegada);
+    llegada = setTimeout(() => { if (vivo && st && st.b3) { claveEsc = "\u0000"; escenificar(st); pedir(); } }, 120);
+  });
+
   /* levanta el escenario hecho a mano, o lo retira si el mapa ya no lo tiene */
   function escenificar(e) {
     const k = e.b3 ? JSON.stringify(e.b3) + "|" + e.ox + "|" + e.oy + "|" + e.c : "";
@@ -461,6 +478,7 @@ export function crear(caja, o) {
       sol.shadow.mapSize.setScalar(2048); sol.shadow.bias = -0.0005; sol.shadow.normalBias = 0.03;
     } else { sol.position.set(-6, 14, 8); sol.target.position.set(0, 0, 0); }
     sol.target.updateMatrixWorld();
+    ambientar(e.b3 ? e.b3.amb : "");
     claveVelo = claveTrazos = "\u0000";
     e.tk.forEach((t) => {
       const g = fichas.get(t.i);
@@ -502,15 +520,29 @@ export function crear(caja, o) {
   }
 
   /* modo edición: el botón izquierdo (o un dedo) pinta casillas; se gira con el derecho o con dos dedos */
+  function botones() {
+    const pinta = editando && !paseo;
+    ctl.mouseButtons.LEFT = pinta ? -1 : THREE.MOUSE.ROTATE;
+    ctl.mouseButtons.RIGHT = pinta ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN;
+    ctl.touches.ONE = pinta ? -1 : THREE.TOUCH.ROTATE;
+    lienzo.style.cursor = pinta ? "crosshair" : "";
+    if (cursor && !pinta) cursor.visible = false;
+  }
   function editar(on) {
     editando = !!on; pintando = false;
-    ctl.mouseButtons.LEFT = editando ? -1 : THREE.MOUSE.ROTATE;
-    ctl.mouseButtons.RIGHT = editando ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN;
-    ctl.touches.ONE = editando ? -1 : THREE.TOUCH.ROTATE;
-    lienzo.style.cursor = editando ? "crosshair" : "";
-    if (cursor) cursor.visible = false;
+    botones();
     pedir();
   }
+  /* «navegar» sin salir de la herramienta: fijo desde la paleta o mientras se mantiene el espacio */
+  function pasear(on) { paseo = !!on; pintando = false; botones(); pedir(); }
+  function tecla(ev) {
+    if (!editando || ev.code !== "Space" || ev.repeat || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test((ev.target && ev.target.tagName) || "")) return;
+    ev.preventDefault();
+    if (o.alPasear) o.alPasear(ev.type === "keydown");
+  }
+  window.addEventListener("keydown", tecla);
+  window.addEventListener("keyup", tecla);
+  function marcaDe(w, d, centrada) { marca.w = w || 1; marca.d = d || 1; marca.centrada = centrada !== false; if (cursor) cursor.visible = false; pedir(); }
   function marcar(c) {
     if (!cursor) {
       const g = new THREE.BufferGeometry();
@@ -518,28 +550,31 @@ export function crear(caja, o) {
       cursor = new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: 0xe9a65b }));
       escena.add(cursor);
     }
-    const x0 = st.ox / st.c + c.x, z0 = st.oy / st.c + c.y;
-    cursor.position.set(x0, h(x0 + 0.5, z0 + 0.5) + 0.04, z0);
+    const x0 = st.ox / st.c + c.x, z0 = st.oy / st.c + c.y, dx = marca.centrada ? (marca.w - 1) / 2 : 0, dz = marca.centrada ? (marca.d - 1) / 2 : 0;
+    cursor.position.set(x0 - dx, h(x0 + 0.5, z0 + 0.5) + 0.04, z0 - dz);
+    cursor.scale.set(marca.w, 1, marca.d);
     cursor.visible = true;
     pedir();
   }
-  function pinta(ev) {
+  function pinta(ev, fase) {
     apuntar(ev);
     const c = casilla();
     if (!c) return;
     const k = c.x + "," + c.y;
     if (k === ultima) return;
     ultima = k;
-    if (o.alPintar) o.alPintar(c.x, c.y);
+    if (o.alPintar) o.alPintar(c.x, c.y, fase);
     marcar(c);
   }
+  function soltarTrazo() { if (pintando && o.alSoltar) o.alSoltar(); pintando = false; }
   function mueve(ev) {
     if (!editando || !st) return;
-    if (dedos.size > 1) pintando = false;
-    if (pintando) pinta(ev);
+    if (paseo) return;
+    if (dedos.size > 1) soltarTrazo();
+    if (pintando) pinta(ev, "mov");
     else if (ev.pointerType === "mouse" && !ev.buttons) { apuntar(ev); const c = casilla(); if (c) marcar(c); }
   }
-  function suelta(ev) { dedos.delete(ev.pointerId); pintando = false; }
+  function suelta(ev) { dedos.delete(ev.pointerId); soltarTrazo(); }
 
   function tocar(ev) {
     apuntar(ev);
@@ -570,12 +605,13 @@ export function crear(caja, o) {
   }
   function abajo(ev) {
     dedos.add(ev.pointerId);
-    if (editando) { bajado = null; ultima = ""; pintando = !ev.button && dedos.size === 1 && !!st; if (pintando) pinta(ev); return; }
+    if (editando && !paseo) { bajado = null; ultima = ""; pintando = !ev.button && dedos.size === 1 && !!st; if (pintando) pinta(ev, "ini"); return; }
+    if (editando) { bajado = null; return; }
     bajado = ev.button ? null : { x: ev.clientX, y: ev.clientY };
   }
   function arriba(ev) {
     dedos.delete(ev.pointerId);
-    if (editando) { pintando = false; return; }
+    if (editando) { soltarTrazo(); return; }
     const b = bajado;
     bajado = null;
     if (b && st && Math.hypot(ev.clientX - b.x, ev.clientY - b.y) < 7) tocar(ev);
@@ -588,6 +624,9 @@ export function crear(caja, o) {
   function cerrar() {
     if (!vivo) return;
     vivo = false;
+    dejarDeOir(); clearTimeout(llegada);
+    window.removeEventListener("keydown", tecla);
+    window.removeEventListener("keyup", tecla);
     ojo.disconnect();
     lienzo.removeEventListener("pointerdown", abajo);
     lienzo.removeEventListener("pointerup", arriba);
@@ -601,7 +640,7 @@ export function crear(caja, o) {
   }
 
   medir();
-  return { poner, cerrar, editar, encuadrar: () => { encuadrar(); pedir(); } };
+  return { poner, cerrar, editar, pasear, marca: marcaDe, encuadrar: () => { encuadrar(); pedir(); } };
 }
 
 window.V3M = { crear, leerFigura, esc };

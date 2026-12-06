@@ -1,7 +1,9 @@
 /* Dibujo del escenario 3D hecho a mano: columnas de suelo por casilla y piezas encima.
    El dato y sus reglas están en escenario-calc.js; aquí solo se convierte en mallas de three.js. */
 import * as THREE from "three";
-import { SUELOS, PASO, VACIO, SIN_PIEZA, celda, techo, semilla } from "./escenario-calc.js?v=1";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { SUELOS, PASO, VACIO, SIN_PIEZA, celda, techo, semilla, tramo, huella } from "./escenario-calc.js?v=2";
+import { MODELOS, RUTA } from "./escenario-kit.js?v=1";
 
 const FONDO = 0.3; // lo que baja cada columna por debajo del nivel 0
 const HUNDIDO = 0.12; // el agua y la lava quedan por debajo del borde
@@ -69,29 +71,91 @@ const PARTES = {
   x: [caja(0.56, 0.56, 0.56, 0, 0, 0, C.madera), caja(0.6, 0.06, 0.6, 0, 0.25, 0, C.madera2)],
   e: [caja(0.6, 0.3, 0.6, 0, 0, 0, C.piedra2), cil(0.16, 0.75, 0, 0.3, 0, C.marmol), bola(0.17, 0, 1.2, 0, C.marmol), caja(0.5, 0.1, 0.14, 0, 0.8, 0, C.marmol)],
 };
+PARTES.o = PARTES.v = PARTES.g = PARTES.q = PARTES.w; // sin el modelo del kit, un bloque
 const NATURAL = "tibr"; // piezas que cambian algo de tamaño y de giro en cada casilla
+
+/* ---- modelos del kit: se piden la primera vez que hacen falta y se guardan ----
+   Todos comparten el mismo atlas de color, así que se quedan con un único material. */
+const cargador = new GLTFLoader(), CACHE = new Map(), oyentes = new Set();
+let matKit = null;
+function modelo(f) {
+  if (CACHE.has(f)) return CACHE.get(f) || null;
+  CACHE.set(f, null);
+  cargador.load(RUTA + f + ".glb", (g) => {
+    const partes = [], caja = new THREE.Box3();
+    g.scene.updateMatrixWorld(true);
+    g.scene.traverse((x) => {
+      if (!x.isMesh) return;
+      if (!matKit) { matKit = x.material; matKit.roughness = 0.9; matKit.metalness = 0; matKit.userData.fijo = true; }
+      else if (x.material !== matKit) { if (x.material.map) x.material.map.dispose(); x.material.dispose(); }
+      x.geometry.userData.fijo = true;
+      partes.push({ geo: x.geometry, m: x.matrixWorld.clone() });
+      caja.expandByObject(x);
+    });
+    partes.centro = caja.getCenter(new THREE.Vector3());
+    CACHE.set(f, partes);
+    oyentes.forEach((fn) => fn());
+  }, undefined, () => { CACHE.set(f, false); if (window.console) console.warn("Crónicas · no se ha podido cargar el modelo", f); });
+  return null;
+}
+/* Avisa cuando llega un modelo, para volver a levantar el escenario. Devuelve cómo dejar de escuchar. */
+export function alCargarModelo(fn) { oyentes.add(fn); return () => oyentes.delete(fn); }
 
 /* Convierte un escenario en mallas. «e» es el estado del tablero (ox, oy, c). */
 export function construir(b, e) {
   const grupo = new THREE.Group(), suelos = [], ox = e.ox / e.c, oy = e.oy / e.c;
-  const porSuelo = new Map(), porParte = new Map(), luces = [];
+  const porSuelo = new Map(), porParte = new Map(), porModelo = new Map(), luces = [], agua = [], bultos = [];
   const m4 = new THREE.Matrix4(), base = new THREE.Matrix4(), v = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), eje = new THREE.Vector3(0, 1, 0);
+  const luz = (x, y, z, fuerza) => { if (luces.length < MAX_LUCES) luces.push({ p: new THREE.Vector3(x, y, z), fuerza }); };
+  /* una copia del modelo en un sitio: x, z en casillas del mapa, giro en cuartos de vuelta (sentido de three.js) */
+  const copia = (spec, partes, x, y, z, giro) => {
+    const s = spec.s, sx = Array.isArray(s) ? s : [s, s, s];
+    q.setFromAxisAngle(eje, (giro * Math.PI) / 2);
+    base.compose(v.set(x, y + (spec.y || 0), z), q, sc.set(sx[0], sx[1], sx[2]));
+    if (spec.centra) base.multiply(m4.makeTranslation(-partes.centro.x, 0, -partes.centro.z));
+    if (!porModelo.has(spec.f)) porModelo.set(spec.f, { partes, L: [] });
+    porModelo.get(spec.f).L.push(base.clone());
+    if (spec.luz) luz(x, y + (spec.y || 0) + 0.5, z, spec.luz);
+  };
+  const simple = (id, x, y, z, giro, k) => {
+    q.setFromAxisAngle(eje, (giro * Math.PI) / 2);
+    base.compose(v.set(x, y, z), q, sc.set(k, k, k));
+    for (const p of PARTES[id]) {
+      const clave = p.g + "|" + p.c + "|" + (p.luz ? 1 : 0);
+      if (!porParte.has(clave)) porParte.set(clave, { p, L: [] });
+      const m = base.clone().multiply(p.m);
+      porParte.get(clave).L.push(m);
+      if (p.luz) { const pos = new THREE.Vector3().setFromMatrixPosition(m); luz(pos.x, pos.y, pos.z, 1); }
+    }
+  };
   for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
     const c = celda(b, x, y);
     if (!c || c.f === VACIO) continue;
     if (!porSuelo.has(c.f)) porSuelo.set(c.f, []);
     porSuelo.get(c.f).push([x, y, c.l]);
+    if (c.a > c.l) agua.push([x, y, c.l, c.a]);
     if (c.p === SIN_PIEZA || !PARTES[c.p]) continue;
-    const natural = NATURAL.includes(c.p), s = semilla(x, y), k = natural ? 0.85 + 0.35 * s : 1;
-    q.setFromAxisAngle(eje, natural ? s * Math.PI * 2 : (-c.r * Math.PI) / 2);
-    base.compose(v.set(ox + x + 0.5, c.l * PASO, oy + y + 0.5), q, sc.set(k, k, k));
-    for (const p of PARTES[c.p]) {
-      const clave = p.g + "|" + p.c + "|" + (p.luz ? 1 : 0);
-      if (!porParte.has(clave)) porParte.set(clave, { p, L: [] });
-      const m = base.clone().multiply(p.m);
-      porParte.get(clave).L.push(m);
-      if (p.luz && luces.length < MAX_LUCES) luces.push(new THREE.Vector3().setFromMatrixPosition(m));
+    const cx = ox + x + 0.5, cz = oy + y + 0.5, cy = c.l * PASO, t = tramo(b, x, y);
+    if (t) {
+      /* el medio muro no tiene te ni cruz en el kit: dos tramos cruzados */
+      const formas = c.p === "c" && (t.forma === "te" || t.forma === "cruz") ? [["recto", 0], ["recto", 1]] : c.p === "c" && t.forma === "recto" && !t.vecinos ? [["poste", t.giro]] : [[t.forma, t.giro]];
+      for (const [forma, giro] of formas) {
+        const spec = MODELOS[c.p + ":" + forma], partes = spec && modelo(spec.f);
+        if (partes) copia(spec, partes, cx, cy, cz, giro);
+        else simple(c.p, cx, cy, cz, giro, 1);
+      }
+      continue;
     }
+    const spec = MODELOS[c.p], partes = spec && modelo(spec.f), natural = NATURAL.includes(c.p), s = semilla(x, y);
+    if (partes) copia(spec, partes, cx, cy, cz, -c.r);
+    else simple(c.p, cx, cy, cz, natural ? s * 4 : -c.r, natural ? 0.85 + 0.35 * s : 1);
+  }
+  for (const o of b.o) {
+    const hu = huella(o), spec = MODELOS[o[0]], c = celda(b, o[1], o[2]);
+    if (!hu || !spec || !c) continue;
+    const partes = modelo(spec.f), cx = ox + hu.x + hu.w / 2, cz = oy + hu.y + hu.d / 2, cy = c.l * PASO;
+    if (partes) copia(spec, partes, cx, cy, cz, -o[3]);
+    else bultos.push([cx, cy, cz, hu.w, hu.d]);
   }
   const cubo = GEO.caja(), tinte = new THREE.Color();
   for (const s of SUELOS) {
@@ -110,6 +174,17 @@ export function construir(b, e) {
     im.userData.celdas = celdas;
     grupo.add(im); suelos.push(im);
   }
+  if (agua.length) {
+    /* la capa de agua: una lámina por casilla, desde el suelo hasta su superficie */
+    const im = new THREE.InstancedMesh(cubo, material(SUELOS.find((s) => s.id === "u")), agua.length);
+    agua.forEach(([x, y, suelo, nivel], i) => {
+      const tope = nivel * PASO - 0.05, alto = tope - suelo * PASO;
+      m4.compose(v.set(ox + x + 0.5, tope - alto / 2, oy + y + 0.5), q.identity(), sc.set(1, alto, 1));
+      im.setMatrixAt(i, m4);
+    });
+    im.receiveShadow = true;
+    grupo.add(im);
+  }
   for (const { p, L } of porParte.values()) {
     const mat = new THREE.MeshStandardMaterial({ color: p.c, roughness: 0.85, flatShading: p.g === "roca" || p.g === "bola" });
     if (p.luz) { mat.emissive = new THREE.Color(p.c); mat.emissiveIntensity = 1.6; }
@@ -118,8 +193,44 @@ export function construir(b, e) {
     im.castShadow = !p.luz; im.receiveShadow = true;
     grupo.add(im);
   }
-  for (const p of luces) { const l = new THREE.PointLight(0xffa040, 7, 7, 2); l.position.copy(p); grupo.add(l); }
+  for (const { partes, L } of porModelo.values()) for (const parte of partes) {
+    const im = new THREE.InstancedMesh(parte.geo, matKit, L.length);
+    L.forEach((m, i) => im.setMatrixAt(i, m4.multiplyMatrices(m, parte.m)));
+    im.castShadow = im.receiveShadow = true;
+    grupo.add(im);
+  }
+  if (bultos.length) {
+    /* objetos cuyo modelo aún no ha llegado: un bulto del tamaño de su huella */
+    const im = new THREE.InstancedMesh(cubo, new THREE.MeshStandardMaterial({ color: C.madera, roughness: 0.9 }), bultos.length);
+    bultos.forEach(([x, y, z, w, d], i) => im.setMatrixAt(i, m4.compose(v.set(x, y + 0.25, z), q.identity(), sc.set(w * 0.8, 0.5, d * 0.8))));
+    grupo.add(im);
+  }
+  for (const l of luces) { const pl = new THREE.PointLight(0xffa040, 7 * l.fuerza, 7, 2); pl.position.copy(l.p); grupo.add(pl); }
+  remate(grupo, b, ox, oy);
   return { grupo, suelos, techo: techo(b) };
+}
+
+/* Base del mapa: nada, un corte de roca, ese corte dentro de un marco de madera o una isla que flota. */
+function remate(grupo, b, ox, oy) {
+  if (!b.base) return;
+  const W = b.w, H = b.h, cx = ox + W / 2, cz = oy + H / 2, roca = new THREE.MeshStandardMaterial({ color: 0x4f463f, roughness: 1, flatShading: true });
+  const pon = (geo, mat, x, y, z, sx, sy, sz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.receiveShadow = true; grupo.add(m); return m; };
+  if (b.base === "isla") {
+    const g = new THREE.ConeGeometry(0.72, 1, 9, 3), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const k = 1 + 0.16 * (semilla(i, 7) - 0.5); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); }
+    g.computeVertexNormals();
+    const fondo = Math.max(W, H) * 0.55;
+    pon(g, roca, cx, -FONDO - fondo / 2, cz, W, -fondo, H);
+    return;
+  }
+  const grosor = 1.1;
+  pon(GEO.caja(), roca, cx, -FONDO - grosor / 2, cz, W, grosor, H);
+  if (b.base !== "marco") return;
+  const madera = new THREE.MeshStandardMaterial({ color: C.madera2, roughness: 0.8 }), a = 0.35, alto = grosor + 0.25, y = -FONDO - grosor + alto / 2;
+  pon(GEO.caja(), madera, cx, y, oy - a / 2, W + 2 * a, alto, a);
+  pon(GEO.caja(), madera, cx, y, oy + H + a / 2, W + 2 * a, alto, a);
+  pon(GEO.caja(), madera, ox - a / 2, y, cz, a, alto, H);
+  pon(GEO.caja(), madera, ox + W + a / 2, y, cz, a, alto, H);
 }
 
 /* Casilla que toca un rayo: la primera columna de suelo que encuentra. null si no toca ninguna. */
