@@ -71,3 +71,28 @@ test("el mundo conserva los nombres movidos y descarta lo que no son coordenadas
   assert.deepEqual(n.pins, { "r1|Almenara": [10, 20], "r3|X": [0, 100] });
   assert.deepEqual(M.normalizar({ name: "W", pins: [] }).pins, {});
 });
+
+test("la historia abierta se pinta bajo su región en los mapas del mundo, y solo ahí", () => {
+  const s = { title: "La luz del Farol Verde", region: "Ciénaga de Vela" };
+  for (const id of MM.MUNDOS) {
+    const h = MM.historia(id, s, w.regions), r = MM.etiquetas(id).find((l) => l.a === "r7");
+    assert.equal(h.a, "r7"); assert.equal(h.x, Math.min(78, r.x)); assert.ok(h.y > r.y && h.y <= 98);
+  }
+  assert.equal(MM.historia("r7", s, w.regions), null);
+  assert.equal(MM.historia("mundo-plano", { title: "X", region: "" }, w.regions), null);
+  assert.equal(MM.historia("mundo-plano", { title: "X", region: "No existe" }, w.regions), null);
+  assert.equal(MM.historia("mundo-plano", null, w.regions), null);
+  const movido = MM.mover({}, "mundo-plano", "Ciénaga de Vela", 40, 40);
+  assert.equal(MM.historia("mundo-plano", s, w.regions, movido).x, 40);
+});
+
+test("situar da región a los lugares sueltos de la historia y no toca los demás", () => {
+  const base = M.ampliar(M.semilla(), { places: [{ name: "Embarcadero viejo" }, { name: "Otra cosa" }] });
+  const s = { title: "H", places: [{ title: "Embarcadero viejo" }, { title: "Almenara" }] };
+  const w2 = M.situar(base, s, "ciénaga de vela"), de = (n) => w2.places.find((p) => p.name === n).region;
+  assert.equal(de("Embarcadero viejo"), "Ciénaga de Vela");
+  assert.equal(de("Otra cosa"), "");
+  assert.equal(de("Almenara"), "La Corona");
+  assert.equal(base.places.find((p) => p.name === "Embarcadero viejo").region, "");
+  assert.equal(M.situar(base, s, "No existe"), base);
+});

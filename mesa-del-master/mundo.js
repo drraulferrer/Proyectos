@@ -76,7 +76,9 @@
         P(11, "Malvela", "pueblo", "Ciénaga de Vela", "Pueblo sobre pilotes en mitad de la marisma. Una vela en cada ventana desde el anochecer y un cementerio más grande que el pueblo."),
         P(12, "Hielo Quieto", "campamento", "Norte Blanco", "Campamento de invierno de los clanes, en un lago helado. En verano no queda nada."),
         P(13, "Mercado Ciego", "ciudad", "La Hondura", "Mercado subterráneo sin luz propia, a dos días bajo Hondafragua. Se comercia a tientas y se paga por adelantado."),
-        P(14, "Farallón", "puerto", "Islas Errantes", "El único puerto de las Islas que siempre está donde dicen las cartas. Posadas para navegantes que esperan a que aparezca su isla.")
+        P(14, "Farallón", "puerto", "Islas Errantes", "El único puerto de las Islas que siempre está donde dicen las cartas. Posadas para navegantes que esperan a que aparezca su isla."),
+        P(15, "Vado de Junquera", "pueblo", "Ciénaga de Vela", "Pueblo de pescadores, cesteros y barqueros en la orilla del Marjal de las Garzas. Vive de la Calzada de los Juncos, el camino de piedra y tablones que cruza el marjal."),
+        P(16, "Torre del Farol Verde", "torre", "Ciénaga de Vela", "Torre en mitad del marjal. Su farero mantiene encendida una luz verde que, según los viejos, «tiene quietos a los del fondo».")
       ],
       pins: {},
       factions: [
@@ -194,6 +196,14 @@
     return { world: normalizar(copia(w, { people: people, places: places })), nuevos: nuevos, cambios: cambios };
   }
 
+  /* Sitúa una historia en una región: devuelve un mundo nuevo donde los lugares de esa historia que no tenían región
+     pasan a tenerla. Lo que ya estaba situado no se mueve. Si la región no existe, el mismo mundo que entró. */
+  function situar(w, s, region) {
+    var r = obj(w) ? buscar(w.regions, region) : null; if (!r) return w;
+    var suyos = lista(s && s.places).map(function (x) { return clave(obj(x) && x.title); }).filter(Boolean);
+    return normalizar(copia(w, { places: w.places.map(function (p) { return !p.region && suyos.indexOf(clave(p.name)) >= 0 ? copia(p, { region: r.name }) : p; }) }));
+  }
+
   /* Lo que una historia contradice del mundo. No corrige nada: avisa. */
   function choques(w, s) {
     var C = []; if (!obj(w) || !obj(s)) return C;
@@ -253,7 +263,7 @@
 
   g.MUNDO = {
     MAX: MAX, ESTADOS: ESTADOS, clave: clave, semilla: semilla, normalizar: normalizar, ctx: ctx, encargo: encargo, leerNuevo: leerNuevo, ampliar: ampliar,
-    absorber: absorber, choques: choques, apuntar: apuntar, promptHechos: promptHechos, leerHechos: leerHechos, aplicarHechos: aplicarHechos,
+    absorber: absorber, situar: situar, choques: choques, apuntar: apuntar, promptHechos: promptHechos, leerHechos: leerHechos, aplicarHechos: aplicarHechos,
     promptAmpliar: promptAmpliar, leerAmpliacion: leerAmpliacion
   };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -30,6 +30,7 @@ label input,label select{text-transform:none;letter-spacing:0;font-size:1rem}
 .mm button.mm-n{min-height:0;width:auto;margin:0;padding:.15em .4em;border:0;border-radius:4px;background:none;box-shadow:none;cursor:pointer;font-style:normal;font-weight:700;font-variant:small-caps;letter-spacing:.09em;font-size:13px;font-size:clamp(10px,1.9cqw,27px)}
 .mm button.mm-n:hover,.mm button.mm-n:focus-visible{background:rgba(246,234,208,.88);outline:2px solid #6b4a1e}.mm .mm-o{font-size:11px;font-size:clamp(8px,1.2cqw,16px)}
 .mm-mv .mm-n,.mm-mv button.mm-n{cursor:grab;outline:1px dashed #6b4a1e;background:rgba(246,234,208,.82);touch-action:none;user-select:none;-webkit-user-select:none}.mm-ir select{width:auto;min-height:32px}
+.mm button.mm-h{color:#7a1e12;font-variant:normal;letter-spacing:0;font-style:italic;font-size:11px;font-size:clamp(9px,1.35cqw,18px);background:rgba(246,234,208,.72)}
 .pd-o .meter{grid-column:1/-1} .pd-o .sub{grid-column:1/-1;margin:0} .pd-o[aria-pressed="true"]{border-color:var(--brass)}
 .meter{position:relative;height:10px;background:var(--sunk);border-radius:5px;overflow:hidden}
 .meter i{position:absolute;inset:0 auto 0 0;background:var(--heal);border-radius:5px}
@@ -1851,8 +1852,8 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
 <script src="ritmo.js?v=3"></script>
 <script src="pnj.js?v=2"></script>
-<script src="mundo.js?v=2"></script>
-<script src="mundo-mapas.js?v=1"></script>
+<script src="mundo.js?v=3"></script>
+<script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=2"></script>
 <script>
 (function(){
@@ -4897,13 +4898,15 @@ function muPropDraw(){var el=$("#mu-prop"),m=muAdd;if(!el)return;if(!m){el.inner
 var MM=window.MUNDO_MAPAS||null,muMap={id:"mundo-ilustrado",est:"mundo-ilustrado",mv:false},muDrag=null;
 function muMapHtml(w){if(!MM)return"";var m=MM.mapa(muMap.id);if(!m){muMap.id=muMap.est;m=MM.mapa(muMap.id)}
   var esM=MM.MUNDOS.indexOf(muMap.id)>=0,r=w.regions.filter(function(x){return x.id===muMap.id})[0],movido=Object.keys(w.pins||{}).some(function(k){return k.indexOf(muMap.id+"|")===0}),
+    hs=story(),h=!muMap.mv&&MM.historia?MM.historia(muMap.id,hs,w.regions,w.pins):null,aqui=!esM&&hs&&r&&hs.region===r.name,
     est=function(id,t){return'<button type="button" data-mm-go="'+id+'" aria-pressed="'+(muMap.id===id)+'"'+(muMap.id===id?' class="pri"':"")+'>'+t+'</button>'};
   return'<h3 class="mu-h">Mapa'+(esM?"":" de "+esc(m.t))+'</h3><div class="bar">'+(esM?est("mundo-ilustrado","Ilustrado")+est("mundo-plano","Plano"):'<button type="button" data-mm-go="'+muMap.est+'">Volver a Oreval</button>')+
     '<label class="mm-ir">Abrir región <select id="mm-ir"><option value="">Elige una</option>'+MM.lista().filter(function(x){return!x.mundo}).map(function(x){return'<option value="'+x.id+'"'+(x.id===muMap.id?" selected":"")+'>'+esc(x.t)+'</option>'}).join("")+'</select></label>'+
     '<button type="button" id="mm-mv" aria-pressed="'+muMap.mv+'">'+(muMap.mv?"Terminar de mover":"Mover nombres")+'</button>'+(movido?'<button type="button" class="ghost" id="mm-re">Nombres a su sitio</button>':"")+'</div>'+
     '<div class="mm'+(muMap.mv?" mm-mv":"")+'" id="mm"><img src="'+m.src+'" alt="Mapa de '+esc(m.t)+'" draggable="false">'+MM.etiquetas(muMap.id,w.pins).map(function(l){var st=' style="left:'+l.x+'%;top:'+l.y+'%" data-mm-t="'+esc(l.t)+'">'+esc(l.t);
-      return l.k==="region"?'<button type="button" class="mm-n" data-mm-go="'+l.a+'"'+st+'</button>':'<span class="mm-n'+(l.k==="nota"?" mm-o":"")+'"'+st+'</span>'}).join("")+'</div>'+
-    '<p class="sub">'+(muMap.mv?"Arrastra cada nombre a su sitio. Se guarda al soltar.":esM?"Pulsa el nombre de una región para abrir su mapa.":esc(r?r.desc:""))+'</p>'}
+      return l.k==="region"?'<button type="button" class="mm-n" data-mm-go="'+l.a+'"'+st+'</button>':'<span class="mm-n'+(l.k==="nota"?" mm-o":"")+'"'+st+'</span>'}).join("")+(h?'<button type="button" class="mm-n mm-h" data-mm-go="'+h.a+'" style="left:'+h.x+'%;top:'+h.y+'%">◆ '+esc(h.t)+'</button>':"")+'</div>'+
+    '<p class="sub">'+(muMap.mv?"Arrastra cada nombre a su sitio. Se guarda al soltar.":esM?"Pulsa el nombre de una región para abrir su mapa.":esc(r?r.desc:"")+(aqui?" Aquí ocurre «"+esc(hs.title)+"».":""))+'</p>'+
+    (hs?'<label class="mm-ir">«'+esc(hs.title)+'» ocurre en <select id="mm-sr"><option value="">Sin región</option>'+w.regions.map(function(x){return'<option'+(x.name===hs.region?" selected":"")+'>'+esc(x.name)+'</option>'}).join("")+'</select></label>':"")}
 function muMapPos(e){var q=$("#mm").getBoundingClientRect();return[(e.clientX-q.left)/q.width*100,(e.clientY-q.top)/q.height*100]}
 function muDraw(){var box=$("#mu-box"),w=world();if(!box)return;$("#mu").hidden=!w;if(!w)return;
   $("#mu-sum").textContent="Mundo: "+w.name+" ("+w.regions.length+" regiones, "+w.places.length+" lugares, "+w.people.length+(w.people.length===1?" persona conocida)":" personas conocidas)");
@@ -4932,7 +4935,8 @@ $("#mu").addEventListener("pointerdown",function(e){var n=muMap.mv&&e.target.clo
 $("#mu").addEventListener("pointermove",function(e){if(!muDrag||e.pointerId!==muDrag.id)return;var p=muMapPos(e);muDrag.p=p;muDrag.n.style.left=Math.max(2,Math.min(98,p[0]))+"%";muDrag.n.style.top=Math.max(2,Math.min(98,p[1]))+"%"});
 function muDrop(e){var d=muDrag;if(!d||e.pointerId!==d.id)return;muDrag=null;var w=world();if(d.p&&w&&e.type==="pointerup")muSet("pins",MM.mover(w.pins||{},muMap.id,d.n.dataset.mmT,d.p[0],d.p[1]));else muDraw()}
 $("#mu").addEventListener("pointerup",muDrop);$("#mu").addEventListener("pointercancel",muDrop);
-$("#mu").addEventListener("change",function(e){if(e.target.id==="mm-ir"){if(MM&&MM.mapa(e.target.value)){muMap.id=e.target.value;muDraw()}return}var id=e.target.dataset.muSt;if(!id||MU.ESTADOS.indexOf(e.target.value)<0)return;muSet("people",S.world.people.map(function(p){if(p.id!==id)return p;var o={};Object.keys(p).forEach(function(k){o[k]=p[k]});o.st=e.target.value;return o}))});
+$("#mu").addEventListener("change",function(e){if(e.target.id==="mm-ir"){if(MM&&MM.mapa(e.target.value)){muMap.id=e.target.value;muDraw()}return}
+  if(e.target.id==="mm-sr"){var hs=story(),hw=world(),v=e.target.value;if(!hs||!hw)return;hs.region=hw.regions.some(function(x){return x.name===v})?v:"";if(hs.region)muSet("places",MU.situar(hw,hs,hs.region).places);else{touch(false);muDraw()}return}var id=e.target.dataset.muSt;if(!id||MU.ESTADOS.indexOf(e.target.value)<0)return;muSet("people",S.world.people.map(function(p){if(p.id!==id)return p;var o={};Object.keys(p).forEach(function(k){o[k]=p[k]});o.st=e.target.value;return o}))});
 $("#mu").addEventListener("click",function(e){var b=e.target.closest("button"),w=world();if(!b||!w)return;var m=$("#mu-msg");
   if(b.dataset.mmGo){if(muMap.mv||!MM||!MM.mapa(b.dataset.mmGo))return;muMap.id=b.dataset.mmGo;if(MM.MUNDOS.indexOf(muMap.id)>=0)muMap.est=muMap.id;muDraw()}
   else if(b.id==="mm-mv"){muMap.mv=!muMap.mv;muDraw()}

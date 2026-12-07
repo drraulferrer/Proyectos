@@ -26,27 +26,27 @@
       R("Islas Errantes", "r10", 13, 16), P("Farallón", 15, 27)
     ] },
     "mundo-plano": { t: "Oreval", src: DIR + "oreval-plano.jpg", L: [
-      R("La Corona", "r1", 43, 36), P("Almenara", 50.6, 50), P("Vado del Rey", 44.5, 62.5),
-      R("Costa de Sal", "r2", 21, 40), P("Puerto Brasa", 9.5, 34), P("Salmedina", 34.5, 93),
-      R("Las Marcas", "r3", 89, 50), P("Fuerte Cárdeno", 82.5, 44), P("Tresaguas", 73, 53.5),
-      R("Bosque Hondo", "r4", 59, 58), P("Claro de Tejo", 58, 75),
-      R("Los Dientes", "r5", 48, 8), P("Hondafragua", 50.5, 16), P("Paso del Cuervo", 59, 26),
-      R("Yermo de Ceniza", "r6", 69, 89), P("Oasis de Tarsim", 75, 75),
-      R("Ciénaga de Vela", "r7", 89, 82), P("Malvela", 89.5, 66.5),
-      R("Norte Blanco", "r8", 80, 12), P("Hielo Quieto", 73, 28),
-      R("La Hondura", "r9", 40, 31),
-      R("Islas Errantes", "r10", 14, 7), P("Farallón", 18.5, 20)
+      R("La Corona", "r1", 30, 46), P("Almenara", 46, 56.5), P("Vado del Rey", 52, 62.5),
+      R("Costa de Sal", "r2", 13, 52), P("Puerto Brasa", 24, 7), P("Salmedina", 19, 86),
+      R("Las Marcas", "r3", 88, 50), P("Fuerte Cárdeno", 82, 44.5), P("Tresaguas", 72, 57.5),
+      R("Bosque Hondo", "r4", 46, 68), P("Claro de Tejo", 52, 78.5),
+      R("Los Dientes", "r5", 38, 5), P("Hondafragua", 33, 41), P("Paso del Cuervo", 52, 29.5),
+      R("Yermo de Ceniza", "r6", 67, 84), P("Oasis de Tarsim", 73, 68),
+      R("Ciénaga de Vela", "r7", 86, 76), P("Malvela", 87, 93),
+      R("Norte Blanco", "r8", 62, 14), P("Hielo Quieto", 64, 34),
+      R("La Hondura", "r9", 44, 23),
+      R("Islas Errantes", "r10", 11, 16.5), P("Farallón", 7.5, 5)
     ] },
     r1: { t: "La Corona", src: DIR + "region-corona.jpg", L: [P("Almenara", 50, 65), P("Vado del Rey", 21, 56), N("Puente de Tarsim", 13, 84)] },
-    r2: { t: "Costa de Sal", src: DIR + "region-costa.jpg", L: [P("Puerto Brasa", 20, 27), P("Salmedina", 76, 60), N("Faro viejo", 16.5, 3.5)] },
-    r3: { t: "Las Marcas", src: DIR + "region-marcas.jpg", L: [P("Fuerte Cárdeno", 17.5, 37), P("Tresaguas", 53, 47)] },
-    r4: { t: "Bosque Hondo", src: DIR + "region-bosque.jpg", L: [P("Claro de Tejo", 31, 71), N("El tejo", 32, 37)] },
+    r2: { t: "Costa de Sal", src: DIR + "region-costa.jpg", L: [P("Puerto Brasa", 10, 11), P("Salmedina", 88, 39), N("Faro viejo", 36, 12)] },
+    r3: { t: "Las Marcas", src: DIR + "region-marcas.jpg", L: [P("Fuerte Cárdeno", 20, 36), P("Tresaguas", 44, 43.5)] },
+    r4: { t: "Bosque Hondo", src: DIR + "region-bosque.jpg", L: [P("Claro de Tejo", 22, 93), N("El tejo", 25, 58)] },
     r5: { t: "Los Dientes", src: DIR + "region-dientes.jpg", L: [P("Hondafragua", 31, 49), P("Paso del Cuervo", 56, 59), R("La Hondura", "r9", 20, 68), R("Norte Blanco", "r8", 91, 40)] },
     r6: { t: "Yermo de Ceniza", src: DIR + "region-yermo.jpg", L: [P("Oasis de Tarsim", 50, 69), R("Ciénaga de Vela", "r7", 89, 82), R("Bosque Hondo", "r4", 89, 42)] },
-    r7: { t: "Ciénaga de Vela", src: DIR + "region-cienaga.jpg", L: [P("Malvela", 45, 43), N("Cementerio", 21, 54), R("Yermo de Ceniza", "r6", 88, 68)] },
+    r7: { t: "Ciénaga de Vela", src: DIR + "region-cienaga.jpg", L: [P("Malvela", 66, 20), N("Cementerio", 83, 52), P("Vado de Junquera", 19, 59), P("Torre del Farol Verde", 53, 28.5), N("Calzada de los Juncos", 17, 26.5), R("Yermo de Ceniza", "r6", 90, 78)] },
     r8: { t: "Norte Blanco", src: DIR + "region-norte.jpg", L: [P("Hielo Quieto", 47, 60), R("Los Dientes", "r5", 70, 93)] },
-    r9: { t: "La Hondura", src: DIR + "region-hondura.jpg", L: [P("Mercado Ciego", 44, 39), R("Los Dientes", "r5", 67, 24)] },
-    r10: { t: "Islas Errantes", src: DIR + "region-islas.jpg", L: [P("Farallón", 45, 59), N("Umbral", 38, 19)] }
+    r9: { t: "La Hondura", src: DIR + "region-hondura.jpg", L: [P("Mercado Ciego", 37, 61), R("Los Dientes", "r5", 62, 8)] },
+    r10: { t: "Islas Errantes", src: DIR + "region-islas.jpg", L: [P("Farallón", 66, 64), N("Umbral", 19, 28)] },
   };
   var MUNDOS = ["mundo-ilustrado", "mundo-plano"];
 
@@ -81,5 +81,14 @@
     return r;
   }
 
-  g.MUNDO_MAPAS = { MUNDOS: MUNDOS, lista: lista, mapa: mapa, etiquetas: etiquetas, mover: mover, recolocar: recolocar };
+  /* Dónde se pinta la historia abierta en un mapa del mundo: debajo del nombre de su región (sin acercarse a los bordes, porque un título es largo), y al pulsarla se abre
+     ese mapa. null si la historia no tiene región, si la región no tiene mapa o si el mapa no es del mundo. */
+  function historia(id, s, regiones, pins) {
+    if (MUNDOS.indexOf(id) < 0 || !s || typeof s.region !== "string" || !s.region || !Array.isArray(regiones)) return null;
+    var r = regiones.filter(function (x) { return x && x.name === s.region; })[0];
+    var l = r ? etiquetas(id, pins).filter(function (x) { return x.k === "region" && x.a === r.id; })[0] : null;
+    return l ? { t: String(s.title || "Historia").slice(0, 60), a: r.id, x: Math.max(22, Math.min(78, l.x)), y: acotar(l.y + 5.5) } : null;
+  }
+
+  g.MUNDO_MAPAS = { MUNDOS: MUNDOS, lista: lista, mapa: mapa, etiquetas: etiquetas, mover: mover, recolocar: recolocar, historia: historia };
 })(typeof window !== "undefined" ? window : globalThis);
