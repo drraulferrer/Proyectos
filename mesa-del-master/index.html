@@ -475,6 +475,8 @@ body.doc-file{background:#fbf8f1;margin:0}
 /* dados flotantes */
 #dice-fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:44;width:54px;height:54px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--brass);color:var(--brass-ink);border-color:var(--brass);box-shadow:0 8px 24px rgba(0,0,0,.45)}
 body.solo #dice-fab,body.solo-cb #dice-fab{display:none}
+.dice-grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.dice-grip::before{content:"⠿ ";color:var(--muted)}.dice-grip:active{cursor:grabbing}
+.dice-back{min-height:28px;padding:0 8px;font-size:.8rem;align-self:flex-start}
 .app.dice-on{grid-template-columns:236px minmax(0,1fr)!important}
 .app.dice-on .dicebox{position:fixed;top:auto;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px));width:min(300px,calc(100vw - 32px));z-index:43;padding:0;max-height:calc(100dvh - 120px);overflow:auto;border-radius:var(--rc);box-shadow:0 14px 40px rgba(0,0,0,.55)}
 /* pestañas de la historia */
@@ -3469,6 +3471,21 @@ function diceFx3(L,sides,total,detail,cls,quiet){var o=$("#dfx"),k=++D3.k,hecho=
     if(!ok){plano();return}
     hecho=true;clearTimeout(w);o.innerHTML="<p>"+esc(detail)+" = <strong>"+esc(total)+"</strong></p>";o.className="d3";o.hidden=false;if(!quiet&&dSnd)sfx("dado")},plano)}
 function diceFx(sides,total,detail,cls,quiet,L){D3.k++;if(window.D3D)window.D3D.limpiar();if(d3Ok(L))diceFx3(L,sides,total,detail,cls,quiet);else diceFx2(sides,total,detail,cls,quiet)}
+/* El panel de dados flota y se puede mover para que no tape: se arrastra por su título y recuerda el sitio en este navegador. */
+(function(){var box=document.querySelector(".dicebox"),h=box&&box.querySelector("h3");if(!h)return;var K=LS+"-dadospos",pos=null,d=null;
+  try{var j=JSON.parse(localStorage.getItem(K)||"null");if(j&&isFinite(j.x)&&isFinite(j.y))pos={x:+j.x,y:+j.y}}catch(e){}
+  h.classList.add("dice-grip");h.title="Arrastra para mover los dados";
+  var back=document.createElement("button");back.type="button";back.className="ghost dice-back";back.textContent="Devolver a su sitio";h.insertAdjacentElement("afterend",back);
+  function put(){back.hidden=!pos;if(!pos){box.style.left=box.style.top=box.style.right=box.style.bottom="";return}
+    var w=box.offsetWidth||300,hh=box.offsetHeight||200,x=Math.max(8,Math.min(innerWidth-w-8,pos.x)),y=Math.max(8,Math.min(innerHeight-hh-8,pos.y));
+    box.style.left=x+"px";box.style.top=y+"px";box.style.right="auto";box.style.bottom="auto"}
+  function save(){try{if(pos)localStorage.setItem(K,JSON.stringify(pos));else localStorage.removeItem(K)}catch(e){}}
+  h.addEventListener("pointerdown",function(e){if(e.button)return;var r=box.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};try{h.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+  h.addEventListener("pointermove",function(e){if(!d||e.pointerId!==d.id)return;pos={x:e.clientX-d.dx,y:e.clientY-d.dy};put()});
+  function end(e){if(!d||e.pointerId!==d.id)return;d=null;if(pos){var r=box.getBoundingClientRect();pos={x:Math.round(r.left),y:Math.round(r.top)}}save()}
+  h.addEventListener("pointerup",end);h.addEventListener("pointercancel",end);
+  back.onclick=function(){pos=null;save();put()};
+  addEventListener("resize",put);window.dicePut=put;put()})();
 document.addEventListener("pointerover",function pre(e){if(!e.target.closest||!e.target.closest(".dicebox,#dice-fab,#btn-dice,#map-dice"))return;document.removeEventListener("pointerover",pre,true);if(d3Ok([{s:6,v:1}]))d3Load()},true);
 function diceFx2(sides,total,detail,cls,quiet){var o=$("#dfx"),k=sides===100?10:DSH[sides]?sides:20,still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   clearTimeout(dfxT);clearInterval(dfxI);
@@ -5572,7 +5589,7 @@ window.addEventListener("hashchange",function(){route();draw();window.scrollTo(0
 $("#btn-players").onclick=playersBtn;
 $("#btn-dice").onclick=function(){diceOn=!diceOn;try{localStorage.setItem(LS+"-dados",diceOn?"1":"0")}catch(e){}V.fit=false;draw()};
 function draw(){iaBind();document.body.classList.toggle("help-on",helpOn);$("#btn-help").setAttribute("aria-pressed",helpOn);document.body.classList.toggle("players",players);$("#btn-players").setAttribute("aria-pressed",players);
-  $("#app").classList.toggle("dice-on",diceOn);$("#btn-dice").setAttribute("aria-pressed",diceOn);
+  $("#app").classList.toggle("dice-on",diceOn);if(window.dicePut)window.dicePut();$("#btn-dice").setAttribute("aria-pressed",diceOn);
   drawPanel();drawStories();drawStory();drawChars();drawPick();drawDiff();drawOrder();drawFoes();drawDuels();drawAuto();drawNotes();drawIA();if(!$("#tab-mapa").hidden)drawMapUI()}
 /* ---- ampliación: buscador global, textos para leer en voz alta y diario de campaña ---- */
 try{(function(){
