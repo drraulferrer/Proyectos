@@ -132,8 +132,63 @@
       " Narra su reacción respetando esa decisión, sin resolver por los jugadores lo que hacen después.";
   }
 
+  /* ---------- modo autónomo: varios PNJ en una sola pregunta ---------- */
+
+  var TRATOS = { maese: 1, hermano: 1, hermana: 1, senor: 1, senora: 1, dona: 1, capitan: 1, capitana: 1, padre: 1, madre: 1, viejo: 1, vieja: 1 };
+  function claves(nombreDe) {
+    return sinTildes(nombreDe).split(/[^a-z0-9ñ]+/).filter(function (w) { return w.length >= 4 && !TRATOS[w]; });
+  }
+  function vivo(n) { return n && typeof n === "object" && n.st !== "muerto" && txt(n.name, 80); }
+
+  /* Deciden, como mucho, dos: primero los que se nombran en el texto y después los que están delante. */
+  function implicados(npcs, texto, presentes) {
+    var L = (Array.isArray(npcs) ? npcs : []).filter(vivo), P = Array.isArray(presentes) ? presentes : [], pal = {};
+    String(texto == null ? "" : texto).slice(0, 4000).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9ñ]+/).forEach(function (w) { pal[w] = 1; });
+    var nombrados = L.filter(function (n) { return claves(n.name).some(function (w) { return pal[w]; }); });
+    var delante = L.filter(function (n) { return nombrados.indexOf(n) < 0 && P.indexOf(n.id) >= 0; });
+    return nombrados.concat(delante).slice(0, 2);
+  }
+
+  function fichaDe(n) {
+    return ["- " + txt(n.name, 80), n.role ? "papel: " + txt(n.role, 120) : "", "actitud: " + (actitud(n.st) || "neutral"), n.wants ? "quiere: " + txt(n.wants, 300) : "",
+      n.secret ? "secreto que los jugadores no conocen: " + txt(n.secret, 300) : ""].filter(Boolean).join("; ");
+  }
+  function promptVarios(npcs, reaccion, estado) {
+    var L = (Array.isArray(npcs) ? npcs : []).filter(vivo);
+    return "Decide qué hace cada uno de estos personajes no jugadores de una partida de rol ante lo que acaban de hacer los jugadores. " +
+      "Piensa como cada personaje: actúa por lo que quiere, lo que teme y lo que sabe, no por lo que le conviene a la historia.\n\n" +
+      "PERSONAJES\n" + L.map(fichaDe).join("\n") + "\n\nLO QUE ACABAN DE HACER O DECIR LOS JUGADORES\n" + (txt(reaccion, 1200) || "(nada en concreto: decide por la situación)") +
+      "\n\nACCIONES POSIBLES (usa solo estas claves)\n" + ACCIONES.map(function (a) { return '- "' + a.id + '": ' + a.que; }).join("\n") +
+      "\n\nResponde solo con JSON, sin más texto, con esta forma: " +
+      '{"pnj":[{"nombre":"","opciones":[{"accion":"clave","peso":0,"motivo":""}],"actitud":"hostil|neutral|aliado","confia":0}]}. ' +
+      "Una entrada por personaje, con su nombre tal como aparece arriba. En cada una, entre dos y cuatro opciones cuyos pesos, de 0 a 100, suman 100; " +
+      "«motivo» es una frase corta en español desde el punto de vista del personaje; «actitud» es la que le queda hacia el grupo y «confia», de 0 a 100, cuánto se fía de ellos." +
+      (estado ? "\n\nESTADO DE LA MESA\n\n" + String(estado).slice(0, 6000) : "");
+  }
+  /* Devuelve { idDelPnj: decisión }. Cada entrada se casa por el nombre; la primera gana. */
+  function leerVarios(j, npcs) {
+    var out = {}, L = (Array.isArray(npcs) ? npcs : []).filter(vivo);
+    if (!j || typeof j !== "object" || !Array.isArray(j.pnj)) return out;
+    j.pnj.forEach(function (e) {
+      if (!e || typeof e !== "object") return;
+      var k = sinTildes(e.nombre), pal = k.split(/[^a-z0-9ñ]+/);
+      var n = L.filter(function (x) { return sinTildes(x.name) === k; })[0] ||
+        L.filter(function (x) { return claves(x.name).some(function (w) { return pal.indexOf(w) >= 0; }); })[0];
+      if (!n || out[n.id]) return;
+      var d = leer(e);
+      if (d) out[n.id] = d;
+    });
+    return out;
+  }
+  /* Sin máster delante: lo claro se acepta y lo dividido se tira sobre los pesos. */
+  function resolver(decision, r) {
+    if (!decision || !Array.isArray(decision.opciones) || !decision.opciones.length) return null;
+    return dividida(decision.opciones) ? { id: tirar(decision.opciones, r), por: "azar" } : { id: decision.opciones[0].id, por: "ia" };
+  }
+
   g.PNJ = {
     ACCIONES: ACCIONES, ACTITUDES: ACTITUDES, MAX_APUNTES: MAX_APUNTES, MARGEN: MARGEN, nombre: nombre, prompt: prompt, leer: leer,
-    reserva: reserva, dividida: dividida, tirar: tirar, apunte: apunte, guardar: guardar, orden: orden
+    reserva: reserva, dividida: dividida, tirar: tirar, apunte: apunte, guardar: guardar, orden: orden,
+    implicados: implicados, promptVarios: promptVarios, leerVarios: leerVarios, resolver: resolver
   };
 })(typeof window !== "undefined" ? window : globalThis);
