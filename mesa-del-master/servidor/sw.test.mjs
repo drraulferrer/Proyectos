@@ -5,7 +5,8 @@ import { readFileSync } from "node:fs";
 const CODIGO = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 
 /* Monta el service worker con una caché, una red y unas ventanas de mentira. */
-function montar({ guardada, red, falla }) {
+function montar({ guardada, red, falla, tarda }) {
+  let abrir; const puerta = new Promise((ok) => { abrir = ok; });
   const oyentes = {}, mensajes = [], almacen = new Map(), esperas = [];
   if (guardada) almacen.set("index.html", guardada);
   const cache = {
@@ -19,7 +20,7 @@ function montar({ guardada, red, falla }) {
     clients: { claim: async () => {}, matchAll: async () => [{ postMessage: (m) => mensajes.push(m) }] },
   };
   const caches = { open: async () => cache, keys: async () => [], delete: async () => true, match: (k) => cache.match(k) };
-  const fetch = async () => { if (falla) throw new Error("sin red"); return red.clone(); };
+  const fetch = async () => { if (tarda) await puerta; if (falla) throw new Error("sin red"); return red.clone(); };
   const reloj = [];
   new Function("self", "caches", "fetch", "location", "setTimeout", "URL", "Response", "Promise", CODIGO)(
     self, caches, fetch, { origin: "https://app.test" }, (f) => { reloj.push(f); }, URL, Response, Promise);
@@ -31,6 +32,7 @@ function montar({ guardada, red, falla }) {
       waitUntil: (p) => { esperas.push(p); },
     });
     const r = await respuesta;
+    if (tarda) { const leido = await r.text(); abrir(); await Promise.all(esperas); reloj.splice(0).forEach((f) => f()); await new Promise((ok) => setImmediate(ok)); return leido; }
     await Promise.all(esperas);
     reloj.splice(0).forEach((f) => f());
     await new Promise((ok) => setImmediate(ok));
@@ -88,4 +90,11 @@ test("otra página, como el manual, no se sirve de la copia de la app ni la pisa
   assert.equal(await sw.pedir("/manual.html?m=abc"), undefined);
   assert.equal(await sw.almacen.get("index.html").text(), "app");
   assert.deepEqual(sw.mensajes, []);
+});
+
+test("la copia se renueva aunque el navegador ya haya leído la página guardada antes de que responda la red", async () => {
+  const sw = montar({ guardada: pagina("vieja"), red: pagina("nueva"), tarda: true });
+  assert.equal(await sw.pedir("/"), "vieja");
+  assert.equal(await sw.almacen.get("index.html").text(), "nueva");
+  assert.deepEqual(sw.mensajes, [{ t: "version" }]);
 });

@@ -2,7 +2,7 @@
    La página se abre desde la última copia guardada y se refresca por detrás; si cambia, la página avisa.
    Imágenes, sonidos y datos se guardan la primera vez que se usan y se refrescan en segundo plano.
    Las llamadas a motores de IA y a Kie.ai nunca pasan por aquí. */
-var V = "cronicas-v2";
+var V = "cronicas-v3";
 var BASE = ["./", "index.html", "manifest.webmanifest", "img/app/icono-192.png", "img/app/icono-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(BASE); }).then(function () { return self.skipWaiting(); }));
@@ -26,11 +26,14 @@ self.addEventListener("fetch", function (e) {
        Si la red trae una versión distinta, se avisa a la página para que ofrezca recargar. */
     e.respondWith(caches.open(V).then(function (c) {
       return c.match("index.html").then(function (hit) {
+        /* La copia se clona antes de entregarla: cuando responda la red, el navegador ya habrá leído su cuerpo
+           y no se podría comparar. Sin esto la comparación fallaba en silencio y la copia no se renovaba nunca. */
+        var vieja = hit ? hit.clone() : null;
         var net = fetch(r).then(function (res) {
           if (!res.ok) return res;
           var marca = function (x) { return x.headers.get("etag") || x.headers.get("last-modified"); };
           var igual = !hit ? Promise.resolve(true) : marca(hit) && marca(res) ? Promise.resolve(marca(hit) === marca(res)) :
-            Promise.all([hit.clone().text(), res.clone().text()]).then(function (t) { return t[0] === t[1]; });
+            Promise.all([vieja.text(), res.clone().text()]).then(function (t) { return t[0] === t[1]; });
           return igual.then(function (mismo) {
             return c.put("index.html", res.clone()).then(function () {
               if (!mismo) setTimeout(avisar, 3000);
