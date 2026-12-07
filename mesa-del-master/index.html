@@ -22,6 +22,9 @@ label input,label select{text-transform:none;letter-spacing:0;font-size:1rem}
 
 /* dificultad */
 .diff{display:flex;flex-direction:column;gap:6px}
+#pd-out{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.pd-o{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;width:100%;text-align:left;padding:10px 12px;height:auto;min-height:0}
+.pd-o .meter{grid-column:1/-1} .pd-o .sub{grid-column:1/-1;margin:0} .pd-o[aria-pressed="true"]{border-color:var(--brass)}
 .meter{position:relative;height:10px;background:var(--sunk);border-radius:5px;overflow:hidden}
 .meter i{position:absolute;inset:0 auto 0 0;background:var(--heal);border-radius:5px}
 .meter i.mod{background:var(--warn)} .meter i.high,.meter i.over{background:var(--hurt)}
@@ -1322,6 +1325,14 @@ label{display:flex;flex-direction:column;gap:3px}
           <button type="button" id="ia-sum" class="dm" title="Condensa los turnos antiguos para que no se olviden">Resumir la historia antigua</button>
           <button type="button" id="ia-clear" class="ghost dm">Borrar la historia</button>
         </div>
+        <div id="pd" class="card dm" hidden>
+          <h3>¿Qué hace un PNJ?</h3>
+          <div class="fgrid"><label>PNJ<select id="pd-npc"></select></label>
+            <label class="wide">Qué acaban de hacer o decir los jugadores<textarea id="pd-x" style="min-height:4.5em"></textarea></label></div>
+          <div class="bar"><button type="button" class="pri" id="pd-go">Decidir</button><button type="button" id="pd-last" class="ghost">Usar lo último de la mesa</button></div>
+          <p id="pd-msg" class="small muted" role="status"></p>
+          <div id="pd-out"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -1821,6 +1832,7 @@ body.mesa .mb-coach .coach-ph,body.mesa .mb-coach .coach-x{display:none}
 body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
 <script src="ritmo.js?v=2"></script>
+<script src="pnj.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -5049,12 +5061,45 @@ function drawIA(){var m=S.ia.mode,chat=m!=="copiloto",hide=players&&m!=="auto";
   $("#ia-start").hidden=S.ia.log.length>0;$("#ia-sum").hidden=S.ia.log.length<=24;$("#ia-clear").hidden=!S.ia.log.length;
   if(m!=="narrador")$("#ia-draft").hidden=true;
   $("#ia-send").textContent=m==="narrador"?"Pedir propuesta":"Enviar";
-  if(chat&&!busy)drawLog();iaButtons();drawWho()}
+  if(chat&&!busy)drawLog();iaButtons();drawWho();pdDraw()}
 function propose(){var box=$("#ia-draft"),ta=$("#ia-draft-text");box.hidden=false;ta.value="";ta.readOnly=true;
   run(turns("narrador"),function(t){ta.value=t}).then(function(r){ta.readOnly=false;if(!r.text){box.hidden=true}else ta.value=r.text;drawIA()})}
 function autoReply(){var li=document.createElement("li");li.className="a";$("#ia-log").appendChild(li);$("#ia-empty").hidden=true;
   run(turns("auto"),function(t){li.textContent=t}).then(function(r){if(r.text){logPush("a",r.text+(r.err&&r.err!=="cancelled"?"\n(respuesta interrumpida)":""));mapFromText(r.text);touch(false);afterReply(r.text)}drawIA()})}
 function say(text){liveStart(story());logPush("u",text);touch(false);drawLog();if(S.ia.mode==="narrador")propose();else autoReply()}
+/* ---- decisiones de PNJ (pnj.js): pregunta cerrada al motor, pesos y elección del máster ---- */
+var PD=null,PJ=window.PNJ||null;
+function pdS(){return PD||(PD={res:null,pick:"",src:"",t:0,x:""})}
+function pdNpcs(){var s=story();return s?s.npcs.filter(function(n){return n.st!=="muerto"}):[]}
+function pdNpc(){var id=$("#pd-npc").value;return pdNpcs().filter(function(n){return n.id===id})[0]||null}
+function pdDraw(){var box=$("#pd"),L=pdNpcs(),sel=$("#pd-npc"),cur=sel.value,d=pdS();box.hidden=!PJ||!L.length;if(box.hidden)return;
+  sel.innerHTML=L.map(function(n){return'<option value="'+esc(n.id)+'">'+esc(n.name+(n.role?" ("+n.role+")":""))+'</option>'}).join("");
+  if(L.some(function(n){return n.id===cur}))sel.value=cur;
+  $("#pd-go").disabled=busy;$("#pd-last").hidden=!S.ia.log.some(function(x){return x.r==="u"});
+  var out=$("#pd-out"),n=pdNpc();if(!d.res||!n){out.innerHTML="";return}
+  var O=d.res.opciones,h=['<p class="sub" style="margin:0">'+(PJ.dividida(O)?"Está dividido entre "+esc(PJ.nombre(O[0].id).toLowerCase())+" y "+esc(PJ.nombre(O[1].id).toLowerCase())+": elige tú o tira.":"Lo más probable: "+esc(PJ.nombre(O[0].id).toLowerCase())+".")+
+    (d.res.confia!=null?" Se fía del grupo: "+Math.round(d.res.confia*100)+" %.":"")+(d.src==="reserva"?" Sin motor de IA: pesos por su actitud y por palabras de lo que has escrito.":"")+'</p>'];
+  O.forEach(function(o){var pc=Math.round(o.p*100);h.push('<button type="button" class="pd-o" data-pd-pick="'+o.id+'" aria-pressed="'+(d.pick===o.id)+'"><b>'+esc(PJ.nombre(o.id))+'</b><span>'+pc+' %</span><span class="meter"><i style="width:'+pc+'%"></i></span>'+(o.motivo?'<span class="sub">'+esc(o.motivo)+'</span>':"")+'</button>')});
+  var st=d.res.actitud&&d.res.actitud!==n.st?d.res.actitud:"";
+  h.push('<div class="bar"><button type="button" id="pd-roll">Tirar por los pesos</button>'+(d.pick?'<button type="button" class="pri" id="pd-tell">Que lo narre</button>':"")+(st?'<button type="button" id="pd-st" data-st="'+st+'">Pasa a '+esc(NST[st][0].toLowerCase())+'</button>':"")+'</div>');
+  out.innerHTML=h.join("")}
+function pdShow(res,src,x){var d=pdS();d.res=res;d.src=src;d.pick="";d.t=Date.now();d.x=x;pdDraw()}
+function pdPick(id,por){var d=pdS(),n=pdNpc();if(!d.res||!n)return;d.pick=id;
+  var a=PJ.apunte(n,d.x,d.res,id,por,d.t);if(a)stEdit(function(s){s.dec=PJ.guardar((Array.isArray(s.dec)?s.dec:[]).filter(function(y){return y.t!==d.t}),a);logAct(n.name+" decide "+PJ.nombre(id).toLowerCase())},false);
+  $("#pd-msg").textContent=n.name+" decide "+PJ.nombre(id).toLowerCase()+(por==="azar"?" (por tirada).":".");pdDraw()}
+$("#pd-npc").onchange=function(){var d=pdS();d.res=null;d.pick="";$("#pd-msg").textContent="";pdDraw()};
+$("#pd-last").onclick=function(){var u=S.ia.log.filter(function(x){return x.r==="u"}).pop();if(u)$("#pd-x").value=u.t.slice(0,1200)};
+$("#pd-go").onclick=function(){var n=pdNpc(),x=$("#pd-x").value.trim(),m=$("#pd-msg");if(!n||!PJ)return;
+  if(!canAsk()){m.textContent="";pdShow(PJ.reserva(n.st,x),"reserva",x);return}
+  askJSON(BASE+"\n\n"+PJ.prompt(n,x,iaCtx()),m).then(function(j){var r=PJ.leer(j);
+    if(r){pdShow(r,"ia",x);return}
+    m.textContent=(m.textContent||"La IA ha respondido algo que no es una decisión.")+" Van los pesos de reserva.";pdShow(PJ.reserva(n.st,x),"reserva",x)})};
+$("#pd-out").addEventListener("click",function(e){var d=pdS(),b=e.target.closest("[data-pd-pick]"),n=pdNpc();if(!d.res||!n)return;
+  if(b){pdPick(b.dataset.pdPick,d.src==="ia"&&b.dataset.pdPick===d.res.opciones[0].id?"ia":"master");return}
+  if(e.target.closest("#pd-roll")){pdPick(PJ.tirar(d.res.opciones,Math.random()),"azar");return}
+  if(b=e.target.closest("#pd-st")){var st=b.dataset.st;stEdit(function(s){n.st=st;logAct(n.name+" pasa a "+NST[st][0].toLowerCase())});$("#pd-msg").textContent=n.name+" pasa a "+NST[st][0].toLowerCase()+".";return}
+  if(e.target.closest("#pd-tell")){var o=d.res.opciones.filter(function(y){return y.id===d.pick})[0],t=PJ.orden(n,d.pick,o?o.motivo:"");if(!t||!ready())return;
+    if(S.ia.mode==="copiloto")copilot(t);else say(t)}});
 $("#ia-modes").addEventListener("click",function(e){var b=e.target.closest("[data-ia]");if(!b||busy)return;S.ia.mode=b.dataset.ia;touch(false);drawIA();route()});
 $("#ia-form").addEventListener("submit",function(e){e.preventDefault();var i=$("#ia-input"),q=i.value.trim();if(!q||!ready())return;i.value="";
   if(S.ia.mode==="copiloto")copilot(q);else say(whoWrap(q))});
