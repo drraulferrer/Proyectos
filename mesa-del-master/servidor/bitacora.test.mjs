@@ -89,3 +89,10 @@ test("anteriores junta el archivo con lo vivo que queda fuera de la escena", () 
   const P = B.anteriores([a("0")], [u("1"), a("2"), u("3"), a("4")]);
   assert.deepEqual(P.map((x) => x.t), ["0", "1", "2"]);
 });
+
+test("copia saca el texto de lo anterior con una línea por sesión", () => {
+  const t = B.copia([{ r: "u", t: "abrimos", d: "2026-12-07" }, { r: "a", t: "[TIRADA] cruje" }], (x) => x.replace("[TIRADA] ", ""), (d) => "Sesión del " + d);
+  assert.equal(t, "Sesión del 2026-12-07\nJugadores: abrimos\n\nMáster: cruje");
+  assert.equal(B.copia([{ r: "a", t: "hola", d: "x" }]), "Máster: hola");
+  assert.equal(B.copia([]), "");
+});
