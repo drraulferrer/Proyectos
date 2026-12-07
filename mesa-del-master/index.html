@@ -5789,7 +5789,7 @@ function tbTick(){var s=story(),cfg=sjMesa(s);if(!cfg||!cfg.tab||!cfg.tab.on||TB
 /* ---- vista 3D y figuras importadas ---- */
 var V3={dm:null,h:"",cache:{},load:null,tok:""},V3OK=!inArtifact&&typeof ResizeObserver==="function";
 function v3Load(){if(V3.load)return V3.load;
-  V3.load=new Promise(function(ok,ko){if(window.V3M){ok(window.V3M);return}var s=document.createElement("script");s.type="module";s.src="vista3d.js?v=7"+(V3.fail?"&r="+V3.fail:"");
+  V3.load=new Promise(function(ok,ko){if(window.V3M){ok(window.V3M);return}var s=document.createElement("script");s.type="module";s.src="vista3d.js?v=8"+(V3.fail?"&r="+V3.fail:"");
     s.onload=function(){if(window.V3M)ok(window.V3M);else ko(new Error("vista3d"))};s.onerror=function(){ko(new Error("vista3d"))};document.head.appendChild(s)});
   V3.load.catch(function(){V3.load=null;V3.fail=(V3.fail||0)+1});return V3.load}
 function v3Id(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{4,40}$/.test(v)?v:""}

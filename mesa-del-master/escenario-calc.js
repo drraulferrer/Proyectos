@@ -105,6 +105,13 @@ export const OBJETOS = [
   { id: "hueso", nombre: "Hueso", cat: "Cementerio", w: 1, d: 1 },
   { id: "poste_calavera", nombre: "Poste con calavera", cat: "Cementerio", w: 1, d: 1 },
 ];
+/* A qué distancia del centro se coloca la cámara para que quepa un mapa de «lado» casillas:
+   en un teléfono en vertical hay que alejarse más. */
+export function lejania(lado, aspecto) { return lado * Math.min(3, Math.max(1, 1.35 / (aspecto || 1))); }
+/* La densidad de un ambiente está pensada para una cámara a NIEBLA_LEJOS casillas. Más lejos se rebaja
+   en proporción, o un mapa grande quedaría tapado entero. */
+export const NIEBLA_LEJOS = 12;
+export function espesor(densidad, lejos) { return densidad * Math.min(1, NIEBLA_LEJOS / Math.max(1, lejos)); }
 /* Ambientes: cielo, luz de ambiente [cielo, suelo, fuerza], sol [color, fuerza] y niebla [color, densidad]. */
 export const AMBIENTES = [
   { id: "", nombre: "Mesa de juego", cielo: 0x0b090f, hemi: [0xffffff, 0x3a3048, 1.3], sol: [0xffffff, 1.5], niebla: null },

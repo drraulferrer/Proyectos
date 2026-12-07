@@ -2,7 +2,7 @@
    El dato y sus reglas están en escenario-calc.js; aquí solo se convierte en mallas de three.js. */
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { SUELOS, PASO, VACIO, SIN_PIEZA, celda, techo, semilla, tramo, vecinas, huella } from "./escenario-calc.js?v=3";
+import { SUELOS, PASO, VACIO, SIN_PIEZA, celda, techo, semilla, tramo, vecinas, huella } from "./escenario-calc.js?v=4";
 import { MODELOS, KITS } from "./escenario-kit.js?v=2";
 
 const FONDO = 0.3; // lo que baja cada columna por debajo del nivel 0

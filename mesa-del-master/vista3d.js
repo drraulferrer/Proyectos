@@ -6,9 +6,9 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { leerStl, deSopa, desempaquetar, MAX_ARCHIVO } from "./figura3d.js?v=2";
 import { alturasDe, muestra, rejillaPara } from "./relieve3d.js?v=1";
-import * as esc from "./escenario-calc.js?v=3";
-import * as ter from "./escenario-terrenos.js?v=1";
-import { construir, casillaEn, alCargarModelo, miniatura } from "./escenario3d.js?v=3";
+import * as esc from "./escenario-calc.js?v=4";
+import * as ter from "./escenario-terrenos.js?v=2";
+import { construir, casillaEn, alCargarModelo, miniatura } from "./escenario3d.js?v=4";
 
 const COLOR = { pc: 0x3f7fc0, mon: 0xb84444, oth: 0x7d7494, chest: 0xb8862e };
 const TRAZO = [0xe8c36a, 0xe25d5d, 0x5db4e2, 0x7bd67b, 0xc58be8, 0xffffff];
@@ -200,14 +200,16 @@ export function crear(caja, o) {
     escena.remove(x);
     soltar(x);
   }
+  let densa = 0;
   function encuadrar() {
     if (!st) return;
     const W = st.w / st.c, H = st.h / st.c, m = Math.max(W, H);
     ctl.target.set(W / 2, 0, H / 2);
     /* en un móvil en vertical hay que alejarse más para que quepa el mapa */
-    const d = m * Math.min(3, Math.max(1, 1.35 / (cam.aspect || 1)));
+    const d = esc.lejania(m, cam.aspect);
     cam.position.set(W / 2, d * 0.7, H / 2 + d * 0.75);
     ctl.maxDistance = m * 6;
+    nublar();
     ctl.update();
   }
 
@@ -452,6 +454,13 @@ export function crear(caja, o) {
     cielo.color.setHex(a.hemi[0]); cielo.groundColor.setHex(a.hemi[1]); cielo.intensity = a.hemi[2];
     sol.color.setHex(a.sol[0]); sol.intensity = a.sol[1];
     escena.fog = a.niebla ? new THREE.FogExp2(a.niebla[0], a.niebla[1]) : null;
+    densa = a.niebla ? a.niebla[1] : 0;
+    nublar();
+  }
+  /* la niebla se mide contra el encuadre: igual de espesa en un mapa de 10 casillas que en uno de 40 */
+  function nublar() {
+    if (!escena.fog || !st) return;
+    escena.fog.density = esc.espesor(densa, esc.lejania(Math.max(st.w, st.h) / st.c, cam.aspect));
   }
   /* cuando llega un modelo del kit hay que volver a levantar el escenario; varios seguidos, de una vez */
   let llegada = 0;
