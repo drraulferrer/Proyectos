@@ -30,6 +30,7 @@ label input,label select{text-transform:none;letter-spacing:0;font-size:1rem}
 .mm button.mm-n{min-height:0;width:auto;margin:0;padding:.15em .4em;border:0;border-radius:4px;background:none;box-shadow:none;cursor:pointer;font-style:normal;font-weight:700;font-variant:small-caps;letter-spacing:.09em;font-size:13px;font-size:clamp(10px,1.9cqw,27px)}
 .mm button.mm-n:hover,.mm button.mm-n:focus-visible{background:rgba(246,234,208,.88);outline:2px solid #6b4a1e}.mm .mm-o{font-size:11px;font-size:clamp(8px,1.2cqw,16px)}
 .mm-mv .mm-n,.mm-mv button.mm-n{cursor:grab;outline:1px dashed #6b4a1e;background:rgba(246,234,208,.82);touch-action:none;user-select:none;-webkit-user-select:none}.mm-ir select{width:auto;min-height:32px}
+.fiv{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.fiv h3{margin:0 0 6px;font-size:1rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fiv-l{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.fiv-l .err b{color:var(--hurt)}.fiv-l .warn b{color:var(--warn)}
 .mm button.mm-h{color:#7a1e12;font-variant:normal;letter-spacing:0;font-style:italic;font-size:11px;font-size:clamp(9px,1.35cqw,18px);background:rgba(246,234,208,.72)}
 .pd-o .meter{grid-column:1/-1} .pd-o .sub{grid-column:1/-1;margin:0} .pd-o[aria-pressed="true"]{border-color:var(--brass)}
 .meter{position:relative;height:10px;background:var(--sunk);border-radius:5px;overflow:hidden}
@@ -1852,6 +1853,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
 <script src="ritmo.js?v=3"></script>
 <script src="pnj.js?v=2"></script>
+<script src="ficha.js?v=1"></script>
 <script src="mundo.js?v=3"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=2"></script>
@@ -4596,7 +4598,7 @@ var CC_CL={"Bárbaro":{hd:12,p:["fue","con","des","sab","car","int"],sv:["fue","
   "Pícaro":{hd:8,p:["des","con","int","sab","car","fue"],sv:["des","int"],n:4,sk:["Acrobacias","Atletismo","Engaño","Perspicacia","Intimidación","Investigación","Percepción","Persuasión","Juego de manos","Sigilo"],ca:function(a){return 11+ccM(a.des)},w:["Estoque","1d8","des"],r:"sigilo, trampas y golpes certeros"}};
 function ccM(v){return Math.floor((int(v,10)-10)/2)}
 var CC={sp:"Humano",cl:"Guerrero",bg:"Soldado",b2:"",b1:"",sk:[],ex:"",tr:[],cj:[],name:"",lv:1,bio:"",chat:[],q:null,busy:false,msg:""},CCSP=null,CCOR=null;
-function ccLoad(){if(!CCSP)fetch("data/srd-conjuros.json").then(function(r){return r.json()}).then(function(d){CCSP=d.c||[];ccDraw()},function(){});if(!CCOR)fetch("data/srd-origenes.json").then(function(r){return r.json()}).then(function(d){CCOR=d},function(){})}
+function ccLoad(){if(!CCSP)fetch("data/srd-conjuros.json").then(function(r){return r.json()}).then(function(d){CCSP=d.c||[];ccDraw();if(chEdit&&!$("#tab-personajes").hidden)drawChars()},function(){});if(!CCOR)fetch("data/srd-origenes.json").then(function(r){return r.json()}).then(function(d){CCOR=d},function(){})}
 function ccAb(){var c=CC_CL[CC.cl],b=CC_BG[CC.bg],A={},arr=[15,14,13,12,10,8];c.p.forEach(function(k,i){A[k]=arr[i]});
   var b2=b.ab.indexOf(CC.b2)>=0?CC.b2:b.ab.slice().sort(function(x,y){return c.p.indexOf(x)-c.p.indexOf(y)})[0],b1=b.ab.indexOf(CC.b1)>=0&&CC.b1!==b2?CC.b1:b.ab.filter(function(x){return x!==b2}).sort(function(x,y){return c.p.indexOf(x)-c.p.indexOf(y)})[0];
   CC.b2=b2;CC.b1=b1;A[b2]=Math.min(20,A[b2]+2);A[b1]=Math.min(20,A[b1]+1);return A}
@@ -4662,7 +4664,7 @@ $("#cc").addEventListener("click",function(e){var t=e.target;
     var p={id:uid(),name:(CC.name||"").trim()||"Sin nombre",race:CC.sp,cls:CC.cl,bg:CC.bg,player:"",level:lv,ac:sh.ca,hp:sh.hp,max:sh.hp,pp:10,init:0,story:chFilter||(s?s.id:""),status:"activo",
       ab:A,sv:c.sv.slice(),sk:sh.sk.slice(),spells:CC.tr.concat(CC.cj),cast:c.c||"",speed:CC_SP[CC.sp].v,dmg:c.w[1]+(ccM(A[c.w[2]])?sgn(ccM(A[c.w[2]])):""),
       bio:CC.bio,feats:[CC_BG[CC.bg].d],traits:CC_SP[CC.sp].r,tool:CC_BG[CC.bg].h,xp:LVX[lv-1]||0};
-    sheetCalc(p);S.party.push(p);logAct("Personaje creado con el asistente: "+p.name);touch();
+    sheetCalc(p);if(FI&&!FI.revisar(p,fiR()).I.some(fiErr))p.okf=FI.firma(p);S.party.push(p);logAct("Personaje creado con el asistente: "+p.name);touch();
     CC={sp:CC.sp,cl:CC.cl,bg:CC.bg,b2:"",b1:"",sk:[],ex:"",tr:[],cj:[],name:"",lv:1,bio:"",chat:[],q:null,busy:false,msg:"Creado: "+p.name+", "+p.race+" "+p.cls.toLowerCase()+" de nivel "+lv+". Ya está en la lista, con la ficha completa."};ccDraw()}});
 /* ---- modelos con razonamiento (Qwen3, DeepSeek R1…): se quita el bloque <think> ---- */
 function stripThink(t){t=String(t||"");t=t.replace(/<think>[\s\S]*?<\/think>\s*/gi,"");var i=t.search(/<think>/i);if(i>=0)t=t.slice(0,i);return t.replace(/^\s+/,"")}
@@ -4986,13 +4988,36 @@ $("#imp-btn").onclick=function(){$("#imp-file").click()};
 $("#imp-file").onchange=function(){var f=this.files&&this.files[0];this.value="";if(!f)return;if(f.type==="application/pdf"||/\.pdf$/i.test(f.name))importPdf(f);else importImage(f)};
 
 /* personajes */
-var PF=[["name","Nombre","t"],["race","Especie","t"],["cls","Clase","t"],["player","Jugador","t"],["level","Nivel","n"],["ac","CA","n"],["hp","PG actuales","n"],["max","PG máx.","n"],["pp","Percepción pasiva","n"],["init","Mod. iniciativa","n"],["xp","Experiencia (PX)","n"]];
+var PF=[["name","Nombre","t"],["race","Especie","t"],["cls","Clase","t"],["bg","Trasfondo","t"],["player","Jugador","t"],["level","Nivel","n"],["ac","CA","n"],["hp","PG actuales","n"],["max","PG máx.","n"],["pp","Percepción pasiva","n"],["init","Mod. iniciativa","n"],["xp","Experiencia (PX)","n"]];
+/* ---- verificación de reglas de una ficha hecha a mano (ficha.js) ---- */
+var FI=window.FICHA||null,fiProp={},fiMsg={},fiBusy=null;
+function fiR(){return{cl:CC_CL,bg:CC_BG,sp:CC_SP,conj:CCSP,skills:ALLSK}}
+function fiErr(x){return x.l==="err"}
+function fiBadge(p,corta){if(!FI||players)return"";var ok=FI.aprobada(p),n=ok?0:FI.revisar(p,fiR()).I.filter(fiErr).length;if(corta&&!ok&&!n&&!p.rv)return"";
+  return'<span class="badge dm '+(ok?"ok":n?"bad":"pause")+'">'+(ok?"Aprobado":n?n+" por ajustar":"Sin aprobar")+'</span>'}
+function fiHtml(p){if(!FI)return"";if(!CCSP)ccLoad();var rev=FI.revisar(p,fiR()),I=rev.I,E=I.filter(fiErr).length,ok=FI.aprobada(p),pr=fiProp[p.id],m=fiMsg[p.id];
+  return'<div class="fiv dm"><h3>Reglas de creación '+fiBadge(p)+'</h3>'+
+    (I.length?'<ul class="fiv-l">'+I.map(function(x){return'<li class="'+x.l+'"><b>'+(x.l==="err"?"Ajustar":"Revisar")+':</b> '+esc(x.t)+'</li>'}).join("")+'</ul>':'<p class="sub">La ficha cumple las reglas de creación de la SRD 5.2.1 que el panel sabe comprobar.</p>')+
+    (pr?'<div class="gen-prev"><p><b>Propuesta de la IA.</b> '+esc(pr.por)+'</p><ul>'+pr.D.map(function(x){return'<li>'+esc(x)+'</li>'}).join("")+'</ul><p class="sub">'+(pr.quedan?"Con estos cambios aún "+(pr.quedan===1?"quedaría 1 cosa":"quedarían "+pr.quedan+" cosas")+" por ajustar.":"Con estos cambios no queda nada por ajustar.")+'</p><div class="bar"><button type="button" class="pri" data-fi-ap="'+p.id+'">Aplicar cambios</button><button type="button" class="ghost" data-fi-no="'+p.id+'">Descartar</button></div></div>':"")+
+    '<div class="bar">'+(I.length&&!pr?'<button type="button" data-fi-ai="'+p.id+'"'+(canAsk()&&fiBusy!==p.id?"":" disabled")+'>'+(fiBusy===p.id?"Ajustando…":"Ajustar con IA")+'</button>':"")+(ok?"":'<button type="button" class="'+(E?"ghost":"pri")+'" data-fi-ok="'+p.id+'">'+(E?"Aprobar con excepciones":"Aprobar personaje")+'</button>')+'</div>'+
+    (I.length&&!pr&&!canAsk()?'<p class="sub">Para «Ajustar con IA», configura el motor en «Máster IA».</p>':"")+(m?'<p class="sub" role="status">'+esc(m)+'</p>':"")+'</div>'}
+function fiClick(e){var t=e.target.closest("[data-fi-ok],[data-fi-ai],[data-fi-ap],[data-fi-no]");if(!t||!FI)return false;var id=t.dataset.fiOk||t.dataset.fiAi||t.dataset.fiAp||t.dataset.fiNo,p=pc(id);if(!p)return true;sheet(p);
+  if(t.dataset.fiOk){var n=FI.revisar(p,fiR()).I.filter(fiErr).length;p.okf=FI.firma(p);delete p.rv;delete fiProp[id];fiMsg[id]="";logAct("Personaje aprobado"+(n?" con "+n+(n===1?" excepción":" excepciones"):"")+": "+(p.name||"sin nombre"));touch();return true}
+  if(t.dataset.fiNo){delete fiProp[id];fiMsg[id]="";drawChars();return true}
+  if(t.dataset.fiAp){var pr=fiProp[id];if(!pr)return true;var q=FI.aplicar(p,pr.c);["ab","max","hp","ac","speed","sv","sk","spells","cast"].forEach(function(k){if(q[k]!==undefined)p[k]=q[k]});delete fiProp[id];sheetCalc(p);
+    var r=FI.revisar(p,fiR()).I.filter(fiErr).length;fiMsg[id]="Cambios aplicados. "+(r?(r===1?"Queda 1 cosa":"Quedan "+r+" cosas")+" por ajustar.":"Ya se puede aprobar.");logAct("Ficha ajustada con IA: "+(p.name||"sin nombre"));touch();return true}
+  var rev=FI.revisar(p,fiR()),box=document.createElement("p");fiBusy=id;fiMsg[id]="";drawChars();
+  askJSON(FI.prompt(p,rev,fiR()),box).then(function(j){fiBusy=null;var p2=pc(id);if(!p2){drawChars();return}
+    if(!j)fiMsg[id]=box.textContent||"La IA no ha respondido. Prueba otra vez.";
+    else{var d=FI.leer(j,fiR()),D=FI.cambios(p2,d.c);if(!D.length)fiMsg[id]="La IA no ha propuesto ningún cambio válido. Prueba otra vez o ajusta la ficha a mano.";
+      else fiProp[id]={c:d.c,por:d.por,D:D,quedan:FI.revisar(FI.aplicar(p2,d.c),fiR()).I.filter(fiErr).length}}
+    drawChars()});return true}
 function drawChars(){var camps={},n=0;S.party.forEach(function(p){if(p.story&&storyById(p.story)){if(!camps[p.story])n++;camps[p.story]=1}});
   $("#ch-sub").textContent=S.party.length+(S.party.length===1?" personaje":" personajes")+(n?" en "+n+(n===1?" historia":" historias"):"");
   $("#ch-filters").innerHTML=S.stories.length?'<button type="button" class="fchip" data-chf="" aria-pressed="'+(chFilter==="")+'">Todas las historias</button>'+S.stories.map(function(s){return'<button type="button" class="fchip" data-chf="'+s.id+'" aria-pressed="'+(chFilter===s.id)+'">'+esc(s.title)+'</button>'}).join(""):"";
   var q=chQ.toLowerCase(),L=S.party.filter(function(p){return(!chFilter||p.story===chFilter)&&(!q||[p.name,p.race,p.cls,p.player].join(" ").toLowerCase().indexOf(q)>=0)});
   $("#ch-cards").innerHTML=L.length?'<div class="pcards">'+L.map(function(p){var r=p.max?Math.max(0,Math.min(1,p.hp/p.max)):0,s=storyById(p.story),ed=chEdit===p.id&&!players;
-    return'<article class="pcard"><div class="pc-top">'+pcAva(p)+'<span class="t"><b>'+esc(p.name||"Sin nombre")+'</b><span class="sub">'+esc(pcSub(p))+'</span></span>'+(p.status==="pausa"?'<span class="badge pause">En pausa</span>':'<span class="badge ok">Activo</span>')+'</div>'+
+    return'<article class="pcard"><div class="pc-top">'+pcAva(p)+'<span class="t"><b>'+esc(p.name||"Sin nombre")+'</b><span class="sub">'+esc(pcSub(p))+'</span></span>'+(p.status==="pausa"?'<span class="badge pause">En pausa</span>':'<span class="badge ok">Activo</span>')+fiBadge(p,true)+'</div>'+
     '<div class="tiles"><div><span>CA</span><b>'+esc(p.ac)+'</b></div><div><span>PG máx</span><b>'+esc(p.max)+'</b></div><div><span>Nivel</span><b>'+esc(p.level)+'</b></div></div>'+
     '<div><div class="rowb"><span>Puntos de golpe</span><b>'+esc(p.hp)+"/"+esc(p.max)+'</b></div><div class="bar2 hp"><i class="'+(r<=.25?"low":r<=.6?"half":"")+'" style="width:'+Math.round(r*100)+'%"></i></div></div>'+
     sheetLine(p)+featLine(p)+xpHtml(p)+(p.bio&&!ed?'<details class="pc-bio"><summary>Historia personal</summary><p>'+esc(p.bio)+'</p></details>':"")+'<div class="pc-foot"><span>'+esc([p.player,s?s.title:"Sin historia"].filter(Boolean).join(" | "))+'</span><button type="button" class="ghost dm" data-ch-edit="'+p.id+'">'+(ed?"Listo":"Editar")+'</button>'+(ed?"":'<button type="button" class="ghost dm" data-pc-kie="'+p.id+'">'+(pcPic(p)?"Nuevo retrato con Kie.ai":"Retrato con Kie.ai"))+'</button></div>'+
@@ -5003,16 +5028,16 @@ function drawChars(){var camps={},n=0;S.party.forEach(function(p){if(p.story&&st
        '<label class="wide">Historia personal y trasfondo<textarea id="c-'+p.id+'-bio" data-pc="'+p.id+'" data-f="bio" rows="5" placeholder="De dónde viene, qué quiere, qué teme, a quién debe algo y qué secreto guarda">'+esc(p.bio||"")+'</textarea></label>'+
       '<div class="bar"><button type="button" data-pc-pic="'+p.id+'">'+(p.pic?"Cambiar retrato":"Subir retrato")+'</button><button type="button" data-pc-gen="'+p.id+'">Generar imagen</button><button type="button" data-pc-kie="'+p.id+'">Generar con Kie.ai</button></div>'+
       (pcGenId===p.id?'<label class="wide">Prompt para el generador de imágenes<textarea id="pcg-text" style="min-height:7em" readonly>'+esc(pcGenText)+'</textarea></label><div class="bar"><button type="button" class="pri" data-pc-copy="1">Copiar el prompt</button></div><p class="sub">Pégalo en tu generador de imágenes, pide formato cuadrado, descarga el resultado y súbelo con «Subir retrato».</p>':"")+
-      sheetHtml(p)+'<div class="bar"><button type="button" class="ghost hurt" data-rmpc="'+p.id+'">Eliminar personaje</button></div>':"")+'</article>'}).join("")+'</div>'
+      sheetHtml(p)+fiHtml(p)+'<div class="bar"><button type="button" class="ghost hurt" data-rmpc="'+p.id+'">Eliminar personaje</button></div>':"")+'</article>'}).join("")+'</div>'
     :'<div class="empty"><p><b>'+(S.party.length?"Ningún personaje coincide.":"Todavía no hay personajes.")+'</b></p><p>Cada personaje tendrá aquí su tarjeta con CA, puntos de golpe y nivel, para no preguntarlo en mitad de la escena.</p></div>'}
 $("#ch-filters").addEventListener("click",function(e){var b=e.target.closest("[data-chf]");if(b){chFilter=b.dataset.chf;drawChars()}});
 $("#ch-q").addEventListener("input",function(){chQ=this.value.trim();drawChars()});
 $("#ch-cards").addEventListener("change",function(e){var t=e.target,p=pc(t.dataset.pc);if(!p)return;var f=t.dataset.f;
   p[f]=t.type==="number"?int(t.value,0):t.value.trim();if(p.hp>p.max)p.hp=p.max;if(p.hp<0)p.hp=0;touch(false);drawOrder();drawDiff();drawPanel()});
-$("#ch-cards").addEventListener("click",function(e){var b=e.target.closest("[data-ch-edit]"),r=e.target.closest("[data-rmpc]"),p;
-  if(b){p=pc(b.dataset.chEdit);if(chEdit===b.dataset.chEdit){chEdit=null;if(p&&p.isNew){delete p.isNew;logAct("Nuevo personaje: "+(p.name||"sin nombre")+(p.cls?", "+p.cls.toLowerCase():""));touch(false)}}else chEdit=b.dataset.chEdit;draw()}
+$("#ch-cards").addEventListener("click",function(e){if(fiClick(e))return;var b=e.target.closest("[data-ch-edit]"),r=e.target.closest("[data-rmpc]"),p;
+  if(b){p=pc(b.dataset.chEdit);if(chEdit===b.dataset.chEdit){chEdit=null;if(p&&FI&&!FI.aprobada(p)){var fn=FI.revisar(sheet(p),fiR()).I.filter(fiErr).length;$("#ch-msg").textContent=fn?(p.name||"El personaje")+" tiene "+(fn===1?"1 cosa":fn+" cosas")+" por ajustar según las reglas de creación. Ábrelo con «Editar» para verlas.":(p.name||"El personaje")+" está sin aprobar. Ábrelo con «Editar» y pulsa «Aprobar personaje».";}if(p&&p.isNew){delete p.isNew;logAct("Nuevo personaje: "+(p.name||"sin nombre")+(p.cls?", "+p.cls.toLowerCase():""));touch(false)}}else chEdit=b.dataset.chEdit;draw()}
   else if(r){var id=r.dataset.rmpc;S.party=S.party.filter(function(x){return x.id!==id});S.combat.list=S.combat.list.filter(function(c){return c.pcId!==id});chEdit=null;touch()}});
-$("#btn-addpc").onclick=function(){var s=story(),p={id:uid(),name:"",race:"",cls:"",player:"",level:1,ac:10,hp:10,max:10,pp:10,init:0,story:chFilter||(s?s.id:""),status:"activo",isNew:true};S.party.push(p);chEdit=p.id;chQ="";$("#ch-q").value="";touch();var i=$("#c-"+p.id+"-name");if(i)i.focus()};
+$("#btn-addpc").onclick=function(){var s=story(),p={id:uid(),name:"",race:"",cls:"",player:"",level:1,ac:10,hp:10,max:10,pp:10,init:0,story:chFilter||(s?s.id:""),status:"activo",isNew:true,rv:true};S.party.push(p);chEdit=p.id;chQ="";$("#ch-q").value="";touch();var i=$("#c-"+p.id+"-name");if(i)i.focus()};
 $("#btn-rest").onclick=function(){var cs=[];S.party.forEach(function(p){p.hp=p.max;p.feat={};p.used=[0,0,0,0,0,0,0,0,0];p.hdUsed=0;if(int(p.cans,0)>0){p.cans=int(p.cans,0)-1;cs.push(p.name+(p.cans?" baja a Cansancio "+p.cans:" se libra del Cansancio"))}});
   S.combat.list.forEach(function(c){if(c.pcId){var p=pc(c.pcId);c.conds=(c.conds||[]).filter(function(k){return(k==="Cansancio"&&p&&p.cans>0)||(typeof isPox==="function"&&isPox(k))});c.conc=null}});
   logAct("Descanso largo: PG, dados de golpe y espacios de conjuro recuperados");touch();$("#ch-msg").textContent="Descanso largo, ocho horas: todos recuperan sus PG, todos sus dados de golpe gastados y sus espacios de conjuro."+(cs.length?" Cansancio: "+cs.join("; ")+". Cada descanso largo quita solo un nivel.":"");restDraw()};
