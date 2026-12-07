@@ -95,6 +95,11 @@ textarea{width:100%;min-height:14em;resize:vertical;line-height:1.45}
 .chat li.u{color:var(--muted)}
 .chat li.u::before{content:"La mesa: ";font-weight:700}
 .chat li.a{font-size:1.08rem}
+.prev{border:1px solid var(--line);border-radius:var(--rc);padding:0 12px;margin-bottom:8px}
+.prev summary{cursor:pointer;padding:12px 0;color:var(--muted);font-weight:600}
+.prev .chat{max-height:55vh;overflow:auto}
+.prev .chat li.a{font-size:1rem}
+.prev .chat li.ses{color:var(--muted);font-size:.85rem;font-weight:700;border-bottom:0;padding-bottom:0}
 .out{white-space:pre-wrap;overflow-wrap:anywhere;max-width:70ch}
 #ia-input{min-height:3.4em} #ia-premise{min-height:4.6em} #ia-draft-text{min-height:11em}
 #ia-form label{flex:1 1 16em}
@@ -1857,6 +1862,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="mundo.js?v=3"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=2"></script>
+<script src="bitacora.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -1877,11 +1883,11 @@ var CONDS=[["Agarrado","Velocidad 0. Desventaja al atacar a quien no sea su agar
 var CHECK=[["c1","Leer el capítulo «Cómo jugar» del Manual del Jugador. El resto se consulta."],["c2","Sesión cero: qué tono queréis, qué temas no, cada cuánto se juega."],["c3","Cada jugador tiene su hoja hecha y sabe su CA, PG y ataque principal."],["c4","Una aventura corta preparada: un gancho, tres escenas, un final."],["c5","Dos combates montados aquí, de dificultad baja o moderada."],["c6","Cinco nombres de PNJ apuntados para improvisar."],["c7","Figuras, dados y algo donde dibujar el mapa."]];
 
 /* ---- estado ---- */
-function blank(){return{rev:"",party:[],combat:{round:0,turnId:null,list:[]},notes:"",checks:{},stories:[],storyId:null,activity:[],maps:[],mapId:null,models:[],fig3:{},ia:{mode:"copiloto",premise:"",summary:"",log:[]}}}
+function blank(){return{rev:"",party:[],combat:{round:0,turnId:null,list:[]},notes:"",checks:{},stories:[],storyId:null,activity:[],maps:[],mapId:null,models:[],fig3:{},ia:{mode:"copiloto",premise:"",summary:"",log:[],old:[]}}}
 function mkStory(t,i){return{id:uid(),title:t,system:"D&D 5.5",status:"activa",desc:"",cover:["castillo","dragon","bosque","cripta","puerto","montana","desierto","pantano","taberna","ciudad","barco","volcan"][i%12],chapters:[],sessions:[],notes:[],npcs:[],quests:[],mons:[],places:[],next:{date:"",time:""}}}
 function norm(o){var b=blank();if(!o||typeof o!=="object")return b;
   b.maps=Array.isArray(o.maps)?o.maps.filter(function(m){return m&&m.id&&m.cell>0&&m.w>0&&m.h>0}).map(function(m){m.tokens=Array.isArray(m.tokens)?m.tokens:[];m.fx=Array.isArray(m.fx)?m.fx:[];return m}):[];b.mapId=o.mapId||null;
-  var a=o.ia||{};b.ia={mode:["copiloto","narrador","auto"].indexOf(a.mode)>=0?a.mode:"copiloto",premise:typeof a.premise==="string"?a.premise:"",summary:typeof a.summary==="string"?a.summary:"",log:Array.isArray(a.log)?a.log.filter(function(x){return x&&typeof x.t==="string"&&x.t}):[]};if("sid" in a)b.ia.sid=a.sid;if(a.auto&&typeof a.auto==="object")b.ia.auto={chat:a.auto.chat===true,pnj:a.auto.pnj!==false,reglas:a.auto.reglas!==false,ritmo:a.auto.ritmo!==false,plan:parseInt(a.auto.plan,10)||180};b.world=window.MUNDO?window.MUNDO.normalizar(o.world):(o.world||null);
+  var a=o.ia||{};b.ia={mode:["copiloto","narrador","auto"].indexOf(a.mode)>=0?a.mode:"copiloto",premise:typeof a.premise==="string"?a.premise:"",summary:typeof a.summary==="string"?a.summary:"",log:Array.isArray(a.log)?a.log.filter(function(x){return x&&typeof x.t==="string"&&x.t}):[]};b.ia.old=window.BITACORA?window.BITACORA.limpiar(a.old):[];if("sid" in a)b.ia.sid=a.sid;if(a.auto&&typeof a.auto==="object")b.ia.auto={chat:a.auto.chat===true,pnj:a.auto.pnj!==false,reglas:a.auto.reglas!==false,ritmo:a.auto.ritmo!==false,plan:parseInt(a.auto.plan,10)||180};b.world=window.MUNDO?window.MUNDO.normalizar(o.world):(o.world||null);
   b.rev=o.rev||"";b.party=Array.isArray(o.party)?o.party:[];b.notes=typeof o.notes==="string"?o.notes:"";b.checks=o.checks&&typeof o.checks==="object"?o.checks:{};
   var c=o.combat||{};b.combat={round:int(c.round,0),turnId:c.turnId||null,list:Array.isArray(c.list)?c.list:[],auto:!!c.auto,log:Array.isArray(c.log)?c.log:[],over:c.over||null,byIA:!!c.byIA,simTxt:typeof c.simTxt==="string"?c.simTxt:"",sim:c.sim&&typeof c.sim==="object"?c.sim:null,fx:Array.isArray(c.fx)?c.fx.slice(-12):[],fxn:int(c.fxn,0),goal:c.goal&&typeof c.goal==="object"?c.goal:null,lfx:Array.isArray(c.lfx)?c.lfx.slice(-30):[]};
   function arr(v){return Array.isArray(v)?v:[]}
@@ -2257,8 +2263,16 @@ function speak(text,btn){if(speaking&&(!btn||speaking.btn===btn)){stopSpeak();if
   if(eleven())elevenSay(text,me,done);else navSay(text,done)}
 vzDraw();
 if(window.claude&&window.claude.use)window.claude.use("tts").then(function(t){ttsCap=t;ttsMark()},function(){ttsMark()});
-function drawLog(){var ol=$("#ia-log");ol.textContent="";
-  S.ia.log.forEach(function(x,i){var li=document.createElement("li");li.className=x.r==="a"?"a":"u";
+var BT=window.BITACORA||null;
+/* En pantalla, la escena en curso; lo anterior queda plegado encima y no se borra (bitacora.js). */
+function prevFill(el){var ol=el.querySelector("ol");ol.textContent="";(BT?BT.anteriores(S.ia.old,S.ia.log):[]).forEach(function(x){
+    if(x.d){var h=document.createElement("li");h.className="ses";h.textContent="Sesión del "+fdate(x.d).toLowerCase();ol.appendChild(h)}
+    var li=document.createElement("li");li.className=x.r==="a"?"a":"u";li.textContent=x.r==="a"?clean(x.t):x.t;ol.appendChild(li)});ol.scrollTop=ol.scrollHeight}
+function prevDraw(n){var ol=$("#ia-log"),el=$("#ia-prev");
+  if(!el){el=document.createElement("details");el.id="ia-prev";el.className="prev";el.innerHTML='<summary></summary><ol class="chat"></ol>';ol.parentNode.insertBefore(el,ol);el.addEventListener("toggle",function(){if(el.open)prevFill(el)})}
+  el.hidden=!n;if(!n)el.open=false;el.querySelector("summary").textContent="Lo anterior: "+n+(n===1?" turno":" turnos");if(el.open)prevFill(el)}
+function drawLog(){var ol=$("#ia-log"),from=BT?BT.escena(S.ia.log):0;ol.textContent="";prevDraw((S.ia.old||[]).length+from);
+  S.ia.log.forEach(function(x,i){if(i<from)return;var li=document.createElement("li");li.className=x.r==="a"?"a":"u";
     if(x.r==="a"){var sp=document.createElement("div");sp.textContent=clean(x.t);li.appendChild(sp);var b=document.createElement("button");b.type="button";b.className="ghost tts";b.dataset.say=i;b.textContent="Leer en voz alta";b.style.cssText="min-height:28px;padding:0 8px;font-size:.8rem;margin-top:4px";li.appendChild(b)}
     else li.textContent=x.t;ol.appendChild(li)});ttsMark()}
 $("#ia-log").addEventListener("click",function(e){var b=e.target.closest("[data-say]");if(b&&S.ia.log[b.dataset.say])speak(S.ia.log[b.dataset.say].t,b)});
@@ -2368,13 +2382,22 @@ $("#tab-historia").addEventListener("click",function(e){var b=e.target.closest("
 
 /* registrar la sesión al terminar */
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
-function liveStart(s){if(s&&!s.live)s.live={t0:Date.now(),n:S.ia.log.length}}
-function endSession(){var s=story();if(!s||busy)return;var from=s.live?s.live.n:0,t0=s.live?s.live.t0:Date.now(),L=S.ia.log.slice(from),h=Math.max(.5,Math.round((Date.now()-t0)/36e5*2)/2);
+function liveStart(s){if(s&&!s.live)s.live={t0:Date.now(),n:S.ia.log.length,k:0}}
+/* Los turnos de la sesión en curso: se cuentan (k) porque el registro vivo se va vaciando hacia el archivo. */
+function sesLog(s){if(!s.live)return S.ia.log.slice();if(BT&&s.live.k!=null)return BT.sesion(S.ia.old,S.ia.log,s.live.k);return S.ia.log.slice(s.live.n||0)}
+var SES_Q="en español y en texto plano, lo que ocurrió en esta sesión de rol: qué hicieron los personajes, a quién conocieron, qué consiguieron y qué queda pendiente.";
+function sesParte(txt,n,i,de){return run("Resume en "+n+" palabras como máximo, "+SES_Q+(de>1?" Es la parte "+i+" de "+de+" de la sesión.":"")+"\n\nTRANSCRIPCIÓN:\n"+txt,function(){}).then(function(r){return r.text&&!r.err?r.text.trim():""})}
+/* Resume la sesión entera: si no cabe en un encargo, por partes, y después las junta. */
+function sesResumen(P){if(P.length===1)return sesParte(P[0],120,1,1);var R=[];
+  return(function go(i){if(i>=P.length)return Promise.resolve();return sesParte(P[i],90,i+1,P.length).then(function(x){if(!x)return;R.push(x);return go(i+1)})})(0).then(function(){
+    var j=R.join("\n");if(R.length<2)return j;
+    return run("Estos son, por orden, los resúmenes de las partes de una sesión de rol. Júntalos en uno solo de 150 palabras como máximo, "+SES_Q+"\n\nRESÚMENES:\n"+j,function(){}).then(function(r){return r.text&&!r.err?r.text.trim():j.slice(0,1800)})})}
+function endSession(){var s=story();if(!s||busy)return;var t0=s.live?s.live.t0:Date.now(),L=sesLog(s),h=Math.max(.5,Math.round((Date.now()-t0)/36e5*2)/2);
   if(!L.length&&!s.live){note("No hay nada narrado en esta sesión que registrar.");return}
   function fin(x){s.sessions.push({id:uid(),d:today(),h:h,x:x});s.sessions.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});s.live=null;logAct("Sesión "+s.sessions.length+" registrada en "+s.title);touch();note("Sesión registrada en «"+s.title+"»: "+fmt(h)+" h. Puedes retocarla en el detalle de la historia.");muSesion(s,x===fb?"":x)}
-  var txt=L.map(function(x){return(x.r==="a"?"Máster: ":"Jugadores: ")+clean(x.t)}).join("\n").slice(-9000),ci=curChap(s),fb="Sesión jugada"+(ci>=0?" en el capítulo «"+s.chapters[ci].title+"»":"")+".";
+  var txt=L.map(function(x){return(x.r==="a"?"Máster: ":"Jugadores: ")+clean(x.t)}).join("\n"),P=BT?BT.trozos(txt,9000,8):[txt.slice(-9000)],ci=curChap(s),fb="Sesión jugada"+(ci>=0?" en el capítulo «"+s.chapters[ci].title+"»":"")+".";
   if(!txt||!canAsk()){fin(fb);return}
-  run("Resume en 80 palabras como máximo, en español y en texto plano, lo que ocurrió en esta sesión de rol: qué hicieron los personajes, a quién conocieron, qué consiguieron y qué queda pendiente.\n\nTRANSCRIPCIÓN:\n"+txt,function(){}).then(function(r){drawIA();fin(r.text&&!r.err?r.text.trim():fb)})}
+  sesResumen(P).then(function(x){drawIA();fin(x||fb)},function(){drawIA();fin(fb)})}
 $("#ia-endses").onclick=endSession;
 
 /* velocidad y repetición de la lectura */
@@ -4828,8 +4851,8 @@ setTimeout(function(){if(inArtifact)window.claude.use("desktop").then(function(d
 /* ---- iniciar historia ---- */
 var START="Empieza la aventura con una escena inicial que presente el lugar y dé a los personajes un motivo para actuar.";
 function iaBind(){if(busy)return;var s=story(),id=s?s.id:null;if(S.ia.sid===undefined){S.ia.sid=id;return}if(S.ia.sid===id)return;
-  var old=storyById(S.ia.sid);if(old){old.log=S.ia.log;old.sum=S.ia.summary}
-  S.ia.log=s&&Array.isArray(s.log)?s.log:[];S.ia.summary=s&&s.sum||"";S.ia.sid=id;if(s){delete s.log;delete s.sum}}
+  var old=storyById(S.ia.sid);if(old){old.log=S.ia.log;old.sum=S.ia.summary;old.old=S.ia.old||[]}
+  S.ia.log=s&&Array.isArray(s.log)?s.log:[];S.ia.summary=s&&s.sum||"";S.ia.old=s&&Array.isArray(s.old)?s.old:[];S.ia.sid=id;if(s){delete s.log;delete s.sum;delete s.old}}
 function started(s){return(S.ia.sid===s.id?S.ia.log:s.log||[]).length>0}
 function startBtn(s){return'<button type="button" class="pri" data-start-story="'+s.id+'">'+(started(s)?"Continuar historia":"Iniciar historia")+'</button>'}
 function startStory(id){var s=storyById(id);if(!s||busy)return;adoptParty(s);if(!s.zeroDone&&!started(s)){S.storyId=id;iaBind();openZero(s,true);return}S.storyId=id;iaBind();useStoryMap();chapterMap(s);liveStart(s);S.ia.mode="auto";
@@ -5180,7 +5203,9 @@ function run(input,onText,img){busy=true;ctl=new AbortController();note("Pensand
 function iaButtons(){$("#ia-send").disabled=busy;$("#ia-stop").hidden=!busy;
   ["#ia-start","#ia-sum","#ia-clear","#ia-accept","#ia-regen","#ia-discard"].forEach(function(s){$(s).disabled=busy});
   [].forEach.call(document.querySelectorAll("#ia-quick button"),function(b){b.disabled=busy})}
-function logPush(r,t){S.ia.log.push({r:r,t:t});if(S.ia.log.length>80)S.ia.log.splice(0,S.ia.log.length-80)}
+function logPush(r,t){var s=story(),lv=s&&s.live,e={r:r,t:t};
+  if(lv){if(lv.k==null)lv.k=Math.max(0,S.ia.log.length-(lv.n|0));lv.k++;if(lv.k===1)e.d=today()}
+  if(BT){var n=BT.anotar(S.ia.old,S.ia.log,e);S.ia.old=n.old;S.ia.log=n.log}else{S.ia.log.push(e);if(S.ia.log.length>80)S.ia.log.splice(0,S.ia.log.length-80)}}
 function drawIA(){var m=S.ia.mode,chat=m!=="copiloto",hide=players&&m!=="auto";
   var off=inArtifact&&iaKnown&&!sample;$("#ia-off").hidden=!off;$("#ia-on").hidden=off;$("#motor").hidden=inArtifact&&!deskMode;$("#ia-only-claude").hidden=!inArtifact||deskMode;if($("#mo-whobox"))$("#mo-whobox").hidden=!deskMode;$("#motor-now").textContent=cfg.model||"sin configurar";
   [].forEach.call($("#ia-modes").children,function(b){b.setAttribute("aria-pressed",b.dataset.ia===m)});
@@ -5189,6 +5214,7 @@ function drawIA(){var m=S.ia.mode,chat=m!=="copiloto",hide=players&&m!=="auto";
   $("#ia-secret").hidden=!hide;$("#ia-body").hidden=hide;
   $("#ia-quick").hidden=chat;$("#ia-outbox").hidden=chat||!lastOut;
   $("#ia-log").hidden=!chat;$("#ia-story").hidden=!chat;$("#ia-empty").hidden=!chat||S.ia.log.length>0||busy;
+  if(!chat&&$("#ia-prev"))$("#ia-prev").hidden=true;
   $("#ia-start").hidden=S.ia.log.length>0;$("#ia-sum").hidden=S.ia.log.length<=24;$("#ia-clear").hidden=!S.ia.log.length;
   if(m!=="narrador")$("#ia-draft").hidden=true;
   $("#ia-send").textContent=m==="narrador"?"Pedir propuesta":"Enviar";
@@ -5315,12 +5341,12 @@ $("#ia-stop").onclick=function(){if(ctl)ctl.abort()};
 $("#ia-start").onclick=function(){if(ready())say(START)};
 $("#ia-accept").onclick=function(){var t=$("#ia-draft-text").value.trim();if(!t)return;logPush("a",t);$("#ia-draft").hidden=true;mapFromText(t);touch(false);drawIA();afterReply(t)};
 $("#ia-regen").onclick=function(){if(ready())propose()};
-$("#ia-discard").onclick=function(){var L=S.ia.log;if(L.length&&L[L.length-1].r==="u"){$("#ia-input").value=L.pop().t;touch(false)}$("#ia-draft").hidden=true;drawIA()};
+$("#ia-discard").onclick=function(){var L=S.ia.log;if(L.length&&L[L.length-1].r==="u"){$("#ia-input").value=L.pop().t;var ds=story();if(ds&&ds.live&&ds.live.k>0)ds.live.k--;touch(false)}$("#ia-draft").hidden=true;drawIA()};
 $("#ia-sum").onclick=function(){if(S.ia.log.length<=12||!ready())return;var old=S.ia.log.slice(0,-12);
   run("Resume en 250 palabras como máximo lo ocurrido en esta partida de rol, en español y en texto plano. Conserva nombres, lugares, pactos, objetos conseguidos y cabos sueltos.\n\n"+(S.ia.summary?"RESUMEN ANTERIOR:\n"+S.ia.summary+"\n\n":"")+"TRANSCRIPCIÓN:\n"+old.map(function(x){return(x.r==="a"?"Máster: ":"Jugadores: ")+x.t}).join("\n"),function(){}).then(function(r){
-    if(r.text&&!r.err){S.ia.summary=r.text;S.ia.log=S.ia.log.slice(-12);touch(false);note("Historia antigua resumida. Los últimos turnos siguen completos.")}drawIA()})};
+    if(r.text&&!r.err){S.ia.summary=r.text;var ar=BT?BT.archivar(S.ia.old,S.ia.log,12):{old:[],log:S.ia.log.slice(-12)};S.ia.old=ar.old;S.ia.log=ar.log;touch(false);note("Historia antigua resumida para el máster. Los turnos completos siguen en «Lo anterior».")}drawIA()})};
 var clearArm=0;
-$("#ia-clear").onclick=function(){var b=this;if(Date.now()-clearArm<4000){clearArm=0;b.textContent="Borrar la historia";S.ia.log=[];S.ia.summary="";$("#ia-draft").hidden=true;touch(false);drawIA()}
+$("#ia-clear").onclick=function(){var b=this;if(Date.now()-clearArm<4000){clearArm=0;b.textContent="Borrar la historia";S.ia.log=[];S.ia.old=[];S.ia.summary="";$("#ia-draft").hidden=true;touch(false);drawIA()}
   else{clearArm=Date.now();b.textContent="Pulsa otra vez para borrarla";setTimeout(function(){b.textContent="Borrar la historia"},4000)}};
 if(window.claude&&window.claude.use)window.claude.use("sample").then(function(s){sample=s;iaKnown=true;drawIA()},function(){iaKnown=true;drawIA()});else iaKnown=true;
 
