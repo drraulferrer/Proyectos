@@ -1325,6 +1325,16 @@ label{display:flex;flex-direction:column;gap:3px}
           <button type="button" id="ia-sum" class="dm" title="Condensa los turnos antiguos para que no se olviden">Resumir la historia antigua</button>
           <button type="button" id="ia-clear" class="ghost dm">Borrar la historia</button>
         </div>
+        <div id="ap" class="card dm" hidden>
+          <h3>Piloto automático</h3>
+          <div class="bar"><label class="ck"><input type="checkbox" id="ap-chat"> Los jugadores escriben desde su chat</label>
+            <label class="ck"><input type="checkbox" id="ap-pnj"> Los PNJ deciden por pesos</label>
+            <label class="ck"><input type="checkbox" id="ap-reglas"> Árbitro de reglas</label>
+            <label class="ck"><input type="checkbox" id="ap-ritmo"> Reloj de sesión</label>
+            <label>Duración prevista<select id="ap-plan"><option value="60">1 hora</option><option value="120">2 horas</option><option value="180">3 horas</option><option value="240">4 horas</option></select></label></div>
+          <p id="ap-st" class="small muted" role="status"></p>
+          <ul id="ap-arb" class="list" hidden></ul>
+        </div>
         <div id="pd" class="card dm" hidden>
           <h3>¿Qué hace un PNJ?</h3>
           <div class="fgrid"><label>PNJ<select id="pd-npc"></select></label>
@@ -1831,8 +1841,9 @@ body.mesa .mb-coach .coach{flex-direction:row;flex-wrap:wrap;align-items:center;
 body.mesa .mb-coach .coach-ph,body.mesa .mb-coach .coach-x{display:none}
 body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
-<script src="ritmo.js?v=2"></script>
-<script src="pnj.js?v=1"></script>
+<script src="ritmo.js?v=3"></script>
+<script src="pnj.js?v=2"></script>
+<script src="piloto.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -1857,7 +1868,7 @@ function blank(){return{rev:"",party:[],combat:{round:0,turnId:null,list:[]},not
 function mkStory(t,i){return{id:uid(),title:t,system:"D&D 5.5",status:"activa",desc:"",cover:["castillo","dragon","bosque","cripta","puerto","montana","desierto","pantano","taberna","ciudad","barco","volcan"][i%12],chapters:[],sessions:[],notes:[],npcs:[],quests:[],mons:[],places:[],next:{date:"",time:""}}}
 function norm(o){var b=blank();if(!o||typeof o!=="object")return b;
   b.maps=Array.isArray(o.maps)?o.maps.filter(function(m){return m&&m.id&&m.cell>0&&m.w>0&&m.h>0}).map(function(m){m.tokens=Array.isArray(m.tokens)?m.tokens:[];m.fx=Array.isArray(m.fx)?m.fx:[];return m}):[];b.mapId=o.mapId||null;
-  var a=o.ia||{};b.ia={mode:["copiloto","narrador","auto"].indexOf(a.mode)>=0?a.mode:"copiloto",premise:typeof a.premise==="string"?a.premise:"",summary:typeof a.summary==="string"?a.summary:"",log:Array.isArray(a.log)?a.log.filter(function(x){return x&&typeof x.t==="string"&&x.t}):[]};if("sid" in a)b.ia.sid=a.sid;
+  var a=o.ia||{};b.ia={mode:["copiloto","narrador","auto"].indexOf(a.mode)>=0?a.mode:"copiloto",premise:typeof a.premise==="string"?a.premise:"",summary:typeof a.summary==="string"?a.summary:"",log:Array.isArray(a.log)?a.log.filter(function(x){return x&&typeof x.t==="string"&&x.t}):[]};if("sid" in a)b.ia.sid=a.sid;if(a.auto&&typeof a.auto==="object")b.ia.auto={chat:a.auto.chat===true,pnj:a.auto.pnj!==false,reglas:a.auto.reglas!==false,ritmo:a.auto.ritmo!==false,plan:parseInt(a.auto.plan,10)||180};
   b.rev=o.rev||"";b.party=Array.isArray(o.party)?o.party:[];b.notes=typeof o.notes==="string"?o.notes:"";b.checks=o.checks&&typeof o.checks==="object"?o.checks:{};
   var c=o.combat||{};b.combat={round:int(c.round,0),turnId:c.turnId||null,list:Array.isArray(c.list)?c.list:[],auto:!!c.auto,log:Array.isArray(c.log)?c.log:[],over:c.over||null,byIA:!!c.byIA,simTxt:typeof c.simTxt==="string"?c.simTxt:"",sim:c.sim&&typeof c.sim==="object"?c.sim:null,fx:Array.isArray(c.fx)?c.fx.slice(-12):[],fxn:int(c.fxn,0),goal:c.goal&&typeof c.goal==="object"?c.goal:null,lfx:Array.isArray(c.lfx)?c.lfx.slice(-30):[]};
   function arr(v){return Array.isArray(v)?v:[]}
@@ -5061,12 +5072,82 @@ function drawIA(){var m=S.ia.mode,chat=m!=="copiloto",hide=players&&m!=="auto";
   $("#ia-start").hidden=S.ia.log.length>0;$("#ia-sum").hidden=S.ia.log.length<=24;$("#ia-clear").hidden=!S.ia.log.length;
   if(m!=="narrador")$("#ia-draft").hidden=true;
   $("#ia-send").textContent=m==="narrador"?"Pedir propuesta":"Enviar";
-  if(chat&&!busy)drawLog();iaButtons();drawWho();pdDraw()}
+  if(chat&&!busy)drawLog();iaButtons();drawWho();pdDraw();apDraw()}
 function propose(){var box=$("#ia-draft"),ta=$("#ia-draft-text");box.hidden=false;ta.value="";ta.readOnly=true;
   run(turns("narrador"),function(t){ta.value=t}).then(function(r){ta.readOnly=false;if(!r.text){box.hidden=true}else ta.value=r.text;drawIA()})}
 function autoReply(){var li=document.createElement("li");li.className="a";$("#ia-log").appendChild(li);$("#ia-empty").hidden=true;
-  run(turns("auto"),function(t){li.textContent=t}).then(function(r){if(r.text){logPush("a",r.text+(r.err&&r.err!=="cancelled"?"\n(respuesta interrumpida)":""));mapFromText(r.text);touch(false);afterReply(r.text)}drawIA()})}
+  apPre(li).then(function(extra){if(apS().stop){apS().stop=false;return{text:""}}var T=turns("auto");if(extra)T.push({role:"user",content:extra});
+    return run(T,function(t){li.textContent=t}).then(function(r){return r.text&&!r.err?apJuez(T,r,li):r})})
+  .then(function(r){if(r.text){logPush("a",r.text+(r.err&&r.err!=="cancelled"?"\n(respuesta interrumpida)":""));mapFromText(r.text);touch(false);afterReply(r.text);apPost(r.text)}drawIA()})}
 function say(text){liveStart(story());logPush("u",text);touch(false);drawLog();if(S.ia.mode==="narrador")propose();else autoReply()}
+/* ---- piloto del modo autónomo (piloto.js, pnj.js, ritmo.js): chat de los jugadores, PNJ, árbitro y reloj ---- */
+var PL=window.PILOTO||null,AP=null,apNet=null; /* apNet lo rellena el bloque del sitio de jugadores, que vive en su propio ámbito */
+function sjMesaAp(s){return apNet?apNet.mesa(s):null}
+function apS(){return AP||(AP={sync:false,mesa:"",last:0,buf:[],quien:[],voz:[],t:0,jug:[],busy:false,arb:[],arbFin:"",dec:[],fase:null,err:""})}
+function apCfg(){var a=S.ia.auto;if(!a||typeof a!=="object")a=S.ia.auto={chat:false,pnj:true,reglas:true,ritmo:true,plan:180};return a}
+function apOn(k){return S.ia.mode==="auto"&&!!PL&&apCfg()[k]===true}
+function apJSON(prompt){return run(prompt,function(){}).then(function(r){if(r.err==="cancelled")apS().stop=true;return r.err?null:parseJSON(r.text)})}
+function apFight(){var C=S.combat;return!!(C.round&&!C.over&&C.list.length)}
+function apLastU(){var L=S.ia.log;for(var i=L.length-1;i>=0;i--)if(L[i].r==="u")return L[i].t;return""}
+/* antes de narrar: el reloj da su orden y los PNJ implicados deciden */
+function apPre(li){var s=story(),A=apS(),X=[],u=apLastU();A.dec=[];A.arb=[];A.arbFin="";A.stop=false;if(!s||S.ia.mode!=="auto"||!PL)return Promise.resolve("");
+  if(apOn("chat"))X.push("Los mensajes de los jugadores llegan desde su chat, cada línea con el nombre del personaje delante. Responde a todos los que han actuado en este turno.");
+  if(apOn("ritmo")&&RT&&RT.reloj&&s.live){var L=s.live;L.tr=(L.tr|0)+1;L.voz=L.voz&&typeof L.voz==="object"?L.voz:{};
+    (A.voz.length?A.voz:tAct?[tAct]:[]).forEach(function(n){var p=pcByName(n);if(p)L.voz[p.name]=L.tr});A.voz=[];
+    A.fase=RT.reloj({min:(Date.now()-L.t0)/6e4,plan:apCfg().plan,sinAvance:L.sa|0,combate:apFight(),callados:RT.callados(roster().map(function(p){return p.name}).filter(Boolean),L.voz,L.tr,5)});
+    if(A.fase.orden)X.push(A.fase.orden)}
+  var N=apOn("pnj")&&PJ&&u&&canAsk()?PJ.implicados(s.npcs,u,s.npcs.filter(function(n){return!n.follow&&npcTokMap(n)===curMap()}).map(function(n){return n.id})):[];
+  if(!N.length)return Promise.resolve(X.join("\n\n"));
+  li.textContent=N.map(function(n){return n.name}).join(" y ")+(N.length>1?" deciden…":" decide…");
+  return apJSON(BASE+"\n\n"+PJ.promptVarios(N,u,iaCtx())).then(function(j){var D=PJ.leerVarios(j,N),t=Date.now();
+    N.forEach(function(n,i){var d=D[n.id],r=d&&PJ.resolver(d,Math.random());if(!r)return;var o=d.opciones.filter(function(y){return y.id===r.id})[0];
+      X.push(PJ.orden(n,r.id,o?o.motivo:""));A.dec.push(n.name+" decide "+PJ.nombre(r.id).toLowerCase()+(r.por==="azar"?" (por tirada)":""));
+      var a=PJ.apunte(n,u,d,r.id,r.por,t+i);if(a)s.dec=PJ.guardar(s.dec,a);
+      if(d.actitud&&d.actitud!==n.st){n.st=d.actitud;logAct(n.name+" pasa a "+NST[d.actitud][0].toLowerCase())}});
+    li.textContent="";return X.join("\n\n")})}
+/* después de narrar y antes de publicar: el árbitro revisa y, si hay fallos, pide una sola corrección */
+function apJuez(T,r,li){var A=apS();if(!apOn("reglas"))return r;
+  var mesa={pcs:roster().map(function(p){return p.name||""}).filter(Boolean),combate:S.combat.list.map(function(c){var v=view(c);return{name:v.name,hp:v.hp,max:v.max}}),enCombate:apFight(),ultimo:apLastU()},
+    fijos=PL.revisar(r.text,mesa),ask=PL.hayReglas(r.text,mesa.enCombate)&&canAsk();
+  return(ask?apJSON(PL.promptArbitro(r.text,iaCtx())).then(PL.leerArbitro):Promise.resolve([])).then(function(F){F=F||[];
+    A.arb=fijos.map(function(x){return x.t}).concat(F.map(function(f){return(f.regla?f.regla+": ":"")+f.problema}));var c=PL.correccion(fijos,F);if(!c){A.arbFin="";return r}
+    var antes=r.text;li.textContent="El árbitro ha encontrado fallos de reglas. Corrigiendo…";
+    return run(T.concat([{role:"assistant",content:antes},{role:"user",content:c}]),function(t){li.textContent=t}).then(function(r2){
+      if(!r2.text||r2.err){A.arbFin="No se pudo corregir: revisa la respuesta.";li.textContent=antes;return r}
+      var q=PL.revisar(r2.text,mesa);A.arbFin=q.length?"Tras la corrección queda: "+q.map(function(x){return x.t}).join(" "):"Corregido antes de publicar.";return r2})})}
+/* después de publicar: cuenta el avance y lleva la narración al chat de los jugadores */
+function apPost(text){var s=story(),A=apS(),cfg=s&&sjMesaAp(s);if(!s||S.ia.mode!=="auto"||!PL)return;
+  if(s.live&&RT&&RT.avanza){s.live.sa=RT.avanza(text)?0:(s.live.sa|0)+1;touch(false)}
+  if(!apOn("chat")||!cfg){apDraw();return}
+  var P=PL.trocear(clean(text),600).slice(0,6),W=pend.filter(function(x){return x.res==null&&pc(x.pc)});
+  if(W.length)P.push("Tiradas pendientes: "+W.map(function(x){return(pc(x.pc).name||"Sin nombre")+", "+x.what+" con CD "+x.dc}).join("; ").slice(0,480)+". Tirad 1d20 con el botón d20; el panel suma el modificador.");
+  (function go(i){if(i>=P.length){apDraw();return}apNet.api("POST","mesas/"+cfg.id+"/chat",{texto:P[i]},cfg.clave).then(function(){go(i+1)},function(e){A.err="La narración no ha llegado al chat: "+e.message;apDraw()})})(0)}
+/* una tirada de d20 hecha en el chat resuelve la que el narrador le pidió a ese personaje */
+function apDado(d){var A=apS(),R=rollParse(d.texto),p=pcByName(d.pj),K=R&&R.L?R.L.filter(function(x){return x.s===20&&!x.x}):[],q=p?pend.filter(function(x){return x.pc===p.id&&x.res==null})[0]:null;
+  if(q&&K.length===1){q.res={r:K[0].v,tot:K[0].v+q.m};rollDone();return}
+  A.buf.push(d.pj+" tira en el chat: "+String(d.texto).slice(3,200));A.t=Date.now()}
+function apFlush(){var A=apS();if(!A.buf.length||busy||!canAsk()||S.ia.mode!=="auto")return;var w=Date.now()-A.t;
+  if(w<8000||(w<90000&&pend.some(function(x){return x.res==null&&pc(x.pc)})))return;
+  var t=A.buf.join("\n");A.buf=[];A.voz=A.quien;A.quien=[];tAct="";say(t)}
+function apTick(){var A=apS(),s=story(),cfg=s&&sjMesaAp(s);if(!apOn("chat")||!cfg){A.sync=false;A.buf=[];return}if(A.busy)return;
+  if(A.mesa!==cfg.id){A.mesa=cfg.id;A.sync=false;A.last=0;A.buf=[]}A.busy=true;
+  apNet.api("GET","mesas/"+cfg.id+"/chat"+(A.sync&&A.last?"?desde="+A.last:""),undefined,cfg.clave).then(function(d){A.busy=false;A.err="";var got=Array.isArray(d.mensajes)?d.mensajes:[];A.jug=Array.isArray(d.jugadores)?d.jugadores:[];
+    got=got.filter(function(m){return(m.id|0)>A.last});
+    if(!A.sync){A.sync=true;got.forEach(function(m){A.last=Math.max(A.last,m.id|0)});apDraw();return} /* lo anterior a encender el puente no se narra */
+    var T=PL.turno(got,A.jug);A.last=Math.max(A.last,T.hasta);PL.dados(got,A.jug).forEach(apDado);
+    if(T.texto){A.buf.push(T.texto);T.quien.forEach(function(n){if(A.quien.indexOf(n)<0)A.quien.push(n)});A.t=Date.now()}
+    apFlush();apDraw()},function(e){A.busy=false;A.err="No se puede leer el chat: "+e.message;apDraw()})}
+setInterval(apTick,5000);
+function apDraw(){var box=$("#ap"),A=apS(),a=apCfg(),s=story();box.hidden=S.ia.mode!=="auto"||!PL;if(box.hidden)return;
+  $("#ap-chat").checked=a.chat;$("#ap-pnj").checked=a.pnj;$("#ap-reglas").checked=a.reglas;$("#ap-ritmo").checked=a.ritmo;$("#ap-plan").value=String(a.plan);if($("#ap-plan").selectedIndex<0)$("#ap-plan").value="180";
+  var L=[],cfg=s&&sjMesaAp(s),F={apertura:"apertura",desarrollo:"desarrollo",climax:"clímax",cierre:"cierre",prorroga:"fuera de tiempo"};
+  if(a.chat)L.push(A.err||(!cfg?"Esta historia no tiene sitio de jugadores: créalo en «Sitio de jugadores» para usar su chat.":!canAsk()?"Falta configurar el motor de IA.":!A.sync?"Conectando con el chat de la mesa…":A.buf.length?"Chat de la mesa: hay mensajes en espera; se narran cuando pasen 8 segundos sin que nadie escriba.":"Escuchando el chat de la mesa. Lo que empiece por // no se narra."));
+  if(a.ritmo&&s&&s.live){var o=RT&&RT.reloj?RT.reloj({min:(Date.now()-s.live.t0)/6e4,plan:a.plan}):null;if(o)L.push("Minuto "+o.min+" de "+o.plan+", "+F[o.fase]+"."+((s.live.sa|0)>=4?" "+(s.live.sa|0)+" turnos sin avance.":""))}
+  if(A.dec.length)L.push(A.dec.join(". ")+".");
+  $("#ap-st").textContent=L.join(" ");
+  var ul=$("#ap-arb");ul.hidden=!A.arb.length;ul.innerHTML=A.arb.length?'<li><b>Árbitro</b> '+esc(A.arbFin)+'</li>'+A.arb.map(function(x){return'<li class="sub">'+esc(x)+'</li>'}).join(""):""}
+["chat","pnj","reglas","ritmo"].forEach(function(k){$("#ap-"+k).onchange=function(){apCfg()[k]=this.checked;touch(false);if(k==="chat"){apS().sync=false;apTick()}apDraw()}});
+$("#ap-plan").onchange=function(){apCfg().plan=int(this.value,180);touch(false);apDraw()};
 /* ---- decisiones de PNJ (pnj.js): pregunta cerrada al motor, pesos y elección del máster ---- */
 var PD=null,PJ=window.PNJ||null;
 function pdS(){return PD||(PD={res:null,pick:"",src:"",t:0,x:""})}
@@ -5635,6 +5716,7 @@ function chRoll(got){var m=null;got.forEach(function(x){if(String(x.texto).index
   diceFx(R.sides,R.total,(m.secreta?"Tirada oculta · ":"")+m.nombre+" · "+R.detail,R.cls,false,R.L)}
 function diceWho(){var s=story(),cfg=s&&sjMesa(s),h=$("#dice-hide");$("#dice-hide-l").hidden=!cfg;
   $("#dice-who").textContent=!cfg?"Sin sitio de jugadores, la tirada solo sale en esta pantalla.":h.checked?"Tirada oculta: solo la ves tú.":"Los jugadores ven rodar esta tirada en su pantalla."}
+apNet={mesa:sjMesa,api:psApi};
 mesaCast=function(P){var s=story(),cfg=s&&sjMesa(s);if(!P||!cfg)return;
   psApi("POST","mesas/"+cfg.id+"/chat",{mesa:P,secreta:$("#dice-hide").checked},cfg.clave).then(function(d){if(d&&d.id)mesaIds[d.id]=1;if(CH.dm&&CH.id===cfg.id)chPoll()},
     function(er){$("#dice-detail").textContent+=" · No ha llegado a los jugadores: "+er.message})};

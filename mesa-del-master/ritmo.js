@@ -134,6 +134,33 @@
     return o;
   }
 
+  /* ---------- reloj de sesión: que la partida avance y cierre a su hora ----------
+     o = { min: minutos jugados, plan: minutos previstos, sinAvance: turnos seguidos sin avance,
+           callados: [personajes que llevan turnos sin actuar], combate: hay combate abierto }.
+     Devuelve la fase y la orden que se le añade al narrador en ese turno ("" si no hay nada que decir). */
+  function reloj(o) {
+    o = o && typeof o === "object" ? o : {};
+    var plan = Math.max(30, Math.min(480, parseInt(o.plan, 10) || 180)), min = Math.max(0, parseInt(o.min, 10) || 0), p = min / plan, quedan = Math.max(0, plan - min);
+    var fase = p >= 1 ? "prorroga" : p >= 0.87 ? "cierre" : p >= 0.65 ? "climax" : p < 0.12 ? "apertura" : "desarrollo", L = [];
+    if (fase === "apertura") L.push("La sesión acaba de empezar: sitúa la escena en dos frases y da al grupo un motivo para actuar ya.");
+    if (fase === "climax") L.push("Queda un tercio de la sesión: conduce lo que hay abierto hacia su momento de mayor tensión y no abras tramas nuevas.");
+    if (fase === "cierre") L.push("Quedan " + quedan + " minutos de sesión: " + (o.combate ? "resuelve el combate en marcha sin alargarlo" : "resuelve la escena en curso y no empieces un combate nuevo") + ", y prepara un final con un gancho para la próxima.");
+    if (fase === "prorroga") L.push("La sesión ha superado el tiempo previsto: " + (o.combate ? "acaba el combate en marcha cuanto antes y cierra" : "cierra en esta respuesta") + " con las consecuencias de lo ocurrido y un gancho para la próxima sesión.");
+    if (!o.combate && (parseInt(o.sinAvance, 10) || 0) >= 4 && fase !== "prorroga")
+      L.push("El grupo lleva " + parseInt(o.sinAvance, 10) + " turnos sin avanzar: introduce un hecho nuevo que obligue a decidir (alguien llega, algo se rompe, una pista clara) en lugar de describir más.");
+    var C = (Array.isArray(o.callados) ? o.callados : []).map(function (x) { return txt(x, 40); }).filter(Boolean).slice(0, 3);
+    if (C.length) L.push((C.length === 1 ? C[0] + " lleva" : C.join(", ") + " llevan") + " varios turnos sin actuar: termina dándole" + (C.length === 1 ? "" : "s") + " pie directamente.");
+    return { fase: fase, plan: plan, min: min, quedan: quedan, orden: L.length ? "RELOJ DE LA SESIÓN. " + L.join(" ") : "" };
+  }
+  /* Una respuesta hace avanzar la sesión si cambia de mapa, abre combate, pide una tirada o cumple un objetivo. */
+  function avanza(texto) { return /\[(MAPA|COMBATE|TIRADA|OBJETIVO)\b/i.test(String(texto || "")); }
+  /* voz = { personaje: último turno en que actuó }. Callado es quien lleva «umbral» turnos o más sin hacerlo. */
+  function callados(nombres, voz, turnoActual, umbral) {
+    var u = umbral > 0 ? umbral : 5, t = parseInt(turnoActual, 10) || 0, v = voz && typeof voz === "object" ? voz : {};
+    if (t < u) return [];
+    return (Array.isArray(nombres) ? nombres : []).filter(function (n) { return t - (parseInt(v[n], 10) || 0) >= u; });
+  }
+
   /* Revisión de la curva. Solo mira la estructura (tramos, tensiones, interludios, dificultades):
      no juzga si la historia es buena. Devuelve [{l:"warn"|"info", t:texto}]. */
   function revisar(caps, misiones) {
@@ -164,6 +191,7 @@
   g.RITMO = {
     TRAMOS: TRAMOS, CLAVES: CLAVES, tramo: tramo, leerCapitulo: leerCapitulo, leerHitos: leerHitos, plantilla: plantilla,
     fundamentos: fundamentos, ritmoHistoria: ritmoHistoria, enemigosReactivos: enemigosReactivos, mapaTramo: mapaTramo,
-    mapaHistoria: mapaHistoria, etiqueta: etiqueta, ctxCapitulo: ctxCapitulo, ctxNarrador: ctxNarrador, revisar: revisar
+    mapaHistoria: mapaHistoria, etiqueta: etiqueta, ctxCapitulo: ctxCapitulo, ctxNarrador: ctxNarrador, revisar: revisar,
+    reloj: reloj, avanza: avanza, callados: callados
   };
 })(typeof window !== "undefined" ? window : globalThis);
