@@ -1,7 +1,7 @@
 /* Terrenos de partida: escenarios hechos con las mismas herramientas del editor, que se adaptan al tamaño del mapa.
    Sin three.js. Cada uno recibe columnas y filas y devuelve un escenario v2 (o null si el mapa no cabe).
    No hay azar de verdad: la variedad sale de «semilla», así que el mismo mapa da siempre el mismo terreno. */
-import { nuevo, pintar, poner, celda, semilla, MAX_NIVEL } from "./escenario-calc.js?v=3";
+import { nuevo, pintar, poner, celda, semilla, MAX_NIVEL } from "./escenario-calc.js?v=4";
 
 const cada = (b, fn) => { let o = b; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) o = fn(o, x, y) || o; return o; };
 const suelo = (b, x, y, v) => pintar(b, x, y, { t: "suelo", v });

@@ -157,3 +157,13 @@ test("catálogos sin repetidos, techo, semilla y un modelo en disco por cada obj
     assert.deepEqual(sobran, [], "modelos descargados que nadie usa en " + kit);
   }
 });
+
+test("la niebla deja ver el centro del mapa igual de bien en un mapa grande y en un teléfono en vertical", () => {
+  const bruma = E.AMBIENTES.find((a) => a.id === "bruma").niebla[1];
+  const seVe = (lado, aspecto) => { const d = E.lejania(lado, aspecto); return Math.exp(-Math.pow(E.espesor(bruma, d) * d, 2)); };
+  assert.equal(E.espesor(bruma, E.lejania(8, 1.6)), bruma, "un mapa pequeño conserva la niebla de siempre");
+  for (const lado of [8, 24, 60]) for (const aspecto of [1.6, 1, 0.46])
+    assert.ok(seVe(lado, aspecto) > 0.8, `con bruma, a ${lado} casillas y aspecto ${aspecto} se ve el ${Math.round(seVe(lado, aspecto) * 100)} %`);
+  assert.ok(E.lejania(24, 0.46) > E.lejania(24, 1.6), "en vertical la cámara se aleja más");
+  assert.equal(E.lejania(24, 0.1), 72);
+});
