@@ -45,8 +45,8 @@
         R(3, "Las Marcas", "guerra, asedios, mercenarios, frontera", "Tierras de frontera al este, disputadas entre señores que no firmaron el Pacto. Fortalezas y aldeas quemadas."),
         R(4, "Bosque Hondo", "naturaleza, feéricos, misterio antiguo", "Bosque viejo al sur de La Corona. Los caminos cambian de sitio y los aldeanos dejan ofrendas en los claros."),
         R(5, "Los Dientes", "mazmorras, minas, dragones, tesoros", "Cordillera del norte, horadada por minas enanas y por galerías de Tarsim que nadie ha terminado de recorrer."),
-        R(6, "Yermo de Ceniza", "exploración, ruinas, supervivencia, arqueología", "Desierto gris al sureste, donde estuvo el corazón del Imperio. Ciudades enterradas y oasis con dueño."),
-        R(7, "Ciénaga de Vela", "terror, no muertos, maldiciones", "Marisma de niebla al suroeste. Los pueblos encienden velas en las ventanas y no explican a los forasteros por qué."),
+        R(6, "Yermo de Ceniza", "exploración, ruinas, supervivencia, arqueología", "Desierto gris al sureste, donde estuvo el corazón del Imperio. Ciudades enterradas y oasis con dueño. Hacia la costa se deshace en la Ciénaga de Vela."),
+        R(7, "Ciénaga de Vela", "terror, no muertos, maldiciones", "Marisma de niebla al sureste, donde el Yermo de Ceniza toca el mar. Los pueblos encienden velas en las ventanas y no explican a los forasteros por qué."),
         R(8, "Norte Blanco", "supervivencia, gigantes, viajes largos", "Tundra y hielo más allá de Los Dientes. Clanes nómadas y un invierno que dura ocho meses."),
         R(9, "La Hondura", "subsuelo, mazmorras, criaturas extrañas", "Red de cavernas bajo todo el continente. Se entra por minas, pozos y sótanos de ruinas de Tarsim."),
         R(10, "Islas Errantes", "planos, viajes, lo extraño, magia salvaje", "Archipiélago del mar del oeste que no aparece dos veces en el mismo sitio de la carta. Aquí los otros planos quedan cerca.")
