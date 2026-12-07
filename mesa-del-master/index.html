@@ -1843,7 +1843,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
 <script src="ritmo.js?v=3"></script>
 <script src="pnj.js?v=2"></script>
-<script src="piloto.js?v=1"></script>
+<script src="piloto.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -3003,7 +3003,9 @@ function drawRolls(){var el=$("#ia-rolls");if(!el)return;var L=pend.filter(funct
       '<p class="sub">Tira 1d20 y suma '+sgn(x.m)+' ('+esc(x.txt)+').</p><div class="bar"><button type="button" class="pri" data-roll="'+x.id+'">Que tire el panel</button><label>Modificador<input type="number" id="rm-'+x.id+'" value="'+x.m+'" style="width:5em"></label><label>Si tiráis con dados, el d20<input type="number" min="1" max="20" id="rd-'+x.id+'" placeholder="14" style="width:5em"></label><button type="button" data-roll-own="'+x.id+'">Aplicar mi dado</button></div>')+'</div>'}).join("")+
     (L.some(function(x){return x.res==null})?'<div class="bar"><button type="button" class="ghost" id="rolls-skip">Descartar estas tiradas</button></div>':"")}
 function rollDone(){drawRolls();var L=pend.filter(function(x){return pc(x.pc)});if(!L.length||L.some(function(x){return x.res==null}))return;
-  var t="Resultados de las tiradas, hechas con los modificadores de cada ficha: "+L.map(rollLine).join(" ");setTimeout(function(){if(busy||!ready())return;pend=[];say(t);drawRolls()},700)}
+  var t="Resultados de las tiradas, hechas con los modificadores de cada ficha: "+L.map(rollLine).join(" ");setTimeout(function envia(){var Q=pend.filter(function(x){return pc(x.pc)});if(!Q.length||Q.some(function(x){return x.res==null}))return;
+    if(busy){if(typeof apOn==="function"&&apOn("chat")){var A=apS();if(!A.buf.length)A.t0=Date.now();A.buf.push(t);A.t=Date.now();pend=[];drawRolls()}else setTimeout(envia,1500);return}
+    if(!ready())return;pend=[];say(t);drawRolls()},700)}
 $("#ia-rolls").addEventListener("click",function(e){var a=e.target.closest("[data-roll]"),o=e.target.closest("[data-roll-own]"),id=a?a.dataset.roll:o?o.dataset.rollOwn:null,x=null;
   if(e.target.id==="rolls-skip"){pend=[];drawRolls();return}if(!id)return;pend.forEach(function(q){if(q.id===id)x=q});if(!x)return;
   x.m=int($("#rm-"+id).value,x.m);var r=a?d(20):int($("#rd-"+id).value,0);if(r<1||r>20)return;x.res={r:r,tot:r+x.m};rollDone()});
@@ -5078,7 +5080,8 @@ function propose(){var box=$("#ia-draft"),ta=$("#ia-draft-text");box.hidden=fals
 function autoReply(){var li=document.createElement("li");li.className="a";$("#ia-log").appendChild(li);$("#ia-empty").hidden=true;
   apPre(li).then(function(extra){if(apS().stop){apS().stop=false;return{text:""}}var T=turns("auto");if(extra)T.push({role:"user",content:extra});
     return run(T,function(t){li.textContent=t}).then(function(r){return r.text&&!r.err?apJuez(T,r,li):r})})
-  .then(function(r){if(r.text){logPush("a",r.text+(r.err&&r.err!=="cancelled"?"\n(respuesta interrumpida)":""));mapFromText(r.text);touch(false);afterReply(r.text);apPost(r.text)}drawIA()})}
+  .then(function(r){if(r.text){logPush("a",r.text+(r.err&&r.err!=="cancelled"?"\n(respuesta interrumpida)":""));mapFromText(r.text);touch(false);afterReply(r.text);if(r.err!=="cancelled")apPost(r.text)}drawIA()})
+  .catch(function(e){li.textContent="";note("El turno automático ha fallado: "+(e&&e.message?e.message:e)+". Vuelve a enviar el mensaje.");drawIA()})}
 function say(text){liveStart(story());logPush("u",text);touch(false);drawLog();if(S.ia.mode==="narrador")propose();else autoReply()}
 /* ---- piloto del modo autónomo (piloto.js, pnj.js, ritmo.js): chat de los jugadores, PNJ, árbitro y reloj ---- */
 var PL=window.PILOTO||null,AP=null,apNet=null; /* apNet lo rellena el bloque del sitio de jugadores, que vive en su propio ámbito */
@@ -5091,10 +5094,10 @@ function apFight(){var C=S.combat;return!!(C.round&&!C.over&&C.list.length)}
 function apLastU(){var L=S.ia.log;for(var i=L.length-1;i>=0;i--)if(L[i].r==="u")return L[i].t;return""}
 /* antes de narrar: el reloj da su orden y los PNJ implicados deciden */
 function apPre(li){var s=story(),A=apS(),X=[],u=apLastU();A.dec=[];A.arb=[];A.arbFin="";A.stop=false;if(!s||S.ia.mode!=="auto"||!PL)return Promise.resolve("");
-  if(apOn("chat"))X.push("Los mensajes de los jugadores llegan desde su chat, cada línea con el nombre del personaje delante. Responde a todos los que han actuado en este turno.");
+  if(apOn("chat"))X.push(PL.AVISO_CHAT);
   if(apOn("ritmo")&&RT&&RT.reloj&&s.live){var L=s.live;L.tr=(L.tr|0)+1;L.voz=L.voz&&typeof L.voz==="object"?L.voz:{};
     (A.voz.length?A.voz:tAct?[tAct]:[]).forEach(function(n){var p=pcByName(n);if(p)L.voz[p.name]=L.tr});A.voz=[];
-    A.fase=RT.reloj({min:(Date.now()-L.t0)/6e4,plan:apCfg().plan,sinAvance:L.sa|0,combate:apFight(),callados:RT.callados(roster().map(function(p){return p.name}).filter(Boolean),L.voz,L.tr,5)});
+    A.fase=RT.reloj({min:(Date.now()-L.t0)/6e4,plan:apCfg().plan,sinAvance:L.sa|0,combate:apFight(),callados:apOn("chat")?RT.callados(roster().map(function(p){return p.name}).filter(Boolean),L.voz,L.tr,5):[]});
     if(A.fase.orden)X.push(A.fase.orden)}
   var N=apOn("pnj")&&PJ&&u&&canAsk()?PJ.implicados(s.npcs,u,s.npcs.filter(function(n){return!n.follow&&npcTokMap(n)===curMap()}).map(function(n){return n.id})):[];
   if(!N.length)return Promise.resolve(X.join("\n\n"));
@@ -5109,7 +5112,7 @@ function apPre(li){var s=story(),A=apS(),X=[],u=apLastU();A.dec=[];A.arb=[];A.ar
 function apJuez(T,r,li){var A=apS();if(!apOn("reglas"))return r;
   var mesa={pcs:roster().map(function(p){return p.name||""}).filter(Boolean),combate:S.combat.list.map(function(c){var v=view(c);return{name:v.name,hp:v.hp,max:v.max}}),enCombate:apFight(),ultimo:apLastU()},
     fijos=PL.revisar(r.text,mesa),ask=PL.hayReglas(r.text,mesa.enCombate)&&canAsk();
-  return(ask?apJSON(PL.promptArbitro(r.text,iaCtx())).then(PL.leerArbitro):Promise.resolve([])).then(function(F){F=F||[];
+  return(ask?apJSON(PL.promptArbitro(r.text,iaCtx())).then(PL.leerArbitro):Promise.resolve([])).then(function(F){if(A.stop){A.stop=false;li.textContent="";return{text:"",err:"cancelled"}}F=F||[];
     A.arb=fijos.map(function(x){return x.t}).concat(F.map(function(f){return(f.regla?f.regla+": ":"")+f.problema}));var c=PL.correccion(fijos,F);if(!c){A.arbFin="";return r}
     var antes=r.text;li.textContent="El árbitro ha encontrado fallos de reglas. Corrigiendo…";
     return run(T.concat([{role:"assistant",content:antes},{role:"user",content:c}]),function(t){li.textContent=t}).then(function(r2){
@@ -5121,21 +5124,21 @@ function apPost(text){var s=story(),A=apS(),cfg=s&&sjMesaAp(s);if(!s||S.ia.mode!
   if(!apOn("chat")||!cfg){apDraw();return}
   var P=PL.trocear(clean(text),600).slice(0,6),W=pend.filter(function(x){return x.res==null&&pc(x.pc)});
   if(W.length)P.push("Tiradas pendientes: "+W.map(function(x){return(pc(x.pc).name||"Sin nombre")+", "+x.what+" con CD "+x.dc}).join("; ").slice(0,480)+". Tirad 1d20 con el botón d20; el panel suma el modificador.");
-  (function go(i){if(i>=P.length){apDraw();return}apNet.api("POST","mesas/"+cfg.id+"/chat",{texto:P[i]},cfg.clave).then(function(){go(i+1)},function(e){A.err="La narración no ha llegado al chat: "+e.message;apDraw()})})(0)}
+  (function go(i){if(i>=P.length){A.err="";apDraw();return}apNet.api("POST","mesas/"+cfg.id+"/chat",{texto:P[i]},cfg.clave).then(function(){go(i+1)},function(e){A.err="La narración no ha llegado al chat: "+e.message;apDraw()})})(0)}
 /* una tirada de d20 hecha en el chat resuelve la que el narrador le pidió a ese personaje */
 function apDado(d){var A=apS(),R=rollParse(d.texto),p=pcByName(d.pj),K=R&&R.L?R.L.filter(function(x){return x.s===20&&!x.x}):[],q=p?pend.filter(function(x){return x.pc===p.id&&x.res==null})[0]:null;
   if(q&&K.length===1){q.res={r:K[0].v,tot:K[0].v+q.m};rollDone();return}
-  A.buf.push(d.pj+" tira en el chat: "+String(d.texto).slice(3,200));A.t=Date.now()}
-function apFlush(){var A=apS();if(!A.buf.length||busy||!canAsk()||S.ia.mode!=="auto")return;var w=Date.now()-A.t;
-  if(w<8000||(w<90000&&pend.some(function(x){return x.res==null&&pc(x.pc)})))return;
+  if(!A.buf.length)A.t0=Date.now();A.buf.push(d.pj+" tira en el chat: "+String(d.texto).slice(3,200));A.buf=PL.acotar(A.buf);A.t=Date.now()}
+function apFlush(){var A=apS();if(!A.buf.length||busy||!canAsk()||S.ia.mode!=="auto")return;var now=Date.now();
+  if(!PL.debeEnviar({espera:now-A.t,desdePrimero:now-(A.t0||A.t),pendientes:pend.some(function(x){return x.res==null&&pc(x.pc)})}))return;
   var t=A.buf.join("\n");A.buf=[];A.voz=A.quien;A.quien=[];tAct="";say(t)}
 function apTick(){var A=apS(),s=story(),cfg=s&&sjMesaAp(s);if(!apOn("chat")||!cfg){A.sync=false;A.buf=[];return}if(A.busy)return;
   if(A.mesa!==cfg.id){A.mesa=cfg.id;A.sync=false;A.last=0;A.buf=[]}A.busy=true;
-  apNet.api("GET","mesas/"+cfg.id+"/chat"+(A.sync&&A.last?"?desde="+A.last:""),undefined,cfg.clave).then(function(d){A.busy=false;A.err="";var got=Array.isArray(d.mensajes)?d.mensajes:[];A.jug=Array.isArray(d.jugadores)?d.jugadores:[];
+  apNet.api("GET","mesas/"+cfg.id+"/chat"+(A.sync&&A.last?"?desde="+A.last:""),undefined,cfg.clave).then(function(d){A.busy=false;if(A.mesa!==cfg.id)return;if(!/^La narración/.test(A.err))A.err="";var got=Array.isArray(d.mensajes)?d.mensajes:[];A.jug=Array.isArray(d.jugadores)?d.jugadores:[];
     got=got.filter(function(m){return(m.id|0)>A.last});
     if(!A.sync){A.sync=true;got.forEach(function(m){A.last=Math.max(A.last,m.id|0)});apDraw();return} /* lo anterior a encender el puente no se narra */
     var T=PL.turno(got,A.jug);A.last=Math.max(A.last,T.hasta);PL.dados(got,A.jug).forEach(apDado);
-    if(T.texto){A.buf.push(T.texto);T.quien.forEach(function(n){if(A.quien.indexOf(n)<0)A.quien.push(n)});A.t=Date.now()}
+    if(T.texto){if(!A.buf.length)A.t0=Date.now();A.buf.push(T.texto);A.buf=PL.acotar(A.buf);T.quien.forEach(function(n){if(A.quien.indexOf(n)<0)A.quien.push(n)});A.t=Date.now()}
     apFlush();apDraw()},function(e){A.busy=false;A.err="No se puede leer el chat: "+e.message;apDraw()})}
 setInterval(apTick,5000);
 function apDraw(){var box=$("#ap"),A=apS(),a=apCfg(),s=story();box.hidden=S.ia.mode!=="auto"||!PL;if(box.hidden)return;
