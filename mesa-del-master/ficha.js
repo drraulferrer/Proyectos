@@ -158,7 +158,7 @@
     var ca = Math.round(num(p.ac, 10)), des = mod(V.des);
     if (ca > 21) I.push({ l: "warn", k: "ac", t: "CA " + ca + ": sin objetos mágicos, placas con escudo y estilo de defensa se quedan en 21." });
     else if (des >= 0 && ca < 10 + des) I.push({ l: "warn", k: "ac", t: "CA " + ca + ": sin armadura ya sería " + (10 + des) + " (10 más Destreza)." });
-    if (sp && c) { var v = velocidad(sp, cl, lv), tiene_v = num(p.speed, sp.v); if (Math.abs(tiene_v - v) > 0.01) I.push({ l: "warn", k: "speed", t: "Velocidad " + tiene_v + " m: a un " + sn.toLowerCase() + " " + cl.toLowerCase() + " de nivel " + lv + " le corresponden " + v + " m." }); }
+    if (sp && c) { var v = velocidad(sp, cl, lv), tiene_v = num(p.speed, sp.v); if (Math.abs(tiene_v - v) > 0.01) I.push({ l: "warn", k: "speed", t: "Velocidad " + tiene_v + " m: a un " + sn.toLowerCase() + " " + cl.toLowerCase() + " de nivel " + lv + " le corresponden " + v + " m" + (plano(cl) === "barbaro" && lv >= 5 ? ", salvo que lleve armadura pesada (" + sp.v + " m)" : "") + "." }); }
     return { I: I, clase: cl, trasfondo: bn, especie: sn, fijo: fijo };
   }
 

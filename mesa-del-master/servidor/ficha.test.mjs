@@ -9,6 +9,7 @@ const R = {
   cl: {
     Guerrero: { hd: 10, sv: ["fue", "con"], n: 2, sk: ["Acrobacias", "Atletismo", "Historia", "Intimidación", "Percepción", "Perspicacia", "Supervivencia"] },
     Mago: { hd: 6, sv: ["int", "sab"], n: 2, sk: ["Conocimiento arcano", "Historia", "Investigación", "Perspicacia", "Religión"], c: "int" },
+    "Bárbaro": { hd: 12, sv: ["fue", "con"], n: 2, sk: ["Atletismo", "Intimidación", "Percepción", "Supervivencia"] },
     Monje: { hd: 8, sv: ["fue", "des"], n: 2, sk: ["Acrobacias", "Atletismo", "Historia", "Perspicacia", "Religión", "Sigilo"] }
   },
   bg: { Soldado: { ab: ["fue", "des", "con"], d: "Atacante salvaje", sk: ["Atletismo", "Intimidación"] }, Erudito: { ab: ["con", "int", "sab"], d: "Iniciado en la magia (mago)", sk: ["Conocimiento arcano", "Historia"] } },
@@ -83,6 +84,10 @@ test("lo que no se reconoce se dice y no se comprueba; CA y velocidad son avisos
   assert.equal(de({ ...guerrero(), ac: 25 }, "ac")[0].l, "warn");
   assert.match(de({ ...mago(), ac: 10 }, "ac")[0].t, /sería 12/);
   assert.match(de({ ...guerrero(), speed: 12 }, "speed")[0].t, /9 m/);
+  const barbaro = { ...guerrero(), cls: "Bárbaro", level: 5, max: 60 };
+  assert.match(de(barbaro, "speed")[0].t, /le corresponden 12 m, salvo que lleve armadura pesada \(9 m\)\./);
+  assert.deepEqual(de({ ...barbaro, speed: 12 }, "speed"), []);
+  assert.doesNotMatch(de({ ...barbaro, level: 4, max: 50, speed: 12 }, "speed")[0].t, /armadura pesada/);
   assert.deepEqual(de({ ...guerrero(), cls: "Monje", sv: ["fue", "des"], sk: ["Atletismo", "Intimidación", "Acrobacias", "Sigilo"], level: 6, max: 50, speed: 13.5 }, "speed"), []);
 });
 
