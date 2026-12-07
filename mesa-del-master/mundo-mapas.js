@@ -16,12 +16,12 @@
     "mundo-ilustrado": { t: "Oreval", src: DIR + "oreval-ilustrado.jpg", L: [
       R("La Corona", "r1", 29, 47), P("Almenara", 50, 60), P("Vado del Rey", 38.5, 73),
       R("Costa de Sal", "r2", 13, 53), P("Puerto Brasa", 16, 32), P("Salmedina", 26.5, 82),
-      R("Las Marcas", "r3", 89, 45), P("Fuerte Cárdeno", 85, 26), P("Tresaguas", 67, 54.5),
+      R("Las Marcas", "r3", 89, 45), P("Fuerte Cárdeno", 86, 38.5), P("Tresaguas", 67, 54.5),
       R("Bosque Hondo", "r4", 57, 66), P("Claro de Tejo", 49.5, 82.5),
       R("Los Dientes", "r5", 40, 24), P("Hondafragua", 50.5, 38), P("Paso del Cuervo", 35.5, 40.5),
       R("Yermo de Ceniza", "r6", 71, 60), P("Oasis de Tarsim", 68, 88),
       R("Ciénaga de Vela", "r7", 87, 71), P("Malvela", 87.5, 92.5),
-      R("Norte Blanco", "r8", 69, 12.5), P("Hielo Quieto", 73, 30.5),
+      R("Norte Blanco", "r8", 69, 12.5), P("Hielo Quieto", 74, 24.5),
       R("La Hondura", "r9", 59.5, 43),
       R("Islas Errantes", "r10", 13, 16), P("Farallón", 15, 27)
     ] },
