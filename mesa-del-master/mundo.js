@@ -20,6 +20,17 @@
   function copia(o, cambios) { var r = {}, k; for (k in o) if (Object.prototype.hasOwnProperty.call(o, k)) r[k] = o[k]; for (k in cambios) if (Object.prototype.hasOwnProperty.call(cambios, k)) r[k] = cambios[k]; return r; }
   function sinRepetir(L, max) { var vistos = {}; return L.filter(function (x) { var k = clave(x.name); if (!k || vistos[k]) return false; vistos[k] = true; return true; }).slice(0, max); }
 
+  /* Nombres del mapa que el máster ha movido a mano: "mapa|nombre" -> [x, y] en porcentaje de la imagen. */
+  function pines(o) {
+    var r = {}; o = obj(o) || {};
+    Object.keys(o).slice(0, 400).forEach(function (k) {
+      var v = o[k];
+      if (k === "__proto__" || k.length > 120 || !Array.isArray(v) || v.length !== 2 || !isFinite(v[0]) || !isFinite(v[1]) || typeof v[0] !== "number" || typeof v[1] !== "number") return;
+      r[k] = [Math.max(0, Math.min(100, v[0])), Math.max(0, Math.min(100, v[1]))];
+    });
+    return r;
+  }
+
   /* ---- el mundo base ---- */
   function semilla() {
     var R = function (i, name, tipos, desc) { return { id: "r" + i, name: name, desc: desc, tipos: tipos }; };
@@ -67,6 +78,7 @@
         P(13, "Mercado Ciego", "ciudad", "La Hondura", "Mercado subterráneo sin luz propia, a dos días bajo Hondafragua. Se comercia a tientas y se paga por adelantado."),
         P(14, "Farallón", "puerto", "Islas Errantes", "El único puerto de las Islas que siempre está donde dicen las cartas. Posadas para navegantes que esperan a que aparezca su isla.")
       ],
+      pins: {},
       factions: [
         F(1, "El Pacto", "Almenara", "Consejo de las ciudades firmantes. Arbitra disputas, mantiene las calzadas y manda a sus alguaciles donde nadie más quiere ir."),
         F(2, "Gremio de Faros", "Puerto Brasa", "Hermandad de fareros, prácticos y cartógrafos. Saben qué barco entra en cada puerto y venden esa información."),
@@ -93,7 +105,8 @@
       places: sinRepetir(lista(o.places).map(function (p) { p = obj(p) || {}; return { id: txt(p.id, 40) || id(), name: txt(p.name, 60), kind: txt(p.kind, 30).toLowerCase() || "lugar", region: reg(p.region), desc: txt(p.desc, 400), st: txt(p.st, 40).toLowerCase(), by: txt(p.by, 90) }; }), MAX.places),
       factions: sinRepetir(lista(o.factions).map(function (f) { f = obj(f) || {}; return { id: txt(f.id, 40) || id(), name: txt(f.name, 60), desc: txt(f.desc, 400), where: txt(f.where, 80) }; }), MAX.factions),
       people: sinRepetir(lista(o.people).map(function (p) { p = obj(p) || {}; return { id: txt(p.id, 40) || id(), name: txt(p.name, 60), role: txt(p.role, 80), where: txt(p.where, 80), wants: txt(p.wants, 200), secret: txt(p.secret, 200), st: ESTADOS.indexOf(p.st) >= 0 ? p.st : "neutral", from: lista(p.from).map(function (x) { return txt(x, 90); }).filter(Boolean).slice(-12) }; }), MAX.people),
-      facts: lista(o.facts).map(function (f) { f = obj(f) || {}; var x = txt(f.x, 300); return x ? { t: typeof f.t === "number" && isFinite(f.t) ? f.t : 0, s: txt(f.s, 90), x: x } : null; }).filter(Boolean).slice(-MAX.facts)
+      facts: lista(o.facts).map(function (f) { f = obj(f) || {}; var x = txt(f.x, 300); return x ? { t: typeof f.t === "number" && isFinite(f.t) ? f.t : 0, s: txt(f.s, 90), x: x } : null; }).filter(Boolean).slice(-MAX.facts),
+      pins: pines(o.pins)
     };
   }
 
