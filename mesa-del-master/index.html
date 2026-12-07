@@ -98,6 +98,7 @@ textarea{width:100%;min-height:14em;resize:vertical;line-height:1.45}
 .prev{border:1px solid var(--line);border-radius:var(--rc);padding:0 12px;margin-bottom:8px}
 .prev summary{cursor:pointer;padding:12px 0;color:var(--muted);font-weight:600}
 .prev .chat{max-height:55vh;overflow:auto}
+.prev .bar{padding-bottom:8px}
 .prev .chat li.a{font-size:1rem}
 .prev .chat li.ses{color:var(--muted);font-size:.85rem;font-weight:700;border-bottom:0;padding-bottom:0}
 .out{white-space:pre-wrap;overflow-wrap:anywhere;max-width:70ch}
@@ -1857,12 +1858,12 @@ body.mesa .mb-coach .coach-ph,body.mesa .mb-coach .coach-x{display:none}
 body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
 <script src="ritmo.js?v=3"></script>
-<script src="pnj.js?v=2"></script>
+<script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=2"></script>
 <script src="mundo.js?v=3"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=2"></script>
-<script src="bitacora.js?v=1"></script>
+<script src="bitacora.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -1906,7 +1907,20 @@ try{var raw=localStorage.getItem(LS);if(raw)S=norm(JSON.parse(raw));players=loca
 /* ---- guardado ---- */
 var ref=null, dirty=false, saving=false, timer=null, readOnly=false, pendingDraw=false;
 function status(t){$("#status").textContent=t}
-function touch(render){S.rev=uid();dirty=true;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+/* Las figuras siguen al combate y a la historia: el enemigo que cae o huye sale del mapa (y vuelve a su casilla si se le devuelve la vida),
+   las de un combate ya cerrado se retiran y la de un PNJ muerto también. Así no se acumulan. */
+function tokSweep(){if(typeof SIM!=="undefined"&&SIM)return;var L=S.combat&&Array.isArray(S.combat.list)?S.combat.list:[],by={};L.forEach(function(c){if(!c.pcId)by[c.id]=c});
+  function fuera(c){return hpOf(c)<=0||c.fled==="huye"||c.fled==="seducido"}
+  (S.maps||[]).forEach(function(m){if(!Array.isArray(m.tokens))return;var T=m.tokens.filter(function(t){var r=t.ref;if(!r)return true;
+      if(String(r).indexOf("npc:")===0){var n=npcOfTok(t);return!n||n.st!=="muerto"}
+      if(pc(r))return true;var c=by[r];if(!c)return false;if(!fuera(c))return true;c.tk={m:m.id,x:t.x,y:t.y,s:t.size||1};return false});
+    if(T.length!==m.tokens.length)m.tokens=T});
+  L.forEach(function(c){if(c.pcId||!c.tk||fuera(c))return;var m=(S.maps||[]).filter(function(x){return x.id===c.tk.m})[0];
+    if(m&&!m.tokens.some(function(t){return t.ref===c.id}))m.tokens=m.tokens.concat([{id:uid(),ref:c.id,name:"",x:c.tk.x,y:c.tk.y,size:c.tk.s}]);delete c.tk})}
+/* Al cerrar un combate, el enemigo que se rindió se queda en el mapa como figura con nombre; el resto se retira. */
+function tokPrisoners(){(S.combat.list||[]).forEach(function(c){if(c.pcId||c.fled!=="rinde"||hpOf(c)<=0)return;var n=view(c).name;
+  S.maps.forEach(function(m){m.tokens=m.tokens.map(function(t){return t.ref===c.id?{id:t.id,ref:null,name:(n+" (rendido)").slice(0,40),kind:"fig",x:t.x,y:t.y,size:t.size||1}:t})})})}
+function touch(render){tokSweep();S.rev=uid();dirty=true;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
   if(ref&&!readOnly){status("Guardando…");clearTimeout(timer);timer=setTimeout(flush,700)}
   if(render!==false)draw()}
 function flush(){if(!ref||saving||!dirty||readOnly)return;saving=true;dirty=false;
@@ -1991,7 +2005,7 @@ $("#btn-addparty").onclick=addParty;
 $("#btn-rollmon").onclick=function(){S.combat.list.forEach(function(c){if(!c.pcId)c.init=d(20)+int(c.mod,0)});sortList();touch()};
 $("#btn-end").onclick=function(){$("#end-confirm").hidden=false;$("#btn-end").hidden=true};
 $("#btn-end-no").onclick=function(){$("#end-confirm").hidden=true;$("#btn-end").hidden=false};
-$("#btn-end-yes").onclick=function(){S.combat={round:0,turnId:null,list:[],auto:!!S.combat.auto,log:[],over:null};$("#btn-end-no").onclick();touch()};
+$("#btn-end-yes").onclick=function(){tokPrisoners();S.combat={round:0,turnId:null,list:[],auto:!!S.combat.auto,log:[],over:null};$("#btn-end-no").onclick();touch()};
 
 $("#m-cr").innerHTML=Object.keys(XP).sort(function(a,b){return XP[a]-XP[b]}).map(function(k){return'<option>'+k+'</option>'}).join("");
 $("#m-pick").onchange=function(){var m=BL()[this.value];if(!m)return;$("#m-name").value=m[0];$("#m-ac").value=m[1];$("#m-hp").value=m[2];$("#m-init").value=m[3];$("#m-cr").value=m[4];$("#m-atk").value=m[5];$("#m-dmg").value=m[6];$("#m-na").value=m[7];mAn=m[8];$("#m-look").value=m[10]||"";mPicDraw()};
@@ -2210,7 +2224,7 @@ $("#cb-auto").addEventListener("change",function(e){var c=find(S.combat.turnId),
 $("#cb-auto").addEventListener("click",function(e){var b=e.target.closest("[data-au]");if(!b)return;var a=b.dataset.au;
   if(a==="enc")autoEncounter();
   else if(a==="start")next();
-  else if(a==="end"){S.combat={round:0,turnId:null,list:[],auto:true,log:[],over:null};touch()}
+  else if(a==="end"){tokPrisoners();S.combat={round:0,turnId:null,list:[],auto:true,log:[],over:null};touch()}
   else if(a==="back")backToStory();
   else if(a==="pass"){var cc=find(S.combat.turnId);if(cc&&isPc(cc))pcAct(function(c,v){clog(v.name+" hace otra cosa o pasa su turno.")});else next()}
   else if(a==="atk")pcAct(function(c,v){var t=find($("#au-target").value);if(!t)return false;var rng=!!($("#au-rng")&&$("#au-rng").checked),G=pcReach(c,t,rng);if(G&&G.no)return false;c.tgt=t.id;
@@ -2269,8 +2283,12 @@ function prevFill(el){var ol=el.querySelector("ol");ol.textContent="";(BT?BT.ant
     if(x.d){var h=document.createElement("li");h.className="ses";h.textContent="Sesión del "+fdate(x.d).toLowerCase();ol.appendChild(h)}
     var li=document.createElement("li");li.className=x.r==="a"?"a":"u";li.textContent=x.r==="a"?clean(x.t):x.t;ol.appendChild(li)});ol.scrollTop=ol.scrollHeight}
 function prevDraw(n){var ol=$("#ia-log"),el=$("#ia-prev");
-  if(!el){el=document.createElement("details");el.id="ia-prev";el.className="prev";el.innerHTML='<summary></summary><ol class="chat"></ol>';ol.parentNode.insertBefore(el,ol);el.addEventListener("toggle",function(){if(el.open)prevFill(el)})}
-  el.hidden=!n;if(!n)el.open=false;el.querySelector("summary").textContent="Lo anterior: "+n+(n===1?" turno":" turnos");if(el.open)prevFill(el)}
+  if(!el){el=document.createElement("details");el.id="ia-prev";el.className="prev";el.innerHTML='<summary></summary><div class="bar"><button type="button" data-prev-copy>Copiar todo</button><span class="sub" role="status"></span></div><ol class="chat"></ol>';ol.parentNode.insertBefore(el,ol);el.addEventListener("toggle",function(){if(el.open)prevFill(el)});
+    el.addEventListener("click",function(e){if(!e.target.closest("[data-prev-copy]")||!BT)return;var st=el.querySelector("[role=status]"),L=BT.anteriores(S.ia.old,S.ia.log),tx=BT.copia(L,clean,function(d){return"Sesión del "+fdate(d).toLowerCase()});
+      function ok(){st.textContent=L.length+(L.length===1?" turno copiado.":" turnos copiados.")}
+      function fb(){var t=document.createElement("textarea");t.value=tx;document.body.appendChild(t);t.select();var done=false;try{done=document.execCommand("copy")}catch(x){}document.body.removeChild(t);if(done)ok();else st.textContent="El navegador no deja copiar. Selecciona el texto a mano."}
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(ok,fb);else fb()})}
+  el.hidden=!n;if(!n)el.open=false;el.querySelector("[role=status]").textContent="";el.querySelector("summary").textContent="Lo anterior: "+n+(n===1?" turno":" turnos");if(el.open)prevFill(el)}
 function drawLog(){var ol=$("#ia-log"),from=BT?BT.escena(S.ia.log):0;ol.textContent="";prevDraw((S.ia.old||[]).length+from);
   S.ia.log.forEach(function(x,i){if(i<from)return;var li=document.createElement("li");li.className=x.r==="a"?"a":"u";
     if(x.r==="a"){var sp=document.createElement("div");sp.textContent=clean(x.t);li.appendChild(sp);var b=document.createElement("button");b.type="button";b.className="ghost tts";b.dataset.say=i;b.textContent="Leer en voz alta";b.style.cssText="min-height:28px;padding:0 8px;font-size:.8rem;margin-top:4px";li.appendChild(b)}
@@ -2280,7 +2298,7 @@ $("#ia-read").onclick=function(){speak(lastOut,this)};
 $("#ia-draft-read").onclick=function(){speak($("#ia-draft-text").value,this)};
 $("#ia-autoread").checked=autoRead;
 $("#ia-autoread").onchange=function(){autoRead=this.checked;try{localStorage.setItem(LS+"-leer",autoRead?"1":"0")}catch(e){}if(!autoRead)stopSpeak()};
-function afterReply(t){goalFromText(t);rollsFromText(t);ambFromText(t);var cb=combatFromText(t);placeFromText(t);if(cb)return;if(autoRead)speak(t,null)}
+function afterReply(t){goalFromText(t);rollsFromText(t);ambFromText(t);var cb=combatFromText(t);npcFromText(t);placeFromText(t);if(cb)return;if(autoRead)speak(t,null)}
 
 /* el máster IA lanza un combate */
 function buildEncounter(m,q,byIA){var R=roster(),C=S.combat,G=Array.isArray(m[0])?m:[[m,q]],tot=0;if(!R.length)return false;G.forEach(function(g){tot+=g[1]});
@@ -2302,7 +2320,7 @@ function combatFromText0(t){var g=/\[COMBATE:?\s*([^\]]*)\]/i.exec(t||""),C=S.co
   if(!q){var b2=0;roster().forEach(function(p){b2+=BUD[Math.max(1,Math.min(20,int(p.level,1)))-1][1]});q=Math.floor(b2/XP[hit[4]])}
   q=Math.max(1,Math.min(roster().length+2,q));
   if(!buildEncounter(hit,q,true))return false;stopSpeak();if(location.hash!=="#mesa")location.hash="combate";else{mesaLeft="auto";route();draw()}return true}
-function backToStory(){var C=S.combat,win=C.over==="win",res=(C.log||[]).slice(-6).join(" ");
+function backToStory(){var C=S.combat,win=C.over==="win",res=(C.log||[]).slice(-6).join(" ");tokPrisoners();
   S.combat={round:0,turnId:null,list:[],auto:true,log:[],over:null,byIA:false};S.ia.mode="auto";touch(false);if(location.hash!=="#mesa")location.hash="ia";else mesaLeft="auto";route();draw();
   if(canAsk()&&!busy)say("El combate ha terminado con "+(win?"la victoria del grupo":"la derrota del grupo")+". Así acabó: "+res+" Continúa la historia desde aquí"+(win?".":" y decide qué les ocurre a los personajes caídos."))}
 function useStoryMap(){var s=story();if(s&&s.mapId&&S.maps.some(function(m){return m.id===s.mapId})&&S.mapId!==s.mapId){S.mapId=s.mapId;selTok=null;V.fit=false}}
@@ -3275,20 +3293,19 @@ $("#cb-auto").addEventListener("change",function(e){if(e.target.id!=="au-mix")re
 /* ---- los PNJ se quedan en su mapa ---- */
 function npcTokMap(n){var r=null;S.maps.forEach(function(m){if(!r&&m.tokens.some(function(t){return t.ref==="npc:"+n.id}))r=m});return r}
 function npcOff(ref,keep){S.maps.forEach(function(m){if(m!==keep)m.tokens=m.tokens.filter(function(t){return t.ref!==ref})})}
-function spotWords(t){return flat(t).split(/[^a-z0-9]+/).filter(function(w){return w.length>=4})}
-function sameSpot(a,b){a=flat(a);b=flat(b);if(!a||!b)return false;if(a.indexOf(b)>=0||b.indexOf(a)>=0)return true;var B=spotWords(b);return spotWords(a).some(function(w){return B.indexOf(w)>=0})}
-function mapSpots(s,m){var L=[m.name];(s.places||[]).forEach(function(p){if(p.map===m.id)L.push(p.title)});return L}
 function storyMap(s,id){return!!s&&((s.places||[]).some(function(p){return p.map===id})||s.chapters.some(function(c){return c.map===id})||s.mapId===id||S.maps.some(function(m){return m.id===id&&m.story===s.id}))}
-function npcHere(s,n,m,first){if(n.where){if(mapSpots(s,m).some(function(x){return sameSpot(n.where,x)}))return true;
-    if(S.maps.some(function(o){return o!==m&&storyMap(s,o.id)&&mapSpots(s,o).some(function(x){return sameSpot(n.where,x)})}))return false}
-  var i=curChap(s),c=i>=0?s.chapters[i]:null;if(c&&c.map&&mapName(c.map))return c.map===m.id;return first}
-function placeNpcs(s,quiet){if(!s)return 0;var m=curMap(),cols=Math.max(4,Math.floor(m.w/m.cell)),rows=Math.max(4,Math.floor(m.h/m.cell)),C=chapNpcs(s),first=!s.npcs.some(npcTokMap),stay=[],
-    L=quiet?s.npcs.filter(function(n){if(n.st==="muerto")return false;if(n.follow)return true;if(C.indexOf(n)<0)return false;var at=npcTokMap(n);if(at){if(at!==m)stay.push(n.name+" («"+at.name+"»)");return false}return npcHere(s,n,m,first)}):C.slice();
+function placeNpcs(s,quiet){if(!s)return 0;var m=curMap(),cols=Math.max(4,Math.floor(m.w/m.cell)),rows=Math.max(4,Math.floor(m.h/m.cell)),C=chapNpcs(s),
+    L=quiet?s.npcs.filter(function(n){return n.st!=="muerto"&&n.follow}):C.slice();
   L=L.filter(function(n){return!m.tokens.some(function(t){return t.ref==="npc:"+n.id})});var y0=Math.max(0,Math.floor(rows/2-L.length/2));
   L.forEach(function(n,i){npcOff("npc:"+n.id,m);var x=Math.floor(cols*(n.follow?.2:.55))+(n.follow?2:0)+(i%2),y=Math.min(rows-1,y0+i);while(m.tokens.some(function(t){return t.x===x&&t.y===y})&&x<cols-1)x++;m.tokens.push({id:uid(),ref:"npc:"+n.id,name:n.name,kind:"oth",x:x,y:y,size:1})});
   if(L.length)touch(false);
-  if(L.length||stay.length)mapMsg((L.length?"En esta escena: "+L.map(function(n){return n.name+(n.follow?", que acompaña al grupo":"")}).join("; ")+". ":"")+(stay.length?"Se quedan donde estaban: "+stay.join(", ")+".":""));
+  if(L.length)mapMsg("En esta escena: "+L.map(function(n){return n.name+(n.follow?", que acompaña al grupo":"")}).join("; ")+".");
   else if(!quiet)mapMsg(C.length?"Los PNJ de este capítulo ya están en el mapa.":"Ningún PNJ está asignado a este capítulo. Asígnalos en el detalle de la historia, en «Aparece en».");return L.length}
+/* Un PNJ entra en el mapa cuando le toca: cuando actúa en lo que narra el máster (pnj.js, enEscena). */
+function npcFromText(t){var s=story();if(!s||!PJ||!PJ.enEscena||!S.maps.length)return;var m=curMap(),cols=Math.max(4,Math.floor(m.w/m.cell)),rows=Math.max(4,Math.floor(m.h/m.cell)),
+    L=PJ.enEscena(s.npcs,clean(t)).filter(function(n){return!m.tokens.some(function(k){return k.ref==="npc:"+n.id})}),y0=Math.max(0,Math.floor(rows/2-L.length/2));if(!L.length)return;
+  L.forEach(function(n,i){npcOff("npc:"+n.id,m);var x=Math.floor(cols*.55)+(i%2),y=Math.min(rows-1,y0+i);while(m.tokens.some(function(k){return k.x===x&&k.y===y})&&x<cols-1)x++;m.tokens.push({id:uid(),ref:"npc:"+n.id,name:n.name,kind:"oth",x:x,y:y,size:1})});
+  touch(false);mapMsg("Entran en escena: "+L.map(function(n){return n.name}).join(", ")+".")}
 function npcWhere(s){var L=[];s.npcs.forEach(function(n){var m=npcTokMap(n);if(m)L.push(n.name+": "+(m===curMap()?"aquí, en el mapa en pantalla":"se quedó en «"+m.name+"»")+(n.follow?", acompaña al grupo":""))});return L.length?"DÓNDE ESTÁ CADA PNJ CON FIGURA: "+L.join("; ")+". Un PNJ que se quedó en otro mapa no está en esta escena: no habla ni actúa aquí salvo que la historia lo traiga, y entonces inclúyelo en la marca [COLOCAR].":""}
 $("#sd-npcs").addEventListener("change",function(e){var id=e.target.dataset.npcFollow;if(!id)return;var v=e.target.checked;stEdit(function(s){s.npcs.forEach(function(n){if(n.id===id)n.follow=v})},false);var s=story();if(s&&v){placeNpcs(s,true);touch(false)}});
 /* ---- criatura personalizada: pegar estadísticas e imagen ---- */
@@ -5188,7 +5205,7 @@ function lead(m){var t=BASE+"\n\n"+MODES[m].rules;
     t+="\n\nTIRADAS DE LOS PERSONAJES: conoces la ficha de cada uno, más abajo. Cuando una acción sea incierta, decide qué personaje concreto la hace según lo que haya dicho y no la resuelvas ni pidas cifras: termina con una línea exactamente así por cada personaje implicado: [TIRADA: nombre del personaje | habilidad, característica o salvación | CD]. El panel tira el d20, suma el modificador exacto de su ficha y te escribe el resultado; entonces narra la consecuencia sin cambiarlo. Si actúa todo el grupo, pide una tirada por personaje. Ten en cuenta su velocidad, sus conjuros y los espacios que le quedan: no le dejes lanzar un conjuro que no tiene o para el que no le quedan espacios.";
     if(tAct)t+="\n\nEl último mensaje es de "+tAct+": resuelve su acción con sus estadísticas, no con las de otro."+(tNext?" RONDA POR TURNOS: los jugadores hablan de uno en uno. Responde en 80 palabras como máximo y termina preguntando por su nombre a "+tNext+" qué hace.":"");
     t+="\n\nPara ambientar la escena puedes cambiar el sonido de fondo con una línea exactamente así: [AMBIENTE: nombre], con uno de estos nombres: lluvia, tormenta, mazmorra, bosque, taberna, hoguera, viento, puerto, misterio, silencio.";
-    var sq=story(),cn=sq?chapNpcs(sq):[];if(cn.length)t+="\n\nLos PNJ de este capítulo son: "+cn.map(function(n){return n.name}).join(", ")+". Cada PNJ se queda en el mapa donde estaba: al cambiar de mapa solo aparecen los que pertenecen a ese lugar o acompañan al grupo. Si un PNJ viaja con los personajes o entra en la escena nueva, inclúyelo en la marca [COLOCAR]; si no, no lo des por presente.";
+    var sq=story(),cn=sq?chapNpcs(sq):[];if(cn.length)t+="\n\nLos PNJ de este capítulo son: "+cn.map(function(n){return n.name}).join(", ")+". Un PNJ solo tiene figura en el mapa cuando le toca: al cambiar de mapa solo aparecen los que acompañan al grupo, y los demás entran cuando hablan o actúan en tu narración. Si quieres fijar la casilla de un PNJ que entra, inclúyelo en la marca [COLOCAR]; si no interviene, no lo des por presente.";
     var cm=curMap();if(cm.src||cm.desc)t+="\n\nLa escena actual transcurre en el mapa en pantalla, descrito más abajo: ambienta la narración en ese lugar concreto y ten en cuenta dónde está cada figura."}
   if(helpOn)t+=m==="copiloto"?"\n\nEl máster es novato: explica en pocas palabras cada regla que menciones.":"\n\nMODO EXPLICACIÓN: los jugadores no han jugado nunca. Después de narrar añade una línea que empiece por «Opciones:» con tres o cuatro cosas concretas que podrían hacer sus personajes ahora, y explica entre paréntesis, en pocas palabras, cada término de reglas que uses. Cuando el panel te dé el resultado de una tirada, di primero en una frase qué se sumó al dado y por qué, y luego narra la consecuencia.";
   return t+"\n\nESTADO DE LA MESA\n\n"+iaCtx()}

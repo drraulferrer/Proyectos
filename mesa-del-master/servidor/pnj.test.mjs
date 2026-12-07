@@ -86,3 +86,15 @@ test("la orden para el narrador nombra al PNJ, la acción y el motivo", () => {
   assert.equal(P.orden(ordul, "bailar", ""), "");
   assert.equal(P.nombre("bailar"), "");
 });
+
+test("enEscena: entra el PNJ que actúa en la narración, no el que solo se menciona", () => {
+  const N = [{ id: "a", name: "Maese Ordul" }, { id: "b", name: "Brisa la barquera" }, { id: "c", name: "Capitán Hurtado", st: "muerto" }, { id: "d", name: "Vela" }];
+  const ids = (t) => P.enEscena(N, t).map((n) => n.id);
+  assert.deepEqual(ids("Ordul os mira desde la puerta y pregunta qué buscáis."), ["a"]);
+  assert.deepEqual(ids("Recordáis el aviso de Ordul mientras cruzáis el vado. Brisa se acerca con la pértiga."), ["b"]);
+  assert.deepEqual(ids("El capitán Hurtado dice que no."), [], "un muerto no entra");
+  assert.deepEqual(ids("La ciénaga de Vela huele a turba."), [], "un nombre sin acción cerca no basta");
+  assert.deepEqual(ids("ÓRDUL RESPONDE con un gruñido; la barquera Brisa asiente."), ["a", "b"]);
+  assert.deepEqual(ids(""), []);
+  assert.deepEqual(P.enEscena(null, "Ordul dice"), []);
+});

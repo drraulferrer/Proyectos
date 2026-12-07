@@ -149,6 +149,17 @@
     return nombrados.concat(delante).slice(0, 2);
   }
 
+  /* Los PNJ vivos que actúan en una narración: su nombre y un verbo de acción en la misma frase. Que se les nombre no basta. */
+  var ACTUA = /\b(dice|responde|contesta|pregunta|grita|susurra|murmura|grune|sonrie|rie|asiente|niega|habla|explica|anade|interrumpe|saluda|recibe|ofrece|senala|mira|camina|acerca|entra|aparece|llega|espera|levanta|ataca)\b/;
+  function enEscena(npcs, texto) {
+    var F = String(texto == null ? "" : texto).slice(0, 6000).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[.!?;\n]+/).filter(function (f) { return ACTUA.test(f); })
+      .map(function (f) { var pal = {}; f.split(/[^a-z0-9ñ]+/).forEach(function (w) { pal[w] = 1; }); return pal; });
+    return (Array.isArray(npcs) ? npcs : []).filter(vivo).filter(function (n) {
+      var K = claves(n.name);
+      return F.some(function (pal) { return K.some(function (w) { return pal[w]; }); });
+    });
+  }
+
   function fichaDe(n) {
     return ["- " + txt(n.name, 80), n.role ? "papel: " + txt(n.role, 120) : "", "actitud: " + (actitud(n.st) || "neutral"), n.wants ? "quiere: " + txt(n.wants, 300) : "",
       n.secret ? "secreto que los jugadores no conocen: " + txt(n.secret, 300) : ""].filter(Boolean).join("; ");
@@ -189,6 +200,6 @@
   g.PNJ = {
     ACCIONES: ACCIONES, ACTITUDES: ACTITUDES, MAX_APUNTES: MAX_APUNTES, MARGEN: MARGEN, nombre: nombre, prompt: prompt, leer: leer,
     reserva: reserva, dividida: dividida, tirar: tirar, apunte: apunte, guardar: guardar, orden: orden,
-    implicados: implicados, promptVarios: promptVarios, leerVarios: leerVarios, resolver: resolver
+    implicados: implicados, enEscena: enEscena, promptVarios: promptVarios, leerVarios: leerVarios, resolver: resolver
   };
 })(typeof window !== "undefined" ? window : globalThis);

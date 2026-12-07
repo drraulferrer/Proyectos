@@ -63,6 +63,17 @@
     return max > 0 && T.length > max ? T.slice(T.length - max) : T;
   }
 
+  /* Lo anterior en texto, para copiarlo: una línea por sesión (fecha da su rótulo) y un turno por párrafo. */
+  function copia(L, limpia, fecha) {
+    var out = "";
+    arr(L).forEach(function (x, i) {
+      if (x.d && fecha) out += (i ? "\n\n" : "") + fecha(x.d) + "\n";
+      else if (i) out += "\n\n";
+      out += texto([x], limpia);
+    });
+    return out;
+  }
+
   function limpiar(a) {
     return arr(a).filter(function (x) { return x && typeof x.t === "string" && x.t; }).map(function (x) {
       var e = { r: x.r === "a" ? "a" : "u", t: x.t };
@@ -71,5 +82,5 @@
     });
   }
 
-  g.BITACORA = { LIM: LIM, escena: escena, anotar: anotar, archivar: archivar, sesion: sesion, anteriores: anteriores, texto: texto, trozos: trozos, limpiar: limpiar };
+  g.BITACORA = { LIM: LIM, escena: escena, anotar: anotar, archivar: archivar, sesion: sesion, anteriores: anteriores, texto: texto, copia: copia, trozos: trozos, limpiar: limpiar };
 })(typeof window !== "undefined" ? window : globalThis);
