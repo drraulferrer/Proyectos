@@ -415,7 +415,13 @@ body.solo-cb #cb-stage .lfx,body.solo-cb #cb-stage .hang{width:min(100%,900px);m
 .lb{background:#f3ead4;background-image:radial-gradient(ellipse at 20% 10%,#f8f1e0 0,transparent 55%),radial-gradient(ellipse at 85% 90%,#e9dcbd 0,transparent 50%);color:#221a10;padding:26px 30px;border-radius:6px;font-family:Georgia,"Times New Roman",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #doc-body .lb h1{font-variant:small-caps;letter-spacing:.04em;font-size:2.5rem;line-height:1.05;margin:18px 0 6px;color:#221a10;border:0}#doc-body .lb h2{font-family:Georgia,serif;color:#6e1410;font-size:1.45rem;font-weight:700;margin:0 0 10px;border:0;padding:0}
 #doc-body .lb h3{font-family:Georgia,serif;color:#7a1f12;font-size:1.15rem;font-weight:400;margin:14px 0 6px;border:0;padding:0;break-after:avoid}#doc-body .lb h4{font-family:Georgia,serif;color:#7a1f12;font-size:1.02rem;font-weight:400;margin:0 0 6px;border-bottom:1px solid #7a1f12;padding-bottom:2px}
-.lb-cover{text-align:center;padding:0 0 10px}.lb-portada{display:block;width:100%;max-height:52vh;object-fit:cover;border-radius:4px;margin:0;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}.lb-sub{font-weight:700;margin:0 0 4px}
+.lb-cover,.lb-contra{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:210/297;margin:-26px -30px 24px;background:#1b1420;color:#f3ead4;text-align:center;break-after:page;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.lb-contra{margin:34px -30px -26px;break-before:page;break-after:auto}.lb-portada{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;margin:0}
+.lb-foto::after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(rgba(11,8,16,.75) 0,rgba(11,8,16,0) 26%,rgba(11,8,16,0) 46%,rgba(11,8,16,.92) 84%)}.lb-contra.lb-foto::after{background:rgba(11,8,16,.8)}
+.lb-sello,.lb-tit,.lb-pie{position:relative;z-index:1}.lb-sello{margin:0;padding:12px 22px;background:#7a1f12;color:#f3ead4;font:700 .8rem Georgia,serif;letter-spacing:.22em;text-transform:uppercase;align-self:flex-start}
+.lb-tit{margin-top:auto;padding:0 9% 6%}#doc-body .lb .lb-cover h1{color:#f6ecd2;font-size:clamp(2.2rem,7vw,4rem);text-shadow:0 2px 14px #000;margin:0 0 10px}.lb-sub{font-weight:700;margin:0 0 4px}.lb-cover .lb-sub,.lb-contra .lb-sub{color:#e9d9b0}
+.lb-pie{margin:0;padding:10px;background:#7a1f12;color:#f3ead4;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+.lb-contra .lb-tit{margin:auto 0;padding:8% 12%}#doc-body .lb .lb-contra h2{color:#f6ecd2;font-variant:small-caps;letter-spacing:.04em;font-size:2rem;margin:0 0 16px}.lb-sin{font-size:1.05rem;line-height:1.6;text-align:left;margin:0 0 16px}.lb-trae{font-size:.9rem;color:#e9d9b0;border-top:1px solid rgba(233,217,176,.4);border-bottom:1px solid rgba(233,217,176,.4);padding:8px 0;margin:0 0 16px}
 .lb-ini{break-after:page;margin-top:8px}.lb-sec,.lb-per,.lb-atlas{break-before:page;margin-top:34px}
 .lb-txt p,.lb-txt li{font-size:.95rem;line-height:1.5}.lb-txt p{margin:0 0 .65em;text-align:left}.lb-txt ol,.lb-txt ul{margin:0 0 .7em;padding-left:1.3em}
 .lb-leer{margin:10px 0;padding:10px 14px;background:#e6dcc3;border-left:3px solid #7a1f12;border-right:3px solid #7a1f12;break-inside:avoid}.lb-leer p{margin:0 0 .5em}.lb-leer p:last-child{margin:0}
@@ -426,7 +432,7 @@ body.solo-cb #cb-stage .lfx,body.solo-cb #cb-stage .hang{width:min(100%,900px);m
 .lb-pnj,.lb-stat{break-inside:avoid;overflow:hidden;margin:0 0 14px}.lb-pic{float:right;width:84px;height:84px;object-fit:cover;border-radius:50%;border:2px solid #7a1f12;margin:0 0 6px 10px}.lb-rol{font-style:italic}
 .lb-stat{background:#e9e1cc;border-top:3px solid #7a1f12;border-bottom:3px solid #7a1f12;padding:10px 12px}#doc-body .lb-stat h3{font-weight:700;font-size:1.25rem;color:#221a10;margin-top:0}.lb-stat p{color:#6e1410}
 @media (min-width:760px),print{.lb-txt{columns:2;column-gap:2em}}
-@media print{.lb{padding:0;border-radius:0}}
+@media print{.lb{padding:0;border-radius:0}.lb-cover,.lb-contra{aspect-ratio:auto;height:250mm;margin:0}}
 .lb-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line,#3a3326)}
 .dpc{border:1px solid #d9ccad;border-radius:10px;padding:12px 14px;margin:12px 0;overflow:hidden;break-inside:avoid}.dpic{float:right;width:92px;height:92px;object-fit:cover;border-radius:10px;margin:0 0 8px 12px}
 .dab{border-collapse:collapse;margin:6px 0;width:auto}.dab td{border:1px solid #d9ccad;padding:4px 8px;text-align:center;font-size:.85rem}.dmon{border-collapse:collapse;width:100%}.dmon th,.dmon td{border-bottom:1px solid #d9ccad;padding:4px 6px;text-align:left;font-size:.9rem}
@@ -1897,7 +1903,7 @@ body.mesa .mb-coach .coach-ph,body.mesa .mb-coach .coach-x{display:none}
 body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
 <script src="saneo.js?v=1"></script>
-<script src="libro.js?v=3"></script>
+<script src="libro.js?v=4"></script>
 <script src="ritmo.js?v=5"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=2"></script>
@@ -2797,8 +2803,8 @@ function kieDraw(){$("#kie").hidden=!!(window.claude&&window.claude.use)&&!deskM
 function kieSave(){kie.key=$("#kie-key").value.trim();kie.model=$("#kie-model").value;try{localStorage.setItem(LS+"-kie",JSON.stringify(kie))}catch(e){}kieDraw();draw();if(onAjustes)onAjustes()}
 function kieApi(path,opt){opt=opt||{};opt.headers=Object.assign({Authorization:"Bearer "+kie.key},opt.headers||{});return fetch("https://api.kie.ai"+path,opt).then(function(r){return r.json().catch(function(){return{code:r.status,msg:"respuesta ilegible"}}).then(function(j){if(!r.ok||(j.code&&j.code!==200))throw{st:j.code||r.status,msg:j.msg||""};return j.data})})}
 function kieErr(e){var st=e&&e.st;return st===401?"Kie.ai ha rechazado la clave. Revísala en «Generador de imágenes».":st===402?"No quedan créditos en tu cuenta de Kie.ai.":st===429?"Kie.ai dice que vas demasiado rápido. Espera un momento.":e&&e.msg?"Kie.ai ha respondido: "+String(e.msg).slice(0,140):e&&e.t?"La imagen tarda demasiado. Mira en tu cuenta de Kie.ai si ha salido.":"No se puede conectar con Kie.ai."}
-function kieGen(prompt,aspect,say){if(kieBusy)return Promise.reject({msg:"ya hay una imagen generándose"});kieBusy=true;say("Enviando a Kie.ai…");
-  return kieApi("/api/v1/jobs/createTask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:kie.model,input:{prompt:String(prompt).slice(0,2900),aspect_ratio:aspect,quality:"basic"}})}).then(function(d){
+function kieGen(prompt,aspect,say,model){if(kieBusy)return Promise.reject({msg:"ya hay una imagen generándose"});kieBusy=true;say("Enviando a Kie.ai…");
+  return kieApi("/api/v1/jobs/createTask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:model||kie.model,input:{prompt:String(prompt).slice(0,2900),aspect_ratio:aspect,quality:"basic"}})}).then(function(d){
     var id=d&&d.taskId,t0=Date.now();if(!id)throw{msg:"no ha devuelto tarea"};
     return new Promise(function(res,rej){(function poll(){setTimeout(function(){kieApi("/api/v1/jobs/recordInfo?taskId="+encodeURIComponent(id)).then(function(x){
         if(x.state==="success"){var u=JSON.parse(x.resultJson||"{}").resultUrls;if(!u||!u[0])return rej({msg:"sin imagen en el resultado"});say("Descargando la imagen…");fetch(u[0]).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(res,function(){rej({msg:"no se pudo descargar la imagen"})})}
@@ -2822,7 +2828,7 @@ function loteNext(L){if(lote!==L)return;if(L.halt){loteEnd(L,"Parado.");return}v
   var pre="Imagen "+(L.i+1)+" de "+L.items.length+", «"+it.label+"». ",s=story();
   if(!s||s.id!==L.sid){loteEnd(L,"Has cambiado de historia y la cola se ha detenido.");return}
   if(kieBusy){loteSay(L,pre+"Esperando a que acabe la imagen que ya se está generando…");setTimeout(function(){loteNext(L)},3000);return}
-  kieGen(it.prompt,it.aspect,function(t){if(lote===L)loteSay(L,pre+t)}).then(function(b){var s2=story();if(!s2||s2.id!==L.sid)throw{cambio:1};return it.done(b)}).then(function(){L.ok++;L.i++;loteNext(L)},function(e){
+  kieGen(it.prompt,it.aspect,function(t){if(lote===L)loteSay(L,pre+t)},it.model).then(function(b){var s2=story();if(!s2||s2.id!==L.sid)throw{cambio:1};return it.done(b)}).then(function(){L.ok++;L.i++;loteNext(L)},function(e){
     if(e&&e.cambio){loteEnd(L,"Has cambiado de historia y la cola se ha detenido.");return}
     if(e&&(e.st===401||e.st===402)){loteEnd(L,kieErr(e));return}
     L.fail.push(it.label);L.i++;if(e&&e.st===429)setTimeout(function(){loteNext(L)},20000);else loteNext(L)})}
@@ -5848,14 +5854,17 @@ function lbSay(t){$("#lb-msg").textContent=t||""}
 function lbEnt(s){var mine=S.ia.sid===s.id,E=LB.entradas(mine?S.ia.old:s.old,mine?S.ia.log:s.log);return E.length?E:LB.entradas([],s.sessions.map(function(x){return{r:"a",t:x.x||""}}))}
 function lbMapId(s,n){var pl=placeFind(s,n),m=pl&&pl.map&&mapName(pl.map)?{id:pl.map}:mapByName(n);return m?m.id:null}
 function lbSec(s,o,T){return{t:o.t,x:o.x,maps:T.maps.map(function(n){return lbMapId(s,n)}).filter(Boolean)}}
-function lbData(u,max,ext){return new Promise(function(res){if(!u){res("");return}var im=new Image();im.crossOrigin="anonymous";
+function lbData(u,max,ext){return new Promise(function(res){if(!u){res("");return}var im=new Image();if(!/^(blob|data):/.test(u))im.crossOrigin="anonymous";
   im.onload=function(){try{var k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.82))}catch(e){res(ext?u:"")}};
   im.onerror=function(){res(ext?u:"")};im.src=u})}
-function lbImg(m){return new Promise(function(res){if(!m.src){res("");return}mapSrc(m,function(u){lbData(u,1600,m.src.t==="url").then(res)})})}
-function lbPlan(m){return m.plan?idbGet("plan-"+m.id).then(function(b){if(!b)return"";var u=URL.createObjectURL(b);return lbData(u,1600,false).then(function(d){URL.revokeObjectURL(u);return d})},function(){return""}):Promise.resolve("")}
+function lbUrl(k,max){return idbGet(k).then(function(b){if(!b)return"";var u=URL.createObjectURL(b);return lbData(u,max,false).then(function(d){URL.revokeObjectURL(u);return d})},function(){return""})}
+function lbImg(m){if(!m.src)return Promise.resolve("");if(m.src.t==="url")return lbData(m.src.v,1600,true);
+  return lbUrl(m.id,1600).then(function(d){return d||new Promise(function(res){mapSrc(m,function(u){lbData(u,1600,false).then(res)})})})}
+function lbCover(s){if(s.cover==="propia")return lbUrl("cover-"+s.id,1600).then(function(d){return d||lbData("img/castillo.jpg",1600,false)});return lbData(coverOf(s,false),1600,false)}
+function lbPlan(m){return LB.planoVale(m.plan)?lbUrl("plan-"+m.id,1600):Promise.resolve("")}
 function lbMarks(m){return(m.tokens||[]).filter(function(t){var k=tokKind(t);return k==="chest"||(k==="oth"&&tokName(t)!=="Figura")}).map(function(t){return{t:tokName(t),x:t.x,y:t.y}})}
 function lbTer(m){var o={};Object.keys(m.ter||{}).slice(0,4000).forEach(function(k){if(/^-?\d+,-?\d+$/.test(k))o[k]=m.ter[k]});return o}
-function lbBlob(k){return idbGet(k).then(function(b){if(!b)return"";var u=URL.createObjectURL(b);return lbData(u,420,false).then(function(d){URL.revokeObjectURL(u);return d})},function(){return""})}
+function lbBlob(k){return lbUrl(k,420)}
 function lbNpcPic(n){return n.pic==="propia"?lbBlob("npc-"+n.id):lbData(npcPic(n),420,false)}
 function lbHay(txt,name){var n=flat(name||"").trim(),w=n.split(/\s+/)[0];return!!n&&(txt.indexOf(n)>=0||(w.length>=4&&txt.indexOf(w)>=0))}
 function lbLvl(P){var L=P.map(function(p){return int(p.level,0)}).filter(function(x){return x>0});if(!L.length)return"";var a=Math.min.apply(null,L),b=Math.max.apply(null,L);return a===b?"nivel "+a:"niveles "+a+" a "+b}
@@ -5863,15 +5872,15 @@ function lbSave(s,secs,ia,sint){var ids={};secs.forEach(function(x){x.maps.forEa
   var M=S.maps.filter(function(m){return ids[m.id]||(m.src&&storyMap(s,m.id))}),P=djParty(s),T=flat(secs.map(function(x){return x.t+" "+x.x}).join(" ")),
     N=s.npcs.filter(function(n){return lbHay(T,n.name)}).slice(0,24),K=(s.mons||[]).filter(function(m){return lbHay(T,m[0])}).slice(0,16);
   lbSay("Preparando los mapas y los retratos…");
-  return Promise.all([Promise.all(M.map(lbImg)),Promise.all(N.map(lbNpcPic)),Promise.all(K.map(function(m){return m[9]?lbBlob("mon-"+m[9]):""})),Promise.all(P.map(function(p){return p.pic?lbBlob("pc-"+p.id):""})),Promise.all(M.map(lbPlan))]).then(function(I){
-    var b={id:uid(),sid:s.id,title:s.title,system:s.system||"D&D 5.5",nivel:lbLvl(P),d:today(),ia:!!ia,resumen:sint&&sint.resumen||s.desc||"",ganchos:sint&&sint.ganchos&&sint.ganchos.length?sint.ganchos:(s.hooks||[]).filter(function(g){return typeof g==="string"}),
+  return Promise.all([Promise.all(M.map(lbImg)),Promise.all(N.map(lbNpcPic)),Promise.all(K.map(function(m){return m[9]?lbBlob("mon-"+m[9]):""})),Promise.all(P.map(function(p){return p.pic?lbBlob("pc-"+p.id):""})),Promise.all(M.map(lbPlan)),lbCover(s)]).then(function(I){var sinImg=M.filter(function(m,i){return m.src&&!I[0][i]}).length;
+    var b={id:uid(),sid:s.id,title:s.title,system:s.system||"D&D 5.5",nivel:lbLvl(P),d:today(),ia:!!ia,cover:I[5],resumen:sint&&sint.resumen||s.desc||"",ganchos:sint&&sint.ganchos&&sint.ganchos.length?sint.ganchos:(s.hooks||[]).filter(function(g){return typeof g==="string"}),
       hilo:s.chapters.filter(function(c){return c.st==="hecho"||c.st==="curso"}).map(function(c){return{t:c.title,st:c.st}}),secs:secs,
       maps:M.map(function(m,i){var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0];return{id:m.id,name:m.name,src:I[0][i],plan:I[4][i],ter:lbTer(m),marks:lbMarks(m),w:m.w,h:m.h,cell:m.cell,ox:m.ox,oy:m.oy,read:pl&&pl.read||""}}),
       pnj:N.map(function(n,i){return{name:n.name,role:n.role||"",where:n.where||"",wants:n.wants||"",secret:n.secret||"",src:I[1][i]}}),
       mons:K.map(function(m,i){return{n:m[0],ca:m[1],pg:m[2],vd:m[4],atq:m[5],dmg:m[6],num:m[7],src:I[2][i]}}),
       pj:P.map(function(p,i){return{name:p.name||"Sin nombre",linea:[p.race,p.cls,p.level?"nivel "+p.level:""].filter(Boolean).join(", "),src:I[3][i]}})};
     function fin(t){lbJob=null;lbSay(t);lbDraw();docOpen(LB.html(b),b.title)}
-    return idbPut("lb:"+b.id,b).then(function(){lbIdxSet([LB.ficha(b)].concat(lbIdx()));fin("Aventura guardada en la biblioteca.")},function(){fin("La aventura está abierta, pero no ha cabido en la biblioteca de este navegador: descárgala o imprímela ahora.")})})
+    return idbPut("lb:"+b.id,b).then(function(){lbIdxSet([LB.ficha(b)].concat(lbIdx()));fin("Aventura guardada en la biblioteca."+(sinImg?" "+sinImg+(sinImg===1?" mapa ha salido sin ilustración: su imagen no está":" mapas han salido sin ilustración: sus imágenes no están")+" en este navegador.":""))},function(){fin("La aventura está abierta, pero no ha cabido en la biblioteca de este navegador: descárgala o imprímela ahora.")})})
     .catch(function(){lbJob=null;lbSay("No se ha podido montar la aventura.");lbDraw()})}
 function lbAsk(p){return(useSample()?sample:other)(p,{cache:false,onText:function(){}})}
 function lbSint(J,s){lbSay("Escribiendo el resumen y los ganchos…");lbDraw();
@@ -5887,13 +5896,13 @@ function lbRun(ia){var s=story();if(!s||!LB)return;if(lbJob){if(ia&&lbJob.err&&l
   if(!canAsk()){lbSay("Antes hay que configurar el motor de IA en «Máster IA».");return}
   if(!confirm("Se harán "+(T.length+1)+" llamadas al motor de IA: una por tramo de la historia y otra para el resumen. ¿Seguir?"))return;
   lbJob={s:s.id,T:T,secs:[],stop:false,err:false};lbStep()}
-function lbSinPlano(s){return S.maps.filter(function(m){return m.src&&!m.plan&&storyMap(s,m.id)})}
-$("#lb-planos").onclick=function(){if(!LB)return;loteGo({btn:this,stop:$("#lb-planos-stop"),el:$("#lb-lote"),nada:"Todos los mapas con imagen de esta historia tienen ya su plano.",items:function(s){return lbSinPlano(s).map(function(m){
+function lbSinPlano(s){return S.maps.filter(function(m){return m.src&&!LB.planoVale(m.plan)&&storyMap(s,m.id)})}
+$("#lb-planos").onclick=function(){if(!LB)return;loteGo({btn:this,stop:$("#lb-planos-stop"),el:$("#lb-lote"),nada:"Todos los mapas con imagen de esta historia tienen ya su plano en planta.",items:function(s){return lbSinPlano(s).map(function(m){
   var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0];
-  return{label:m.name,prompt:LB.ESTILO_PLANO+(pl&&pl.mapHint||m.desc||(pl?pl.title+(pl.note?". "+pl.note:""):m.name)),aspect:"16:9",done:function(b){return idbPut("plan-"+m.id,b).then(function(){S.maps.forEach(function(o){if(o.id===m.id)o.plan=String(Date.now())});touch(false)})}}})}})};
+  return{label:m.name,prompt:LB.ESTILO_PLANO+(pl&&pl.mapHint||m.desc||(pl?pl.title+(pl.note?". "+pl.note:""):m.name)),aspect:"16:9",model:LB.MODELO_PLANO,done:function(b){return idbPut("plan-"+m.id,b).then(function(){S.maps.forEach(function(o){if(o.id===m.id)o.plan=LB.V_PLANO+Date.now()});touch(false)})}}})}})};
 $("#lb-planos-stop").onclick=loteStop;
 function lbDraw(){var s=story(),c=$("#lb-card");if(!c||!LB)return;var J=lbJob,run=!!J&&!J.err,L=lbIdx();
-  if(s){var E=lbEnt(s),T=LB.trozos(E);$("#lb-info").textContent=E.length?"Convierte lo jugado en «"+s.title+"» en una aventura escrita para que otro máster la dirija: resumen y ganchos, escenas con texto para leer y guía de tiradas, cada mapa como ilustración y, aparte, su plano para dibujar dividido en cuadrantes, personajes y criaturas. Con la IA son "+(T.length+1)+" llamadas al motor; sin ella, se monta con lo que narró el máster.":"Cuando la historia tenga algo narrado, aquí podrás convertirla en una aventura para imprimir."}
+  if(s){var E=lbEnt(s),T=LB.trozos(E);$("#lb-info").textContent=E.length?"Convierte lo jugado en «"+s.title+"» en una aventura escrita para que otro máster la dirija: portada y contraportada con la imagen de la historia, resumen y ganchos, escenas con texto para leer y guía de tiradas, cada mapa como ilustración y, aparte, su plano para dibujar dividido en cuadrantes, personajes y criaturas. Con la IA son "+(T.length+1)+" llamadas al motor; sin ella, se monta con lo que narró el máster.":"Cuando la historia tenga algo narrado, aquí podrás convertirla en una aventura para imprimir."}
   $("#lb-ia").disabled=run;$("#lb-raw").disabled=!!J;$("#lb-ia").textContent=J&&J.err?"Seguir escribiendo":"Escribir con la IA";$("#lb-stop").hidden=!(J&&!J.raw);
   $("#lb-list").innerHTML=L.length?L.map(function(b){return'<div class="lb-row"><span><b style="overflow-wrap:anywhere">'+esc(b.title)+'</b><br><span class="sub">'+esc([b.d,b.partes+(b.partes===1?" escena":" escenas"),b.mapas+(b.mapas===1?" mapa":" mapas"),b.ia?"escrita con la IA":"sin IA"].join(" · "))+'</span></span><span class="bar"><button type="button" data-lb-open="'+esc(b.id)+'">Abrir</button><button type="button" class="ghost" data-lb-rm="'+esc(b.id)+'">Borrar</button></span></div>'}).join(""):'<p class="sub">Todavía no hay ninguna aventura. Las que hagas se guardan en este navegador.</p>'}
 $("#lb-ia").onclick=function(){lbRun(true)};$("#lb-raw").onclick=function(){lbRun(false)};

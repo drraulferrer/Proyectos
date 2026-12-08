@@ -135,7 +135,21 @@
 
   /* Estilo del plano que se pide al generador de imágenes: tinta, vista cenital y sin perspectiva, como los planos de
      un módulo publicado. Va delante de la descripción del lugar. */
-  var ESTILO_PLANO = "Flat 2D floor plan of a tabletop RPG location, strict orthographic top-down view from directly above, no perspective, no isometric angle, black ink line drawing on plain cream paper, thick solid walls, doors, stairs and furniture as simple outlines, light hatching for water and vegetation, old-school adventure module map, no shading, no colors, no grid lines, no text, no labels, no numbers, no characters, landscape 16:9 format: ";
+  var ESTILO_PLANO = "Top-down 2D floor plan map for a tabletop roleplaying game, drawn like an architect's blueprint seen from exactly 90 degrees overhead. Pure plan view: walls are thick solid black lines in cross-section, rooms are empty white floor, doors are gaps in the wall with a thin arc, stairs are parallel lines, furniture, boats and other objects are simple flat footprint outlines, water is thin wavy lines, vegetation is small tufts. Black ink on plain cream paper, old-school hand-drawn adventure module map. The drawing has no words, letters, numbers, labels, compass or legend anywhere. Landscape 16:9, the plan fills the sheet. Location: ";
+  /* Probado en Kie.ai el 8-dic-2026: con este encargo, Seedream 5 Lite dibuja en planta pura (embarcadero, posada y torre);
+     Seedream 4.5 devuelve una isométrica con cualquier encargo que nombre objetos. Por eso el plano se pide siempre a este modelo.
+     Los planos anteriores a este encargo no llevan el prefijo de versión y se vuelven a dibujar. */
+  var MODELO_PLANO = "seedream/5-lite-text-to-image", V_PLANO = "2:";
+  function planoVale(v) { return typeof v === "string" && v.indexOf(V_PLANO) === 0; }
+
+  /* El texto de la contraportada: el arranque del resumen, cortado en un final de frase sin pasar de max palabras. */
+  function sinopsis(t, max) {
+    var s = txt(t).replace(/\s+/g, " ").trim(), F = s.match(/[^.!?…]+[.!?…]+["»”)]*\s*|[^.!?…]+$/g) || [], o = "", n = 0;
+    for (var i = 0; i < F.length; i++) { var k = F[i].trim().split(" ").length; if (n + k > max) break; o += F[i]; n += k; }
+    if (o.trim()) return o.trim();
+    var W = s.split(" ").filter(Boolean); return W.length ? W.slice(0, max).join(" ") + (W.length > max ? "…" : "") : "";
+  }
+  function cuantos(n, uno, varios) { return n + " " + (n === 1 ? uno : varios); }
   var MARCAS = 24;
 
   /* En qué cuadrante cae la casilla (x, y) del tablero. "" si cae fuera del mapa. */
@@ -247,10 +261,11 @@
     b = b || {};
     var M = {}, vistos = {}, o = [], maps = arr(b.maps).filter(function (m) { return m && m.id; });
     maps.forEach(function (m) { M[m.id] = m; });
-    var portada = maps.filter(function (m) { return m.src; })[0];
-    o.push('<div class="lb"><header class="lb-cover">' + (portada ? '<img class="lb-portada" src="' + esc(portada.src) + '" alt="">' : "") + "<h1>" + esc(b.title) + "</h1>" +
-      '<p class="lb-sub">Una aventura de ' + esc(b.system || "D&D") + (b.nivel ? " para personajes de " + esc(b.nivel) : "") + "</p>" +
-      '<p class="dmeta">' + esc(["Crónicas D&D", fecha(b.d)].filter(Boolean).join(" · ")) + "</p></header>");
+    var portada = typeof b.cover === "string" && b.cover ? b.cover : (maps.filter(function (m) { return m.src; })[0] || {}).src || "";
+    var sub = "Una aventura de " + esc(b.system || "D&D") + (b.nivel ? " para personajes de " + esc(b.nivel) : "");
+    o.push('<div class="lb"><header class="lb-cover' + (portada ? " lb-foto" : "") + '">' + (portada ? '<img class="lb-portada" src="' + esc(portada) + '" alt="">' : "") +
+      '<p class="lb-sello">Aventura · ' + esc(b.system || "D&D") + '</p><div class="lb-tit"><h1>' + esc(b.title) + '</h1><p class="lb-sub">' + sub + "</p></div>" +
+      '<p class="lb-pie">' + esc(["Crónicas D&D", fecha(b.d)].filter(Boolean).join(" · ")) + "</p></header>");
     var ini = (b.resumen ? "<h3>Resumen</h3>" + parrafos(b.resumen) : "") + (arr(b.ganchos).length ? "<h3>Ganchos de aventura</h3>" + arr(b.ganchos).map(function (g) { return "<p>" + linea(g) + "</p>"; }).join("") : "") +
       (arr(b.hilo).length ? "<h3>Estructura</h3><ol>" + arr(b.hilo).map(function (c) { return "<li>" + esc(c && c.t) + (c && c.st === "curso" ? ' <span class="dst">en curso</span>' : "") + "</li>"; }).join("") + "</ol>" : "");
     if (ini) o.push('<section class="lb-ini"><div class="lb-txt">' + ini + "</div></section>");
@@ -270,6 +285,10 @@
     if (arr(b.pj).length) o.push('<section class="lb-per"><h2>Quién la jugó</h2><div class="lb-txt">' + arr(b.pj).map(function (p) { return '<div class="lb-pnj"><h3>' + esc(p.name) + "</h3>" + retrato(p.src) + '<p class="lb-rol">' + esc(p.linea) + "</p></div>"; }).join("") + "</div></section>");
     var resto = maps.filter(function (m) { return !vistos[m.id]; });
     if (resto.length) o.push('<section class="lb-atlas"><h2>Otros mapas</h2>' + resto.map(figMapa).join("") + "</section>");
+    var S = sinopsis(b.resumen, 90), hay = [arr(b.secs).length ? cuantos(arr(b.secs).length, "escena", "escenas") : "", maps.length ? cuantos(maps.length, "mapa con su plano", "mapas con su plano") : "",
+      arr(b.pnj).length ? cuantos(arr(b.pnj).length, "personaje", "personajes") : "", arr(b.mons).length ? cuantos(arr(b.mons).length, "criatura", "criaturas") : ""].filter(Boolean);
+    o.push('<footer class="lb-contra' + (portada ? " lb-foto" : "") + '">' + (portada ? '<img class="lb-portada" src="' + esc(portada) + '" alt="">' : "") + '<div class="lb-tit"><h2>' + esc(b.title) + "</h2>" +
+      (S ? '<p class="lb-sin">' + esc(S) + "</p>" : "") + (hay.length ? '<p class="lb-trae">' + hay.join(" · ") + "</p>" : "") + '<p class="lb-sub">' + sub + '</p></div><p class="lb-pie">Crónicas D&amp;D</p></footer>');
     o.push("</div>");
     return o.join("");
   }
@@ -280,5 +299,5 @@
     return { id: String(b.id), sid: b.sid || "", title: txt(b.title) || "Sin título", d: txt(b.d), partes: b.secs.length, mapas: arr(b.maps).length, ia: !!b.ia };
   }
 
-  g.LIBRO = { TOPE: TOPE, limpiar: limpiar, entradas: entradas, trozos: trozos, prompt: prompt, leer: leer, sinIA: sinIA, promptSintesis: promptSintesis, leerSintesis: leerSintesis, cuerpo: cuerpo, FORMATO: FORMATO, rejilla: rejilla, svg: svg, plano: plano, cuadrante: cuadrante, puntos: puntos, ESTILO_PLANO: ESTILO_PLANO, html: html, ficha: ficha };
+  g.LIBRO = { TOPE: TOPE, limpiar: limpiar, entradas: entradas, trozos: trozos, prompt: prompt, leer: leer, sinIA: sinIA, promptSintesis: promptSintesis, leerSintesis: leerSintesis, cuerpo: cuerpo, FORMATO: FORMATO, rejilla: rejilla, svg: svg, plano: plano, cuadrante: cuadrante, puntos: puntos, ESTILO_PLANO: ESTILO_PLANO, MODELO_PLANO: MODELO_PLANO, V_PLANO: V_PLANO, planoVale: planoVale, sinopsis: sinopsis, html: html, ficha: ficha };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -18,7 +18,7 @@ Hay tres encargos posibles, y los tres usan las mismas piezas.
 
 En este orden:
 
-1. **Portada.** Título y una línea: "Una aventura de D&D 5.5 para personajes de nivel N".
+1. **Portada.** A página completa, con la imagen de la historia de fondo, una banda con el sistema de juego, el título y una línea: "Una aventura de D&D 5.5 para personajes de nivel N".
 2. **Resumen.** Dos o tres párrafos para el máster: de qué va, quién está detrás, qué quiere y qué ocurre si el grupo no hace nada.
 3. **Ganchos de aventura.** Dos formas distintas de meter al grupo: un encargo con su recompensa, un encuentro en el camino, un aliado que pide ayuda.
 4. **Estructura.** La lista de capítulos, en orden.
@@ -26,6 +26,7 @@ En este orden:
 6. **Personajes.** Un apartado por PNJ con nombre: su papel, dónde se le encuentra, qué quiere y su secreto.
 7. **Criaturas.** Un bloque por criatura que no esté en el manual: clase de armadura, puntos de golpe, desafío y acciones.
 8. **Mapas.** Cada lugar lleva dos imágenes dentro de la escena en la que se usa por primera vez. La primera es la ilustración, pintada y sin rejilla, que ambienta. La segunda es el plano para dibujar: vista cenital estricta, sin perspectiva, en tinta sobre fondo claro, dividido en cuadrantes de letra y número (A1, B2…), con una línea que dice cuánto mide cada cuadrante y una leyenda numerada de los puntos de interés con su cuadrante ("1. Cofre (C4)").
+9. **Contraportada.** La misma imagen oscurecida, el título, el arranque del resumen (unas 90 palabras, cortado en un final de frase) y lo que trae la aventura: número de escenas, de mapas con su plano, de personajes y de criaturas.
 
 ## 3. Piezas de una escena
 
@@ -162,6 +163,12 @@ Solo JSON, sin texto antes ni después:
 
 ## 8. Cómo lo hace la aplicación
 
-Para una aventura a partir de una partida, la aplicación parte la transcripción en tramos de unos 9.000 caracteres y pide una escena por tramo, pasándole el final de la escena anterior para enlazar. Cuando están todas, pide el resumen y los ganchos con los títulos y el arranque de cada escena. Los mapas, los retratos y los bloques de criatura los pone la aplicación, no el modelo de lenguaje. El plano sale del tablero del máster (casillas, muros, terreno difícil, cobertura y los cofres y PNJ colocados); si se ha generado un plano de tinta para ese mapa, va de fondo. El encargo para un generador de imágenes es: "Flat 2D floor plan, strict orthographic top-down view, no perspective, black ink line drawing on cream paper, thick walls, doors, stairs and furniture as outlines, no shading, no colors, no grid, no text", seguido de la descripción del lugar.
+Para una aventura a partir de una partida, la aplicación parte la transcripción en tramos de unos 9.000 caracteres y pide una escena por tramo, pasándole el final de la escena anterior para enlazar. Cuando están todas, pide el resumen y los ganchos con los títulos y el arranque de cada escena. Los mapas, los retratos y los bloques de criatura los pone la aplicación, no el modelo de lenguaje. El plano sale del tablero del máster (casillas, muros, terreno difícil, cobertura y los cofres y PNJ colocados); si se ha generado un plano de tinta para ese mapa, va de fondo. El encargo para el generador de imágenes, probado el 8 de diciembre de 2026 en Kie.ai con el modelo Seedream 5 Lite (`seedream/5-lite-text-to-image`), es este, seguido de la descripción del lugar en inglés:
+
+```
+Top-down 2D floor plan map for a tabletop roleplaying game, drawn like an architect's blueprint seen from exactly 90 degrees overhead. Pure plan view: walls are thick solid black lines in cross-section, rooms are empty white floor, doors are gaps in the wall with a thin arc, stairs are parallel lines, furniture, boats and other objects are simple flat footprint outlines, water is thin wavy lines, vegetation is small tufts. Black ink on plain cream paper, old-school hand-drawn adventure module map. The drawing has no words, letters, numbers, labels, compass or legend anywhere. Landscape 16:9, the plan fills the sheet. Location:
+```
+
+Con Seedream 4.5 ese mismo encargo devuelve una vista isométrica; a ese modelo solo se le saca una planta si el lugar se describe como figuras planas ("un rectángulo largo con rayas", "un cuadrado hueco de trazo grueso con un hueco en un lado") en vez de como objetos. Las frases en negativo ("no perspective", "no isometric") no ayudan.
 
 Un bot externo que no tenga límite de contexto puede hacerlo en un solo paso, con la transcripción entera, siempre que devuelva las escenas en el formato del apartado 6.

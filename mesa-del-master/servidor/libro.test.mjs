@@ -114,7 +114,7 @@ test("el libro sale como un módulo: portada, resumen y ganchos, escenas con su 
   assert.ok(h.includes("<h2>Escena 1: La niebla</h2>") && h.includes("<h2>Escena 2: El pozo</h2>"));
   assert.ok(h.includes('<blockquote class="lb-leer">'));
   assert.equal(h.split("Plano de Vado de Junquera").length - 1, 2); /* el rótulo y la etiqueta accesible del SVG, una sola vez */
-  assert.equal(h.split("AAAA").length - 1, 2); /* la portada y la ilustración; el plano no lleva la imagen */
+  assert.equal(h.split("AAAA").length - 1, 3); /* portada, contraportada e ilustración; el plano no lleva la imagen */
   assert.ok(h.includes("Un vado ancho."));
   assert.ok(h.includes("<h2>Personajes</h2>") && h.includes("<b>Secreto.</b> Vio al secretario"));
   assert.ok(h.includes("<h2>Criaturas</h2>") && h.includes("<b>Clase de armadura</b> 12") && h.includes("+3 al ataque, 1d6+1 de daño"));
@@ -173,5 +173,33 @@ test("en el documento el mapa pintado va de ilustración y el plano con cuadrant
 
 test("estiloPlano pide un plano de tinta, cenital y sin perspectiva", () => {
   assert.match(L.ESTILO_PLANO, /top-down/i);
-  assert.match(L.ESTILO_PLANO, /no perspective/i);
+  assert.match(L.ESTILO_PLANO, /plan view/i);
+});
+
+test("el plano se pide con el modelo y el encargo probados: planta pura y sin rótulos", () => {
+  assert.equal(L.MODELO_PLANO, "seedream/5-lite-text-to-image");
+  assert.match(L.ESTILO_PLANO, /90 degrees overhead/);
+  assert.match(L.ESTILO_PLANO, /no words, letters, numbers/);
+  assert.ok(L.planoVale("2:1796744000000") && !L.planoVale("1796744000000") && !L.planoVale("") && !L.planoVale(null));
+});
+
+test("sinopsis corta el resumen en un final de frase sin pasar del tope", () => {
+  assert.equal(L.sinopsis("Uno dos tres. Cuatro cinco seis. Siete ocho nueve diez.", 7), "Uno dos tres. Cuatro cinco seis.");
+  assert.equal(L.sinopsis("Una sola frase muy larga que no acaba nunca", 4), "Una sola frase muy…");
+  assert.equal(L.sinopsis("Corto.", 90), "Corto.");
+  assert.equal(L.sinopsis(null, 90), "");
+});
+
+test("portada y contraportada usan la imagen de la historia y la contraportada resume lo que trae", () => {
+  const b = { title: "El <Farol>", system: "D&D 5.5", nivel: "nivel 1", d: "2026-12-08", cover: "data:image/jpeg;base64,COVER", resumen: "Un faro se apaga. El pueblo calla.\n\nSegundo párrafo.",
+    secs: [{ t: "A", x: "x", maps: ["m1"] }, { t: "B", x: "y", maps: [] }], maps: [{ id: "m1", name: "Vado", src: "data:image/jpeg;base64,MAPA", w: 700, h: 700, cell: 70 }], pnj: [{ name: "Nela" }], mons: [] };
+  const h = L.html(b);
+  assert.equal(h.split("COVER").length - 1, 2);
+  const p = h.slice(h.indexOf('<header class="lb-cover'), h.indexOf("</header>"));
+  assert.ok(p.includes("COVER") && !p.includes("MAPA") && p.includes("El &lt;Farol&gt;") && p.includes("para personajes de nivel 1"));
+  const c = h.slice(h.indexOf('<footer class="lb-contra'));
+  assert.ok(c.includes("Un faro se apaga. El pueblo calla.") && c.includes("2 escenas") && c.includes("1 mapa con su plano") && c.includes("1 personaje") && !c.includes("criatura"));
+  assert.ok(h.indexOf('<footer class="lb-contra') > h.indexOf("lb-sec"));
+  const sin = L.html({ title: "T", secs: [], maps: [{ id: "m1", name: "Vado", src: "data:image/jpeg;base64,MAPA", w: 700, h: 700, cell: 70 }] });
+  assert.ok(sin.slice(0, sin.indexOf("</header>")).includes("MAPA")); /* sin portada propia, el primer mapa con imagen */
 });
