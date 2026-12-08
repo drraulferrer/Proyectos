@@ -87,3 +87,11 @@ CREATE TABLE IF NOT EXISTS modelos (
   t INTEGER NOT NULL,
   PRIMARY KEY (mesa, id)
 );
+
+-- El personaje que envía cada jugador desde su invitación. El servidor también la crea solo si falta.
+CREATE TABLE IF NOT EXISTS fichas (
+  jugador TEXT PRIMARY KEY,
+  mesa TEXT NOT NULL,
+  datos TEXT NOT NULL,           -- la ficha ya limpia, en JSON
+  t INTEGER NOT NULL
+);

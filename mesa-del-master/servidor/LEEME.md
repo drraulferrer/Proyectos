@@ -71,6 +71,8 @@ Sin cuenta, el panel vive en el navegador donde se prepara la partida. Con cuent
 - **Dos dispositivos a la vez**: cada guardado lleva un número de versión. Si otro dispositivo guardó antes, el servidor responde 409 y la página pregunta con cuál quedarse. Las versiones no se mezclan: una sustituye a la otra.
 - **Sesiones**: duran 90 días por navegador. «Salir» cierra la de ese navegador y deja el panel donde estaba.
 
+Fichas de jugador: `PUT mesas/<id>/ficha` (el jugador envía su personaje, hasta 4.000 bytes ya limpio con `hoja.js`) y `GET mesas/<id>/ficha` (el jugador recibe la suya; el máster, las de todos). La tabla `fichas` se crea sola en la primera petición, así que no hace falta volver a ejecutar el esquema en D1.
+
 Rutas: `POST cuentas`, `POST cuentas/recuperar`, `DELETE cuentas`, `POST sesiones`, `DELETE sesiones`, `GET panel`, `PUT panel`. Con sesión de máster, `POST mesas` no pide la clave de alta.
 
 **Al desplegar esta versión por primera vez** hay que volver a pegar `esquema.sql` en la consola de D1 antes de fusionar: añade cuatro tablas y no toca las que ya había. Sin ellas, crear mesas y entrar en la cuenta responden 503.

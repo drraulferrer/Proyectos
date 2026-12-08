@@ -7,6 +7,10 @@
    entero y abrirlo desde otro dispositivo. De las claves solo se guarda un resumen:
    SHA-256 para las aleatorias y PBKDF2 para la contraseña. */
 
+import "../../hoja.js";
+
+const HOJA = globalThis.HOJA;
+
 export const LIM = {
   snap: 300000, // bytes de lo publicado
   texto: 600, // caracteres por mensaje
@@ -39,6 +43,7 @@ export const LIM = {
   dados: 100, // dados por tirada
   modelo: 900000, // caracteres de una figura 3D ya reducida
   modelos: 16, // figuras por mesa
+  ficha: 4000, // bytes del personaje que envía un jugador
 };
 
 const CORS = {
@@ -383,6 +388,7 @@ async function verMesa(db, mesa) {
 }
 
 async function borrarMesa(db, mesa) {
+  await conFichas(db, () => db.prepare("DELETE FROM fichas WHERE mesa=?").bind(mesa.id).run());
   await db.batch([
     db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id),
@@ -469,7 +475,7 @@ function dado(caras) {
 }
 /* "2d6+3", "d20", "1d20+1d4-1". Devuelve el texto del mensaje o lanza un Fallo. */
 /* Con «dadas» (un grupo de resultados por término de dados) no se tira: se comprueba y se escribe lo que salió en la mesa del máster. */
-export function tirar(expr, dadas) {
+export function tirar(expr, dadas, motivo) {
   const e = String(expr || "").toLowerCase().replace(/\s+/g, "");
   if (!e || e.length > 60 || !/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/.test(e)) throw new Fallo(400, "No entiendo esa tirada. Prueba con /roll 2d6+3.");
   let total = 0;
@@ -495,18 +501,23 @@ export function tirar(expr, dadas) {
     partes.push((signo < 0 ? "− " : partes.length ? "+ " : "") + "[" + r.join(", ") + "]");
   }
   if (dadas && grupo !== dadas.length) throw new Fallo(400, "Esa tirada no cuadra con sus dados.");
-  return DADO + e + ": " + partes.join(" ") + " = " + total;
+  return DADO + (motivo ? motivo + " · " : "") + e + ": " + partes.join(" ") + " = " + total;
 }
 /* Tirada hecha en la caja de dados del máster: {e:"2d6+3", r:[[3,5]]} o {modo:"adv"|"dis", r:[[a,b]], k:modificador}. */
-export function deMesa(m) {
+export function deMesa(m, motivo) {
   const r = m && Array.isArray(m.r) ? m.r : null;
   if (!r || !r.length || r.length > 20) throw new Fallo(400, "Esa tirada no es válida.");
-  if (m.modo !== "adv" && m.modo !== "dis") return tirar(m.e, r);
+  if (m.modo !== "adv" && m.modo !== "dis") return tirar(m.e, r, motivo);
   const p = r[0];
   const k = m.k === undefined ? 0 : m.k;
   if (r.length !== 1 || !Array.isArray(p) || p.length !== 2 || p.some((x) => !Number.isInteger(x) || x < 1 || x > 20) || !Number.isInteger(k) || Math.abs(k) > 10000) throw new Fallo(400, "Esa tirada no es válida.");
   const queda = m.modo === "adv" ? Math.max(p[0], p[1]) : Math.min(p[0], p[1]);
-  return DADO + "d20 con " + (m.modo === "adv" ? "ventaja" : "desventaja") + ": [" + p[0] + ", " + p[1] + "]" + (k ? (k > 0 ? " + " : " − ") + Math.abs(k) : "") + " = " + (queda + k);
+  return DADO + (motivo ? motivo + " · " : "") + "d20 con " + (m.modo === "adv" ? "ventaja" : "desventaja") + ": [" + p[0] + ", " + p[1] + "]" + (k ? (k > 0 ? " + " : " − ") + Math.abs(k) : "") + " = " + (queda + k);
+}
+/* Ventaja o desventaja de un jugador: los dos d20 los tira el servidor. {modo:"adv"|"dis", k:modificador}. */
+export function conVentaja(t, motivo) {
+  if (!t || (t.modo !== "adv" && t.modo !== "dis")) throw new Fallo(400, "Esa tirada no es válida.");
+  return deMesa({ modo: t.modo, k: t.k, r: [[dado(20), dado(20)]] }, motivo);
 }
 const DADO = "🎲 ";
 /* Caracteres que no se ven (de control, de formato y rellenos en blanco): delante del dado harían pasar un mensaje por una tirada de verdad. */
@@ -520,17 +531,24 @@ async function escribir(db, mesa, q, req) {
   while (texto.startsWith(DADO.trim())) texto = texto.slice(DADO.trim().length).trim();
   const mesaDm = b.mesa && typeof b.mesa === "object";
   if (mesaDm && !q.dm) throw new Fallo(403, "Solo el máster tira en la mesa.");
-  if (!texto && !mesaDm) throw new Fallo(400, "El mensaje está vacío.");
-  const orden = mesaDm ? null : /^\/(roll|r|tira|tirar|secreta)\s+(.+)$/i.exec(texto);
+  const propia = !mesaDm && b.tirada && typeof b.tirada === "object";
+  if (!texto && !mesaDm && !propia) throw new Fallo(400, "El mensaje está vacío.");
+  const motivo = HOJA.motivo(b.motivo);
+  const orden = mesaDm || propia ? null : /^\/(roll|r|tira|tirar|secreta)\s+(.+)$/i.exec(texto);
   let secreta = false;
   if (orden) {
     secreta = orden[1].toLowerCase() === "secreta" || b.secreta === true;
     if (secreta && !q.dm) throw new Fallo(403, "Las tiradas secretas son del máster.");
-    texto = tirar(orden[2]);
+    texto = tirar(orden[2], undefined, motivo);
+  }
+  if (propia) {
+    secreta = b.secreta === true;
+    if (secreta && !q.dm) throw new Fallo(403, "Las tiradas secretas son del máster.");
+    texto = conVentaja(b.tirada, motivo);
   }
   if (mesaDm) {
     secreta = b.secreta === true;
-    texto = deMesa(b.mesa);
+    texto = deMesa(b.mesa, motivo);
   }
   const de = q.dm ? "dm" : q.j.id;
   const ahora = Date.now();
@@ -547,6 +565,47 @@ async function escribir(db, mesa, q, req) {
     .bind(mesa.id, mesa.id, LIM.mensajes)
     .run();
   return bien({ id: r && r.meta ? r.meta.last_row_id : 0, t: ahora });
+}
+
+/* ---- el personaje que envía cada jugador ----
+   La tabla se crea sola la primera vez: así una base ya desplegada no necesita que nadie ejecute el esquema. */
+const FICHAS = "CREATE TABLE IF NOT EXISTS fichas (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, datos TEXT NOT NULL, t INTEGER NOT NULL)";
+async function conFichas(db, fn) {
+  try {
+    return await fn();
+  } catch (e) {
+    if (!/no such table: fichas/i.test(String(e && e.message))) throw e;
+    await db.prepare(FICHAS).run();
+    return await fn();
+  }
+}
+function leeFicha(datos) {
+  try {
+    return HOJA.limpia(JSON.parse(datos));
+  } catch (e) {
+    return null;
+  }
+}
+async function guardarFicha(db, mesa, q, req) {
+  miembro(q);
+  if (q.dm) throw new Fallo(403, "La ficha la envía cada jugador desde su invitación.");
+  const b = await cuerpo(req, LIM.ficha + 2000);
+  const f = HOJA.limpia(b.ficha);
+  if (!f) throw new Fallo(400, "Al personaje le falta el nombre.");
+  const s = JSON.stringify(f);
+  if (bytes(s) > LIM.ficha) throw new Fallo(413, "La ficha ocupa demasiado. Acorta la historia del personaje.");
+  const t = Date.now();
+  await conFichas(db, () => db.prepare("INSERT INTO fichas(jugador,mesa,datos,t) VALUES(?,?,?,?) ON CONFLICT(jugador) DO UPDATE SET datos=excluded.datos,t=excluded.t").bind(q.j.id, mesa.id, s, t).run());
+  return bien({ ficha: f, t });
+}
+async function verFichas(db, mesa, q) {
+  miembro(q);
+  if (!q.dm) {
+    const f = await conFichas(db, () => db.prepare("SELECT datos FROM fichas WHERE jugador=? AND mesa=?").bind(q.j.id, mesa.id).first());
+    return bien({ ficha: f ? leeFicha(f.datos) : null });
+  }
+  const r = await conFichas(db, () => db.prepare("SELECT f.jugador AS id,j.nombre AS nombre,f.datos AS datos,f.t AS t FROM fichas f JOIN jugadores j ON j.id=f.jugador WHERE f.mesa=? ORDER BY f.t").bind(mesa.id).all());
+  return bien({ fichas: (r.results || []).map((x) => ({ id: x.id, nombre: x.nombre, ficha: leeFicha(x.datos), t: x.t })).filter((x) => x.ficha) });
 }
 
 /* ---- tablero en vivo ---- */
@@ -798,6 +857,8 @@ export async function atender(req, env) {
     if (p.length === 2 && M === "PUT") return soloDm(q), await publicar(db, mesa, req);
     if (p.length === 2 && M === "DELETE") return soloDm(q), await borrarMesa(db, mesa);
     if (p.length === 3 && p[2] === "yo" && M === "PATCH") return await cambiarYo(db, mesa, q, req);
+    if (p.length === 3 && p[2] === "ficha" && M === "PUT") return await guardarFicha(db, mesa, q, req);
+    if (p.length === 3 && p[2] === "ficha" && M === "GET") return await verFichas(db, mesa, q);
     if (p.length === 3 && p[2] === "chat" && M === "GET") return await leerChat(db, mesa, q, url);
     if (p.length === 3 && p[2] === "chat" && M === "POST") return await escribir(db, mesa, q, req);
     if (p[2] === "meshy") {
@@ -839,6 +900,7 @@ export async function atender(req, env) {
     }
     if (p.length === 4 && p[2] === "jugadores" && M === "DELETE") {
       soloDm(q);
+      await conFichas(db, () => db.prepare("DELETE FROM fichas WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await db.prepare("DELETE FROM jugadores WHERE mesa=? AND id=?").bind(mesa.id, String(p[3]).slice(0, 20)).run();
       return bien({});
     }
