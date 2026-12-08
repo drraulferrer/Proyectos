@@ -5333,7 +5333,7 @@ function apJSON(prompt){return run(prompt,function(){}).then(function(r){if(r.er
 function apFight(){var C=S.combat;return!!(C.round&&!C.over&&C.list.length)}
 function apLastU(){var L=S.ia.log;for(var i=L.length-1;i>=0;i--)if(L[i].r==="u")return L[i].t;return""}
 /* antes de narrar: el reloj da su orden y los PNJ implicados deciden */
-function apPre(li){var s=story(),A=apS(),X=[],u=apLastU();A.dec=[];A.arb=[];A.arbFin="";A.stop=false;if(!s||S.ia.mode!=="auto"||!PL)return Promise.resolve("");
+function apPre(li){var s=story(),A=apS(),X=[],u=apLastU();A.dec=[];A.arb=[];A.arbFin="";A.arbWait=false;A.arbN=(A.arbN|0)+1;A.stop=false;if(!s||S.ia.mode!=="auto"||!PL)return Promise.resolve("");
   if(apOn("chat"))X.push(PL.AVISO_CHAT);
   if(apOn("ritmo")&&RT&&RT.reloj&&s.live){var L=s.live;L.tr=(L.tr|0)+1;L.voz=L.voz&&typeof L.voz==="object"?L.voz:{};
     (A.voz.length?A.voz:tAct?[tAct]:[]).forEach(function(n){var p=pcByName(n);if(p)L.voz[p.name]=L.tr});A.voz=[];
@@ -5348,16 +5348,24 @@ function apPre(li){var s=story(),A=apS(),X=[],u=apLastU();A.dec=[];A.arb=[];A.ar
       var a=PJ.apunte(n,u,d,r.id,r.por,t+i);if(a)s.dec=PJ.guardar(s.dec,a);
       if(d.actitud&&d.actitud!==n.st){n.st=d.actitud;logAct(n.name+" pasa a "+NST[d.actitud][0].toLowerCase())}});
     li.textContent="";return X.join("\n\n")})}
-/* después de narrar y antes de publicar: el árbitro revisa y, si hay fallos, pide una sola corrección */
+/* después de narrar y antes de publicar: solo las comprobaciones fijas del panel (PL.revisar) obligan a reescribir. Lo que opine el modelo
+   árbitro llega después de publicar, como aviso para el máster y sin tocar el texto: así no retrasa el turno ni reescribe por un falso positivo. */
 function apJuez(T,r,li){var A=apS();if(!apOn("reglas"))return r;
   var mesa={pcs:roster().map(function(p){return p.name||""}).filter(Boolean),combate:S.combat.list.map(function(c){var v=view(c);return{name:v.name,hp:v.hp,max:v.max}}),enCombate:apFight(),ultimo:apLastU()},
-    fijos=PL.revisar(r.text,mesa),ask=PL.hayReglas(r.text,mesa.enCombate)&&canAsk();
-  return(ask?apJSON(PL.promptArbitro(r.text,iaCtx())).then(PL.leerArbitro):Promise.resolve([])).then(function(F){if(A.stop){A.stop=false;li.textContent="";return{text:"",err:"cancelled"}}F=F||[];
-    A.arb=fijos.map(function(x){return x.t}).concat(F.map(function(f){return(f.regla?f.regla+": ":"")+f.problema}));var c=PL.correccion(fijos,F);if(!c){A.arbFin="";return r}
-    var antes=r.text;li.textContent="El árbitro ha encontrado fallos de reglas. Corrigiendo…";
-    return run(T.concat([{role:"assistant",content:antes},{role:"user",content:c}]),function(t){li.textContent=t}).then(function(r2){
-      if(!r2.text||r2.err){A.arbFin="No se pudo corregir: revisa la respuesta.";li.textContent=antes;return r}
-      var q=PL.revisar(r2.text,mesa);A.arbFin=q.length?"Tras la corrección queda: "+q.map(function(x){return x.t}).join(" "):"Corregido antes de publicar.";return r2})})}
+    fijos=PL.revisar(r.text,mesa),c=PL.correccion(fijos,[]);
+  A.arb=fijos.map(function(x){return x.t});A.arbFin="";
+  if(!c){apAviso(r.text,mesa.enCombate);return r}
+  var antes=r.text;li.textContent="El árbitro ha encontrado fallos de reglas. Corrigiendo…";
+  return run(T.concat([{role:"assistant",content:antes},{role:"user",content:c}]),function(t){li.textContent=t}).then(function(r2){
+    if(!r2.text||r2.err){A.arbFin="No se pudo corregir: revisa la respuesta.";li.textContent=antes;return r}
+    var q=PL.revisar(r2.text,mesa);A.arbFin=q.length?"Tras la corrección queda: "+q.map(function(x){return x.t}).join(" "):"Corregido antes de publicar.";apAviso(r2.text,mesa.enCombate);return r2})}
+/* el modelo árbitro revisa por detrás, sin ocupar el motor ni bloquear el envío; si entretanto empieza otro turno, su respuesta se descarta */
+function apAviso(text,enCombate){var A=apS(),n=A.arbN=(A.arbN|0)+1;if(!PL.hayReglas(text,enCombate)||!canAsk())return;
+  A.arbWait=true;apDraw();
+  (useSample()?sample:other)(PL.promptArbitro(text,iaCtx()),{cache:false,onText:function(){}}).then(function(x){return PL.leerArbitro(parseJSON(x&&x.text))},function(){return null}).then(function(F){
+    if(A.arbN!==n)return;A.arbWait=false;F=F||[];
+    if(F.length){A.arb=A.arb.concat(F.map(function(f){return(f.regla?f.regla+": ":"")+f.problema+(f.arreglo?" Propone: "+f.arreglo:"")}));if(!A.arbFin)A.arbFin="Avisos sin reescribir: decide tú si corriges."}
+    apDraw()})}
 /* después de publicar: cuenta el avance y lleva la narración al chat de los jugadores */
 function apPost(text){var s=story(),A=apS(),cfg=s&&sjMesaAp(s);if(!s||S.ia.mode!=="auto"||!PL)return;
   if(s.live&&RT&&RT.avanza){s.live.sa=RT.avanza(text)?0:(s.live.sa|0)+1;touch(false)}
@@ -5388,7 +5396,7 @@ function apDraw(){var box=$("#ap"),A=apS(),a=apCfg(),s=story();box.hidden=S.ia.m
   if(a.ritmo&&s&&s.live){var o=RT&&RT.reloj?RT.reloj({min:(Date.now()-s.live.t0)/6e4,plan:a.plan}):null;if(o)L.push("Minuto "+o.min+" de "+o.plan+", "+F[o.fase]+"."+((s.live.sa|0)>=4?" "+(s.live.sa|0)+" turnos sin avance.":""))}
   if(A.dec.length)L.push(A.dec.join(". ")+".");
   $("#ap-st").textContent=L.join(" ");
-  var ul=$("#ap-arb");ul.hidden=!A.arb.length;ul.innerHTML=A.arb.length?'<li><b>Árbitro</b> '+esc(A.arbFin)+'</li>'+A.arb.map(function(x){return'<li class="sub">'+esc(x)+'</li>'}).join(""):""}
+  var ul=$("#ap-arb");ul.hidden=!A.arb.length&&!A.arbWait;ul.innerHTML=ul.hidden?"":'<li><b>Árbitro</b> '+esc(A.arbFin||(A.arbWait?"Revisando la última respuesta…":""))+'</li>'+A.arb.map(function(x){return'<li class="sub">'+esc(x)+'</li>'}).join("")}
 ["chat","pnj","reglas","ritmo"].forEach(function(k){$("#ap-"+k).onchange=function(){apCfg()[k]=this.checked;touch(false);if(k==="chat"){apS().sync=false;apTick()}apDraw()}});
 $("#ap-plan").onchange=function(){apCfg().plan=int(this.value,180);touch(false);apDraw()};
 /* ---- decisiones de PNJ (pnj.js): pregunta cerrada al motor, pesos y elección del máster ---- */
