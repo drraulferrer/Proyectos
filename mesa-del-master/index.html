@@ -921,6 +921,8 @@ label{display:flex;flex-direction:column;gap:3px}
         <p class="sub">La sesión 0 es para poneros de acuerdo y entrar en la historia, sin tirar dados todavía. Leed la introducción, contestad las preguntas y hablad de qué tono queréis y qué temas preferís dejar fuera.</p>
         <p class="sub" id="z-who" style="color:var(--ink)"></p>
         <p class="sub" style="color:var(--ink)"><b>Cómo se juega:</b> quien dirige describe la escena; vosotros decís qué hacen vuestros personajes; si el resultado es incierto se tira un dado de veinte caras y se suma un número de la hoja.</p>
+        <p class="sub" style="color:var(--ink)"><b>Tiradas:</b> <span id="z-pact"></span></p>
+        <div class="bar dm"><label>Qué puede ocultar el máster<select id="z-hide"></select></label></div>
         <p id="z-text" class="out" style="font-size:1.05rem"></p>
         <textarea id="z-area" class="dm" style="min-height:14em" hidden aria-label="Introducción de la sesión 0"></textarea>
         <div class="bar"><button type="button" class="pri" id="z-start">Empezar a jugar</button><button type="button" id="z-read" class="tts">Leer en voz alta</button><button type="button" id="z-gen" class="dm">Escribirla con la IA</button><button type="button" id="z-edit" class="dm">Editar</button><button type="button" id="z-x" class="ghost">Cerrar</button></div>
@@ -1323,6 +1325,7 @@ label{display:flex;flex-direction:column;gap:3px}
           <div class="bar"><button type="button" class="pri" id="ia-accept">Aceptar</button><button type="button" id="ia-regen">Otra versión</button><button type="button" id="ia-draft-read" class="tts">Leer en voz alta</button><button type="button" class="ghost" id="ia-discard">Descartar</button></div>
         </div>
         <div id="ia-rolls" class="card" hidden></div>
+        <div id="ia-hid" class="card" hidden></div>
         <p id="ia-note" class="small muted" role="status"></p>
         <div id="ia-whobar" class="bar" hidden><label>Quién actúa<select id="ia-who"></select></label>
           <label class="ck"><input type="checkbox" id="ia-turns"> Por turnos, de uno en uno</label>
@@ -1340,6 +1343,8 @@ label{display:flex;flex-direction:column;gap:3px}
           <button type="button" id="img-open" class="dm">Mapa para esta escena</button>
           <button type="button" id="ia-recap-btn">En episodios anteriores</button>
           <button type="button" id="ia-ctx-btn">Dar contexto</button>
+          <label class="dm">Tiradas<select id="ia-hide"></select></label>
+          <button type="button" id="ia-hid-btn" hidden>Descubrir lo oculto</button>
           <button type="button" id="ia-opt-btn">¿Qué podemos hacer?</button>
           <button type="button" id="ia-endses" class="dm" title="Resume lo jugado y lo guarda como sesión de la historia">Terminar y registrar la sesión</button>
           <button type="button" id="ia-sum" class="dm" title="Condensa los turnos antiguos para que no se olviden">Resumir la historia antigua</button>
@@ -1868,6 +1873,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=2"></script>
 <script src="bitacora.js?v=2"></script>
+<script src="tiradas.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -2732,6 +2738,7 @@ function drawZero(){var s=story(),el=$("#sd-zero");if(!s||zeroOpen!==s.id){el.hi
   $("#z-who").innerHTML=R.length?"<b>Quién juega:</b> "+R.map(function(p){return esc(p.name||"sin nombre")+" ("+esc([p.race,p.cls].filter(Boolean).join(" ")||"sin clase")+")"}).join("; ")+".":"<b>Quién juega:</b> todavía no hay personajes asignados a esta historia.";
   $("#z-text").hidden=zeroEdit;$("#z-text").textContent=has?s.zero:"Aún no hay introducción. Pulsa «Escribirla con la IA» o «Editar» para redactarla tú.";
   $("#z-area").hidden=!zeroEdit;if(zeroEdit&&document.activeElement!==$("#z-area"))$("#z-area").value=s.zero||"";
+  hideSel($("#z-hide"),s);$("#z-pact").textContent=TR?TR.pacto(s.hide):"";
   $("#z-edit").textContent=zeroEdit?"Guardar":"Editar";$("#z-gen").textContent=has?"Escribirla de nuevo con la IA":"Escribirla con la IA";$("#z-start").textContent=started(s)?"Continuar la historia":"Empezar a jugar";ttsMark()}
 function openZero(s,go){zeroOpen=s.id;zeroEdit=false;zeroGo=!!go;if(location.hash!=="#historia")location.hash="historia";route();draw();$("#sd-zero").scrollIntoView({block:"start"});if(!(s.zero&&s.zero.trim())&&canAsk()&&!busy)zeroGen()}
 function zeroGen(){var s=story(),el=$("#z-msg");if(!s)return;if(busy){el.textContent="La IA está ocupada.";return}
@@ -3050,23 +3057,43 @@ function rollMod(p,what){var w=flat(what),ab=null,i;if(!p.full)return{m:0,txt:"s
   return{m:0,txt:"el panel no reconoce esa prueba: ajusta el modificador a mano"}}
 var pend=[],tAct="",tNext="",turnsOn=false;
 try{turnsOn=localStorage.getItem(LS+"-turnos")==="1"}catch(e){}
-function rollsFromText(t){var re=/\[TIRADA:\s*([^\]|]+)\|([^\]|]+)\|[^\]\d]*(\d+)[^\]]*\]/gi,m,n=0;pend=pend.filter(function(x){return x.res==null});
-  while((m=re.exec(String(t||"")))){var who=m[1].trim(),P=pcByName(who),L=P?[P]:/todos|grupo|cada/i.test(who)?roster():[];
-    L.forEach(function(p){var z=rollMod(p,m[2]);pend.push({id:uid(),pc:p.id,what:m[2].trim().slice(0,50),dc:int(m[3],10),m:z.m,txt:z.txt,res:null});n++})}
+var TR=window.TIRADAS||null;
+/* Qué se oculta de las tiradas lo pacta la mesa por historia (tiradas.js): 0 todo abierto, 1 se puede ocultar la dificultad. */
+function hideLv(){var s=story();return TR?TR.nivel(s&&s.hide):0}
+function hideSel(el,s){if(!el||!TR)return;if(!el.options.length)el.innerHTML=TR.NIVELES.map(function(t,i){return'<option value="'+i+'">'+esc(t)+'</option>'}).join("");el.value=String(TR.nivel(s&&s.hide))}
+function hideSet(v){var s=story();if(!s||!TR)return;s.hide=TR.nivel(v);touch(false);drawZero();drawIA()}
+function rollsFromText(t){var n=0,M=[];pend=pend.filter(function(x){return x.res==null});
+  if(TR)M=TR.leer(t,hideLv());else{var re=/\[TIRADA:\s*([^\]|]+)\|([^\]|]+)\|[^\]\d]*(\d+)[^\]]*\]/gi,m;while((m=re.exec(String(t||""))))M.push({quien:m[1].trim(),que:m[2].trim().slice(0,50),cd:int(m[3],10),motivo:"",oculta:false})}
+  M.forEach(function(q){var P=pcByName(q.quien),L=P?[P]:/todos|grupo|cada/i.test(q.quien)?roster():[];
+    L.forEach(function(p){var z=rollMod(p,q.que);pend.push({id:uid(),pc:p.id,what:q.que,dc:int(q.cd,10),m:z.m,txt:z.txt,res:null,why:q.motivo,hid:q.oculta});n++})});
   drawRolls();return n}
-function rollLine(x){var p=pc(x.pc);return(p?p.name||"Sin nombre":"Alguien")+" saca "+x.res.tot+" en "+x.what+" (d20: "+x.res.r+" "+sgn(x.m)+") contra CD "+x.dc+": "+(x.res.tot>=x.dc?"éxito":"fallo")+(x.res.r===20?", con un 20 natural":x.res.r===1?", con un 1 natural":"")+"."}
+function rollObj(x){var p=pc(x.pc);return{quien:p?p.name||"Sin nombre":"Alguien",que:x.what,cd:x.dc,tot:x.res.tot,d20:x.res.r,mod:sgn(x.m),motivo:x.why||""}}
+function rollLine(x,ver){var o=rollObj(x);if(TR){o.oculta=!!x.hid&&!ver;return TR.linea(o)}return o.quien+" saca "+o.tot+" en "+o.que+" (d20: "+o.d20+" "+o.mod+") contra CD "+o.cd+": "+(o.tot>=o.cd?"éxito":"fallo")+"."}
 function drawRolls(){var el=$("#ia-rolls");if(!el)return;var L=pend.filter(function(x){return pc(x.pc)});el.hidden=!L.length||S.ia.mode==="copiloto";if(el.hidden)return;
   el.innerHTML='<span class="eyebrow">Tiradas que pide el máster</span>'+L.map(function(x){var p=pc(x.pc);
-    return'<div class="rollc"><p><b>'+esc(p.name||"Sin nombre")+'</b>: '+esc(x.what)+', CD '+x.dc+'</p>'+(x.res?'<p class="sub" style="color:var(--ink)">'+esc(rollLine(x))+(helpOn?' Se suma al d20 el modificador de la ficha ('+esc(x.txt)+'); si el total iguala o supera la CD, lo consigue.':"")+'</p>':
+    var tap=x.hid&&!x.see;
+    return'<div class="rollc"><p><b>'+esc(p.name||"Sin nombre")+'</b>: '+esc(x.what)+(tap?", dificultad oculta":", CD "+x.dc)+(x.hid?' <button type="button" class="ghost dm" data-roll-see="'+x.id+'" style="min-height:28px;padding:0 8px;font-size:.8rem">'+(x.see?"Tapar la CD":"Ver la CD")+'</button>':"")+'</p>'+(x.why?'<p class="sub" style="color:var(--ink)">Para '+esc(x.why)+'.</p>':"")+
+      (x.res?'<p class="sub" style="color:var(--ink)">'+esc(rollLine(x,x.see))+(helpOn?' Se suma al d20 el modificador de la ficha ('+esc(x.txt)+'); '+(tap?"la dificultad está oculta: lo sabréis por lo que ocurra.":"si el total iguala o supera la CD, lo consigue."):"")+'</p>':
       '<p class="sub">Tira 1d20 y suma '+sgn(x.m)+' ('+esc(x.txt)+').</p><div class="bar"><button type="button" class="pri" data-roll="'+x.id+'">Que tire el panel</button><label>Modificador<input type="number" id="rm-'+x.id+'" value="'+x.m+'" style="width:5em"></label><label>Si tiráis con dados, el d20<input type="number" min="1" max="20" id="rd-'+x.id+'" placeholder="14" style="width:5em"></label><button type="button" data-roll-own="'+x.id+'">Aplicar mi dado</button></div>')+'</div>'}).join("")+
     (L.some(function(x){return x.res==null})?'<div class="bar"><button type="button" class="ghost" id="rolls-skip">Descartar estas tiradas</button></div>':"")}
 function rollDone(){drawRolls();var L=pend.filter(function(x){return pc(x.pc)});if(!L.length||L.some(function(x){return x.res==null}))return;
-  var t="Resultados de las tiradas, hechas con los modificadores de cada ficha: "+L.map(rollLine).join(" ");setTimeout(function envia(){var Q=pend.filter(function(x){return pc(x.pc)});if(!Q.length||Q.some(function(x){return x.res==null}))return;
+  var H=L.filter(function(x){return x.hid}),t="Resultados de las tiradas, hechas con los modificadores de cada ficha: "+L.map(function(x){return rollLine(x,false)}).join(" ")+(TR&&H.length?" "+TR.aviso(H.length):""),hs=story();
+  if(TR&&hs&&H.length){hs.hid=(Array.isArray(hs.hid)?hs.hid:[]).concat(H.filter(function(x){return!x.kept}).map(function(x){x.kept=1;return TR.revelada(rollObj(x))})).slice(-30);touch(false)}
+  setTimeout(function envia(){var Q=pend.filter(function(x){return pc(x.pc)});if(!Q.length||Q.some(function(x){return x.res==null}))return;
     if(busy){if(typeof apOn==="function"&&apOn("chat")){var A=apS();if(!A.buf.length)A.t0=Date.now();A.buf.push(t);A.t=Date.now();pend=[];drawRolls()}else setTimeout(envia,1500);return}
     if(!ready())return;pend=[];say(t);drawRolls()},700)}
 $("#ia-rolls").addEventListener("click",function(e){var a=e.target.closest("[data-roll]"),o=e.target.closest("[data-roll-own]"),id=a?a.dataset.roll:o?o.dataset.rollOwn:null,x=null;
+  var sb=e.target.closest("[data-roll-see]");if(sb){pend.forEach(function(q){if(q.id===sb.dataset.rollSee)q.see=!q.see});drawRolls();return}
   if(e.target.id==="rolls-skip"){pend=[];drawRolls();return}if(!id)return;pend.forEach(function(q){if(q.id===id)x=q});if(!x)return;
   x.m=int($("#rm-"+id).value,x.m);var r=a?d(20):int($("#rd-"+id).value,0);if(r<1||r>20)return;x.res={r:r,tot:r+x.m};rollDone()});
+/* Lo que se tiró con la dificultad oculta se puede descubrir después, cuando ya no estropea la escena. */
+var hidOpen=false;
+function drawHid(){var s=story(),L=s&&Array.isArray(s.hid)?s.hid:[],el=$("#ia-hid"),b=$("#ia-hid-btn");if(!el||!b)return;b.hidden=!L.length||S.ia.mode==="copiloto";if(!L.length)hidOpen=false;
+  b.textContent=hidOpen?"Tapar lo oculto":"Descubrir lo oculto";el.hidden=!hidOpen||b.hidden;if(el.hidden)return;
+  el.innerHTML='<h3>Tiradas con la dificultad oculta</h3><ul class="list">'+L.map(function(t){return'<li><span class="t">'+esc(t)+'</span></li>'}).join("")+'</ul><div class="bar"><button type="button" class="ghost" id="ia-hid-clear">Vaciar la lista</button></div>'}
+$("#ia-hid-btn").onclick=function(){hidOpen=!hidOpen;drawHid()};
+$("#ia-hid").addEventListener("click",function(e){if(e.target.id!=="ia-hid-clear")return;var s=story();if(s){s.hid=[];touch(false)}drawHid()});
+$("#ia-hide").onchange=function(){hideSet(this.value)};$("#z-hide").onchange=function(){hideSet(this.value)};
 function drawWho(){var b=$("#ia-whobar");if(!b)return;var R=roster();b.hidden=S.ia.mode==="copiloto"||!R.length;var s=$("#ia-who"),cur=s.value;
   s.innerHTML='<option value="">Todo el grupo</option>'+R.map(function(p){return'<option value="'+p.id+'">'+esc(p.name||"Sin nombre")+'</option>'}).join("");s.value=cur;if(s.selectedIndex<0)s.selectedIndex=0;
   $("#ia-turns").checked=turnsOn;if(turnsOn&&!s.value&&R.length)s.value=R[0].id;drawRolls()}
@@ -5246,6 +5273,7 @@ function lead(m){var t=BASE+"\n\n"+MODES[m].rules;
   if(m!=="copiloto"){t+="\n\nCuando estalle un combate no lo resuelvas tú: termina tu respuesta con una línea exactamente así: [COMBATE: nombre de la criatura x cantidad], o con varios tipos separados por comas, [COMBATE: criatura x cantidad, otra criatura x cantidad], usando solo criaturas de esta lista: "+BL().map(function(x){return x[0]}).join(", ")+". El panel tirará los dados y después te contará cómo acabó. Si el combate no va de matar a todos, añade antes otra línea con el objetivo, exactamente con una de estas formas: [OBJETIVO: aguantar 4 rondas], [OBJETIVO: proteger a nombre], [OBJETIVO: jefe] o [OBJETIVO: tarea que hay que completar].";
     t+="\n\nCuando la escena cambie de lugar, carga el mapa que encaje con una línea exactamente así: [MAPA: nombre del mapa], usando el nombre de uno de los lugares de la historia o de los mapas disponibles. Hazlo en tu primera respuesta y cada vez que la escena cambie de sitio. Prefiere los lugares que ya tienen mapa; si la escena exige un lugar nuevo, usa igualmente la marca con su nombre y el panel preparará un tablero en blanco y pedirá su imagen."+(story()&&placesCtx(story())?" "+placesCtx(story()):"")+" Al empezar una escena nueva o un combate añade una línea que empiece por «Colocación:» explicando a quien dirige en qué zona del mapa poner a los personajes, a las criaturas y los objetos importantes, y después una marca exactamente así: [COLOCAR: Nombre=columna,fila; Nombre=columna,fila], con casillas dentro del tamaño del mapa.";
     t+="\n\nTIRADAS DE LOS PERSONAJES: conoces la ficha de cada uno, más abajo. Cuando una acción sea incierta, decide qué personaje concreto la hace según lo que haya dicho y no la resuelvas ni pidas cifras: termina con una línea exactamente así por cada personaje implicado: [TIRADA: nombre del personaje | habilidad, característica o salvación | CD]. El panel tira el d20, suma el modificador exacto de su ficha y te escribe el resultado; entonces narra la consecuencia sin cambiarlo. Si actúa todo el grupo, pide una tirada por personaje. Ten en cuenta su velocidad, sus conjuros y los espacios que le quedan: no le dejes lanzar un conjuro que no tiene o para el que no le quedan espacios.";
+    if(TR)t+=" "+TR.encargo(hideLv());
     if(tAct)t+="\n\nEl último mensaje es de "+tAct+": resuelve su acción con sus estadísticas, no con las de otro."+(tNext?" RONDA POR TURNOS: los jugadores hablan de uno en uno. Responde en 80 palabras como máximo y termina preguntando por su nombre a "+tNext+" qué hace.":"");
     t+="\n\nPara ambientar la escena puedes cambiar el sonido de fondo con una línea exactamente así: [AMBIENTE: nombre], con uno de estos nombres: lluvia, tormenta, mazmorra, bosque, taberna, hoguera, viento, puerto, misterio, silencio.";
     var sq=story(),cn=sq?chapNpcs(sq):[];if(cn.length)t+="\n\nLos PNJ de este capítulo son: "+cn.map(function(n){return n.name}).join(", ")+". Un PNJ solo tiene figura en el mapa cuando le toca: al cambiar de mapa solo aparecen los que acompañan al grupo, y los demás entran cuando hablan o actúan en tu narración. Si quieres fijar la casilla de un PNJ que entra, inclúyelo en la marca [COLOCAR]; si no interviene, no lo des por presente.";
@@ -5278,6 +5306,7 @@ function drawIA(){var m=S.ia.mode,chat=m!=="copiloto",hide=players&&m!=="auto";
   $("#ia-start").hidden=S.ia.log.length>0;$("#ia-sum").hidden=S.ia.log.length<=24;$("#ia-clear").hidden=!S.ia.log.length;
   if(m!=="narrador")$("#ia-draft").hidden=true;
   $("#ia-send").textContent=m==="narrador"?"Pedir propuesta":"Enviar";
+  hideSel($("#ia-hide"),hs);drawHid();
   if(chat&&!busy)drawLog();iaButtons();drawWho();pdDraw();apDraw()}
 function propose(){var box=$("#ia-draft"),ta=$("#ia-draft-text");box.hidden=false;ta.value="";ta.readOnly=true;
   run(turns("narrador"),function(t){ta.value=t}).then(function(r){ta.readOnly=false;if(!r.text){box.hidden=true}else ta.value=r.text;drawIA()})}
