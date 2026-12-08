@@ -212,3 +212,12 @@ test("la línea de estado se lee bien con criaturas numeradas", () => {
   assert.deepEqual(k("Golpeas.\nEstado: Goblin 1 4/7; Goblin 2 7; Lía: 20"), []);
   assert.deepEqual(k("Golpeas.\nEstado: Orco 9/15").map((x) => x.k), ["criatura"]);
 });
+
+test("una línea de estado enorme y sin cifras no deja colgado el navegador", () => {
+  const mesa = { pcs: ["Lía"], enCombate: true, combate: [{ name: "Goblin", hp: 7, max: 7 }] };
+  const t0 = Date.now();
+  P.revisar("Golpeas.\nEstado: " + "a ".repeat(40000) + "x", mesa);
+  P.revisar("Golpeas.\nEstado: " + " ".repeat(40000) + "x", mesa);
+  assert.ok(Date.now() - t0 < 500);
+  assert.ok(P.revisar("Golpeas.\nEstado: Orco viejo: 9/15", mesa).some((a) => a.k === "criatura" && a.t.includes("«Orco viejo»")));
+});
