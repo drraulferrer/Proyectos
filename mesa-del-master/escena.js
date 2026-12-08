@@ -35,8 +35,15 @@
     var src = m && m.src, idb = !!src && src.t === "idb";
     if (!src) return { tablero: true, ambiente: true, antiguo: false };
     if (!idb) return { tablero: false, ambiente: false, antiguo: false };
-    var antiguo = !m.cen && !m.amb;
+    var antiguo = !m.cen;
     return { tablero: antiguo, ambiente: !antiguo && !m.amb, antiguo: antiguo };
+  }
+
+  /* Qué imágenes de una lista de mapas no están guardadas en este navegador (claves: las de IndexedDB). El estado de
+     la partida viaja con la cuenta, pero las imágenes se quedan en el navegador donde se crearon. */
+  function ausentes(maps, claves) {
+    var K = {}; (Array.isArray(claves) ? claves : []).forEach(function (k) { K[String(k)] = 1; });
+    return (Array.isArray(maps) ? maps : []).filter(function (m) { var k = claveAmb(m); return !!k && !K[k]; });
   }
 
   /* La clave de IndexedDB de la imagen de ambientación de un mapa; "" si no tiene. */
@@ -48,5 +55,5 @@
 
   function mapaDe(t) { var q = /\[MAPA:\s*([^\]]+)\]/i.exec(txt(t)); return q ? q[1].trim() : ""; }
 
-  g.ESCENA = { MODELO_TABLERO: MODELO_TABLERO, TABLERO: TABLERO, AMBIENTE: AMBIENTE, descripcion: descripcion, encargos: encargos, estado: estado, claveAmb: claveAmb, mapaDe: mapaDe };
+  g.ESCENA = { MODELO_TABLERO: MODELO_TABLERO, TABLERO: TABLERO, AMBIENTE: AMBIENTE, descripcion: descripcion, encargos: encargos, estado: estado, claveAmb: claveAmb, ausentes: ausentes, mapaDe: mapaDe };
 })(typeof window !== "undefined" ? window : globalThis);
