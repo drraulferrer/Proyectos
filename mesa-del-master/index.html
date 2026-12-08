@@ -3723,7 +3723,7 @@ function turnHtml(c){var C=S.combat,v=view(c),p=pc(c.pcId),F=foes(),A=heroes(fal
   h.push(foeNotes());return h.join("")}
 $("#cb-auto").addEventListener("click",function(e){var b=e.target.closest("[data-autab]");if(!b)return;auState.t=b.dataset.autab;drawAuto();var f=document.querySelector('[data-autab="'+auState.t+'"]');if(f)f.focus()});
 /* ---- modo mesa: una pantalla para jugar ---- */
-var mesa=false,mesaLeft="auto";
+var mesa=false,mesaLeft="auto",mesaWas=false;
 (function(){var a=document.createElement("a");a.href="#mesa";a.innerHTML='<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="16" height="11" rx="2"/><path d="M10 4v11M6 18h8"/></svg><span class="lbl" data-short="Mesa">Mesa de juego</span>';
   var nav=$(".side nav"),cb=nav.querySelector('a[href="#combate"]');nav.insertBefore(a,cb);
   var bar=document.createElement("div");bar.id="mesa-bar";bar.className="mesa-bar";bar.hidden=true;var m=document.querySelector("main");m.insertBefore(bar,m.firstChild);
@@ -3737,10 +3737,10 @@ function mesaHtml(){var s=story();if(!s)return'<div class="mb-t"><b>No hay histo
   if(!live)acts.push('<button type="button" class="'+(zero?"":"pri")+'" data-mesa="start">'+(started(s)?"Seguir jugando":"Empezar a jugar")+'</button>');
   if((s.places||[]).length)acts.push('<label class="mb-scene">Cambiar de escena<select id="mesa-scene"><option value="">Elige un lugar…</option>'+s.places.map(function(p){return'<option value="'+p.id+'">'+esc(p.title)+(p.map&&mapName(p.map)?"":" · sin mapa")+'</option>'}).join("")+'</select></label>');
   if(live)acts.push('<button type="button" data-mesa="end">Terminar la sesión</button>');
-  var left=mesaCombat()?'<div class="seg mb-left" role="group" aria-label="Panel izquierdo"><button type="button" data-mesa-left="ia" aria-pressed="'+(mesaSide()==="ia")+'">Narración</button><button type="button" data-mesa-left="combate" aria-pressed="'+(mesaSide()==="combate")+'">Combate</button></div>':"";
+  var left=mesaCombat()||mesaSide()==="combate"?'<div class="seg mb-left" role="group" aria-label="Panel izquierdo"><button type="button" data-mesa-left="ia" aria-pressed="'+(mesaSide()==="ia")+'">Narración</button><button type="button" data-mesa-left="combate" aria-pressed="'+(mesaSide()==="combate")+'">Combate</button></div>':"";
   return'<div class="mb-t"><b>'+esc(s.title)+'</b><span class="sub">'+(ch?"Capítulo "+(i+1)+": "+esc(ch.title):"Sin capítulo en curso")+(live?" · en juego desde hace "+(mins<60?mins+" min":Math.floor(mins/60)+" h "+(mins%60)+" min"):"")+'</span></div><ol class="mb-steps">'+steps+'</ol><div class="mb-acts">'+acts.join("")+left+'</div>'}
 function mesaSide(){return mesaLeft==="auto"?(mesaCombat()?"combate":"ia"):mesaLeft}
-function mesaDraw(){var b=$("#mesa-bar");if(!b)return;b.hidden=!mesa;if(!mesa)return;var f=document.activeElement&&document.activeElement.id==="mesa-scene";if(!f)b.innerHTML=mesaHtml();
+function mesaDraw(){var b=$("#mesa-bar");if(!b)return;b.hidden=!mesa;if(!mesa)return;var enC=!!mesaCombat();if(mesaWas&&!enC)mesaLeft="auto";mesaWas=enC; /* al acabar el combate vuelve la narración */var f=document.activeElement&&document.activeElement.id==="mesa-scene";if(!f)b.innerHTML=mesaHtml();
   var side=mesaSide();$("#tab-ia").hidden=side!=="ia";$("#tab-combate").hidden=side!=="combate"}
 var route0=route;route=function(){mesa=location.hash==="#mesa";document.body.classList.toggle("mesa",mesa);
   if(!mesa){route0();return}solo=false;soloCb=false;document.body.classList.remove("solo","solo-cb");V.fit=false;TABS.forEach(function(t){$("#tab-"+t).hidden=t!=="mapa"});mesaDraw();drawMapUI();
