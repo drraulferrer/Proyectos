@@ -38,7 +38,8 @@ function montar({ guardada, red, falla, tarda }) {
     await new Promise((ok) => setImmediate(ok));
     return r;
   };
-  return { pedir, mensajes, almacen };
+  const instalar = async () => { let p; oyentes.install({ waitUntil: (x) => { p = x; } }); await p; };
+  return { pedir, instalar, mensajes, almacen };
 }
 
 const pagina = (texto, etag) => new Response(texto, { status: 200, headers: etag ? { etag } : {} });
@@ -97,4 +98,44 @@ test("la copia se renueva aunque el navegador ya haya leído la página guardada
   assert.equal(await sw.pedir("/"), "vieja");
   assert.equal(await sw.almacen.get("index.html").text(), "nueva");
   assert.deepEqual(sw.mensajes, [{ t: "version" }]);
+});
+
+/* Una respuesta que llegó tras una redirección, como la de /index.html → / en Cloudflare Pages.
+   El navegador se niega a abrir una página con una respuesta así si se la entrega el service worker. */
+function redirigida(texto, etag) {
+  const r = pagina(texto, etag);
+  Object.defineProperty(r, "redirected", { value: true });
+  r.clone = () => redirigida(texto, etag);
+  return r;
+}
+
+test("una respuesta redirigida se guarda limpia, sin la marca de redirección", async () => {
+  const sw = montar({ guardada: pagina("vieja", "a"), red: redirigida("nueva", "b") });
+  await sw.pedir("/index.html");
+  const copia = sw.almacen.get("index.html");
+  assert.equal(copia.redirected, false);
+  assert.equal(copia.headers.get("etag"), "b");
+  assert.equal(await copia.text(), "nueva");
+});
+
+test("sin copia guardada, una respuesta redirigida se entrega limpia", async () => {
+  const sw = montar({ red: redirigida("primera", "a") });
+  const r = await sw.pedir("/index.html");
+  assert.equal(r.redirected, false);
+  assert.equal(await r.text(), "primera");
+});
+
+test("una copia redirigida guardada por una versión anterior se entrega limpia", async () => {
+  const sw = montar({ guardada: redirigida("vieja", "a"), falla: true });
+  const r = await sw.pedir("/");
+  assert.equal(r.redirected, false);
+  assert.equal(await r.text(), "vieja");
+});
+
+test("al instalarse guarda la página limpia aunque la red la traiga redirigida", async () => {
+  const sw = montar({ red: redirigida("instalada", "a") });
+  await sw.instalar();
+  const copia = sw.almacen.get("index.html");
+  assert.equal(copia.redirected, false);
+  assert.equal(await copia.text(), "instalada");
 });
