@@ -118,7 +118,7 @@ test("el libro sale como un módulo: portada, resumen y ganchos, escenas con su 
   assert.ok(h.includes("Un vado ancho."));
   assert.ok(h.includes("<h2>Personajes</h2>") && h.includes("<b>Secreto.</b> Vio al secretario"));
   assert.ok(h.includes("<h2>Criaturas</h2>") && h.includes("<b>Clase de armadura</b> 12") && h.includes("+3 al ataque, 1d6+1 de daño"));
-  assert.ok(h.includes("<h2>Quién la jugó</h2>"));
+  assert.ok(!h.includes("Quién la jugó") && !h.includes("Lía")); /* la aventura es para que la dirija otro máster */
   assert.ok(h.includes("<h2>Otros mapas</h2>") && h.includes("Plano de Torre"));
 });
 
@@ -163,8 +163,10 @@ test("puntos deja solo las que caen dentro del mapa, sin repetir casilla y con u
 
 test("en el documento el mapa pintado va de ilustración y el plano con cuadrantes aparte, con su leyenda", () => {
   const h = L.html({ title: "T", secs: [{ t: "Llegada", x: "Texto.", maps: ["m1"] }], maps: [{ id: "m1", name: "Cripta", src: "data:image/jpeg;base64,AAAA", w: 700, h: 700, cell: 70, marks: [{ t: "Cofre", x: 1, y: 1 }] }] });
-  const ilu = h.indexOf('class="lb-ilu"'), pla = h.indexOf('class="lb-map"');
-  assert.ok(ilu > 0 && pla > ilu);
+  const ilu = h.indexOf('class="lb-amb"'), txt = h.indexOf('class="lb-txt"', ilu), pla = h.indexOf('class="lb-map"');
+  assert.ok(ilu > 0 && txt > ilu && pla > txt); /* la ambientación abre la escena y el plano va dentro del texto */
+  assert.ok(h.slice(ilu, txt).includes("<h2>Escena 1: Llegada</h2>"));
+  assert.ok(h.indexOf("<p>Texto.</p>") < pla);
   const fig = h.slice(pla, h.indexOf("</figure>", pla));
   assert.ok(!fig.includes("AAAA"));
   assert.ok(fig.includes("Plano de Cripta"));
@@ -202,4 +204,8 @@ test("portada y contraportada usan la imagen de la historia y la contraportada r
   assert.ok(h.indexOf('<footer class="lb-contra') > h.indexOf("lb-sec"));
   const sin = L.html({ title: "T", secs: [], maps: [{ id: "m1", name: "Vado", src: "data:image/jpeg;base64,MAPA", w: 700, h: 700, cell: 70 }] });
   assert.ok(sin.slice(0, sin.indexOf("</header>")).includes("MAPA")); /* sin portada propia, el primer mapa con imagen */
+});
+
+test("la sinopsis de la contraportada no arrastra las marcas de negrita", () => {
+  assert.equal(L.sinopsis("Llega **Brannoch** al muelle. Nadie lo espera.", 90), "Llega Brannoch al muelle. Nadie lo espera.");
 });
