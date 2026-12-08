@@ -99,3 +99,24 @@ test("hay indicación de mapa para cada tramo", () => {
   for (const k of R.CLAVES) assert.ok(R.mapaTramo(k).length > 20, k);
   assert.equal(R.mapaTramo("otro"), "");
 });
+
+test("el reloj dice la orden de cada fase una sola vez", () => {
+  const fuera = R.reloj({ min: 200, plan: 180 });
+  assert.equal(fuera.fase, "prorroga");
+  assert.match(fuera.orden, /próxima sesión/);
+  assert.equal(R.reloj({ min: 205, plan: 180, dicho: "prorroga" }).orden, "");
+  assert.match(R.reloj({ min: 160, plan: 180, dicho: "climax" }).orden, /Quedan 20 minutos/);
+  assert.equal(R.reloj({ min: 165, plan: 180, dicho: "cierre" }).orden, "");
+  assert.equal(R.reloj({ min: 5, plan: 180, dicho: "apertura" }).orden, "");
+  // los avisos de atasco y de personajes callados no dependen de la fase
+  assert.match(R.reloj({ min: 60, plan: 180, dicho: "desarrollo", sinAvance: 5 }).orden, /sin avanzar/);
+});
+
+test("el tiempo jugado no cuenta las pausas largas ni los días sin jugar", () => {
+  const MIN = 60000;
+  assert.equal(R.jugado(0, 0, 1000 * MIN), 0); // primer turno: nada que sumar
+  assert.equal(R.jugado(10 * MIN, 100 * MIN, 104 * MIN), 14 * MIN);
+  assert.equal(R.jugado(10 * MIN, 100 * MIN, 100 * MIN + 3 * 864e5), 25 * MIN); // tres días después solo suma el tope
+  assert.equal(R.jugado(undefined, undefined, 5), 0);
+  assert.equal(R.jugado(10 * MIN, 200 * MIN, 100 * MIN), 10 * MIN); // un reloj que retrocede no resta
+});
