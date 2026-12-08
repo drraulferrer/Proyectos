@@ -28,6 +28,7 @@ export const LIM = {
   sesion: 90 * 864e5,
   frenoIp: 10, // intentos fallidos por IP en la ventana; menos que «fallos», para que una sola IP no bloquee una cuenta
   frenoVentana: 10 * 60000,
+  altaDia: 100, // claves de alta falladas al día entre todas las IP: repartirse en muchas direcciones no da intentos sin fin
   vueltas: 100000, // PBKDF2
   tablero: 200000, // bytes del estado del tablero
   tableroImg: 1400000, // caracteres de la imagen del mapa
@@ -106,8 +107,10 @@ function limpio(v, max) {
 }
 const bytes = (t) => new TextEncoder().encode(t).length;
 /* Nadie puede hacerse pasar por el máster con el nombre. */
+/* Letras de otros alfabetos que se ven igual que una latina: «Мaster» con eme cirílica no es «Master», pero lo parece. */
+const PARECIDAS = { "а": "a", "ɑ": "a", "α": "a", "е": "e", "ε": "e", "о": "o", "ο": "o", "р": "p", "ρ": "p", "с": "c", "ѕ": "s", "м": "m", "μ": "m", "т": "t", "τ": "t", "ԁ": "d", "ⅾ": "d", "ⅿ": "m", "г": "r", "ι": "l", "ӏ": "l", "і": "i" };
 function nombreLibre(n) {
-  const llano = n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+  const llano = n.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/./gu, (c) => PARECIDAS[c] || c).replace(/[^a-z]/g, "");
   if (["master", "elmaster", "dm", "dungeonmaster", "mastera"].indexOf(llano) >= 0) throw new Fallo(400, "Ese nombre está reservado para el máster.");
 }
 async function cuerpo(req, max) {
@@ -167,7 +170,7 @@ async function intento(db, req) {
     .bind(ipDe(req), ahora, desde, desde)
     .first();
   if (f && f.n > LIM.frenoIp) throw new Fallo(429, "Demasiados intentos fallidos. Espera diez minutos.");
-  if (f && f.n === 1) await db.prepare("DELETE FROM frenos WHERE t<? AND k NOT LIKE 'meshy:%'").bind(desde).run();
+  if (f && f.n === 1) await db.prepare("DELETE FROM frenos WHERE t<? AND k NOT LIKE 'meshy:%' AND k NOT LIKE 'alta:%'").bind(desde).run();
 }
 async function acierto(db, req) {
   await db.prepare("UPDATE frenos SET n=n-1 WHERE k=? AND n>0").bind(ipDe(req)).run();
@@ -176,7 +179,17 @@ async function acierto(db, req) {
 async function exigirAlta(db, env, req, alta) {
   if (!env.CLAVE_ALTA) return;
   await intento(db, req);
-  if (!igual(await resumen(String(alta || "")), await resumen(env.CLAVE_ALTA))) throw new Fallo(403, "La clave de alta no es correcta.");
+  /* Además del freno por IP, un tope diario entre todas: quien reparte los intentos en muchas direcciones se queda sin ellos igual. */
+  const hoy = Date.now() - 864e5;
+  const g = await db.prepare("SELECT n FROM frenos WHERE k='alta:*' AND t>?").bind(hoy).first();
+  if (g && g.n >= LIM.altaDia) throw new Fallo(429, "Demasiadas claves de alta falladas hoy. Prueba mañana.");
+  if (!igual(await resumen(String(alta || "")), await resumen(env.CLAVE_ALTA))) {
+    await db
+      .prepare("INSERT INTO frenos(k,n,t) VALUES('alta:*',1,?) ON CONFLICT(k) DO UPDATE SET n=CASE WHEN t>? THEN n+1 ELSE 1 END, t=CASE WHEN t>? THEN t ELSE excluded.t END")
+      .bind(Date.now(), hoy, hoy)
+      .run();
+    throw new Fallo(403, "La clave de alta no es correcta.");
+  }
   await acierto(db, req);
 }
 
@@ -334,6 +347,12 @@ async function crearMesa(db, env, req) {
   // con sesión de máster no hace falta repetir la clave de alta: ya se pidió al registrarse
   if (!(await sesionDe(db, req))) await exigirAlta(db, env, req, b.alta);
   await db.prepare("DELETE FROM mesas WHERE t=0 AND creada<?").bind(Date.now() - LIM.caduca).run();
+  /* Lo que colgaba de una mesa que ya no existe se va con ella: nombres, chat, figuras y tablero no se quedan huérfanos. */
+  try {
+    await db.batch(["jugadas", "tableros", "modelos", "mensajes", "jugadores"].map((t) => db.prepare("DELETE FROM " + t + " WHERE mesa NOT IN (SELECT id FROM mesas)")));
+  } catch (e) {
+    console.error("limpieza de mesas caducadas:", e && e.message); // la limpieza no impide crear la mesa
+  }
   const n = await db.prepare("SELECT COUNT(*) AS n FROM mesas").first();
   if (n && n.n >= LIM.mesas) throw new Fallo(429, "Este servidor ya no admite más mesas.");
   const id = codigo();
@@ -490,11 +509,13 @@ export function deMesa(m) {
   return DADO + "d20 con " + (m.modo === "adv" ? "ventaja" : "desventaja") + ": [" + p[0] + ", " + p[1] + "]" + (k ? (k > 0 ? " + " : " − ") + Math.abs(k) : "") + " = " + (queda + k);
 }
 const DADO = "🎲 ";
+/* Caracteres que no se ven (de control, de formato y rellenos en blanco): delante del dado harían pasar un mensaje por una tirada de verdad. */
+const INVISIBLES = /[\u0000-\u0009\u000b-\u001f\u007f\p{Cf}\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\uffa0]/gu;
 
 async function escribir(db, mesa, q, req) {
   miembro(q);
   const b = await cuerpo(req, 4000);
-  let texto = typeof b.texto === "string" ? b.texto.replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200f\u2060\ufeff]/g, "").trim().slice(0, LIM.texto) : "";
+  let texto = typeof b.texto === "string" ? b.texto.replace(INVISIBLES, "").trim().slice(0, LIM.texto) : "";
   // el dado al principio queda reservado a las tiradas de verdad
   while (texto.startsWith(DADO.trim())) texto = texto.slice(DADO.trim().length).trim();
   const mesaDm = b.mesa && typeof b.mesa === "object";

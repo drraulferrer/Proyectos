@@ -661,3 +661,45 @@ test("borrar un dibujo pide permiso de dibujo y un punto dentro del mapa", async
   await api("PUT", "mesas/" + id + "/tablero", { estado: { ...TAB, dr: false } }, clave);
   assert.equal((await api("POST", ruta, { tipo: "borrar", x: 20, y: 30 }, jtk)).estado, 403);
 });
+
+/* ---- endurecimiento tras la revisión de seguridad del 8-dic-2026 ---- */
+test("una mesa caducada se lleva sus jugadores, mensajes, figuras y tablero", async () => {
+  const { env, api, id } = await montar();
+  const j = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  await api("POST", "mesas/" + id + "/chat", { texto: "hola" }, j.token);
+  env.DB.raw.prepare("INSERT INTO tableros(mesa,estado,v,t) VALUES(?,?,1,1)").run(id, "{}");
+  env.DB.raw.prepare("INSERT INTO jugadores(id,mesa,token,nombre,t) VALUES('h','yanoexiste','x','Huérfano',1)").run();
+  env.DB.raw.exec("UPDATE mesas SET creada=creada-" + (LIM.caduca + 1000));
+  await api("POST", "mesas", {});
+  for (const t of ["jugadores", "mensajes", "tableros"]) assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM " + t).get().n, 0, t);
+});
+
+test("un jugador no falsifica una tirada con caracteres invisibles delante del dado", async () => {
+  const { api, id } = await montar();
+  const j = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  for (const p of ["‪", "­", "͏", "⁡", "ㅤ", "⠀", "ᅟ", " ‮­"]) await api("POST", "mesas/" + id + "/chat", { texto: p + "🎲 d20: [20] = 20" }, j.token);
+  const L = (await api("GET", "mesas/" + id + "/chat", undefined, j.token)).data.mensajes;
+  assert.equal(L.length, 8);
+  for (const m of L) assert.equal(m.texto, "d20: [20] = 20");
+});
+
+test("nadie se llama como el máster con letras de otro alfabeto", async () => {
+  const { api, id } = await montar();
+  for (const n of ["Мaster", "Mаster", "Ⅾ M", "D​M", "Mɑstеr", "ＤＭ"]) assert.equal((await api("POST", "mesas/" + id + "/jugadores", { nombre: n })).estado, 400, n);
+  assert.equal((await api("POST", "mesas/" + id + "/jugadores", { nombre: "Dámaso" })).estado, 200);
+});
+
+test("la clave de alta tiene además un tope diario de fallos entre todas las IP", async () => {
+  const api = cliente({ DB: d1(), CLAVE_ALTA: "dragón" });
+  for (let i = 0; i < LIM.altaDia; i++) assert.equal((await api("POST", "mesas", { alta: "prueba" + i }, undefined, "10.0." + (i >> 3) + "." + (i & 7))).estado, 403);
+  assert.equal((await api("POST", "mesas", { alta: "otra" }, undefined, "10.9.9.9")).estado, 429);
+  assert.equal((await api("POST", "mesas", { alta: "dragón" }, undefined, "10.9.9.8")).estado, 429);
+});
+
+test("el tope diario de la clave de alta no se borra con la limpieza de frenos por IP", async () => {
+  const env = { DB: d1(), CLAVE_ALTA: "dragón" }, api = cliente(env);
+  await api("POST", "mesas", { alta: "mala" }, undefined, "10.1.1.1");
+  env.DB.raw.exec("UPDATE frenos SET t=t-" + (LIM.frenoVentana + 1000) + " WHERE k NOT LIKE 'alta:%'");
+  await api("POST", "mesas", { alta: "mala" }, undefined, "10.1.1.2");
+  assert.equal(env.DB.raw.prepare("SELECT n FROM frenos WHERE k='alta:*'").get().n, 2);
+});
