@@ -421,6 +421,7 @@ body.solo-cb #cb-stage .lfx,body.solo-cb #cb-stage .hang{width:min(100%,900px);m
 .lb-leer{margin:10px 0;padding:10px 14px;background:#e6dcc3;border-left:3px solid #7a1f12;border-right:3px solid #7a1f12;break-inside:avoid}.lb-leer p{margin:0 0 .5em}.lb-leer p:last-child{margin:0}
 .lb-caja{margin:12px 0;padding:12px 14px;background:#dcd8cf;box-shadow:0 1px 3px rgba(0,0,0,.25);break-inside:avoid}.lb-caja p{font-style:italic;margin:0 0 .5em}.lb-caja p:last-child{margin:0}
 .lb-lista{list-style:none;padding-left:0!important}.lb-lista li{margin:0 0 .35em}
+.lb-ilu{margin:18px 0 6px;break-inside:avoid}.lb-ilu img{display:block;width:100%;height:auto;border:3px solid #6e1410}.lb-ilu figcaption{font-size:.82rem;font-style:italic;color:#4a3a22;margin-top:4px}.lb-clave{display:block;margin-top:4px}
 .lb-map{margin:18px 0 6px;break-inside:avoid}#doc-body .lb-map h3{font-weight:700;color:#6e1410}.lb-map svg{display:block;width:100%;height:auto;border:3px solid #6e1410}.lb-map figcaption{font-size:.82rem;color:#4a3a22;margin-top:6px;background:#dcd8cf;padding:6px 10px}
 .lb-pnj,.lb-stat{break-inside:avoid;overflow:hidden;margin:0 0 14px}.lb-pic{float:right;width:84px;height:84px;object-fit:cover;border-radius:50%;border:2px solid #7a1f12;margin:0 0 6px 10px}.lb-rol{font-style:italic}
 .lb-stat{background:#e9e1cc;border-top:3px solid #7a1f12;border-bottom:3px solid #7a1f12;padding:10px 12px}#doc-body .lb-stat h3{font-weight:700;font-size:1.25rem;color:#221a10;margin-top:0}.lb-stat p{color:#6e1410}
@@ -1535,7 +1536,8 @@ label{display:flex;flex-direction:column;gap:3px}
       <div class="card dm" id="lb-card">
         <h2>Aventura para imprimir</h2>
         <p class="sub" id="lb-info"></p>
-        <div class="bar"><button type="button" class="pri" id="lb-ia">Escribir con la IA</button><button type="button" id="lb-raw">Montar sin IA</button><button type="button" class="ghost" id="lb-stop" hidden>Parar y guardar lo escrito</button><a class="btn ghost" href="modelo-aventura.md" download>Descargar el modelo (.md)</a></div>
+        <div class="bar"><button type="button" class="pri" id="lb-ia">Escribir con la IA</button><button type="button" id="lb-raw">Montar sin IA</button><button type="button" class="ghost" id="lb-stop" hidden>Parar y guardar lo escrito</button><button type="button" id="lb-planos" class="kie-only">Dibujar los planos que faltan</button><button type="button" class="ghost" id="lb-planos-stop" hidden>Parar</button><a class="btn ghost" href="modelo-aventura.md" download>Descargar el modelo (.md)</a></div>
+        <p class="sub" id="lb-lote" role="status"></p>
         <p class="sub" id="lb-msg" role="status"></p>
         <h3>Biblioteca</h3>
         <div id="lb-list"></div>
@@ -1895,7 +1897,7 @@ body.mesa .mb-coach .coach-ph,body.mesa .mb-coach .coach-x{display:none}
 body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
 <script src="saneo.js?v=1"></script>
-<script src="libro.js?v=2"></script>
+<script src="libro.js?v=3"></script>
 <script src="ritmo.js?v=5"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=2"></script>
@@ -5656,7 +5658,7 @@ $("#map-url-go").onclick=function(){var u=$("#map-url").value.trim(),m=curMap(),
   else if(!/^https?:\/\//.test(u)){mapMsg("Pega el enlace completo del archivo de imagen.");return}
   $("#map-url").value="";mapMsg("Cargando el mapa…");setImage(m,{t:"url",v:u},"")};
 var delArm=0;
-$("#map-del").onclick=function(){var b=this,m=curMap();if(Date.now()-delArm<4000){delArm=0;b.textContent="Eliminar este mapa";idbDel(m.id);S.maps=S.maps.filter(function(o){return o!==m});S.mapId=null;selTok=null;V.fit=false;touch(false);drawMapUI()}
+$("#map-del").onclick=function(){var b=this,m=curMap();if(Date.now()-delArm<4000){delArm=0;b.textContent="Eliminar este mapa";idbDel(m.id);idbDel("plan-"+m.id);S.maps=S.maps.filter(function(o){return o!==m});S.mapId=null;selTok=null;V.fit=false;touch(false);drawMapUI()}
   else{delArm=Date.now();b.textContent="Pulsa otra vez para eliminarlo";setTimeout(function(){b.textContent="Eliminar este mapa"},4000)}};
 /* explorador de Drive */
 var DRV={stack:[],token:"",q:""};
@@ -5850,6 +5852,9 @@ function lbData(u,max,ext){return new Promise(function(res){if(!u){res("");retur
   im.onload=function(){try{var k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.82))}catch(e){res(ext?u:"")}};
   im.onerror=function(){res(ext?u:"")};im.src=u})}
 function lbImg(m){return new Promise(function(res){if(!m.src){res("");return}mapSrc(m,function(u){lbData(u,1600,m.src.t==="url").then(res)})})}
+function lbPlan(m){return m.plan?idbGet("plan-"+m.id).then(function(b){if(!b)return"";var u=URL.createObjectURL(b);return lbData(u,1600,false).then(function(d){URL.revokeObjectURL(u);return d})},function(){return""}):Promise.resolve("")}
+function lbMarks(m){return(m.tokens||[]).filter(function(t){var k=tokKind(t);return k==="chest"||(k==="oth"&&tokName(t)!=="Figura")}).map(function(t){return{t:tokName(t),x:t.x,y:t.y}})}
+function lbTer(m){var o={};Object.keys(m.ter||{}).slice(0,4000).forEach(function(k){if(/^-?\d+,-?\d+$/.test(k))o[k]=m.ter[k]});return o}
 function lbBlob(k){return idbGet(k).then(function(b){if(!b)return"";var u=URL.createObjectURL(b);return lbData(u,420,false).then(function(d){URL.revokeObjectURL(u);return d})},function(){return""})}
 function lbNpcPic(n){return n.pic==="propia"?lbBlob("npc-"+n.id):lbData(npcPic(n),420,false)}
 function lbHay(txt,name){var n=flat(name||"").trim(),w=n.split(/\s+/)[0];return!!n&&(txt.indexOf(n)>=0||(w.length>=4&&txt.indexOf(w)>=0))}
@@ -5858,10 +5863,10 @@ function lbSave(s,secs,ia,sint){var ids={};secs.forEach(function(x){x.maps.forEa
   var M=S.maps.filter(function(m){return ids[m.id]||(m.src&&storyMap(s,m.id))}),P=djParty(s),T=flat(secs.map(function(x){return x.t+" "+x.x}).join(" ")),
     N=s.npcs.filter(function(n){return lbHay(T,n.name)}).slice(0,24),K=(s.mons||[]).filter(function(m){return lbHay(T,m[0])}).slice(0,16);
   lbSay("Preparando los mapas y los retratos…");
-  return Promise.all([Promise.all(M.map(lbImg)),Promise.all(N.map(lbNpcPic)),Promise.all(K.map(function(m){return m[9]?lbBlob("mon-"+m[9]):""})),Promise.all(P.map(function(p){return p.pic?lbBlob("pc-"+p.id):""}))]).then(function(I){
+  return Promise.all([Promise.all(M.map(lbImg)),Promise.all(N.map(lbNpcPic)),Promise.all(K.map(function(m){return m[9]?lbBlob("mon-"+m[9]):""})),Promise.all(P.map(function(p){return p.pic?lbBlob("pc-"+p.id):""})),Promise.all(M.map(lbPlan))]).then(function(I){
     var b={id:uid(),sid:s.id,title:s.title,system:s.system||"D&D 5.5",nivel:lbLvl(P),d:today(),ia:!!ia,resumen:sint&&sint.resumen||s.desc||"",ganchos:sint&&sint.ganchos&&sint.ganchos.length?sint.ganchos:(s.hooks||[]).filter(function(g){return typeof g==="string"}),
       hilo:s.chapters.filter(function(c){return c.st==="hecho"||c.st==="curso"}).map(function(c){return{t:c.title,st:c.st}}),secs:secs,
-      maps:M.map(function(m,i){var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0];return{id:m.id,name:m.name,src:I[0][i],w:m.w,h:m.h,cell:m.cell,ox:m.ox,oy:m.oy,read:pl&&pl.read||""}}),
+      maps:M.map(function(m,i){var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0];return{id:m.id,name:m.name,src:I[0][i],plan:I[4][i],ter:lbTer(m),marks:lbMarks(m),w:m.w,h:m.h,cell:m.cell,ox:m.ox,oy:m.oy,read:pl&&pl.read||""}}),
       pnj:N.map(function(n,i){return{name:n.name,role:n.role||"",where:n.where||"",wants:n.wants||"",secret:n.secret||"",src:I[1][i]}}),
       mons:K.map(function(m,i){return{n:m[0],ca:m[1],pg:m[2],vd:m[4],atq:m[5],dmg:m[6],num:m[7],src:I[2][i]}}),
       pj:P.map(function(p,i){return{name:p.name||"Sin nombre",linea:[p.race,p.cls,p.level?"nivel "+p.level:""].filter(Boolean).join(", "),src:I[3][i]}})};
@@ -5882,8 +5887,13 @@ function lbRun(ia){var s=story();if(!s||!LB)return;if(lbJob){if(ia&&lbJob.err&&l
   if(!canAsk()){lbSay("Antes hay que configurar el motor de IA en «Máster IA».");return}
   if(!confirm("Se harán "+(T.length+1)+" llamadas al motor de IA: una por tramo de la historia y otra para el resumen. ¿Seguir?"))return;
   lbJob={s:s.id,T:T,secs:[],stop:false,err:false};lbStep()}
+function lbSinPlano(s){return S.maps.filter(function(m){return m.src&&!m.plan&&storyMap(s,m.id)})}
+$("#lb-planos").onclick=function(){if(!LB)return;loteGo({btn:this,stop:$("#lb-planos-stop"),el:$("#lb-lote"),nada:"Todos los mapas con imagen de esta historia tienen ya su plano.",items:function(s){return lbSinPlano(s).map(function(m){
+  var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0];
+  return{label:m.name,prompt:LB.ESTILO_PLANO+(pl&&pl.mapHint||m.desc||(pl?pl.title+(pl.note?". "+pl.note:""):m.name)),aspect:"16:9",done:function(b){return idbPut("plan-"+m.id,b).then(function(){S.maps.forEach(function(o){if(o.id===m.id)o.plan=String(Date.now())});touch(false)})}}})}})};
+$("#lb-planos-stop").onclick=loteStop;
 function lbDraw(){var s=story(),c=$("#lb-card");if(!c||!LB)return;var J=lbJob,run=!!J&&!J.err,L=lbIdx();
-  if(s){var E=lbEnt(s),T=LB.trozos(E);$("#lb-info").textContent=E.length?"Convierte lo jugado en «"+s.title+"» en una aventura escrita para que otro máster la dirija: resumen y ganchos, escenas con texto para leer y guía de tiradas, cada mapa en plano y dividido en cuadrantes, personajes y criaturas. Con la IA son "+(T.length+1)+" llamadas al motor; sin ella, se monta con lo que narró el máster.":"Cuando la historia tenga algo narrado, aquí podrás convertirla en una aventura para imprimir."}
+  if(s){var E=lbEnt(s),T=LB.trozos(E);$("#lb-info").textContent=E.length?"Convierte lo jugado en «"+s.title+"» en una aventura escrita para que otro máster la dirija: resumen y ganchos, escenas con texto para leer y guía de tiradas, cada mapa como ilustración y, aparte, su plano para dibujar dividido en cuadrantes, personajes y criaturas. Con la IA son "+(T.length+1)+" llamadas al motor; sin ella, se monta con lo que narró el máster.":"Cuando la historia tenga algo narrado, aquí podrás convertirla en una aventura para imprimir."}
   $("#lb-ia").disabled=run;$("#lb-raw").disabled=!!J;$("#lb-ia").textContent=J&&J.err?"Seguir escribiendo":"Escribir con la IA";$("#lb-stop").hidden=!(J&&!J.raw);
   $("#lb-list").innerHTML=L.length?L.map(function(b){return'<div class="lb-row"><span><b style="overflow-wrap:anywhere">'+esc(b.title)+'</b><br><span class="sub">'+esc([b.d,b.partes+(b.partes===1?" escena":" escenas"),b.mapas+(b.mapas===1?" mapa":" mapas"),b.ia?"escrita con la IA":"sin IA"].join(" · "))+'</span></span><span class="bar"><button type="button" data-lb-open="'+esc(b.id)+'">Abrir</button><button type="button" class="ghost" data-lb-rm="'+esc(b.id)+'">Borrar</button></span></div>'}).join(""):'<p class="sub">Todavía no hay ninguna aventura. Las que hagas se guardan en este navegador.</p>'}
 $("#lb-ia").onclick=function(){lbRun(true)};$("#lb-raw").onclick=function(){lbRun(false)};
