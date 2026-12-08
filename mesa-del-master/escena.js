@@ -1,0 +1,52 @@
+/* Crónicas D&D: las dos imágenes de cada lugar. El tablero es el mapa sobre el que se juega y se mueven las figuras, en
+   planta pura; la ambientación es una ilustración en perspectiva que se enseña al empezar la escena. Aquí van los dos
+   encargos para el generador de imágenes y lo que le falta a cada mapa. Sin dependencias y sin tocar la página: script
+   normal (window.ESCENA), probado con node --test. */
+(function (g) {
+  "use strict";
+
+  /* Probado en Kie.ai el 8-dic-2026 con una posada y un embarcadero: Seedream 5 Lite dibuja este encargo en planta pura
+     y a color. Seedream 4.5 devuelve vistas isométricas con cualquier encargo que nombre objetos, y por eso el tablero
+     se pide siempre al Lite, elija el máster el modelo que elija para lo demás. Las frases en negativo sobre la
+     perspectiva ("no isometric") no ayudan. */
+  var MODELO_TABLERO = "seedream/5-lite-text-to-image";
+  var TABLERO = "Top-down battle map for a tabletop roleplaying game, drawn as a floor plan seen from exactly 90 degrees overhead, like an architect's plan painted in color. Pure plan view: walls are thick dark bands in cross-section, roofs removed, floors show their material (wooden planks, flagstones, packed earth), doors are gaps in the wall, stairs are parallel steps, furniture, boats and other objects are seen only from above as flat footprints, water is flat blue-green with thin ripples, vegetation is seen from above as clumps. Hand-painted, muted fantasy colors, soft even light, clear walkable floor areas, consistent scale. The image has no words, letters, numbers, labels, grid lines, characters or creatures anywhere. Landscape 16:9, the map fills the frame. Location: ";
+  var AMBIENTE = "Atmospheric fantasy illustration of a place, wide establishing shot seen at eye level or from a slightly raised three-quarter view, with depth and perspective, cinematic lighting, hand-painted digital art, dark fantasy mood, rich detailed textures. The image has no words, letters or labels and no characters or creatures. Landscape 16:9. Location: ";
+
+  function txt(v) { return typeof v === "string" ? v : ""; }
+
+  /* El lugar que describe un prompt: lo que queda al quitarle el estilo del tablero o el de la ambientación. */
+  function descripcion(p) {
+    var s = txt(p).trim();
+    [TABLERO, AMBIENTE].forEach(function (e) { if (s.indexOf(e.trim()) === 0) s = s.slice(e.trim().length).trim(); });
+    return s;
+  }
+
+  /* Los dos encargos de un mismo lugar. Solo el tablero fija modelo; la ambientación usa el que tenga el máster. */
+  function encargos(desc) {
+    var d = descripcion(desc);
+    return { tablero: { prompt: TABLERO + d, model: MODELO_TABLERO }, ambiente: { prompt: AMBIENTE + d } };
+  }
+
+  /* Qué le falta a un mapa. Un mapa con imagen guardada pero sin la marca cen es anterior a los tableros cenitales: su
+     imagen suele estar en perspectiva, así que vale de ambientación y lo que le falta es el tablero. Un mapa enlazado
+     por URL lo puso el máster a mano y no se toca. */
+  function estado(m) {
+    var src = m && m.src, idb = !!src && src.t === "idb";
+    if (!src) return { tablero: true, ambiente: true, antiguo: false };
+    if (!idb) return { tablero: false, ambiente: false, antiguo: false };
+    var antiguo = !m.cen && !m.amb;
+    return { tablero: antiguo, ambiente: !antiguo && !m.amb, antiguo: antiguo };
+  }
+
+  /* La clave de IndexedDB de la imagen de ambientación de un mapa; "" si no tiene. */
+  function claveAmb(m) {
+    if (!m || !m.id) return "";
+    if (m.amb) return "amb-" + m.id;
+    return estado(m).antiguo ? String(m.id) : "";
+  }
+
+  function mapaDe(t) { var q = /\[MAPA:\s*([^\]]+)\]/i.exec(txt(t)); return q ? q[1].trim() : ""; }
+
+  g.ESCENA = { MODELO_TABLERO: MODELO_TABLERO, TABLERO: TABLERO, AMBIENTE: AMBIENTE, descripcion: descripcion, encargos: encargos, estado: estado, claveAmb: claveAmb, mapaDe: mapaDe };
+})(typeof window !== "undefined" ? window : globalThis);
