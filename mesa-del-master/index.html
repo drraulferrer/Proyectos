@@ -4874,7 +4874,7 @@ function kieCall(input,o){var model=cfg.model||KIE_DEF,M=anthMsgs(input,o.img),f
   if(/^claude-/.test(model)){url=KIE_BASE+"/claude/v1/messages";body={model:model,max_tokens:16000,stream:true,messages:M.messages};if(M.system)body.system=M.system}
   else if(/^gpt-/.test(model)){url=KIE_BASE+"/codex/v1/responses";body={model:model,stream:true,reasoning:{effort:"low"},input:(M.system?[{role:"system",content:M.system}]:[]).concat(M.messages.map(function(m){
       if(typeof m.content==="string")return{role:m.role,content:m.content};return{role:m.role,content:m.content.map(function(c){return c.type==="image"?{type:"input_image",image_url:c.source.type==="base64"?"data:"+c.source.media_type+";base64,"+c.source.data:c.source.url}:{type:"input_text",text:c.text}})}}))}}
-  else{url=KIE_BASE+"/"+model.replace(/-openai$/,"")+"-openai/v1/chat/completions";body={stream:true,messages:(M.system?[{role:"system",content:M.system}]:[]).concat(M.messages.map(function(m){
+  else{url=KIE_BASE+"/"+model.replace(/-openai$/,"")+"-openai/v1/chat/completions";body={stream:true,reasoning_effort:"low",messages:(M.system?[{role:"system",content:M.system}]:[]).concat(M.messages.map(function(m){
       if(typeof m.content==="string")return{role:m.role,content:m.content};return{role:m.role,content:m.content.map(function(c){return c.type==="image"?{type:"image_url",image_url:{url:c.source.type==="base64"?"data:"+c.source.media_type+";base64,"+c.source.data:c.source.url}}:{type:"text",text:c.text}})}}))}}
   function add(t){if(!t)return;full+=t;if(o.onText)o.onText({text:full})}
   return fetch(url,{method:"POST",headers:{"Authorization":"Bearer "+kieKey(),"Content-Type":"application/json"},body:JSON.stringify(body),signal:o.signal}).then(function(res){

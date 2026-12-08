@@ -215,6 +215,7 @@ Las claves quedaron guardadas en el entorno de la sesión, no en el repositorio:
 - Nuevo preajuste «Kie.ai, con tus créditos (Claude, Gemini, GPT)» en el grupo de pago. Al elegirlo copia la clave del generador de imágenes de Kie.ai y pone claude-sonnet-5-5 como modelo.
 - El modelo decide el formato: claude-… usa /claude/v1/messages, gpt-… usa /codex/v1/responses y gemini-… usa /<modelo>-openai/v1/chat/completions. Las tres respuestas llegan por streaming.
 - «Probar y ver modelos» lista los Claude y GPT que Kie.ai ofrece y añade los Gemini conocidos. Si Kie.ai retira un modelo (código 410) o faltan créditos, sale un aviso claro.
+- A los Gemini se les envía `reasoning_effort:"low"` (los GPT ya iban con `reasoning.effort` bajo). Medido el 8-dic-2026 con gemini-3-8-flash sin ese parámetro: un turno del modo autónomo fueron 78 s en tres llamadas y 5.745 de los 6.025 tokens de salida eran razonamiento oculto; la narración visible (687 caracteres) se escribió en 1 s tras 30,5 s de espera. Kie.ai solo documenta `low` y `high`, sin forma de apagarlo.
 - Kie.ai solo deja pasar las cabeceras Authorization y Content-Type desde el navegador, por eso no se usa el SDK de Anthropic con este proveedor.
 
 ## Instalar como app
