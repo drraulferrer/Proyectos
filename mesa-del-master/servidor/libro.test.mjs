@@ -113,12 +113,13 @@ test("el libro sale como un módulo: portada, resumen y ganchos, escenas con su 
   assert.ok(h.includes("<h3>Ganchos de aventura</h3><p>Una carta <b>urgente</b>.</p>"));
   assert.ok(h.includes("<h2>Escena 1: La niebla</h2>") && h.includes("<h2>Escena 2: El pozo</h2>"));
   assert.ok(h.includes('<blockquote class="lb-leer">'));
-  assert.equal(h.split("Mapa de Vado de Junquera").length - 1, 2); /* el rótulo y la etiqueta accesible del SVG, una sola vez */
+  assert.equal(h.split("Plano de Vado de Junquera").length - 1, 2); /* el rótulo y la etiqueta accesible del SVG, una sola vez */
+  assert.equal(h.split("AAAA").length - 1, 2); /* la portada y la ilustración; el plano no lleva la imagen */
   assert.ok(h.includes("Un vado ancho."));
   assert.ok(h.includes("<h2>Personajes</h2>") && h.includes("<b>Secreto.</b> Vio al secretario"));
   assert.ok(h.includes("<h2>Criaturas</h2>") && h.includes("<b>Clase de armadura</b> 12") && h.includes("+3 al ataque, 1d6+1 de daño"));
   assert.ok(h.includes("<h2>Quién la jugó</h2>"));
-  assert.ok(h.includes("<h2>Otros mapas</h2>") && h.includes("Mapa de Torre"));
+  assert.ok(h.includes("<h2>Otros mapas</h2>") && h.includes("Plano de Torre"));
 });
 
 test("un libro mínimo no lleva apéndices, y la ficha resume lo que hay en la biblioteca", () => {
@@ -128,4 +129,49 @@ test("un libro mínimo no lleva apéndices, y la ficha resume lo que hay en la b
   assert.deepEqual(L.ficha(libro), { id: "b2", sid: "s1", title: "Corto", d: "2026-12-08", partes: 1, mapas: 0, ia: true });
   assert.equal(L.ficha(null), null);
   assert.equal(L.ficha({ id: "x" }), null);
+});
+
+test("el plano para dibujar no lleva la ilustración: fondo claro, casillas, terreno y puntos numerados", () => {
+  const m = { name: "Cripta", w: 700, h: 700, cell: 70, ter: { "1,1": "w", "2,1": "d", "3,1": "c", "99,99": "w", "__proto__": "w" }, marks: [{ t: 'Cofre "viejo"', x: 4, y: 2 }, { t: "Fuera", x: 50, y: 50 }] };
+  const s = L.plano(m);
+  assert.ok(s.startsWith("<svg"));
+  assert.ok(!s.includes("<image"));
+  assert.ok(s.includes('class="lb-muro"') && s.includes('class="lb-dificil"') && s.includes('class="lb-cob"'));
+  assert.equal(s.split('class="lb-muro"').length - 1, 1);
+  assert.equal(s.split('class="lb-marca"').length - 1, 1);
+  assert.equal(L.plano({ w: 0 }), "");
+});
+
+test("si el mapa tiene un plano dibujado, el plano lo usa en vez del tablero en blanco", () => {
+  const s = L.plano({ name: "Cripta", w: 700, h: 700, cell: 70, plan: 'data:image/jpeg;base64,BBBB"><script>' });
+  assert.ok(s.includes("<image") && s.includes("BBBB") && !s.includes("<script>"));
+});
+
+test("cuadrante dice en qué cuadrante cae una casilla", () => {
+  const m = { w: 2100, h: 1400, cell: 70 };
+  assert.equal(L.cuadrante(m, 0, 0), "A1");
+  assert.equal(L.cuadrante(m, 7, 4), "C2");
+  assert.equal(L.cuadrante(m, 99, 0), "");
+});
+
+test("puntos deja solo las que caen dentro del mapa, sin repetir casilla y con un tope", () => {
+  const m = { w: 700, h: 700, cell: 70 };
+  const M = L.puntos(m, [{ t: "Cofre", x: 1, y: 1 }, { t: "Otro", x: 1, y: 1 }, { t: "", x: 2, y: 2 }, { t: "Lejos", x: 40, y: 1 }, null, { t: "Altar", x: "3", y: 3 }]);
+  assert.deepEqual(M.map((k) => k.n + " " + k.t + " " + k.q), ["1 Cofre B2", "2 Altar D4"]);
+  assert.equal(L.puntos(m, Array.from({ length: 60 }, (_, i) => ({ t: "P" + i, x: i % 10, y: Math.floor(i / 10) }))).length, 24);
+});
+
+test("en el documento el mapa pintado va de ilustración y el plano con cuadrantes aparte, con su leyenda", () => {
+  const h = L.html({ title: "T", secs: [{ t: "Llegada", x: "Texto.", maps: ["m1"] }], maps: [{ id: "m1", name: "Cripta", src: "data:image/jpeg;base64,AAAA", w: 700, h: 700, cell: 70, marks: [{ t: "Cofre", x: 1, y: 1 }] }] });
+  const ilu = h.indexOf('class="lb-ilu"'), pla = h.indexOf('class="lb-map"');
+  assert.ok(ilu > 0 && pla > ilu);
+  const fig = h.slice(pla, h.indexOf("</figure>", pla));
+  assert.ok(!fig.includes("AAAA"));
+  assert.ok(fig.includes("Plano de Cripta"));
+  assert.ok(fig.includes("<b>1.</b> Cofre (B2)"));
+});
+
+test("estiloPlano pide un plano de tinta, cenital y sin perspectiva", () => {
+  assert.match(L.ESTILO_PLANO, /top-down/i);
+  assert.match(L.ESTILO_PLANO, /no perspective/i);
 });

@@ -133,6 +133,72 @@
     return o.join("");
   }
 
+  /* Estilo del plano que se pide al generador de imágenes: tinta, vista cenital y sin perspectiva, como los planos de
+     un módulo publicado. Va delante de la descripción del lugar. */
+  var ESTILO_PLANO = "Flat 2D floor plan of a tabletop RPG location, strict orthographic top-down view from directly above, no perspective, no isometric angle, black ink line drawing on plain cream paper, thick solid walls, doors, stairs and furniture as simple outlines, light hatching for water and vegetation, old-school adventure module map, no shading, no colors, no grid lines, no text, no labels, no numbers, no characters, landscape 16:9 format: ";
+  var MARCAS = 24;
+
+  /* En qué cuadrante cae la casilla (x, y) del tablero. "" si cae fuera del mapa. */
+  function cuadrante(m, x, y) {
+    var r = rejilla(m); x = num(x, NaN); y = num(y, NaN);
+    if (!r || !isFinite(x) || !isFinite(y)) return "";
+    var c = num(m.cell, 0), px = num(m.ox, 0) + (x + .5) * c, py = num(m.oy, 0) + (y + .5) * c;
+    if (px < 0 || py < 0 || px >= num(m.w, 0) || py >= num(m.h, 0)) return "";
+    var i = Math.max(0, Math.min(r.X.length - 1, Math.floor((px - r.X[0].x) / r.lado))), j = Math.max(0, Math.min(r.Y.length - 1, Math.floor((py - r.Y[0].y) / r.lado)));
+    return r.X[i].t + r.Y[j].t;
+  }
+
+  /* Los puntos de interés de un mapa, numerados y con su cuadrante: solo los que caen dentro, uno por casilla. */
+  function puntos(m, L) {
+    var vistos = {}, o = [];
+    arr(L).forEach(function (k) {
+      if (!k || o.length >= MARCAS) return;
+      var t = txt(k.t).trim().slice(0, 60), x = Math.round(num(k.x, NaN)), y = Math.round(num(k.y, NaN)), q = t ? cuadrante(m, x, y) : "";
+      if (!q || vistos[x + "," + y]) return;
+      vistos[x + "," + y] = 1; o.push({ n: o.length + 1, t: t, x: x, y: y, q: q });
+    });
+    return o;
+  }
+
+  /* El plano para dibujar: nada de la ilustración. Si el mapa trae un plano de tinta (plan), va de fondo; si no, un
+     tablero claro con sus casillas y el terreno que el máster pintó. Encima, los cuadrantes y los puntos numerados. */
+  function plano(m) {
+    var r = rejilla(m); if (!r) return "";
+    var w = num(m.w, 0), h = num(m.h, 0), c = num(m.cell, 0), ox = num(m.ox, 0), oy = num(m.oy, 0), fs = Math.max(w, h) / 46, M = fs * 1.9, sw = fs / 10, o = [], i, T = "#3a2a14";
+    o.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (-M) + " " + (-M) + " " + (w + M) + " " + (h + M) + '" role="img" aria-label="' + esc("Plano de " + txt(m.name)) + '">');
+    o.push('<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="#f7f1df"/>');
+    if (m.plan && typeof m.plan === "string") o.push('<image href="' + esc(m.plan) + '" x="0" y="0" width="' + w + '" height="' + h + '" preserveAspectRatio="none"/>');
+    else {
+      var d = "", x0 = ((ox % c) + c) % c, y0 = ((oy % c) + c) % c;
+      for (i = x0; i < w; i += c) if (i > 0) d += "M" + i + " 0V" + h;
+      for (i = y0; i < h; i += c) if (i > 0) d += "M0 " + i + "H" + w;
+      o.push('<path d="' + d + '" stroke="#b9a77f" stroke-width="' + sw * .5 + '" fill="none"/>');
+      var ter = m.ter && typeof m.ter === "object" ? m.ter : {};
+      Object.keys(ter).forEach(function (k) {
+        var q = /^(-?\d+),(-?\d+)$/.exec(k), v = ter[k]; if (!q || !Object.prototype.hasOwnProperty.call(ter, k)) return;
+        var x = ox + q[1] * c, y = oy + q[2] * c; if (x < 0 || y < 0 || x >= w || y >= h) return;
+        var caja = 'x="' + x + '" y="' + y + '" width="' + c + '" height="' + c + '"';
+        if (v === "w") o.push('<rect class="lb-muro" ' + caja + ' fill="' + T + '"/>');
+        else if (v === "d") o.push('<rect class="lb-dificil" ' + caja + ' fill="#d9cda8"/><path d="M' + x + " " + (y + c) + "L" + (x + c) + " " + y + "M" + x + " " + (y + c / 2) + "L" + (x + c / 2) + " " + y + "M" + (x + c / 2) + " " + (y + c) + "L" + (x + c) + " " + (y + c / 2) + '" stroke="' + T + '" stroke-width="' + sw * .6 + '"/>');
+        else if (v === "c") o.push('<rect class="lb-cob" ' + caja + ' fill="none" stroke="' + T + '" stroke-width="' + sw * 1.2 + '" stroke-dasharray="' + sw * 3 + " " + sw * 3 + '"/>');
+      });
+    }
+    r.X.forEach(function (k) {
+      if (k.x > 0) o.push('<path d="M' + k.x + " 0V" + h + '" stroke="' + T + '" stroke-width="' + sw * 1.4 + '"/>');
+      o.push('<text x="' + Math.min(w, k.x + r.lado / 2) + '" y="' + (-M * .35) + '" font-size="' + fs + '" text-anchor="middle" font-family="Georgia,serif" font-weight="700" fill="' + T + '">' + k.t + "</text>");
+    });
+    r.Y.forEach(function (k) {
+      if (k.y > 0) o.push('<path d="M0 ' + k.y + "H" + w + '" stroke="' + T + '" stroke-width="' + sw * 1.4 + '"/>');
+      o.push('<text x="' + (-M * .5) + '" y="' + (Math.min(h, k.y + r.lado / 2) + fs * .35) + '" font-size="' + fs + '" text-anchor="middle" font-family="Georgia,serif" font-weight="700" fill="' + T + '">' + k.t + "</text>");
+    });
+    puntos(m, m.marks).forEach(function (k) {
+      var cx = ox + (k.x + .5) * c, cy = oy + (k.y + .5) * c, R = Math.max(c * .42, fs * .75);
+      o.push('<circle class="lb-marca" cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="#fff" stroke="#7a1f12" stroke-width="' + sw * 1.4 + '"/><text x="' + cx + '" y="' + (cy + R * .38) + '" font-size="' + R * 1.1 + '" text-anchor="middle" font-family="Georgia,serif" font-weight="700" fill="#7a1f12">' + k.n + "</text>");
+    });
+    o.push('<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="none" stroke="' + T + '" stroke-width="' + sw * 2 + '"/></svg>');
+    return o.join("");
+  }
+
   function fecha(d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(txt(d)); return m ? +m[3] + " de " + ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][+m[2] - 1] + " de " + m[1] : ""; }
   function linea(x) { return esc(x).replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<i>$2</i>"); }
   function parrafos(x) { return txt(x).split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean).map(function (p) { return "<p>" + linea(p).replace(/\n/g, "<br>") + "</p>"; }).join(""); }
@@ -162,9 +228,15 @@
     return o.join("");
   }
 
+  /* Un mapa en el documento: la imagen pintada va de ilustración, sin rejilla, y debajo el plano para dibujar con sus
+     cuadrantes, lo que mide cada uno y la leyenda de los puntos numerados. */
   function figMapa(m) {
     var r = rejilla(m); if (!r) return "";
-    return '<figure class="lb-map"><h3>Mapa de ' + esc(m.name) + "</h3>" + svg(m, m.src) + "<figcaption>Cada cuadrante mide " + r.paso + (r.paso === 1 ? " casilla" : " casillas") + " de lado (" + String(r.paso * 1.5).replace(".", ",") + " m)." + (m.read ? " " + esc(m.read) : "") + "</figcaption></figure>";
+    var K = puntos(m, m.marks), ter = !m.plan && m.ter && typeof m.ter === "object" && Object.keys(m.ter).length > 0;
+    return (m.src ? '<figure class="lb-ilu"><img src="' + esc(m.src) + '" alt="' + esc("Ilustración de " + txt(m.name)) + '"><figcaption>' + esc(m.name) + (m.read ? ". " + esc(m.read) : "") + "</figcaption></figure>" : "") +
+      '<figure class="lb-map"><h3>Plano de ' + esc(m.name) + "</h3>" + plano(m) + "<figcaption>Cada cuadrante mide " + r.paso + (r.paso === 1 ? " casilla" : " casillas") + " de lado (" + String(r.paso * 1.5).replace(".", ",") + " m)." +
+      (m.plan ? "" : ter ? " Relleno, muro; rayado, terreno difícil; línea discontinua, cobertura." : " El plano va en blanco y a escala para dibujar encima el lugar.") + (!m.src && m.read ? " " + esc(m.read) : "") +
+      (K.length ? '<span class="lb-clave">' + K.map(function (k) { return "<b>" + k.n + ".</b> " + esc(k.t) + " (" + k.q + ")"; }).join(" · ") + "</span>" : "") + "</figcaption></figure>";
   }
   function retrato(src) { return src ? '<img class="lb-pic" src="' + esc(src) + '" alt="">' : ""; }
   function sgn(n) { n = num(n, 0); return (n >= 0 ? "+" : "") + n; }
@@ -208,5 +280,5 @@
     return { id: String(b.id), sid: b.sid || "", title: txt(b.title) || "Sin título", d: txt(b.d), partes: b.secs.length, mapas: arr(b.maps).length, ia: !!b.ia };
   }
 
-  g.LIBRO = { TOPE: TOPE, limpiar: limpiar, entradas: entradas, trozos: trozos, prompt: prompt, leer: leer, sinIA: sinIA, promptSintesis: promptSintesis, leerSintesis: leerSintesis, cuerpo: cuerpo, FORMATO: FORMATO, rejilla: rejilla, svg: svg, html: html, ficha: ficha };
+  g.LIBRO = { TOPE: TOPE, limpiar: limpiar, entradas: entradas, trozos: trozos, prompt: prompt, leer: leer, sinIA: sinIA, promptSintesis: promptSintesis, leerSintesis: leerSintesis, cuerpo: cuerpo, FORMATO: FORMATO, rejilla: rejilla, svg: svg, plano: plano, cuadrante: cuadrante, puntos: puntos, ESTILO_PLANO: ESTILO_PLANO, html: html, ficha: ficha };
 })(typeof window !== "undefined" ? window : globalThis);

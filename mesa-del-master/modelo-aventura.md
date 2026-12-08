@@ -25,7 +25,7 @@ En este orden:
 5. **Escenas.** Una por capítulo o por tramo de la partida, numeradas: "Escena 1: título". Sus piezas están en el apartado 3.
 6. **Personajes.** Un apartado por PNJ con nombre: su papel, dónde se le encuentra, qué quiere y su secreto.
 7. **Criaturas.** Un bloque por criatura que no esté en el manual: clase de armadura, puntos de golpe, desafío y acciones.
-8. **Mapas.** Cada mapa aparece dentro de la escena en la que se usa por primera vez, en plano y dividido en cuadrantes de letra y número (A1, B2…), con una línea que dice cuánto mide cada cuadrante.
+8. **Mapas.** Cada lugar lleva dos imágenes dentro de la escena en la que se usa por primera vez. La primera es la ilustración, pintada y sin rejilla, que ambienta. La segunda es el plano para dibujar: vista cenital estricta, sin perspectiva, en tinta sobre fondo claro, dividido en cuadrantes de letra y número (A1, B2…), con una línea que dice cuánto mide cada cuadrante y una leyenda numerada de los puntos de interés con su cuadrante ("1. Cofre (C4)").
 
 ## 3. Piezas de una escena
 
@@ -162,6 +162,6 @@ Solo JSON, sin texto antes ni después:
 
 ## 8. Cómo lo hace la aplicación
 
-Para una aventura a partir de una partida, la aplicación parte la transcripción en tramos de unos 9.000 caracteres y pide una escena por tramo, pasándole el final de la escena anterior para enlazar. Cuando están todas, pide el resumen y los ganchos con los títulos y el arranque de cada escena. Los mapas, los retratos y los bloques de criatura los pone la aplicación, no el modelo de lenguaje.
+Para una aventura a partir de una partida, la aplicación parte la transcripción en tramos de unos 9.000 caracteres y pide una escena por tramo, pasándole el final de la escena anterior para enlazar. Cuando están todas, pide el resumen y los ganchos con los títulos y el arranque de cada escena. Los mapas, los retratos y los bloques de criatura los pone la aplicación, no el modelo de lenguaje. El plano sale del tablero del máster (casillas, muros, terreno difícil, cobertura y los cofres y PNJ colocados); si se ha generado un plano de tinta para ese mapa, va de fondo. El encargo para un generador de imágenes es: "Flat 2D floor plan, strict orthographic top-down view, no perspective, black ink line drawing on cream paper, thick walls, doors, stairs and furniture as outlines, no shading, no colors, no grid, no text", seguido de la descripción del lugar.
 
 Un bot externo que no tenga límite de contexto puede hacerlo en un solo paso, con la transcripción entera, siempre que devuelva las escenas en el formato del apartado 6.
