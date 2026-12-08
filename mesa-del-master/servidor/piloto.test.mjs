@@ -221,3 +221,16 @@ test("una línea de estado enorme y sin cifras no deja colgado el navegador", ()
   assert.ok(Date.now() - t0 < 500);
   assert.ok(P.revisar("Golpeas.\nEstado: Orco viejo: 9/15", mesa).some((a) => a.k === "criatura" && a.t.includes("«Orco viejo»")));
 });
+
+test("al llegar a un mapa se quitan las figuras de escenas anteriores y se conserva lo que es del lugar", () => {
+  const T = [
+    { id: "a", ref: "pc1" }, { id: "b", ref: "npc:n1", name: "Posadera" }, { id: "c", ref: "viejo" },
+    { id: "d", ref: null, name: "Bandido", kind: "oth", ia: 1 }, { id: "e", ref: null, name: "Cofre", kind: "oth", ia: 1 },
+    { id: "f", ref: null, name: "Estatua", kind: "oth" }, { id: "g", ref: null, name: "Altar", kind: "fig", ia: 1 },
+  ];
+  const o = { vivo: (ref) => ref === "pc1", cofre: (t) => /cofre/i.test(t.name || "") };
+  assert.deepEqual(P.despejar(T, o).map((t) => t.id), ["a", "b", "e", "f"]);
+  assert.deepEqual(P.despejar(T, { ...o, auto: true }).map((t) => t.id), ["a", "b", "e"]);
+  assert.equal(T.length, 7);
+  assert.deepEqual(P.despejar(null, o), []);
+});
