@@ -169,8 +169,22 @@
       "\nReescríbela entera corrigiéndolos, con la misma escena y el mismo tono, sin mencionar al árbitro ni esta corrección.";
   }
 
+  /* Las figuras que siguen en un mapa cuando la historia lleva allí la escena. Se van las que apuntan a una criatura
+     que ya no existe (un combate cerrado) y las sueltas que colocó el narrador (ia), o todas las sueltas si la mesa va
+     en modo autónomo (auto). Se quedan los personajes, los PNJ, que viven en su mapa, y los cofres.
+     o.vivo(ref) dice si la referencia sigue existiendo; o.cofre(ficha), si es un cofre. Devuelve una lista nueva. */
+  function despejar(fichas, o) {
+    o = o || {};
+    return (Array.isArray(fichas) ? fichas : []).filter(function (t) {
+      if (!t) return false;
+      if (t.ref) return String(t.ref).indexOf("npc:") === 0 || !o.vivo || !!o.vivo(t.ref);
+      if (o.cofre && o.cofre(t)) return true;
+      return !(t.ia || o.auto);
+    });
+  }
+
   g.PILOTO = {
     FUERA: FUERA, REGLAS: REGLAS, AVISO_CHAT: AVISO_CHAT, turno: turno, debeEnviar: debeEnviar, acotar: acotar, dados: dados, trocear: trocear,
-    revisar: revisar, hayReglas: hayReglas, promptArbitro: promptArbitro, leerArbitro: leerArbitro, correccion: correccion
+    revisar: revisar, hayReglas: hayReglas, promptArbitro: promptArbitro, leerArbitro: leerArbitro, correccion: correccion, despejar: despejar
   };
 })(typeof window !== "undefined" ? window : globalThis);

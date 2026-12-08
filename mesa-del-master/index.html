@@ -1877,7 +1877,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="ficha.js?v=2"></script>
 <script src="mundo.js?v=3"></script>
 <script src="mundo-mapas.js?v=2"></script>
-<script src="piloto.js?v=2"></script>
+<script src="piloto.js?v=3"></script>
 <script src="bitacora.js?v=2"></script>
 <script src="tiradas.js?v=1"></script>
 <script src="cofre.js?v=1"></script>
@@ -2391,7 +2391,7 @@ function placeFromText(t){var g=/\[COLOCAR:\s*([^\]]+)\]/i.exec(t||"");if(!g)ret
     if(!tk){var ref=null;S.combat.list.forEach(function(c){if(!ref&&view(c).name.toLowerCase().indexOf(k)>=0)ref=c.pcId||c.id});
       if(!ref)roster().forEach(function(p){if(!ref&&(p.name||"").toLowerCase().indexOf(k)>=0)ref=p.id});
       if(!ref){var sx=story();if(sx)sx.npcs.forEach(function(n){if(!ref&&(n.name||"").toLowerCase().indexOf(k)>=0)ref="npc:"+n.id})}
-      tk={id:uid(),ref:ref,name:ref?"":name.slice(0,40),kind:"oth",x:0,y:0,size:1};m.tokens.push(tk);if(typeof ref==="string"&&ref.indexOf("npc:")===0)npcOff(ref,m)}
+      tk={id:uid(),ref:ref,name:ref?"":name.slice(0,40),kind:"oth",x:0,y:0,size:1,ia:1};m.tokens.push(tk);if(typeof ref==="string"&&ref.indexOf("npc:")===0)npcOff(ref,m)}
     tk.x=x;tk.y=y;n++});
   if(n){touch(false);note("El máster ha colocado "+n+(n===1?" figura":" figuras")+" en el mapa «"+m.name+"».")}}
 
@@ -2681,14 +2681,16 @@ $("#img-open").onclick=function(){var s=story(),m=curMap();if(!s){note("No hay n
   if(!pl){pl={id:uid(),title:m.name,note:"",mapHint:m.desc||"",map:m.id};s.places=(s.places||[]).concat([pl]);touch(false)}mgOpen("img",pl.id);$("#img-why").textContent="Mapa para el lugar que está ahora en pantalla, según lo último que ha narrado el máster."};
 function needMap(name){var s=story();if(!s)return false;var pl=placeFind(s,name);if(!pl){pl={id:uid(),title:String(name).trim().slice(0,60),note:"",mapHint:"",map:null};s.places=(s.places||[]).concat([pl])}
   if(!pl.map||!mapName(pl.map)){var m=newMap(pl.title);m.story=s.id;S.maps.push(m);pl.map=m.id}
-  S.mapId=pl.map;selTok=null;V.fit=false;placeParty();placeNpcs(s,true);
+  var ya=S.mapId===pl.map;S.mapId=pl.map;selTok=null;V.fit=false;if(!ya)mapClear();placeParty();placeNpcs(s,true);
   if(!mapHasImg(pl.map)){mgOpen("img",pl.id);$("#img-why").textContent="El máster os lleva a «"+pl.title+"». Todavía no hay imagen de ese lugar, así que he puesto un tablero en blanco con vuestras figuras para que podáis seguir jugando. Crea aquí su mapa cuando quieras."}
   else note("El máster ha cargado el mapa «"+pl.title+"». Está en la pestaña «Mapa».");return true}
 function mapFromText(t){var g=/\[MAPA:\s*([^\]]+)\]/i.exec(t||"");if(!g)return;var s=story(),name=g[1].trim(),pl=s?placeFind(s,name):null,hit=pl&&pl.map&&mapName(pl.map)?{id:pl.map,name:mapName(pl.map)}:mapByName(name);
-  if(hit&&!(pl&&!pl.map)){if(hit.id!==S.mapId){S.mapId=hit.id;selTok=null;V.fit=false;placeParty();if(s)placeNpcs(s,true)}
+  if(hit&&!(pl&&!pl.map)){if(hit.id!==S.mapId){S.mapId=hit.id;selTok=null;V.fit=false;mapClear();placeParty();if(s)placeNpcs(s,true)}
     if(s&&!mapHasImg(hit.id)){if(!pl){pl={id:uid(),title:hit.name,note:"",mapHint:"",map:hit.id};s.places=(s.places||[]).concat([pl])}mgOpen("img",pl.id);$("#img-why").textContent="El máster os lleva a «"+hit.name+"», que todavía no tiene imagen. Podéis jugar sobre el tablero en blanco y crear aquí su mapa."}
     else note("El máster ha cargado el mapa «"+hit.name+"». Está en la pestaña «Mapa».")}
   else needMap(name)}
+/* La historia lleva la escena a otro mapa: fuera las figuras que dejó allí una escena anterior (piloto.js, despejar). */
+function mapClear(){if(!PL||!PL.despejar)return;var m=curMap();m.tokens=PL.despejar(m.tokens,{auto:S.ia.mode==="auto",cofre:isChest,vivo:function(r){return!!(pc(r)||find(r))}})}
 function placesCtx(s){var L=s.places||[];return L.length?"LUGARES DE LA HISTORIA: "+L.map(function(p){return p.title+(p.map&&mapHasImg(p.map)?" (con mapa)":" (sin imagen todavía)")}).join("; ")+".":""}
 function drawPlaces(){var s=story(),el=$("#sd-places");if(!s)return;var L=s.places||[];
   el.innerHTML=L.length?L.map(function(p){var ok=p.map&&mapHasImg(p.map);return'<div class="note"><div class="rowb"><b style="overflow-wrap:anywhere">'+esc(p.title)+'</b><span><span class="badge '+(ok?"ok":"pause")+'">'+(ok?"Con mapa":"Falta el mapa")+'</span> <button type="button" class="ghost dm" data-place-rm="'+p.id+'" aria-label="Quitar lugar" style="min-height:24px;padding:0 6px">✕</button></span></div>'+
