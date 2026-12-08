@@ -412,6 +412,12 @@ body.solo-cb #cb-stage .lfx,body.solo-cb #cb-stage .hang{width:min(100%,900px);m
 #doc-body h1{font-size:2rem;margin:.2em 0;color:#1d1a16}#doc-body h2{font-size:1.25rem;margin:1.4em 0 .4em;border-bottom:2px solid #c9b88f;padding-bottom:3px;color:#4a2c12}#doc-body h3{margin:0 0 .2em;font-size:1.15rem;color:#1d1a16}
 #doc-body ul,#doc-body ol{padding-left:1.3em}#doc-body li{margin:.35em 0}.dkick{text-transform:uppercase;letter-spacing:.08em;font-size:.75rem;color:#7a6a4f;margin:0}.dmeta{color:#5d513e;margin:.2em 0}
 .dst{font-size:.78rem;padding:1px 6px;border-radius:6px;background:#ece3cf;color:#5d513e}.dsteps{color:#5d513e;font-size:.9rem}
+.lb-cover{text-align:center;padding:5vh 0 3vh;break-after:page}.lb-portada{display:block;width:100%;max-height:46vh;object-fit:cover;border-radius:10px;margin:0 0 22px}.lb-grupo{margin-top:18px;line-height:1.7}
+.lb-hilo{break-after:page}.lb-sec{break-before:page;margin-top:34px}.lb-txt p{text-align:justify;hyphens:auto;line-height:1.6;margin:0 0 .8em}.lb-txt p:first-child::first-letter{font-size:3.1em;float:left;line-height:.85;padding:.05em .08em 0 0;font-family:Georgia,serif;color:#7a2e1c}
+.lb-ilus{margin:0 0 18px}.lb-ilus img{display:block;width:100%;max-height:9cm;object-fit:cover;border-radius:8px}.lb-ilus figcaption,.lb-map figcaption{font-size:.82rem;color:#6b5a3c;margin-top:6px}
+.lb-atlas{break-before:page;margin-top:34px}.lb-map{margin:0 0 26px;break-inside:avoid}.lb-map svg{display:block;width:100%;height:auto}
+@media (min-width:760px),print{.lb-txt{columns:2;column-gap:2em}}
+.lb-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line,#3a3326)}
 .dpc{border:1px solid #d9ccad;border-radius:10px;padding:12px 14px;margin:12px 0;overflow:hidden;break-inside:avoid}.dpic{float:right;width:92px;height:92px;object-fit:cover;border-radius:10px;margin:0 0 8px 12px}
 .dab{border-collapse:collapse;margin:6px 0;width:auto}.dab td{border:1px solid #d9ccad;padding:4px 8px;text-align:center;font-size:.85rem}.dmon{border-collapse:collapse;width:100%}.dmon th,.dmon td{border-bottom:1px solid #d9ccad;padding:4px 6px;text-align:left;font-size:.9rem}
 #doc-body .g18{font-size:.8rem}
@@ -1517,6 +1523,14 @@ label{display:flex;flex-direction:column;gap:3px}
           <div class="bar"><button type="submit">Añadir página</button></div>
         </form>
       </details>
+      <div class="card dm" id="lb-card">
+        <h2>Libro de la historia</h2>
+        <p class="sub" id="lb-info"></p>
+        <div class="bar"><button type="button" class="pri" id="lb-ia">Escribir con la IA</button><button type="button" id="lb-raw">Montar sin IA</button><button type="button" class="ghost" id="lb-stop" hidden>Parar y guardar lo escrito</button></div>
+        <p class="sub" id="lb-msg" role="status"></p>
+        <h3>Biblioteca</h3>
+        <div id="lb-list"></div>
+      </div>
     </div>
   </section>
   <!-- SITIO DE JUGADORES -->
@@ -1872,6 +1886,7 @@ body.mesa .mb-coach .coach-ph,body.mesa .mb-coach .coach-x{display:none}
 body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
 <script src="saneo.js?v=1"></script>
+<script src="libro.js?v=1"></script>
 <script src="ritmo.js?v=4"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=2"></script>
@@ -5794,7 +5809,7 @@ function djPrep(s){var d=dj(s),pb=$("#dj-prep-body"),a=document.activeElement;if
     djChips("Misiones",s.quests,function(q){return q.title},function(q){return!d.hide[q.id]},"hide")+
     djChips("Sesiones",s.sessions,function(x){return fdate(x.d)||x.d||"Sesión"},function(x){return!d.hide[x.id]},"hide"))||'<p class="sub">Cuando la historia tenga PNJ, lugares, misiones o sesiones podrás elegir aquí cuáles se enseñan.</p>';
   $("#dj-pages").innerHTML=d.pages.length?d.pages.map(function(g){return'<div class="note"><div class="rowb"><b style="overflow-wrap:anywhere">'+esc(g.title||"Sin título")+'</b><button type="button" class="ghost" data-dj-rm="'+g.id+'" aria-label="Quitar página">✕</button></div><p>'+esc(cut(g.text,180))+'</p></div>'}).join(""):""}
-function djDraw(turn){var s=story(),tab=$("#tab-diario");if(!tab||tab.hidden)return;$("#dj-none").hidden=!!s;$("#dj-wrap").hidden=!s;$("#dj-doc").hidden=!s;
+function djDraw(turn){var s=story(),tab=$("#tab-diario");if(!tab||tab.hidden)return;lbDraw();$("#dj-none").hidden=!!s;$("#dj-wrap").hidden=!s;$("#dj-doc").hidden=!s;
   $("#dj-sub").textContent=s?"Lo que la mesa sabe de «"+s.title+"», sin secretos del máster":"";if(!s)return;
   var P=djPagesOf(s),one=djOne.matches,step=one?1:2;if(djI>=P.length)djI=P.length-1;if(djI<0)djI=0;if(!one)djI-=djI%2;
   var book=$("#dj-book");book.className="dj-book"+(one?" one":"")+(turn?" turn":"");
@@ -5814,6 +5829,46 @@ $("#tab-diario").addEventListener("click",function(e){var b,s=story();if(!s)retu
 $("#dj-form").addEventListener("submit",function(e){e.preventDefault();var t=$("#dj-pt").value.trim(),x=$("#dj-px").value.trim();if(!t&&!x)return;$("#dj-pt").value="";$("#dj-px").value="";if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   djEdit(function(d){d.pages=d.pages.concat([{id:uid(),title:t,text:x,t:Date.now()}])});msg("Página añadida al diario.")});
 if(djOne.addEventListener)djOne.addEventListener("change",function(){djDraw()});
+/* ---- libro de la historia (libro.js): lo narrado, el hilo y los mapas, en un documento para imprimir ---- */
+var LB=window.LIBRO||null,LBK=LS+"-libros",lbJob=null;
+function lbIdx(){try{var L=JSON.parse(localStorage.getItem(LBK)||"[]");return Array.isArray(L)?L.filter(function(x){return x&&window.SANEO&&SANEO.idOk(x.id)}):[]}catch(e){return[]}}
+function lbIdxSet(L){try{localStorage.setItem(LBK,JSON.stringify(L))}catch(e){}}
+function lbSay(t){$("#lb-msg").textContent=t||""}
+function lbEnt(s){var mine=S.ia.sid===s.id,E=LB.entradas(mine?S.ia.old:s.old,mine?S.ia.log:s.log);return E.length?E:LB.entradas([],s.sessions.map(function(x){return{r:"a",t:x.x||""}}))}
+function lbMapId(s,n){var pl=placeFind(s,n),m=pl&&pl.map&&mapName(pl.map)?{id:pl.map}:mapByName(n);return m?m.id:null}
+function lbSec(s,o,T){return{t:o.t,x:o.x,maps:T.maps.map(function(n){return lbMapId(s,n)}).filter(Boolean)}}
+function lbImg(m){return new Promise(function(res){if(!m.src){res("");return}mapSrc(m,function(u){if(!u){res("");return}var ext=m.src.t==="url",im=new Image();im.crossOrigin="anonymous";
+  im.onload=function(){try{var k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.82))}catch(e){res(ext?u:"")}};
+  im.onerror=function(){res(ext?u:"")};im.src=u})})}
+function lbSave(s,secs,ia){var ids={};secs.forEach(function(x){x.maps.forEach(function(id){ids[id]=1})});
+  var M=S.maps.filter(function(m){return ids[m.id]||(m.src&&storyMap(s,m.id))});lbSay("Preparando las imágenes de los mapas…");
+  return Promise.all(M.map(lbImg)).then(function(I){var b={id:uid(),sid:s.id,title:s.title,system:s.system||"",d:today(),ia:!!ia,
+      grupo:djParty(s).map(function(p){return[p.name,p.race,p.cls,p.level?"nivel "+p.level:""].filter(Boolean).join(", ")}),
+      hilo:s.chapters.filter(function(c){return c.st==="hecho"||c.st==="curso"}).map(function(c){return{t:c.title,st:c.st}}),secs:secs,
+      maps:M.map(function(m,i){var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0];return{id:m.id,name:m.name,src:I[i],w:m.w,h:m.h,cell:m.cell,ox:m.ox,oy:m.oy,read:pl&&pl.read||""}})};
+    function fin(t){lbJob=null;lbSay(t);lbDraw();docOpen(LB.html(b),b.title)}
+    return idbPut("lb:"+b.id,b).then(function(){lbIdxSet([LB.ficha(b)].concat(lbIdx()));fin("Libro guardado en la biblioteca.")},function(){fin("El libro está abierto, pero no ha cabido en la biblioteca de este navegador: descárgalo o imprímelo ahora.")})})
+    .catch(function(){lbJob=null;lbSay("No se ha podido montar el libro.");lbDraw()})}
+function lbStep(){var J=lbJob,s=J&&storyById(J.s);if(!J)return;if(!s){lbJob=null;lbDraw();return}var i=J.secs.length;
+  if(i>=J.T.length||(J.stop&&i)){lbSave(s,J.secs,true);return}if(J.stop){lbJob=null;lbSay("Parado antes de escribir nada.");lbDraw();return}
+  J.err=false;lbSay("Escribiendo la parte "+(i+1)+" de "+J.T.length+"…");lbDraw();
+  (useSample()?sample:other)(LB.prompt({title:s.title,system:s.system,premise:s.desc||S.ia.premise,grupo:djParty(s).map(function(p){return[p.name,p.race,p.cls].filter(Boolean).join(", ")}),hilo:s.chapters.filter(function(c){return c.st==="hecho"||c.st==="curso"}).map(function(c){return c.title}),previo:i?J.secs[i-1].x:"",trozo:J.T[i],n:i+1,total:J.T.length}),{cache:false,onText:function(){}})
+    .then(function(x){if(lbJob!==J)return;J.secs.push(lbSec(s,LB.leer(x&&x.text,i+1),J.T[i]));lbStep()},function(){if(lbJob!==J)return;J.err=true;lbSay("El motor ha fallado en la parte "+(i+1)+". Lo escrito no se pierde: pulsa «Seguir escribiendo» para retomarlo.");lbDraw()})}
+function lbRun(ia){var s=story();if(!s||!LB)return;if(lbJob){if(ia&&lbJob.err&&lbJob.s===s.id)lbStep();return}
+  var T=LB.trozos(lbEnt(s));if(!T.length){lbSay("Esta historia todavía no tiene nada narrado.");return}
+  if(!ia){lbJob={s:s.id,T:T,secs:[],raw:true};lbDraw();lbSave(s,T.map(function(t,i){return lbSec(s,LB.sinIA(t,i+1),t)}).filter(function(x){return x.x}),false);return}
+  if(!canAsk()){lbSay("Antes hay que configurar el motor de IA en «Máster IA».");return}
+  if(!confirm("Se harán "+T.length+(T.length===1?" llamada":" llamadas")+" al motor de IA, una por tramo de la historia. ¿Seguir?"))return;
+  lbJob={s:s.id,T:T,secs:[],stop:false,err:false};lbStep()}
+function lbDraw(){var s=story(),c=$("#lb-card");if(!c||!LB)return;var J=lbJob,run=!!J&&!J.err,L=lbIdx();
+  if(s){var E=lbEnt(s),T=LB.trozos(E);$("#lb-info").textContent=E.length?"Reúne lo narrado, los capítulos ya jugados y los mapas de «"+s.title+"» en un documento para imprimir, con cada mapa en plano y dividido en cuadrantes. Con la IA, la partida se reescribe como relato en "+T.length+(T.length===1?" llamada":" llamadas")+" al motor; sin ella, se monta con lo que narró el máster.":"Cuando la historia tenga algo narrado, aquí podrás convertirla en un libro para imprimir."}
+  $("#lb-ia").disabled=run;$("#lb-raw").disabled=!!J;$("#lb-ia").textContent=J&&J.err?"Seguir escribiendo":"Escribir con la IA";$("#lb-stop").hidden=!(J&&!J.raw);
+  $("#lb-list").innerHTML=L.length?L.map(function(b){return'<div class="lb-row"><span><b style="overflow-wrap:anywhere">'+esc(b.title)+'</b><br><span class="sub">'+esc([b.d,b.partes+(b.partes===1?" parte":" partes"),b.mapas+(b.mapas===1?" mapa":" mapas"),b.ia?"escrito con la IA":"sin IA"].join(" · "))+'</span></span><span class="bar"><button type="button" data-lb-open="'+esc(b.id)+'">Abrir</button><button type="button" class="ghost" data-lb-rm="'+esc(b.id)+'">Borrar</button></span></div>'}).join(""):'<p class="sub">Todavía no hay ningún libro. Los que hagas se guardan en este navegador.</p>'}
+$("#lb-ia").onclick=function(){lbRun(true)};$("#lb-raw").onclick=function(){lbRun(false)};
+$("#lb-stop").onclick=function(){var J=lbJob;if(!J)return;if(J.err){J.stop=true;lbStep();return}J.stop=true;lbSay("Termino la parte en curso y guardo lo escrito…")};
+$("#lb-list").addEventListener("click",function(e){var b=e.target.closest("[data-lb-open]"),r=e.target.closest("[data-lb-rm]"),id;
+  if(b){id=b.getAttribute("data-lb-open");idbGet("lb:"+id).then(function(o){if(o&&LB.ficha(o))docOpen(LB.html(o),o.title||"Libro");else lbSay("Ese libro ya no está en este navegador.")},function(){lbSay("No se ha podido abrir el libro.")});return}
+  if(r){if(!confirm("¿Borrar este libro de la biblioteca? No se puede deshacer."))return;id=r.getAttribute("data-lb-rm");idbDel("lb:"+id);lbIdxSet(lbIdx().filter(function(x){return x.id!==id}));lbDraw()}});
 (function(){var nav=$(".side nav"),ref=nav&&nav.querySelector('a[href="#chuleta"]');
   if(nav&&!nav.querySelector('a[href="#diario"]')){var a=document.createElement("a");a.href="#diario";a.innerHTML='<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10 5c-2-1.500-4.500-2-7-1.500v11c2.500-.5 5 0 7 1.500 2-1.500 4.500-2 7-1.500v-11c-2.500-.5-5 0-7 1.500zM10 5v11"/></svg>Diario';
     if(ref&&ref.nextSibling)nav.insertBefore(a,ref.nextSibling);else nav.appendChild(a)}
