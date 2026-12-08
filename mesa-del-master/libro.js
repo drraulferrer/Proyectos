@@ -144,7 +144,7 @@
 
   /* El texto de la contraportada: el arranque del resumen, cortado en un final de frase sin pasar de max palabras. */
   function sinopsis(t, max) {
-    var s = txt(t).replace(/\s+/g, " ").trim(), F = s.match(/[^.!?…]+[.!?…]+["»”)]*\s*|[^.!?…]+$/g) || [], o = "", n = 0;
+    var s = txt(t).replace(/\*\*/g, "").replace(/\s+/g, " ").trim(), F = s.match(/[^.!?…]+[.!?…]+["»”)]*\s*|[^.!?…]+$/g) || [], o = "", n = 0;
     for (var i = 0; i < F.length; i++) { var k = F[i].trim().split(" ").length; if (n + k > max) break; o += F[i]; n += k; }
     if (o.trim()) return o.trim();
     var W = s.split(" ").filter(Boolean); return W.length ? W.slice(0, max).join(" ") + (W.length > max ? "…" : "") : "";
@@ -244,13 +244,23 @@
 
   /* Un mapa en el documento: la imagen pintada va de ilustración, sin rejilla, y debajo el plano para dibujar con sus
      cuadrantes, lo que mide cada uno y la leyenda de los puntos numerados. */
-  function figMapa(m) {
+  /* El plano para dibujar de un mapa, con sus cuadrantes, lo que mide cada uno y la leyenda de los puntos numerados. Va
+     dentro del texto, al ancho de una columna: es una idea de cómo dibujar la escena, no una lámina. */
+  function figPlano(m) {
     var r = rejilla(m); if (!r) return "";
     var K = puntos(m, m.marks), ter = !m.plan && m.ter && typeof m.ter === "object" && Object.keys(m.ter).length > 0;
-    return (m.src ? '<figure class="lb-ilu"><img src="' + esc(m.src) + '" alt="' + esc("Ilustración de " + txt(m.name)) + '"><figcaption>' + esc(m.name) + (m.read ? ". " + esc(m.read) : "") + "</figcaption></figure>" : "") +
-      '<figure class="lb-map"><h3>Plano de ' + esc(m.name) + "</h3>" + plano(m) + "<figcaption>Cada cuadrante mide " + r.paso + (r.paso === 1 ? " casilla" : " casillas") + " de lado (" + String(r.paso * 1.5).replace(".", ",") + " m)." +
+    return '<figure class="lb-map"><h3>Plano de ' + esc(m.name) + "</h3>" + plano(m) + "<figcaption>Cada cuadrante mide " + r.paso + (r.paso === 1 ? " casilla" : " casillas") + " de lado (" + String(r.paso * 1.5).replace(".", ",") + " m)." +
       (m.plan ? "" : ter ? " Relleno, muro; rayado, terreno difícil; línea discontinua, cobertura." : " El plano va en blanco y a escala para dibujar encima el lugar.") + (!m.src && m.read ? " " + esc(m.read) : "") +
       (K.length ? '<span class="lb-clave">' + K.map(function (k) { return "<b>" + k.n + ".</b> " + esc(k.t) + " (" + k.q + ")"; }).join(" · ") + "</span>" : "") + "</figcaption></figure>";
+  }
+  /* La imagen pintada de un lugar, dentro del texto. */
+  function figIlu(m) { return m.src ? '<figure class="lb-ilu"><img src="' + esc(m.src) + '" alt="' + esc("Ilustración de " + txt(m.name)) + '"><figcaption>' + esc(m.name) + (m.read ? ". " + esc(m.read) : "") + "</figcaption></figure>" : ""; }
+  function figMapa(m) { return figIlu(m) + figPlano(m); }
+  /* Mete unas figuras en el texto de la escena detrás de su primer bloque, para que compartan página con la narración. */
+  function intercala(h, figs) {
+    if (!figs) return h;
+    var q = /<\/(p|blockquote|ul|aside)>/.exec(h), i = q ? q.index + q[0].length : h.length;
+    return h.slice(0, i) + figs + h.slice(i);
   }
   function retrato(src) { return src ? '<img class="lb-pic" src="' + esc(src) + '" alt="">' : ""; }
   function sgn(n) { n = num(n, 0); return (n >= 0 ? "+" : "") + n; }
@@ -272,7 +282,10 @@
     arr(b.secs).forEach(function (s, i) {
       var N = arr(s.maps).map(function (id) { return M[id]; }).filter(function (m) { return m && !vistos[m.id]; });
       N.forEach(function (m) { vistos[m.id] = 1; });
-      o.push('<section class="lb-sec"><h2>Escena ' + (i + 1) + (/^Escena \d+$/.test(txt(s.t)) || !s.t ? "" : ": " + esc(s.t)) + '</h2><div class="lb-txt">' + cuerpo(s.x) + "</div>" + N.map(figMapa).join("") + "</section>");
+      var tit = "Escena " + (i + 1) + (/^Escena \d+$/.test(txt(s.t)) || !s.t ? "" : ": " + esc(s.t)), cab = N.filter(function (m) { return m.src; })[0];
+      /* la primera imagen de ambientación abre la escena, fundida con la página y con el título encima; las demás van en el texto */
+      o.push('<section class="lb-sec">' + (cab ? '<figure class="lb-amb"><img src="' + esc(cab.src) + '" alt="' + esc("Ilustración de " + txt(cab.name)) + '"><h2>' + tit + "</h2><figcaption>" + esc(cab.name) + (cab.read ? ". " + esc(cab.read) : "") + "</figcaption></figure>" : "<h2>" + tit + "</h2>") +
+        '<div class="lb-txt">' + intercala(cuerpo(s.x), N.map(function (m) { return (m === cab ? "" : figIlu(m)) + figPlano(m); }).join("")) + "</div></section>");
     });
     if (arr(b.pnj).length) o.push('<section class="lb-per"><h2>Personajes</h2><div class="lb-txt">' + arr(b.pnj).map(function (n) {
       return '<div class="lb-pnj"><h3>' + esc(n.name) + "</h3>" + retrato(n.src) + (n.role || n.where ? '<p class="lb-rol">' + esc([n.role, n.where ? "se le encuentra en " + n.where : ""].filter(Boolean).join(" · ")) + "</p>" : "") +
@@ -282,9 +295,8 @@
       return '<div class="lb-stat">' + retrato(m.src) + "<h3>" + esc(m.n) + "</h3><p><b>Clase de armadura</b> " + esc(m.ca) + "<br><b>Puntos de golpe</b> " + esc(m.pg) + (m.vd !== "" && m.vd != null ? "<br><b>Desafío</b> " + esc(m.vd) : "") + "</p>" +
         (m.dmg ? "<h4>Acciones</h4><p><b>Ataque" + (num(m.num, 1) > 1 ? " (×" + num(m.num, 1) + ")" : "") + ".</b> " + sgn(m.atq) + " al ataque, " + esc(m.dmg) + " de daño.</p>" : "") + "</div>";
     }).join("") + "</div></section>");
-    if (arr(b.pj).length) o.push('<section class="lb-per"><h2>Quién la jugó</h2><div class="lb-txt">' + arr(b.pj).map(function (p) { return '<div class="lb-pnj"><h3>' + esc(p.name) + "</h3>" + retrato(p.src) + '<p class="lb-rol">' + esc(p.linea) + "</p></div>"; }).join("") + "</div></section>");
     var resto = maps.filter(function (m) { return !vistos[m.id]; });
-    if (resto.length) o.push('<section class="lb-atlas"><h2>Otros mapas</h2>' + resto.map(figMapa).join("") + "</section>");
+    if (resto.length) o.push('<section class="lb-atlas"><h2>Otros mapas</h2><div class="lb-txt">' + resto.map(figMapa).join("") + "</div></section>");
     var S = sinopsis(b.resumen, 90), hay = [arr(b.secs).length ? cuantos(arr(b.secs).length, "escena", "escenas") : "", maps.length ? cuantos(maps.length, "mapa con su plano", "mapas con su plano") : "",
       arr(b.pnj).length ? cuantos(arr(b.pnj).length, "personaje", "personajes") : "", arr(b.mons).length ? cuantos(arr(b.mons).length, "criatura", "criaturas") : ""].filter(Boolean);
     o.push('<footer class="lb-contra' + (portada ? " lb-foto" : "") + '">' + (portada ? '<img class="lb-portada" src="' + esc(portada) + '" alt="">' : "") + '<div class="lb-tit"><h2>' + esc(b.title) + "</h2>" +

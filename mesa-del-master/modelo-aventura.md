@@ -23,10 +23,12 @@ En este orden:
 3. **Ganchos de aventura.** Dos formas distintas de meter al grupo: un encargo con su recompensa, un encuentro en el camino, un aliado que pide ayuda.
 4. **Estructura.** La lista de capítulos, en orden.
 5. **Escenas.** Una por capítulo o por tramo de la partida, numeradas: "Escena 1: título". Sus piezas están en el apartado 3.
-6. **Personajes.** Un apartado por PNJ con nombre: su papel, dónde se le encuentra, qué quiere y su secreto.
+6. **Personajes.** Un apartado por PNJ con nombre, con su retrato si lo tiene: su papel, dónde se le encuentra, qué quiere y su secreto.
 7. **Criaturas.** Un bloque por criatura que no esté en el manual: clase de armadura, puntos de golpe, desafío y acciones.
-8. **Mapas.** Cada lugar lleva dos imágenes dentro de la escena en la que se usa por primera vez. La primera es la ilustración, pintada y sin rejilla, que ambienta. La segunda es el plano para dibujar: vista cenital estricta, sin perspectiva, en tinta sobre fondo claro, dividido en cuadrantes de letra y número (A1, B2…), con una línea que dice cuánto mide cada cuadrante y una leyenda numerada de los puntos de interés con su cuadrante ("1. Cofre (C4)").
+8. **Mapas.** Cada lugar lleva dos imágenes dentro de la escena en la que se usa por primera vez. La primera es la ilustración, pintada y sin rejilla, que abre la escena a lo ancho de la página, fundida con el papel y con el título encima. La segunda es el plano para dibujar, que ocupa una columna y comparte página con el texto: vista cenital estricta, sin perspectiva, en tinta sobre fondo claro, dividido en cuadrantes de letra y número (A1, B2…), con una línea que dice cuánto mide cada cuadrante y una leyenda numerada de los puntos de interés con su cuadrante ("1. Cofre (C4)").
 9. **Contraportada.** La misma imagen oscurecida, el título, el arranque del resumen (unas 90 palabras, cortado en un final de frase) y lo que trae la aventura: número de escenas, de mapas con su plano, de personajes y de criaturas.
+
+La aventura no dice quién la jugó: está escrita para que otro máster la dirija con su grupo. Las páginas van sobre fondo de pergamino, a dos columnas y con margen de 16 a 18 mm al imprimir.
 
 ## 3. Piezas de una escena
 
