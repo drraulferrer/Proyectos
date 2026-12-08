@@ -1664,7 +1664,12 @@ label{display:flex;flex-direction:column;gap:3px}
       </div>
       <div id="cu-on" class="stack" style="gap:10px" hidden>
         <p id="cu-who"></p>
-        <p class="sub">Viajan con la cuenta las historias, los personajes, las notas, los secretos y las claves de máster de tus mesas. Se quedan en cada navegador las imágenes de mapa subidas desde archivo y los ajustes del motor de IA.</p>
+        <p class="sub">Viajan con la cuenta las historias, los personajes, las notas, los secretos y las claves de máster de tus mesas. Se quedan en cada navegador las imágenes de mapa subidas desde archivo.</p>
+        <div id="cf-box" class="stack" style="gap:8px" hidden>
+          <p class="sub" id="cf-st" style="color:var(--ink)"></p>
+          <form id="cf-form" class="bar" autocomplete="off" hidden><label>Contraseña de la cuenta<input id="cf-p" type="password" autocomplete="current-password" required></label><button type="submit" id="cf-go">Guardar las claves en mi cuenta</button><span class="sub" id="cf-msg" role="status"></span></form>
+          <div class="bar"><button type="button" id="cf-over" hidden>Sustituirlas por las de este navegador</button></div>
+        </div>
         <div class="bar"><button type="button" id="cu-exit">Salir de la cuenta en este navegador</button></div>
         <details><summary>Borrar la cuenta</summary>
           <form id="cu-dform" class="stack" style="gap:8px;margin-top:8px"><p class="sub">Borra del servidor la cuenta y el panel guardado. Lo que hay en este navegador se queda, y los sitios de jugadores siguen abiertos hasta que los cierres uno a uno.</p>
@@ -1874,6 +1879,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="piloto.js?v=2"></script>
 <script src="bitacora.js?v=2"></script>
 <script src="tiradas.js?v=1"></script>
+<script src="cofre.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -2250,11 +2256,12 @@ $("#cb-auto").addEventListener("click",function(e){var b=e.target.closest("[data
 var helpOn=true,autoRead=false,ttsCap=null,speaking=null;
 try{helpOn=localStorage.getItem(LS+"-ayuda")!=="0";autoRead=localStorage.getItem(LS+"-leer")==="1"}catch(e){}
 function clean(t){return String(t||"").replace(/\[(MAPA|COMBATE|COLOCAR|AMBIENTE|TIRADA|OBJETIVO)[^\]]*\]/gi,"").replace(/[ \t]+\n/g,"\n").trim()}
+var onAjustes=null; /* lo pone el cofre de la cuenta: se llama al cambiar una clave o un ajuste del motor, de Kie.ai o de la voz */
 var vc={eng:"nav",key:"",voice:"",name:"",model:"eleven_flash_v2_5"},vAudio=null,vAbort=null;
 try{var vz0=JSON.parse(localStorage.getItem(LS+"-voz")||"{}");["eng","key","voice","name","model","rate"].forEach(function(k){if(typeof vz0[k]==="string"&&vz0[k])vc[k]=vz0[k]})}catch(e){}
 function eleven(){return!(window.claude&&window.claude.use)&&vc.eng==="eleven"&&vc.key&&vc.voice}
 function vzSave(){vc.eng=$("#vz-eng").value;vc.key=$("#vz-key").value.trim();vc.model=$("#vz-model").value;var o=$("#vz-voice").selectedOptions[0];if(o&&o.value){vc.voice=o.value;vc.name=o.textContent}
-  try{localStorage.setItem(LS+"-voz",JSON.stringify(vc))}catch(e){}vzDraw()}
+  try{localStorage.setItem(LS+"-voz",JSON.stringify(vc))}catch(e){}vzDraw();if(onAjustes)onAjustes()}
 function vzDraw(){$("#voz").hidden=!!(window.claude&&window.claude.use);$("#voz-now").textContent=eleven()?"ElevenLabs, "+(vc.name||"voz elegida"):vc.eng==="eleven"?"ElevenLabs sin terminar de configurar":"la del navegador";
   if(!$("#vz-voice").options.length&&vc.voice)$("#vz-voice").innerHTML='<option value="'+esc(vc.voice)+'">'+esc(vc.name||"Voz guardada")+'</option>'}
 function vzErr(st){return st===401?"ElevenLabs ha rechazado la clave.":st===429?"ElevenLabs dice que has agotado tu cuota o vas demasiado rápido.":st===402||st===403?"Tu plan de ElevenLabs no permite esta voz o este modelo.":"No se puede conectar con ElevenLabs."}
@@ -2432,7 +2439,7 @@ $("#ia-endses").onclick=endSession;
 var lastSaid="",lastAudio=null;
 function vRate(){var r=parseFloat(vc.rate);return r>=.5&&r<=2.5?r:1.25}
 $("#vz-rate").value=String(vRate());
-$("#vz-rate").onchange=function(){vc.rate=this.value;try{localStorage.setItem(LS+"-voz",JSON.stringify(vc))}catch(e){}
+$("#vz-rate").onchange=function(){vc.rate=this.value;try{localStorage.setItem(LS+"-voz",JSON.stringify(vc))}catch(e){}if(onAjustes)onAjustes();
   if(vAudio)vAudio.playbackRate=vRate();else if(ttsCap&&speaking){try{ttsCap.setRate(Math.max(.7,Math.min(1.5,vRate())))}catch(e){}}else if(speaking&&lastSaid){var b=speaking.btn;stopSpeak();speak(lastSaid,b)}};
 $("#vz-again").onclick=function(){if(lastSaid)speak(lastSaid,null);else note("Todavía no se ha leído nada.")};
 
@@ -2758,7 +2765,7 @@ var kie={key:"",model:"seedream/4.5-text-to-image"},kieBusy=false;
 try{var kz=JSON.parse(localStorage.getItem(LS+"-kie")||"{}");if(typeof kz.key==="string")kie.key=kz.key;if(typeof kz.model==="string"&&kz.model)kie.model=kz.model}catch(e){}
 function kieOn(){return(!(window.claude&&window.claude.use)||deskMode)&&!!kie.key}
 function kieDraw(){$("#kie").hidden=!!(window.claude&&window.claude.use)&&!deskMode;document.body.classList.toggle("kie-on",kieOn());$("#kie-now").textContent=kie.key?"activado":"sin configurar"}
-function kieSave(){kie.key=$("#kie-key").value.trim();kie.model=$("#kie-model").value;try{localStorage.setItem(LS+"-kie",JSON.stringify(kie))}catch(e){}kieDraw();draw()}
+function kieSave(){kie.key=$("#kie-key").value.trim();kie.model=$("#kie-model").value;try{localStorage.setItem(LS+"-kie",JSON.stringify(kie))}catch(e){}kieDraw();draw();if(onAjustes)onAjustes()}
 function kieApi(path,opt){opt=opt||{};opt.headers=Object.assign({Authorization:"Bearer "+kie.key},opt.headers||{});return fetch("https://api.kie.ai"+path,opt).then(function(r){return r.json().catch(function(){return{code:r.status,msg:"respuesta ilegible"}}).then(function(j){if(!r.ok||(j.code&&j.code!==200))throw{st:j.code||r.status,msg:j.msg||""};return j.data})})}
 function kieErr(e){var st=e&&e.st;return st===401?"Kie.ai ha rechazado la clave. Revísala en «Generador de imágenes».":st===402?"No quedan créditos en tu cuenta de Kie.ai.":st===429?"Kie.ai dice que vas demasiado rápido. Espera un momento.":e&&e.msg?"Kie.ai ha respondido: "+String(e.msg).slice(0,140):e&&e.t?"La imagen tarda demasiado. Mira en tu cuenta de Kie.ai si ha salido.":"No se puede conectar con Kie.ai."}
 function kieGen(prompt,aspect,say){if(kieBusy)return Promise.reject({msg:"ya hay una imagen generándose"});kieBusy=true;say("Enviando a Kie.ai…");
@@ -3952,7 +3959,7 @@ function qHitosIA(id){var s=story(),q=s&&s.quests.filter(function(x){return x.id
 /* ---- revisión con IA ---- */
 var revData=null,revMsg="",rmodel="";try{rmodel=localStorage.getItem(LS+"-rmodel")||""}catch(e){}
 (function(){var m=$("#motor");if(!m)return;var l=document.createElement("label");l.style.flex="1 1 14em";l.innerHTML='Modelo para revisar coherencia, opcional<input id="mo-rmodel" placeholder="Uno más grande que el que narra" style="width:100%">';
-  var bars=m.querySelectorAll(".bar");(bars[bars.length-1]||m).appendChild(l);$("#mo-rmodel").value=rmodel;$("#mo-rmodel").onchange=function(){rmodel=this.value.trim();try{localStorage.setItem(LS+"-rmodel",rmodel)}catch(e){}}})();
+  var bars=m.querySelectorAll(".bar");(bars[bars.length-1]||m).appendChild(l);$("#mo-rmodel").value=rmodel;$("#mo-rmodel").onchange=function(){rmodel=this.value.trim();try{localStorage.setItem(LS+"-rmodel",rmodel)}catch(e){}if(onAjustes)onAjustes()}})();
 function cohReview(){var s=story(),el=$("#coh-msg");if(!s)return;var swap=!inArtifact&&rmodel&&cfg.model!==rmodel?cfg.model:null;if(swap)cfg.model=rmodel;
   var ses=s.sessions.slice(-2).map(function(x){return x.x}).join("\n"),log=(S.ia.sid===s.id?S.ia.log:s.log||[]).slice(-16).map(function(x){return(x.r==="a"?"Máster: ":"Jugadores: ")+x.t}).join("\n");
   var txt="HISTORIA: "+s.title+"\n"+(s.desc||"")+"\n\nCAPÍTULOS:\n"+s.chapters.map(function(c,i){return(i+1)+". "+c.title+" ("+(c.st||"")+"): "+(c.note||"")}).join("\n")+
@@ -5237,7 +5244,7 @@ function other(input,o){var full="",msgs=[];
     return pump().then(function(){var v=strip(full).trim();if(!v)throw{code:"empty_completion"};return{text:v,truncated:false}})
   }).catch(function(e){throw{code:e&&e.code?e.code:e&&e.name==="AbortError"?"cancelled":"network",text:strip(full).trim()}})}
 function saveCfg(){cfg.base=$("#mo-base").value.trim();cfg.model=$("#mo-model").value.trim();cfg.key=$("#mo-key").value.trim();
-  try{localStorage.setItem(LS+"-motor",JSON.stringify(cfg))}catch(e){}$("#motor-now").textContent=cfg.model||"sin configurar"}
+  try{localStorage.setItem(LS+"-motor",JSON.stringify(cfg))}catch(e){}$("#motor-now").textContent=cfg.model||"sin configurar";if(onAjustes)onAjustes()}
 $("#mo-base").value=cfg.base;$("#mo-model").value=cfg.model;$("#mo-key").value=cfg.key;
 ["#mo-base","#mo-model","#mo-key"].forEach(function(s){$(s).addEventListener("change",saveCfg)});
 $("#mo-preset").onchange=function(){if(this.value){$("#mo-base").value=this.value;saveCfg()}};
@@ -6030,13 +6037,13 @@ var drawZR=draw;draw=function(){drawZR();sjDraw();diceWho()};
    Aquí ref es cuRef, que sube el panel con su número de versión; si otro dispositivo
    guardó antes, el servidor responde 409 y se pregunta con cuál quedarse. */
 var CUK=LS+"-cuenta",cu=null,cuCode="",cuPend=null,cuAsk=false;
-try{var cu0=JSON.parse(localStorage.getItem(CUK)||"null");if(cu0&&/^s_[0-9a-f]{48}$/.test(cu0.tk)&&typeof cu0.u==="string")cu={u:cu0.u.slice(0,30),tk:cu0.tk,v:cu0.v|0,rev:typeof cu0.rev==="string"?cu0.rev:""}}catch(e){}
+try{var cu0=JSON.parse(localStorage.getItem(CUK)||"null");if(cu0&&/^s_[0-9a-f]{48}$/.test(cu0.tk)&&typeof cu0.u==="string"){cu={u:cu0.u.slice(0,30),tk:cu0.tk,v:cu0.v|0,rev:typeof cu0.rev==="string"?cu0.rev:""};if(/^[A-Za-z0-9+\/]{43}=$/.test(cu0.k))cu.k=cu0.k}}catch(e){}
 function cuSave(){try{if(cu)localStorage.setItem(CUK,JSON.stringify(cu));else localStorage.removeItem(CUK)}catch(e){}}
 function cuBlank(){return!(S.stories&&S.stories.length)&&!(S.party&&S.party.length)}
 function cuLater(t){setTimeout(function(){status(t)},0)}
-function cuDrop(t){if(ref===cuRef)ref=null;cu=null;cuPend=null;cuSave();status("Guardado solo en este dispositivo");if(t)msg(t);draw()}
+function cuDrop(t){if(ref===cuRef)ref=null;cu=null;cuPend=null;cfKeep(null);cfBad=false;cfSaw=false;cuSave();status("Guardado solo en este dispositivo");if(t)msg(t);draw()}
 function cuPut(o,force){var rev=o.rev||"";
-  return psApi("PUT","panel",{datos:{panel:o,mesas:psCfg.mesas},v:cu.v,forzar:force===true},cu.tk).then(function(d){if(cu){cu.v=d.v|0;cu.rev=rev;cuSave()}})}
+  return psApi("PUT","panel",{datos:{panel:o,mesas:psCfg.mesas,cofre:cuCofre||undefined},v:cu.v,forzar:force===true},cu.tk).then(function(d){if(cu){cu.v=d.v|0;cu.rev=rev;cuSave()}})}
 var cuRef={set:function(o){if(!cu)return Promise.reject(new Error("Sin cuenta"));
   return cuPut(o).then(null,function(e){
     if(e.status===409)cuClash();
@@ -6055,12 +6062,12 @@ function cuMesas(){if(cu&&ref===cuRef){dirty=true;clearTimeout(timer);timer=setT
 function cuClash(){if(cuAsk||!cu)return;cuAsk=true;
   psApi("GET","panel",undefined,cu.tk).then(function(d){
     var suyo=confirm("Este panel se ha guardado desde otro dispositivo ("+ago(d.t).toLowerCase()+").\n\nAceptar: cargar esa versión aquí. Se pierden los cambios hechos en este navegador desde entonces.\n\nCancelar: quedarte con lo de este navegador, que sustituye a la versión del servidor.");
-    cuAsk=false;if(!cu)return;
+    cuAsk=false;if(!cu)return;cfSeen(d);
     if(suyo){if(cuApply(d))status("Guardado en tu cuenta")}
     else{cu.v=d.v|0;cuSave();dirty=true;flush()}},function(){cuAsk=false})}
 /* Compara lo de aquí con lo del servidor al entrar, al abrir la página y al volver a ella. */
 function cuSync(){if(!cu||cuPend||dirty||saving||busy)return;
-  psApi("GET","panel?v="+(cu.v|0),undefined,cu.tk).then(function(d){if(!cu||dirty||saving)return;
+  psApi("GET","panel?v="+(cu.v|0),undefined,cu.tk).then(function(d){if(!cu||dirty||saving)return;cfSeen(d);
     var mine=S.rev!==cu.rev&&!cuBlank()&&!(d.datos&&d.datos.panel&&d.datos.panel.rev===S.rev);
     if(d.igual||!d.datos){cuAttach(mine||(!d.datos&&!cuBlank()));return}
     if(!mine){if(cuApply(d))cuAttach(false);draw();return}
@@ -6069,9 +6076,40 @@ function cuSync(){if(!cu||cuPend||dirty||saving||busy)return;
 function cuEnter(d){if(!/^s_[0-9a-f]{48}$/.test(d&&d.token)){$("#cu-msg").textContent="El servidor ha devuelto una sesión que no es válida.";return}
   cu={u:String(d.usuario||"").slice(0,30),tk:d.token,v:0,rev:""};cuSave();cuCode=typeof d.rec==="string"?d.rec.slice(0,40):"";
   ["cu-p","cu-alta","cu-rec","cu-np"].forEach(function(i){$("#"+i).value=""});$("#cu-msg").textContent="";cuSync();draw()}
-function cuCall(path,body,el,btn){btn.disabled=true;el.textContent="Un momento…";
-  psApi("POST",path,body).then(function(d){btn.disabled=false;el.textContent="";cuEnter(d)},function(e){btn.disabled=false;el.textContent=e.message})}
-function cuDraw(){var c=$("#cu-card"),tab=c&&c.closest(".tab");if(!c||!tab||tab.hidden)return;
+function cuCall(path,body,el,btn){btn.disabled=true;el.textContent="Un momento…";var pw=String(body.clave||"");
+  psApi("POST",path,body).then(function(d){btn.disabled=false;el.textContent="";cuEnter(d);cfKey(pw)},function(e){btn.disabled=false;el.textContent=e.message})}
+/* ---- cofre de la cuenta (cofre.js): las claves del motor de IA, de Kie.ai y de la voz viajan cifradas con la contraseña ---- */
+var CF=window.COFRE&&window.crypto&&window.crypto.subtle?window.COFRE:null,CFK=LS+"-cofre",CFT=LS+"-ajustes-t",cuCofre=null,cfBad=false,cfSaw=false; /* cfSaw: ya se ha visto lo que hay en la cuenta; antes de eso no se sube un cofre nuevo, que podría pisar el de otro dispositivo */
+try{var cf0=JSON.parse(localStorage.getItem(CFK)||"null");if(CF&&CF.valido(cf0))cuCofre=cf0}catch(e){}
+function cfT(){try{return+localStorage.getItem(CFT)||0}catch(e){return 0}}
+function cfNow(){return CF.ajustes({t:cfT(),motor:cfg,kie:kie,voz:vc,rmodel:rmodel})}
+function cfKeep(c){cuCofre=c||null;try{if(c)localStorage.setItem(CFK,JSON.stringify(c));else localStorage.removeItem(CFK)}catch(e){}}
+/* Cierra los ajustes de este navegador y los manda con el panel. */
+function cfSeal(){if(!CF||!cu||!cu.k)return;var a=cfNow();CF.cerrar(cu.k,a).then(function(c){if(!cu)return;cfBad=false;cfKeep(c);cuMesas();cuDraw()},function(){})}
+/* Pone en este navegador los ajustes abiertos del cofre. */
+function cfApply(a){["base","model","key"].forEach(function(k){cfg[k]=a.motor[k]});kie.key=a.kie.key;if(a.kie.model)kie.model=a.kie.model;
+  ["eng","key","voice","name","model","rate"].forEach(function(k){if(a.voz[k])vc[k]=a.voz[k];else if(k==="key"||k==="voice"||k==="name")vc[k]=""});if(!a.voz.eng)vc.eng="nav";rmodel=a.rmodel;
+  try{localStorage.setItem(LS+"-motor",JSON.stringify(cfg));localStorage.setItem(LS+"-kie",JSON.stringify(kie));localStorage.setItem(LS+"-voz",JSON.stringify(vc));localStorage.setItem(LS+"-rmodel",rmodel);localStorage.setItem(CFT,String(a.t))}catch(e){}
+  $("#mo-base").value=cfg.base;$("#mo-model").value=cfg.model;$("#mo-key").value=cfg.key;$("#motor-now").textContent=cfg.model||"sin configurar";if($("#mo-rmodel"))$("#mo-rmodel").value=rmodel;
+  $("#kie-key").value=kie.key;$("#kie-model").value=kie.model;if($("#kie-model").selectedIndex<0)$("#kie-model").selectedIndex=0;
+  $("#vz-eng").value=vc.eng;$("#vz-key").value=vc.key;$("#vz-model").value=vc.model;kieDraw();vzDraw();draw();msg("Claves y ajustes del motor, de las imágenes y de la voz cargados desde tu cuenta.")}
+/* Abre el cofre conocido: manda lo más reciente, sea lo de la cuenta o lo de este navegador. */
+function cfOpen(){if(!CF||!cu||!cu.k)return;var loc=cfNow();
+  if(!cuCofre){if(cfSaw&&CF.hayClaves(loc))cfSeal();return}
+  CF.abrir(cu.k,cuCofre).then(function(o){if(!cu)return;cfBad=false;var a=CF.ajustes(o);
+    if(JSON.stringify(a)===JSON.stringify(loc)){cuDraw();return}
+    if(a.t>loc.t||!CF.hayClaves(loc)){cfApply(a);cuDraw();return}
+    /* Lo de este navegador es más reciente: manda, pero una clave que aquí falta no borra la que ya estaba en la cuenta. */
+    var m=JSON.parse(JSON.stringify(loc));if(!m.motor.key&&a.motor.key)m.motor=a.motor;if(!m.kie.key&&a.kie.key)m.kie=a.kie;if(!m.voz.key&&a.voz.key)m.voz=a.voz;if(!m.rmodel)m.rmodel=a.rmodel;
+    if(JSON.stringify(m)!==JSON.stringify(loc))cfApply(m);cfSeal();cuDraw()},function(){cfBad=true;cuDraw()})}
+function cfSeen(d){if(!CF||!cu||!d)return;cfSaw=true;var c=d.datos&&d.datos.cofre;if(CF.valido(c)&&JSON.stringify(c)!==JSON.stringify(cuCofre)){cfKeep(c);cfOpen()}else if(!cuCofre)cfOpen()}
+/* La llave sale de la contraseña al entrar; se guarda con la sesión en este navegador y no viaja. */
+function cfKey(pw){if(!CF||!cu||!pw)return;var u=cu.u;CF.derivar(u,pw).then(function(k){if(!cu||cu.u!==u)return;cu.k=k;cuSave();cfOpen();cuDraw()},function(){})}
+onAjustes=function(){try{localStorage.setItem(CFT,String(Date.now()))}catch(e){}cfSeal()};
+function cfDraw(){var b=$("#cf-box");if(!b)return;b.hidden=!CF||!cu;if(b.hidden)return;var k=!!cu.k;
+  $("#cf-st").textContent=!k?"Para que las claves del motor de IA, de Kie.ai y de la voz viajen con tu cuenta, escribe tu contraseña una vez en este navegador.":cfBad?"Las claves guardadas en tu cuenta se cifraron con otra contraseña y no se pueden abrir. Si la cambiaste con el código de recuperación, hay que escribirlas de nuevo.":cuCofre?"Las claves del motor de IA, de Kie.ai y de la voz viajan cifradas con tu cuenta. Se cifran en este navegador con tu contraseña: el servidor no puede leerlas.":"Cuando escribas una clave del motor de IA, de Kie.ai o de la voz, viajará cifrada con tu cuenta.";
+  $("#cf-form").hidden=k;$("#cf-over").hidden=!k||!cfBad}
+function cuDraw(){cfDraw();var c=$("#cu-card"),tab=c&&c.closest(".tab");if(!c||!tab||tab.hidden)return;
   var show=!inArtifact&&((sjSrv==="ok"&&sjCuentas)||!!cu);c.hidden=!show;if(!show)return;
   $("#cu-out").hidden=!!cu;$("#cu-code").hidden=!cu||!cuCode;$("#cu-pick").hidden=!cu||!!cuCode||!cuPend;$("#cu-on").hidden=!cu||!!cuCode||!!cuPend;
   $("#cu-alta-l").hidden=!sjAlta;
@@ -6084,6 +6122,11 @@ function cuDraw(){var c=$("#cu-card"),tab=c&&c.closest(".tab");if(!c||!tab||tab.
   $("#cu-new").onclick=function(){var el=$("#cu-msg");if($("#cu-p").value.length<10){el.textContent="La contraseña tiene que tener al menos 10 caracteres.";return}
     cuCall("cuentas",{usuario:$("#cu-u").value,clave:$("#cu-p").value,alta:$("#cu-alta").value},el,this)};
   $("#cu-rform").onsubmit=function(e){e.preventDefault();cuCall("cuentas/recuperar",{usuario:$("#cu-u").value,rec:$("#cu-rec").value,clave:$("#cu-np").value},$("#cu-msg"),$("#cu-rgo"))};
+  /* La contraseña se comprueba en el servidor abriendo una sesión nueva; la anterior se cierra. */
+  $("#cf-form").onsubmit=function(e){e.preventDefault();if(!cu)return;var pw=$("#cf-p").value,el=$("#cf-msg"),b=$("#cf-go"),old=cu.tk;if(!pw)return;b.disabled=true;el.textContent="Un momento…";
+    psApi("POST","sesiones",{usuario:cu.u,clave:pw}).then(function(d){b.disabled=false;$("#cf-p").value="";el.textContent="";if(!cu||!/^s_[0-9a-f]{48}$/.test(d&&d.token))return;
+      cu.tk=d.token;cuSave();psApi("DELETE","sesiones",undefined,old).catch(function(){});cfKey(pw)},function(x){b.disabled=false;el.textContent=x.message})};
+  $("#cf-over").onclick=function(){cfSeal()};
   $("#cu-code-copy").onclick=function(){psCopy(cuCode,function(){msg("Código copiado. Guárdalo fuera de este navegador.")})};
   $("#cu-code-ok").onclick=function(){cuCode="";$("#cu-code-v").value="";draw()};
   $("#cu-pick-srv").onclick=function(){var d=cuPend;cuPend=null;if(d&&cuApply(d))cuAttach(false);else msg("El panel de la cuenta no se puede leer.");draw()};
