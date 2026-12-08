@@ -972,7 +972,7 @@ label{display:flex;flex-direction:column;gap:3px}
             <form id="chap-form" class="bar dm" autocomplete="off"><label style="flex:1 1 14em">Nuevo capítulo<input id="chap-title" placeholder="Las criptas del rey" style="width:100%"></label><button type="submit">Añadir</button></form></div>
           <div class="card"><h2>Lugares y mapas</h2><div id="sd-places"></div>
             <form id="place-form" class="bar dm" autocomplete="off"><label style="flex:1 1 10em">Nuevo lugar<input id="pl-name" placeholder="Taberna del puerto" style="width:100%"></label><label style="flex:2 1 14em">Cómo es<input id="pl-hint" placeholder="Sala con chimenea, barra y escalera al piso de arriba" style="width:100%"></label><button type="submit">Añadir</button></form>
-            <div class="bar dm"><button type="button" id="place-review" class="pri">Revisar qué mapas hacen falta</button><button type="button" id="place-all" class="kie-only">Generar los mapas que faltan</button><button type="button" id="place-cen" class="kie-only" title="La imagen que tienen ahora pasa a ser la ambientación y se dibuja un tablero visto desde arriba para jugar">Pasar los mapas antiguos a tablero cenital</button><button type="button" id="place-stop" class="ghost" hidden>Parar</button></div>
+            <div class="bar dm"><button type="button" id="place-review" class="pri">Revisar qué mapas hacen falta</button><button type="button" id="place-all" class="kie-only">Generar los mapas que faltan</button><button type="button" id="place-cen" class="kie-only" title="La imagen que tienen ahora pasa a ser la ambientación y se dibuja un tablero visto desde arriba para jugar">Pasar los mapas antiguos a tablero cenital</button><button type="button" id="place-stop" class="ghost" hidden>Parar</button><button type="button" id="place-zip" class="ghost" title="Un archivo .zip con el tablero, la ambientación y el plano de cada lugar">Descargar los mapas en un .zip</button></div>
             <p id="place-lote" class="sub dm" role="status"></p>
             <p id="place-msg" class="sub dm" role="status"></p></div>
           <div class="card"><h2>Misiones</h2><div id="sd-quests"></div><p id="q-msg" class="sub" role="status"></p>
@@ -1923,7 +1923,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="piloto.js?v=3"></script>
 <script src="bitacora.js?v=2"></script>
 <script src="tiradas.js?v=1"></script>
-<script src="cofre.js?v=1"></script>
+<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -2887,6 +2887,16 @@ function mapaViejo(id,b){var m0=mapById(id);return(m0&&m0.amb?Promise.resolve(nu
 $("#place-all").onclick=function(){loteGo({btn:this,stop:$("#place-stop"),el:$("#place-lote"),nada:"Todos los lugares de esta historia tienen ya su tablero y su imagen de ambientación. Si falta alguno, añádelo o pulsa «Revisar qué mapas hacen falta».",items:function(s){return placeItems(s,false)}})};
 $("#place-cen").onclick=function(){loteGo({btn:this,stop:$("#place-stop"),el:$("#place-lote"),nada:"No queda ningún mapa antiguo: todos los lugares se juegan ya sobre un tablero cenital.",items:function(s){return placeItems(s,true)}})};
 $("#npc-stop").onclick=$("#place-stop").onclick=loteStop;
+/* los mapas de la historia, en bloque: lo que hay guardado en este navegador de cada lugar (tablero, ambientación y plano), en un .zip */
+function zipLeer(Z,x){return idbGet(x.k).then(function(b){return b&&b.arrayBuffer?b.arrayBuffer().then(function(a){return{name:x.name+"."+Z.ext(b.type),data:new Uint8Array(a)}}):null},function(){return null})}
+function zipBajar(Z,s,F){var a=document.createElement("a"),u=URL.createObjectURL(new Blob([Z.armar(F)],{type:"application/zip"}));a.href=u;a.download="mapas-"+Z.nombre(s.title)+".zip";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},5000)}
+$("#place-zip").onclick=function(){var btn=this,el=$("#place-msg"),s=story(),Z=window.ZIPS;if(!s||!Z)return;var L=Z.lista(s.places,S.maps),sin=(s.places||[]).filter(function(p){return!p.map||!mapHasImg(p.map)}).length;
+  if(!L.length){el.textContent="Esta historia no tiene todavía ningún mapa guardado en este navegador. Genera los mapas y vuelve a pulsar.";return}
+  btn.disabled=true;el.textContent="Reuniendo "+L.length+" imágenes…";
+  Promise.all(L.map(function(x){return zipLeer(Z,x)})).then(function(F){var ok=F.filter(Boolean),f=L.length-ok.length;
+    if(!ok.length){el.textContent="Las imágenes de estos mapas no están en este navegador: se guardan donde se generaron. Ábrelo allí para descargarlas.";return}
+    zipBajar(Z,s,ok);el.textContent="Descargadas "+ok.length+(ok.length===1?" imagen":" imágenes")+" en un .zip."+(f?" "+f+(f===1?" no está":" no están")+" en este navegador.":"")+(sin?" "+sin+(sin===1?" lugar no tiene":" lugares no tienen")+" mapa todavía.":"")})
+  .catch(function(e){console.error("zip de mapas",e);el.textContent="No se ha podido preparar la descarga. Vuelve a intentarlo."}).then(function(){btn.disabled=false})};
 kieDraw();
 
 /* ---- figuras: etiqueta con datos, cofres ---- */
