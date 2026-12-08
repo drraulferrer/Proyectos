@@ -26,8 +26,14 @@
     if (!esObj(v)) return null;
     var nombre = txt(v.nombre, LIM.corto);
     if (!nombre) return null;
-    return { nombre: nombre, especie: txt(v.especie, LIM.corto), clase: txt(v.clase, LIM.corto), trasfondo: txt(v.trasfondo, LIM.corto),
+    var f = { nombre: nombre, especie: txt(v.especie, LIM.corto), clase: txt(v.clase, LIM.corto), trasfondo: txt(v.trasfondo, LIM.corto),
       nivel: ent(v.nivel, 1, 20, 1), ca: ent(v.ca, 1, 40, 10), pg: ent(v.pg, 1, 999, 10), ab: caracts(v.ab), historia: txt(v.historia, LIM.historia) };
+    /* Lo que solo llega con una ficha importada: en qué es competente y a qué velocidad se mueve. */
+    var sv = ABK.filter(function (k) { return Array.isArray(v.sv) && v.sv.indexOf(k) >= 0; }), sk = lista(v.sk, 40), vel = typeof v.vel === "number" && isFinite(v.vel) ? Math.max(0, Math.min(99, Math.round(v.vel * 10) / 10)) : null;
+    if (sv.length) f.sv = sv;
+    if (sk.length) f.sk = sk;
+    if (vel != null) f.vel = vel;
+    return f;
   }
   function resumen(f) { return f ? f.nombre + (sub(f.especie, f.clase, f.nivel) ? " (" + sub(f.especie, f.clase, f.nivel) + ")" : "") : ""; }
 
@@ -49,7 +55,7 @@
   /* La misma forma, a partir de la ficha que envió el jugador, para que la vea antes de que el máster la añada. */
   function deEnviada(f) {
     if (!f) return null;
-    return { n: f.nombre, sub: sub(f.especie, f.clase, f.nivel), niv: f.nivel, ca: f.ca, pg: f.pg, vel: 9, ini: mod(f.ab.des), pp: 10 + mod(f.ab.sab), bono: bono(f.nivel), ab: caracts(f.ab), sv: [], sk: [] };
+    return { n: f.nombre, sub: sub(f.especie, f.clase, f.nivel), niv: f.nivel, ca: f.ca, pg: f.pg, vel: f.vel == null ? 9 : f.vel, ini: mod(f.ab.des), pp: 10 + mod(f.ab.sab) + ((f.sk || []).indexOf("Percepción") >= 0 ? bono(f.nivel) : 0), bono: bono(f.nivel), ab: caracts(f.ab), sv: (f.sv || []).slice(), sk: (f.sk || []).slice() };
   }
 
   /* Las tiradas que ofrece una hoja. SKL es la tabla de habilidades de la página: [[nombre, característica], …]. */
@@ -88,7 +94,11 @@
 
   /* Los campos de un personaje del grupo a partir de la ficha enviada. La página añade id, historia y estado. */
   function aPc(f, jugador) {
-    return { name: f.nombre, race: f.especie, cls: f.clase, bg: f.trasfondo, player: txt(jugador, 40), level: f.nivel, ac: f.ca, hp: f.pg, max: f.pg, ab: caracts(f.ab), bio: f.historia };
+    var p = { name: f.nombre, race: f.especie, cls: f.clase, bg: f.trasfondo, player: txt(jugador, 40), level: f.nivel, ac: f.ca, hp: f.pg, max: f.pg, ab: caracts(f.ab), bio: f.historia };
+    if (f.sv) p.sv = f.sv.slice();
+    if (f.sk) p.sk = f.sk.slice();
+    if (f.vel != null) p.speed = f.vel;
+    return p;
   }
 
   g.HOJA = { ABK: ABK, ABL: ABL, LIM: LIM, limpia: limpia, resumen: resumen, publica: publica, deEnviada: deEnviada, tiradas: tiradas, motivo: motivo,

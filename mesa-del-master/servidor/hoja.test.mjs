@@ -92,3 +92,26 @@ test("la ficha enviada se convierte en los campos de un personaje del grupo", ()
   assert.deepEqual(p, { name: "Lía", race: "Elfa", cls: "Maga", bg: "Erudita", player: "Marta", level: 3, ac: 12, hp: 14, max: 14, ab: { fue: 10, des: 16, con: 10, int: 10, sab: 10, car: 10 }, bio: "Creció en la torre." });
   assert.equal(H.resumen(H.limpia({ nombre: "Lía", especie: "Elfa", clase: "Maga", nivel: 3 })), "Lía (Elfa, Maga, nivel 3)");
 });
+
+test("la ficha importada conserva salvaciones, habilidades y velocidad, y pasan a la hoja y al personaje", () => {
+  const f = H.limpia({ nombre: "Lía", clase: "Maga", nivel: 5, ab: { int: 18, des: 14 }, sv: ["int", "sab", "zzz", "int"], sk: ["Conocimiento arcano", " Sigilo ", "<x>", 7], vel: 10.5 });
+  assert.deepEqual(f.sv, ["int", "sab"]);
+  assert.deepEqual(f.sk, ["Conocimiento arcano", "Sigilo", "x"]);
+  assert.equal(f.vel, 10.5);
+  const h = H.deEnviada(f);
+  assert.deepEqual(h.sv, ["int", "sab"]);
+  assert.equal(h.vel, 10.5);
+  const T = H.tiradas(h, [["Sigilo", "des"], ["Atletismo", "fue"]]);
+  assert.deepEqual(T.hab[0], { n: "Sigilo", m: 5, c: true });
+  assert.equal(T.sal.find((x) => x.k === "int").m, 7);
+  const p = H.aPc(f, "Marta");
+  assert.deepEqual(p.sv, ["int", "sab"]);
+  assert.deepEqual(p.sk, ["Conocimiento arcano", "Sigilo", "x"]);
+  assert.equal(p.speed, 10.5);
+  const g = H.limpia({ nombre: "Sin extras" });
+  assert.equal("sv" in g, false);
+  assert.equal("sk" in g, false);
+  assert.equal("vel" in g, false);
+  assert.equal("speed" in H.aPc(g, ""), false);
+  assert.equal(H.limpia({ nombre: "x", sk: Array(90).fill("y".repeat(90)) }).sk.length, 24);
+});
