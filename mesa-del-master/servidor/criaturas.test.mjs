@@ -48,3 +48,24 @@ test("solo quedan las que la historia no tiene ya", () => {
   assert.deepEqual(C.nuevas(mons, ["esqueleto", "Lobo", "Lobo terrible", "Bandido", "bandido"]), ["Lobo", "Bandido"]);
   assert.deepEqual(C.nuevas(null, ["Lobo"]), ["Lobo"]);
 });
+
+test("las criaturas sueltas son las que el texto de la historia no nombra", () => {
+  const s = { desc: "Tres esqueletos guardan la cripta.", chapters: [{ title: "El molino", foes: "Una partida de goblins" }], mons: [["Esqueleto"], ["Goblin guerrero"], ["Ahogado de Malvela"], ["Lobo"]] };
+  assert.deepEqual(C.sueltas(s), ["Ahogado de Malvela", "Lobo"]);
+  assert.deepEqual(C.sueltas({ mons: [] }), []);
+  assert.deepEqual(C.sueltas(null), []);
+});
+
+test("lee la propuesta de integración y la ciñe a las criaturas y capítulos que existen", () => {
+  const L = C.leerIntegracion({ criaturas: [
+    { nombre: "lobo", encaja: false, capitulo: 2, motivo: " Bajan del monte por el hambre. ", lugar: { nombre: "Cañada del Lobo", descripcion: "Un paso estrecho entre rocas" } },
+    { nombre: "Esqueleto", encaja: true, capitulo: 9, motivo: "Guardan la cripta" },
+    { nombre: "Dragón inventado", capitulo: 1, motivo: "x" },
+    { nombre: "Lobo", capitulo: 1, motivo: "repetida" },
+    null,
+  ] }, ["Esqueleto", "Lobo"], 3);
+  assert.equal(L.length, 2);
+  assert.deepEqual(L[0], { n: "Lobo", ok: false, cap: 2, x: "Bajan del monte por el hambre.", lugar: { nombre: "Cañada del Lobo", descripcion: "Un paso estrecho entre rocas" } });
+  assert.deepEqual(L[1], { n: "Esqueleto", ok: true, cap: 0, x: "Guardan la cripta", lugar: null });
+  assert.deepEqual(C.leerIntegracion(null, ["Lobo"], 3), []);
+});

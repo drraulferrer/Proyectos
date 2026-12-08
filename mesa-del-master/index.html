@@ -1938,7 +1938,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="piloto.js?v=3"></script>
 <script src="bitacora.js?v=2"></script>
 <script src="tiradas.js?v=1"></script>
-<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=1"></script><script src="cuerpo.js?v=1"></script>
+<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=2"></script><script src="cuerpo.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -6837,6 +6837,32 @@ var sideOff=false;try{sideOff=localStorage.getItem(LS+"-lateral")==="0"}catch(e)
   function set(off){sideOff=off;try{localStorage.setItem(LS+"-lateral",off?"0":"1")}catch(e){}document.body.classList.toggle("side-off",off);V.fit=false;draw();(off?s:h).focus()}
   h.onclick=function(){set(true)};s.onclick=function(){set(false)};document.body.classList.toggle("side-off",sideOff)})();
 var mesaDrawOrd=mesaDraw;mesaDraw=function(){mesaDrawOrd();var b=$("#mesa-bar"),s=story();if(b)b.style.setProperty("--cov",s?'url("'+String(coverOf(s,1)).replace(/["\\\n]/g,"")+'")':"none")};
+
+/* ---- coherencia: las criaturas entran en la lista después de escribir la historia y hay que darles sitio en ella ---- */
+var CRI=window.CRIATURAS||null,criRev=null,criMsg="",criSid="";
+var storyCheckCri=storyCheck;storyCheck=function(s){var I=storyCheckCri(s),L=CRI?CRI.sueltas(s):[];
+  if(L.length)I.push({l:"info",t:(L.length===1?"«"+L[0]+"» está entre las criaturas, pero la historia no la nombra":L.length+" criaturas están en la lista, pero la historia no las nombra ("+L.slice(0,6).join(", ")+(L.length>6?" y otras":"")+")")+". Más abajo, «Revisar las criaturas con IA» propone dónde aparecen y por qué.",f:[]});return I};
+function criHtml(s){var n=(s.mons||[]).length,bt='style="min-height:28px;padding:0 10px;font-size:.85rem"';
+  return'<div class="cohrev" id="coh-cri"><h3>Criaturas en la historia</h3><p class="sub">Las criaturas se añaden a la lista después de escribir la historia. Esta revisión propone en qué capítulo aparece cada una, qué la trae hasta allí y si hace falta un lugar nuevo para el encuentro.</p>'+
+    '<div class="bar"><button type="button" class="pri" id="cri-rev"'+(n?"":" disabled")+'>Revisar las criaturas con IA</button><span id="cri-msg" class="sub" role="status">'+esc(criMsg||(n?"":"Esta historia no tiene criaturas en su lista."))+'</span></div>'+
+    (criRev&&criRev.length?'<ul class="cohl">'+criRev.map(function(r,i){var c=r.cap?s.chapters[r.cap-1]:null,hayL=r.lugar&&placeFind(s,r.lugar.nombre);
+      return'<li class="'+(r.ok?"info":"warn")+'"><span class="badge '+(r.ok?"done":"pause")+'">'+(r.ok?"Encaja":"Sin justificar")+'</span><span class="t"><b>'+esc(r.n)+(c?" · capítulo "+r.cap+", «"+esc(c.title)+"»":"")+'</b>'+(r.x?'<small>'+esc(r.x)+'</small>':"")+
+        (r.lugar?'<small>Lugar nuevo: '+esc(r.lugar.nombre)+(r.lugar.descripcion?". "+esc(r.lugar.descripcion):"")+'</small>':"")+'<span class="bar">'+
+        (c&&r.x?'<button type="button" data-cri="cap:'+i+'" '+bt+(r.capOk?" disabled":"")+'>'+(r.capOk?"Apuntado en el capítulo":"Apuntarlo en el capítulo "+r.cap)+'</button>':"")+
+        (r.lugar?'<button type="button" data-cri="lug:'+i+'" '+bt+(hayL?" disabled":"")+'>'+(hayL?"Lugar añadido":"Añadir el lugar")+'</button>':"")+
+        '<button type="button" class="ghost" data-cri="no:'+i+'" '+bt+'>Descartar</button></span></span></li>'}).join("")+'</ul>':"")+'</div>'}
+var cohDrawCri=cohDraw;cohDraw=function(){cohDrawCri();var s=story(),b=$("#sd-coh-body"),r=b&&b.querySelector(".cohrev");if(!s||!r||!CRI||$("#coh-cri"))return;if(criSid!==s.id){criRev=null;criMsg="";criSid=s.id}r.insertAdjacentHTML("afterend",criHtml(s))};
+function criReview(){var s=story(),el=$("#cri-msg");if(!s||!CRI||!el)return;var N=(s.mons||[]).map(function(m){return m[0]});if(!N.length)return;
+  var txt="HISTORIA: "+s.title+"\n"+(s.desc||"")+"\n\nCAPÍTULOS:\n"+s.chapters.map(function(c,i){return(i+1)+". "+c.title+": "+(c.note||"")+(c.foes?" Enemigos: "+c.foes:"")}).join("\n")+
+    "\n\nLUGARES: "+(s.places||[]).map(function(p){return p.title+(p.mapHint?" ("+p.mapHint+")":"")}).join("; ")+"\n\nPNJ: "+s.npcs.map(function(n){return n.name+(n.role?" ("+n.role+")":"")}).join("; ")+"\n\nMISIONES: "+s.quests.map(function(q){return q.title}).join("; ")+
+    "\n\nCRIATURAS DE LA LISTA:\n"+(s.mons||[]).map(function(m){return"- "+m[0]+" (VD "+m[4]+")"+(m[10]?": "+m[10]:"")}).join("\n");
+  askJSON("Eres un editor de aventuras de rol. Las criaturas de la lista se han añadido después de escribir la historia. Para cada una decide si la historia ya justifica que aparezca («encaja»: true) o no (false). En todos los casos indica el número del capítulo donde mejor encaja y escribe en «motivo», en una o dos frases en español de España, qué la trae hasta allí, qué quiere y cómo se la encuentra el grupo, usando los PNJ, los lugares y las misiones que ya existen. Solo si ningún lugar de la historia sirve para ese encuentro, propón uno nuevo en «lugar»; si no, deja «lugar» vacío. No cambies los nombres de las criaturas ni añadas otras. Responde solo con JSON, sin más texto: {\"criaturas\":[{\"nombre\":\"\",\"encaja\":true,\"capitulo\":1,\"motivo\":\"\",\"lugar\":{\"nombre\":\"\",\"descripcion\":\"cómo es, en una frase, para dibujar su mapa\"}}]}\n\n"+txt.slice(0,12000),el).then(function(j){
+    if(!j)return;var s1=story();if(!s1||s1.id!==s.id)return;criRev=CRI.leerIntegracion(j,N,s.chapters.length);var f=criRev.filter(function(r){return!r.ok}).length;
+    criMsg=criRev.length?"Propuesta para "+criRev.length+(criRev.length===1?" criatura":" criaturas")+(f?"; "+f+(f===1?" no tenía":" no tenían")+" sitio en la historia.":"; todas tenían ya sitio en la historia."):"La IA no ha devuelto ninguna propuesta. Prueba otra vez o con otro modelo.";cohDraw()})}
+document.addEventListener("click",function(e){if(e.target.closest("#cri-rev")){criReview();return}var b=e.target.closest("[data-cri]");if(!b||!criRev)return;var P=b.dataset.cri.split(":"),i=int(P[1],-1),r=criRev[i];if(!r)return;
+  if(P[0]==="no"){criRev.splice(i,1);cohDraw()}
+  else if(P[0]==="cap"){r.capOk=true;stEdit(function(s){var c=s.chapters[r.cap-1];if(c)c.foes=((c.foes?c.foes.replace(/\s+$/,"")+" ":"")+r.n+": "+r.x).slice(0,900)})}
+  else if(P[0]==="lug")stEdit(function(s){addPlaces(s,[r.lugar])})});
 
 })()}catch(e){if(window.console)console.error("Crónicas · ampliación",e)}
 route();draw();

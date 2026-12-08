@@ -66,5 +66,30 @@
     return arr(cand).filter(function (n) { var k = clave(n); if (!k || hay[k]) return false; hay[k] = 1; return true; });
   }
 
-  g.CRIATURAS = { TOPE: TOPE, clave: clave, enTexto: enTexto, texto: texto, leer: leer, nuevas: nuevas };
+  /* Las criaturas de la lista que el texto de la historia no nombra: están en la ficha, pero nada justifica que aparezcan. */
+  function sueltas(s) {
+    if (!s || typeof s !== "object") return [];
+    var N = arr(s.mons).map(function (m) { return Array.isArray(m) ? txt(m[0]) : ""; }).filter(Boolean), hay = {};
+    enTexto(texto(s), N).forEach(function (n) { hay[clave(n)] = 1; });
+    return N.filter(function (n) { return !hay[clave(n)]; });
+  }
+
+  /* Lo que propone el modelo para integrar cada criatura: capítulo (0 si no vale), motivo y, si hace falta, un lugar nuevo.
+     Solo valen las criaturas de la lista, una vez cada una. */
+  function leerIntegracion(j, nombres, nCaps) {
+    var K = {}, visto = {}, L = [];
+    arr(nombres).forEach(function (n) { K[clave(n)] = txt(n); });
+    arr(j && j.criaturas).forEach(function (x) {
+      if (!x || typeof x !== "object") return;
+      var k = clave(x.nombre), c = Math.round(parseFloat(x.capitulo)), lg = x.lugar && typeof x.lugar === "object" ? x.lugar : null;
+      if (!K[k] || visto[k]) return;
+      visto[k] = 1;
+      var ln = lg ? txt(lg.nombre).replace(/\s+/g, " ").trim().slice(0, 60) : "";
+      L.push({ n: K[k], ok: x.encaja === true, cap: c >= 1 && c <= nCaps ? c : 0, x: txt(x.motivo).replace(/\s+/g, " ").trim().slice(0, 400),
+        lugar: ln ? { nombre: ln, descripcion: txt(lg.descripcion).replace(/\s+/g, " ").trim().slice(0, 200) } : null });
+    });
+    return L;
+  }
+
+  g.CRIATURAS = { TOPE: TOPE, clave: clave, enTexto: enTexto, texto: texto, leer: leer, nuevas: nuevas, sueltas: sueltas, leerIntegracion: leerIntegracion };
 })(typeof window !== "undefined" ? window : globalThis);
