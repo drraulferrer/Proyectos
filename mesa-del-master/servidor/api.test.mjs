@@ -703,3 +703,58 @@ test("el tope diario de la clave de alta no se borra con la limpieza de frenos p
   await api("POST", "mesas", { alta: "mala" }, undefined, "10.1.1.2");
   assert.equal(env.DB.raw.prepare("SELECT n FROM frenos WHERE k='alta:*'").get().n, 2);
 });
+
+test("un jugador envía su personaje, lo recupera, y solo el máster ve los de todos", async () => {
+  const { api, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const b = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Beto" })).data;
+  assert.equal((await api("PUT", "mesas/" + id + "/ficha", { ficha: { nombre: "Lía" } })).estado, 401);
+  assert.equal((await api("PUT", "mesas/" + id + "/ficha", { ficha: { nombre: "  " } }, a.token)).estado, 400);
+  assert.equal((await api("PUT", "mesas/" + id + "/ficha", { ficha: { nombre: "Lía" } }, clave)).estado, 403);
+  const r = await api("PUT", "mesas/" + id + "/ficha", { ficha: { nombre: "Lía <b>", especie: "Elfa", clase: "Maga", nivel: 3, ab: { des: 16 }, colado: "x" } }, a.token);
+  assert.equal(r.estado, 200);
+  assert.equal(r.data.ficha.nombre, "Lía b");
+  assert.equal(r.data.ficha.ab.des, 16);
+  assert.equal("colado" in r.data.ficha, false);
+  assert.equal((await api("PUT", "mesas/" + id + "/ficha", { ficha: { nombre: "Lía", nivel: 4 } }, a.token)).estado, 200);
+  assert.equal((await api("GET", "mesas/" + id + "/ficha", undefined, a.token)).data.ficha.nivel, 4);
+  assert.equal((await api("GET", "mesas/" + id + "/ficha", undefined, b.token)).data.ficha, null);
+  const dm = await api("GET", "mesas/" + id + "/ficha", undefined, clave);
+  assert.equal(dm.data.fichas.length, 1);
+  assert.equal(dm.data.fichas[0].id, a.id);
+  assert.equal(dm.data.fichas[0].nombre, "Ana");
+  assert.equal(dm.data.fichas[0].ficha.nombre, "Lía");
+  assert.equal((await api("DELETE", "mesas/" + id + "/jugadores/" + a.id, undefined, clave)).estado, 200);
+  assert.equal((await api("GET", "mesas/" + id + "/ficha", undefined, clave)).data.fichas.length, 0);
+});
+
+test("la tabla de fichas se crea sola en una base que todavía no la tiene", async () => {
+  const { env, api, id, clave } = await montar();
+  env.DB.raw.exec("DROP TABLE fichas");
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  assert.deepEqual((await api("GET", "mesas/" + id + "/ficha", undefined, clave)).data.fichas, []);
+  env.DB.raw.exec("DROP TABLE fichas");
+  assert.equal((await api("PUT", "mesas/" + id + "/ficha", { ficha: { nombre: "Lía" } }, a.token)).estado, 200);
+  env.DB.raw.exec("DROP TABLE fichas");
+  assert.equal((await api("DELETE", "mesas/" + id, undefined, clave)).estado, 200);
+});
+
+test("una tirada lleva su motivo y un jugador tira con ventaja en el servidor", async () => {
+  const { api, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  assert.equal((await api("POST", "mesas/" + id + "/chat", { texto: "/roll 1d20+3", motivo: "Sigilo 2d6: [20] = 99" }, a.token)).estado, 200);
+  assert.equal((await api("POST", "mesas/" + id + "/chat", { tirada: { modo: "adv", k: 2 }, motivo: "Ataque" }, a.token)).estado, 200);
+  assert.equal((await api("POST", "mesas/" + id + "/chat", { tirada: { modo: "dis" } }, a.token)).estado, 200);
+  assert.equal((await api("POST", "mesas/" + id + "/chat", { tirada: { modo: "otra" } }, a.token)).estado, 400);
+  assert.equal((await api("POST", "mesas/" + id + "/chat", { tirada: { modo: "adv", k: 99999 } }, a.token)).estado, 400);
+  assert.equal((await api("POST", "mesas/" + id + "/chat", { tirada: { modo: "adv", r: [[20, 20]] }, mesa: { modo: "adv", r: [[20, 20]] } }, a.token)).estado, 403);
+  const M = (await api("GET", "mesas/" + id + "/chat", undefined, clave)).data.mensajes.map((m) => m.texto);
+  assert.match(M[0], /^🎲 Sigilo d · 1d20\+3: \[\d+\] \+ 3 = \d+$/);
+  const v = /^🎲 Ataque · d20 con ventaja: \[(\d+), (\d+)\] \+ 2 = (\d+)$/.exec(M[1]);
+  assert.ok(v, M[1]);
+  assert.equal(+v[3], Math.max(+v[1], +v[2]) + 2);
+  const d = /^🎲 d20 con desventaja: \[(\d+), (\d+)\] = (\d+)$/.exec(M[2]);
+  assert.ok(d, M[2]);
+  assert.equal(+d[3], Math.min(+d[1], +d[2]));
+  assert.equal(M.length, 3);
+});
