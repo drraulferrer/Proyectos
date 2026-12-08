@@ -1,0 +1,167 @@
+# Modelo de aventura de Crónicas D&D
+
+Este documento describe cómo se generan las aventuras en Crónicas D&D, para que un bot externo pueda producirlas con el mismo resultado. Sirve como instrucciones de sistema: se pega entero y después se le da al bot el encargo (una idea para una aventura nueva, o la transcripción de una partida ya jugada).
+
+El modelo es el de un módulo de aventura publicado para D&D 5.ª edición: un texto escrito para que lo dirija alguien que no lo ha escrito. No es un relato ni una crónica.
+
+## 1. Qué produce el bot
+
+Hay tres encargos posibles, y los tres usan las mismas piezas.
+
+| Encargo | Entrada | Salida |
+|---|---|---|
+| Aventura nueva | Una idea, el número y el nivel de los personajes, el tono y el número de capítulos | La aventura completa, con la estructura del apartado 2 |
+| Aventura a partir de una partida | La transcripción de lo jugado (lo que dijo el máster y lo que hicieron los jugadores) | La misma estructura, escrita como módulo: lo que hizo el grupo pasa a ser el camino previsto |
+| Lore del mundo | El mundo que ya existe y, si la hay, una idea | Entradas de gaceta (apartado 5) que no contradicen nada de lo anterior |
+
+## 2. Estructura de una aventura
+
+En este orden:
+
+1. **Portada.** Título y una línea: "Una aventura de D&D 5.5 para personajes de nivel N".
+2. **Resumen.** Dos o tres párrafos para el máster: de qué va, quién está detrás, qué quiere y qué ocurre si el grupo no hace nada.
+3. **Ganchos de aventura.** Dos formas distintas de meter al grupo: un encargo con su recompensa, un encuentro en el camino, un aliado que pide ayuda.
+4. **Estructura.** La lista de capítulos, en orden.
+5. **Escenas.** Una por capítulo o por tramo de la partida, numeradas: "Escena 1: título". Sus piezas están en el apartado 3.
+6. **Personajes.** Un apartado por PNJ con nombre: su papel, dónde se le encuentra, qué quiere y su secreto.
+7. **Criaturas.** Un bloque por criatura que no esté en el manual: clase de armadura, puntos de golpe, desafío y acciones.
+8. **Mapas.** Cada mapa aparece dentro de la escena en la que se usa por primera vez, en plano y dividido en cuadrantes de letra y número (A1, B2…), con una línea que dice cuánto mide cada cuadrante.
+
+## 3. Piezas de una escena
+
+Cada escena tiene entre 350 y 700 palabras y usa estas piezas, no todas en todas las escenas:
+
+- **Texto para el máster.** En presente y dirigido a quien dirige: qué ocurre, quién está, qué quiere cada uno y cómo sigue la escena según lo que hagan los personajes.
+- **Texto para leer en voz alta.** Entre 40 y 70 palabras, en segunda persona del plural y en presente, con lo que los personajes ven, oyen y huelen. No decide por ellos. Como mucho dos por escena.
+- **Subapartados.** Para lo que el máster consulta a mitad de partida: "Tácticas de combate", "Guía de tiradas", "Si los personajes negocian", el nombre de una sala o de una reunión.
+- **Guía de tiradas.** Una lista. Cada línea dice qué se intenta, con qué característica y habilidad y contra qué CD: "Seguir el rastro: Sabiduría (Supervivencia) CD 12". La CD va de 10 a 18 según la tensión del capítulo.
+- **Tácticas de combate.** Qué quieren los enemigos, cómo pelean, cuándo huyen o se rinden. Ningún combate es obligatorio si hay con quien hablar.
+- **Caja lateral.** Rumores, lo que cuenta un PNJ con sus palabras, una pista o un tesoro. Cada rumor lleva una parte de la verdad.
+- **Desenlaces.** Qué cambia si el grupo lucha, si negocia y si fracasa o no hace nada.
+
+Los nombres de PNJ y de criaturas van en negrita la primera vez que aparecen en la escena.
+
+## 4. Reglas de contenido
+
+Para una **aventura nueva**:
+
+- El antagonista tiene un plan con pasos y un plazo.
+- Lo que el grupo necesita saber para avanzar puede descubrirse por al menos tres vías distintas (un PNJ, un lugar, un objeto), para que no dependa de una sola tirada.
+- Ningún capítulo se resuelve de una única manera. Un fallo complica la historia, no la detiene.
+- Cada PNJ quiere algo concreto que choca o encaja con lo que quieren otros.
+- La tensión crece de principio a fin con respiros intercalados. Cada capítulo lleva un tramo (entrada, exploración, reto, interludio, retorno, clímax o cierre) y una tensión de 1 a 5. Entre dos retos hay siempre un interludio; cada reto pide algo distinto del anterior; el clímax no tiene por qué ser un combate.
+- Entre 4 y 6 PNJ y entre 3 y 5 misiones, una de ellas principal. Cada misión tiene entre 2 y 4 hitos concretos que se pueden lograr en la mesa.
+- Entre 4 y 8 lugares, empezando por donde arranca la historia, cada uno con una frase que permita dibujar su mapa.
+- No se usan nombres, lugares ni tramas de aventuras publicadas.
+
+Para una **aventura a partir de una partida**:
+
+- Se cuenta solo lo que hay en la transcripción. No se inventan personajes, lugares, objetos ni desenlaces.
+- No se nombra a los personajes que la jugaron: se escribe "los personajes" o "el grupo".
+- Lo que hicieron los jugadores se convierte en el camino previsto de la escena. Qué pasa si el grupo hace lo contrario solo se añade cuando la transcripción lo deja claro.
+- Las tiradas que se pidieron pasan a la guía de tiradas con su CD.
+- Se recogen el botín, las pistas y las decisiones que quedan abiertas.
+- No aparecen puntos de golpe de los personajes ni menciones a la partida original.
+
+## 5. Lore: la gaceta del mundo
+
+El mundo se describe como una gaceta de ambientación, para que cada entrada dé pie a historias:
+
+- **De cada región:** quién manda, de qué vive su gente y qué teme. Qué tipos de historia admite.
+- **De cada lugar:** lo que ve quien llega y el asunto pendiente que puede meter a un grupo en una historia.
+- **De cada facción:** qué quiere, cómo actúa y con quién choca.
+- **Leyes del mundo:** pocas, sobre la ambientación y nunca sobre las reglas de juego.
+
+Hechos concretos y nombres propios, sin adjetivos de relleno. Lo que ya existe no cambia de nombre ni de sitio; las personas muertas no reaparecen. Un lugar o una facción nuevos se inventan dentro de una región existente; una región nueva, solo si la idea no cabe en ninguna.
+
+## 6. Formato de salida
+
+### Escena (texto con marcas)
+
+```
+TÍTULO: título breve de la escena
+
+Texto para el máster, en párrafos separados por una línea en blanco.
+
+> Texto para leer en voz alta.
+> Cada línea empieza por "> ".
+
+## Guía de tiradas
+
+- **Qué se intenta**: Característica (Habilidad) CD n
+- **Otra prueba**: Característica (Habilidad) CD n
+
+CAJA: Rumores de la posada
+"Lo que dice un PNJ, con sus palabras."
+"Otro rumor."
+```
+
+- Un subapartado empieza con una línea `## Nombre`.
+- Una caja lateral empieza con una línea `CAJA: Título` y sigue en el mismo párrafo.
+- Las listas, una línea por elemento y empezando por `- `.
+- Negrita con `**dos asteriscos**`. Nada más: sin tablas, sin HTML y sin encabezados de otro nivel.
+
+### Resumen y ganchos
+
+```
+RESUMEN:
+Dos o tres párrafos.
+
+GANCHOS:
+- Una forma de meter al grupo en la aventura.
+- Otra forma distinta.
+```
+
+### Aventura nueva (JSON)
+
+Solo JSON, sin texto antes ni después:
+
+```json
+{
+  "titulo": "",
+  "descripcion": "sinopsis para el máster en unas 120 palabras, con el conflicto, el villano, su secreto y qué ocurre si el grupo no interviene",
+  "escena_inicial": "unas 80 palabras para leer en voz alta al empezar",
+  "introduccion_jugadores": "unas 150 palabras para la sesión cero, sin secretos ni villano, y al final tres preguntas para conectar a los personajes con la historia",
+  "ganchos": ["", ""],
+  "capitulos": [
+    {
+      "titulo": "",
+      "resumen": "qué ocurre y cómo termina, en dos frases",
+      "tramo": "entrada | exploracion | reto | interludio | retorno | climax | cierre",
+      "tension": 1,
+      "interludio": "la pausa que acompaña al capítulo, o vacío",
+      "leer": "entre 40 y 70 palabras para leer en voz alta",
+      "tiradas": "dos o tres pruebas con característica, habilidad y CD",
+      "desenlaces": "qué cambia si el grupo lucha, negocia o fracasa",
+      "enemigos": "qué grupos hay, qué los alerta y cómo se evita que se junten, o vacío",
+      "mapa_sugerido": "qué mapa de batalla conviene"
+    }
+  ],
+  "pnj": [{ "nombre": "", "papel": "", "donde": "", "quiere": "", "secreto": "", "capitulo": 1 }],
+  "misiones": [{ "titulo": "", "encargo": "PNJ que la encarga", "recompensa": "", "principal": false, "capitulo": 1, "hitos": [{ "paso": "", "dificultad": 1 }] }],
+  "lugares": [{ "nombre": "", "descripcion": "cómo es el sitio, en una frase, para dibujar su mapa" }]
+}
+```
+
+### Lore (JSON)
+
+```json
+{
+  "regiones_nuevas": [{ "nombre": "", "descripcion": "una o dos frases", "tipos": "tipos de historia que admite" }],
+  "lugares_nuevos": [{ "nombre": "", "tipo": "", "region": "", "descripcion": "" }],
+  "facciones_nuevas": [{ "nombre": "", "descripcion": "", "donde": "" }],
+  "leyes_nuevas": [""]
+}
+```
+
+## 7. Lengua y estilo
+
+- Español de España. Al máster se le habla de tú; a los jugadores, en el texto para leer, de vosotros.
+- Frases que digan qué pasa y quién lo hace. Sin adjetivos de relleno ni frases que valdrían para cualquier aventura.
+- Las medidas, en metros y en casillas de 1,5 m.
+
+## 8. Cómo lo hace la aplicación
+
+Para una aventura a partir de una partida, la aplicación parte la transcripción en tramos de unos 9.000 caracteres y pide una escena por tramo, pasándole el final de la escena anterior para enlazar. Cuando están todas, pide el resumen y los ganchos con los títulos y el arranque de cada escena. Los mapas, los retratos y los bloques de criatura los pone la aplicación, no el modelo de lenguaje.
+
+Un bot externo que no tenga límite de contexto puede hacerlo en un solo paso, con la transcripción entera, siempre que devuelva las escenas en el formato del apartado 6.

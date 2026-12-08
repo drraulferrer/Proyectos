@@ -120,3 +120,22 @@ test("el tiempo jugado no cuenta las pausas largas ni los días sin jugar", () =
   assert.equal(R.jugado(undefined, undefined, 5), 0);
   assert.equal(R.jugado(10 * MIN, 200 * MIN, 100 * MIN), 10 * MIN); // un reloj que retrocede no resta
 });
+
+test("un capítulo generado guarda su texto para leer, su guía de tiradas y sus desenlaces", () => {
+  assert.deepEqual(R.leerCapitulo({ leer: " Veis el vado. ", tiradas: "Sabiduría (Percepción) CD 12", desenlaces: "ninguno" }), { leer: "Veis el vado.", checks: "Sabiduría (Percepción) CD 12" });
+  assert.deepEqual(R.leerCapitulo({ desenlaces: "Si negocian, el barquero los cruza." }), { ends: "Si negocian, el barquero los cruza." });
+});
+
+test("el contexto del máster solo lleva tiradas y desenlaces del capítulo en curso", () => {
+  const c = { k: "reto", ten: 3, checks: "Fuerza (Atletismo) CD 13", ends: "Si fallan, llegan tarde." };
+  assert.ok(!R.ctxCapitulo(c).includes("Atletismo"));
+  const t = R.ctxCapitulo(c, true);
+  assert.ok(t.includes("Fuerza (Atletismo) CD 13") && t.includes("Si fallan, llegan tarde."));
+});
+
+test("los ganchos llegan como lista corta de frases, y el modelo de aventura nombra sus piezas", () => {
+  assert.deepEqual(R.leerGanchos([" Una carta. ", "", 7, "Un encargo.", "Otro.", "Sobra."]), ["Una carta.", "Un encargo.", "Otro."]);
+  assert.deepEqual(R.leerGanchos("no"), []);
+  const m = R.modeloAventura();
+  for (const x of ["ganchos", "leer", "tiradas", "desenlaces"]) assert.ok(m.includes(x), x);
+});

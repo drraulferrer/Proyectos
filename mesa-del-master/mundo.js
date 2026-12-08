@@ -148,7 +148,7 @@
     return {
       reglas: "La aventura ocurre en el mundo de " + w.name + ", que comparten todas las historias de esta mesa. Elige la región que mejor encaje con el tono y sitúa la historia en lugares que ya existen siempre que puedas. " +
         "Respeta las leyes del mundo y lo que ya ha pasado en él. Puedes hacer reaparecer a personas conocidas con el mismo nombre, papel y carácter, nunca a las muertas. " +
-        "Si la historia necesita un lugar o una facción que no existe, invéntalo dentro de una región existente y decláralo en «mundo». No cambies de nombre ni de sitio lo que ya existe.\n\n" + ctx(w, "", 4500),
+        "Si la historia necesita un lugar o una facción que no existe, invéntalo dentro de una región existente y decláralo en «mundo». " + gaceta() + "No cambies de nombre ni de sitio lo que ya existe.\n\n" + ctx(w, "", 4500),
       forma: ',"mundo":{"region":"nombre exacto de la región donde ocurre","lugares_nuevos":[' + FORMA_LUGAR + '],"facciones_nuevas":[' + FORMA_FACCION + '],"conocidos":["nombre de cada persona conocida del mundo que reaparece"]}'
     };
   }
@@ -247,9 +247,14 @@
   }
 
   /* ---- ampliar el mundo con el motor ---- */
+  /* Cómo se describe el mundo: como una gaceta de ambientación, para que cada entrada dé pie a historias. */
+  function gaceta() {
+    return "Describe como una gaceta de ambientación: de cada región, quién manda, de qué vive su gente y qué teme; de cada lugar, lo que ve quien llega y el asunto pendiente que puede meter a un grupo en una historia; de cada facción, qué quiere, cómo actúa y con quién choca. Hechos concretos y nombres propios, sin adjetivos de relleno. ";
+  }
+
   function promptAmpliar(w, idea) {
     return "Amplía el mundo de " + w.name + " para una partida de Dungeons & Dragons sin contradecir nada de lo que ya existe. " + (txt(idea, 600) ? "Parte de esta idea: " + txt(idea, 600) + ". " : "Añade lo que más falte para que quepan historias distintas. ") +
-      "Inventa nombres originales, sin usar los de mundos publicados. No repitas regiones, lugares ni facciones que ya están. Una región nueva solo si la idea no cabe en ninguna de las que hay.\n\n" + ctx(w, idea, 4500) +
+      gaceta() + "Inventa nombres originales, sin usar los de mundos publicados. No repitas regiones, lugares ni facciones que ya están. Una región nueva solo si la idea no cabe en ninguna de las que hay.\n\n" + ctx(w, idea, 4500) +
       '\n\nResponde solo con JSON, sin más texto, con esta forma: {"regiones_nuevas":[{"nombre":"","descripcion":"una o dos frases","tipos":"tipos de historia que admite, separados por comas"}],"lugares_nuevos":[' + FORMA_LUGAR + '],"facciones_nuevas":[' + FORMA_FACCION + '],"leyes_nuevas":["solo si el mundo necesita una ley más, sobre la ambientación y nunca sobre las reglas de juego"]}. Entre 1 y 4 lugares.';
   }
   function leerAmpliacion(j, w) {
@@ -264,6 +269,6 @@
   g.MUNDO = {
     MAX: MAX, ESTADOS: ESTADOS, clave: clave, semilla: semilla, normalizar: normalizar, ctx: ctx, encargo: encargo, leerNuevo: leerNuevo, ampliar: ampliar,
     absorber: absorber, situar: situar, choques: choques, apuntar: apuntar, promptHechos: promptHechos, leerHechos: leerHechos, aplicarHechos: aplicarHechos,
-    promptAmpliar: promptAmpliar, leerAmpliacion: leerAmpliacion
+    gaceta: gaceta, promptAmpliar: promptAmpliar, leerAmpliacion: leerAmpliacion
   };
 })(typeof window !== "undefined" ? window : globalThis);

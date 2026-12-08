@@ -27,21 +27,53 @@ test("trozos reparte sin pasar del tope y sin partir una entrada", () => {
   assert.deepEqual(L.trozos([], 1000), []);
 });
 
-test("el encargo lleva el título, el hilo, lo anterior y el tramo, y pide título y prosa", () => {
-  const E = L.entradas([], [{ r: "a", t: "La niebla cubre el vado." }, { r: "u", t: "Lía avanza con la linterna." }]);
-  const p = L.prompt({ title: "El Farol Verde", system: "D&D 5.5", premise: "Un faro que no debería arder.", grupo: ["Lía, elfa exploradora"], hilo: ["El vado", "La torre"], previo: "Así acabó la noche.", trozo: L.trozos(E, 9000)[0], n: 2, total: 5 });
-  for (const x of ["El Farol Verde", "El vado", "La torre", "Así acabó la noche.", "La niebla cubre el vado.", "Lía avanza con la linterna.", "TÍTULO:", "2 de 5", "Lía, elfa exploradora"]) assert.ok(p.includes(x), x);
+test("entradas y trozos recogen las tiradas y los combates de las marcas", () => {
+  const E = L.entradas([], [{ r: "a", t: "Os miran. [TIRADA: Lía|Perspicacia|12] [COMBATE: Bandido x 2]" }]);
+  assert.deepEqual(E[0].tir, ["Lía, Perspicacia, CD 12"]);
+  assert.deepEqual(E[0].cmb, ["Bandido x 2"]);
+  const T = L.trozos(E, 9000)[0];
+  assert.deepEqual(T.tir, ["Lía, Perspicacia, CD 12"]);
+  assert.deepEqual(T.cmb, ["Bandido x 2"]);
 });
 
-test("leer separa el título de la prosa y aguanta una respuesta sin título", () => {
-  assert.deepEqual(L.leer("TÍTULO: La niebla del vado\n\nCaía la tarde.\n\nNadie habló.", 3), { t: "La niebla del vado", x: "Caía la tarde.\n\nNadie habló." });
-  assert.deepEqual(L.leer("**Título:** «El pozo»\nBajaron.", 3), { t: "El pozo", x: "Bajaron." });
-  assert.deepEqual(L.leer("Bajaron sin luz.", 3), { t: "Parte 3", x: "Bajaron sin luz." });
+test("el encargo pide una escena de módulo con el formato, el hilo, lo anterior, las tiradas y el tramo", () => {
+  const E = L.entradas([], [{ r: "a", t: "La niebla cubre el vado. [TIRADA: Lía|Sigilo|13]" }, { r: "u", t: "Lía avanza con la linterna." }]);
+  const p = L.prompt({ title: "El Farol Verde", system: "D&D 5.5", premise: "Un faro que no debería arder.", grupo: ["Lía, elfa exploradora"], hilo: ["El vado", "La torre"], pnj: ["Nela, aprendiz del farero"], previo: "Así acabó la noche.", trozo: L.trozos(E, 9000)[0], n: 2, total: 5 });
+  for (const x of ["El Farol Verde", "El vado", "La torre", "Así acabó la noche.", "La niebla cubre el vado.", "Lía avanza con la linterna.", "TÍTULO:", "2 de 5", "Sigilo, CD 13", "Nela, aprendiz del farero", "CAJA:", "## ", "> "]) assert.ok(p.includes(x), x);
 });
 
-test("sinIA monta la parte con lo que narró el máster, sin las intervenciones de la mesa", () => {
-  const E = L.entradas([], [{ r: "a", t: "Llueve." }, { r: "u", t: "Corremos" }, { r: "a", t: "El puente cruje." }]);
-  assert.deepEqual(L.sinIA(L.trozos(E, 9000)[0], 1), { t: "Parte 1", x: "Llueve.\n\nEl puente cruje." });
+test("leer separa el título del texto y aguanta una respuesta sin título", () => {
+  assert.deepEqual(L.leer("TÍTULO: La niebla del vado\n\nCae la tarde.\n\n> Veis el vado.", 3), { t: "La niebla del vado", x: "Cae la tarde.\n\n> Veis el vado." });
+  assert.deepEqual(L.leer("**Título:** «Escena 2: El pozo»\nBajan.", 3), { t: "El pozo", x: "Bajan." });
+  assert.deepEqual(L.leer("Bajan sin luz.", 3), { t: "Escena 3", x: "Bajan sin luz." });
+});
+
+test("sinIA monta la escena con lo que narró el máster y añade combates y guía de tiradas", () => {
+  const E = L.entradas([], [{ r: "a", t: "Llueve. [TIRADA: Lía|Atletismo|10]" }, { r: "u", t: "Corremos" }, { r: "a", t: "El puente cruje. [COMBATE: Lobo x 3]" }]);
+  const s = L.sinIA(L.trozos(E, 9000)[0], 1);
+  assert.equal(s.t, "Escena 1");
+  assert.ok(s.x.startsWith("Llueve.\n\nEl puente cruje."));
+  assert.ok(s.x.includes("## Guía de tiradas\n\n- Lía, Atletismo, CD 10"));
+  assert.ok(s.x.includes("## Combate\n\n- Lobo x 3"));
+  assert.ok(!s.x.includes("Corremos"));
+});
+
+test("cuerpo convierte el marcado en subapartados, texto para leer, cajas y listas, y escapa lo demás", () => {
+  const h = L.cuerpo("Llega **Nela** <b>.\n\n> Veis la plaza.\n> Huele a pescado.\n\n## Guía de tiradas\n\n- **Rastrear**: Sabiduría CD 12\n- Otra\n\nCAJA: Rumores\n«Dicen que arde.»");
+  assert.ok(h.includes("<p>Llega <b>Nela</b> &lt;b&gt;.</p>"));
+  assert.ok(h.includes('<blockquote class="lb-leer"><p>Veis la plaza.</p><p>Huele a pescado.</p></blockquote>'));
+  assert.ok(h.includes("<h3>Guía de tiradas</h3>"));
+  assert.ok(h.includes('<ul class="lb-lista"><li><b>Rastrear</b>: Sabiduría CD 12</li><li>Otra</li></ul>'));
+  assert.ok(h.includes('<aside class="lb-caja"><h4>Rumores</h4><p>«Dicen que arde.»</p></aside>'));
+  assert.equal(L.cuerpo(null), "");
+});
+
+test("la síntesis pide resumen y ganchos y se lee aunque el motor adorne los rótulos", () => {
+  const p = L.promptSintesis({ title: "El Farol Verde", escenas: [{ t: "El vado", x: "Niebla y una luz verde." }] });
+  for (const x of ["El Farol Verde", "1. El vado: Niebla y una luz verde.", "RESUMEN:", "GANCHOS:"]) assert.ok(p.includes(x), x);
+  assert.deepEqual(L.leerSintesis("RESUMEN:\nUno.\n\nDos.\n\nGANCHOS:\n- A\n- B"), { resumen: "Uno.\n\nDos.", ganchos: ["A", "B"] });
+  assert.deepEqual(L.leerSintesis("**Resumen**\nUno.\n\n## Ganchos de aventura\n1. A"), { resumen: "Uno.", ganchos: ["A"] });
+  assert.deepEqual(L.leerSintesis("Solo un párrafo."), { resumen: "Solo un párrafo.", ganchos: [] });
 });
 
 test("la rejilla agrupa casillas para no pasar de doce cuadrantes por lado y los nombra con letra y número", () => {
@@ -68,25 +100,31 @@ test("el mapa con cuadrantes es un SVG con la imagen, las líneas y los rótulos
   assert.ok(L.svg({ name: "Sin imagen", w: 700, h: 700, cell: 70 }, "").includes("<rect"));
 });
 
-test("el libro sale con portada, hilo, partes ilustradas con su mapa y un atlas con cuadrantes", () => {
-  const libro = { id: "b1", title: "El Farol <Verde>", system: "D&D 5.5", d: "2026-12-08", grupo: ["Lía, elfa"], hilo: [{ t: "El vado", st: "hecho" }, { t: "La torre", st: "curso" }],
-    secs: [{ t: "La niebla", x: "Caía la tarde.\n\nNadie habló.", maps: ["m1"] }, { t: "El pozo", x: "Bajaron.", maps: [] }],
-    maps: [{ id: "m1", name: "Vado de Junquera", src: "data:image/jpeg;base64,AAAA", w: 700, h: 700, cell: 70, read: "Un vado ancho." }] };
+test("el libro sale como un módulo: portada, resumen y ganchos, escenas con su mapa y apéndices", () => {
+  const libro = { id: "b1", title: "El Farol <Verde>", system: "D&D 5.5", nivel: "nivel 1", d: "2026-12-08", resumen: "Un faro arde.", ganchos: ["Una carta **urgente**."], hilo: [{ t: "El vado", st: "hecho" }, { t: "La torre", st: "curso" }],
+    secs: [{ t: "La niebla", x: "Cae la tarde.\n\n> Veis el vado.", maps: ["m1"] }, { t: "El pozo", x: "Bajan.", maps: ["m1"] }],
+    maps: [{ id: "m1", name: "Vado de Junquera", src: "data:image/jpeg;base64,AAAA", w: 700, h: 700, cell: 70, read: "Un vado ancho." }, { id: "m2", name: "Torre", src: "", w: 700, h: 700, cell: 70 }],
+    pnj: [{ name: "Nela", role: "Aprendiz", where: "la torre", wants: "Encontrar al farero", secret: "Vio al secretario", src: "" }],
+    mons: [{ n: "Bandido", ca: 12, pg: 11, vd: "1/8", atq: 3, dmg: "1d6+1", num: 1 }], pj: [{ name: "Lía", linea: "Elfa, exploradora, nivel 1", src: "" }] };
   const h = L.html(libro);
-  assert.ok(h.includes("El Farol &lt;Verde&gt;"));
-  assert.ok(!h.includes("<Verde>"));
-  assert.ok(h.includes("<p>Caía la tarde.</p><p>Nadie habló.</p>"));
-  assert.ok(h.includes("lb-ilus"));
-  assert.equal(h.split("lb-ilus").length - 1, 1);
-  assert.ok(h.includes("Atlas"));
-  assert.ok(h.includes("<svg"));
+  assert.ok(h.includes("El Farol &lt;Verde&gt;") && !h.includes("<Verde>"));
+  assert.ok(h.includes("Una aventura de D&amp;D 5.5 para personajes de nivel 1"));
+  assert.ok(h.includes("<h3>Resumen</h3><p>Un faro arde.</p>"));
+  assert.ok(h.includes("<h3>Ganchos de aventura</h3><p>Una carta <b>urgente</b>.</p>"));
+  assert.ok(h.includes("<h2>Escena 1: La niebla</h2>") && h.includes("<h2>Escena 2: El pozo</h2>"));
+  assert.ok(h.includes('<blockquote class="lb-leer">'));
+  assert.equal(h.split("Mapa de Vado de Junquera").length - 1, 2); /* el rótulo y la etiqueta accesible del SVG, una sola vez */
   assert.ok(h.includes("Un vado ancho."));
-  assert.ok(h.includes("El vado") && h.includes("La torre"));
+  assert.ok(h.includes("<h2>Personajes</h2>") && h.includes("<b>Secreto.</b> Vio al secretario"));
+  assert.ok(h.includes("<h2>Criaturas</h2>") && h.includes("<b>Clase de armadura</b> 12") && h.includes("+3 al ataque, 1d6+1 de daño"));
+  assert.ok(h.includes("<h2>Quién la jugó</h2>"));
+  assert.ok(h.includes("<h2>Otros mapas</h2>") && h.includes("Mapa de Torre"));
 });
 
-test("un libro sin mapas no lleva atlas, y la ficha resume lo que hay en la biblioteca", () => {
+test("un libro mínimo no lleva apéndices, y la ficha resume lo que hay en la biblioteca", () => {
   const libro = { id: "b2", sid: "s1", title: "Corto", d: "2026-12-08", ia: true, secs: [{ t: "Uno", x: "Texto.", maps: [] }], maps: [] };
-  assert.ok(!L.html(libro).includes("Atlas"));
+  const h = L.html(libro);
+  for (const x of ["Otros mapas", "Personajes", "Criaturas", "Resumen"]) assert.ok(!h.includes(x), x);
   assert.deepEqual(L.ficha(libro), { id: "b2", sid: "s1", title: "Corto", d: "2026-12-08", partes: 1, mapas: 0, ia: true });
   assert.equal(L.ficha(null), null);
   assert.equal(L.ficha({ id: "x" }), null);
