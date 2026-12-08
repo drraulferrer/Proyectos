@@ -131,7 +131,7 @@
     if (est && C.length) est[1].split(/[,;]/).forEach(function (trozo) {
       /* Primero el nombre más largo del combate que encabece el trozo: «Goblin 1: 9/7» es Goblin 1 con 9 PG. */
       var tz = plano(trozo).trim(), c = C.filter(function (y) { var f = plano(y.name).trim(); return f && tz.indexOf(f) === 0; }).sort(function (a, b) { return plano(b.name).length - plano(a.name).length; })[0];
-      var p = c ? /^\s*:?\s*(-?\d+)/.exec(tz.slice(plano(c.name).trim().length)) : /^\s*(.+?)\s*:?\s+(-?\d+)/.exec(trozo);
+      var p = c ? /^\s*:?\s*(-?\d+)/.exec(tz.slice(plano(c.name).trim().length)) : /^ ?([^\s:]+(?: [^\s:]+)*?) ?:? (-?\d+)/.exec(trozo.replace(/\s+/g, " ").slice(0, 200));
       if (!p) return;
       if (c) p = [p[0], c.name, p[1]];
       if (!c) { if (m.enCombate) A.push(aviso("criatura", "La línea de estado nombra a «" + txt(p[1], 40) + "», que no está en el combate del panel.")); return; }
