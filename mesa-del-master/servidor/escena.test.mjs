@@ -50,3 +50,16 @@ test("mapaDe lee el lugar de la marca [MAPA:]", () => {
   assert.equal(E.mapaDe("Sin marca"), "");
   assert.equal(E.mapaDe(null), "");
 });
+
+test("un mapa antiguo al que se le ha generado la ambientación sigue necesitando el tablero", () => {
+  assert.deepEqual(E.estado({ src: { t: "idb", v: "1" }, amb: "3" }), { tablero: true, ambiente: false, antiguo: true });
+  assert.equal(E.claveAmb({ id: "m1", amb: "3", src: { t: "idb", v: "1" } }), "amb-m1");
+});
+
+test("ausentes lista los mapas cuya ambientación no está guardada en este navegador", () => {
+  const M = [{ id: "a", src: { t: "idb", v: "1" } }, { id: "b", src: { t: "idb", v: "1" }, amb: "2" }, { id: "c", src: { t: "idb", v: "1" }, cen: 1 }, { id: "d", src: null }];
+  assert.deepEqual(E.ausentes(M, ["a", "b"]).map((m) => m.id), ["b"]);
+  assert.deepEqual(E.ausentes(M, ["amb-b"]).map((m) => m.id), ["a"]);
+  assert.deepEqual(E.ausentes(M, null).map((m) => m.id), ["a", "b"]);
+  assert.deepEqual(E.ausentes(null, []), []);
+});

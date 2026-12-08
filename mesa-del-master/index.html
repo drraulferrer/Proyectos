@@ -1544,6 +1544,9 @@ label{display:flex;flex-direction:column;gap:3px}
         <h2>Aventura para imprimir</h2>
         <p class="sub" id="lb-info"></p>
         <div class="bar"><button type="button" class="pri" id="lb-ia">Escribir con la IA</button><button type="button" id="lb-raw">Montar sin IA</button><button type="button" class="ghost" id="lb-stop" hidden>Parar y guardar lo escrito</button><button type="button" id="lb-planos" class="kie-only">Dibujar los planos que faltan</button><button type="button" class="ghost" id="lb-planos-stop" hidden>Parar</button><a class="btn ghost" href="modelo-aventura.md" download>Descargar el modelo (.md)</a></div>
+        <p class="sub" id="lb-aviso" role="status" hidden></p>
+        <div class="bar"><button type="button" id="lb-amb" class="kie-only" hidden>Generar las ilustraciones que faltan</button></div>
+        <details id="lb-pbox" class="kie-only"><summary>Revisar los planos uno a uno</summary><p class="sub">Si algún plano ha salido en perspectiva, vuelve a pedirlo aquí. Cada uno es una imagen de Kie.ai.</p><div id="lb-plist"></div></details>
         <p class="sub" id="lb-lote" role="status"></p>
         <p class="sub" id="lb-msg" role="status"></p>
         <h3>Biblioteca</h3>
@@ -1905,7 +1908,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
 <script src="saneo.js?v=1"></script>
 <script src="libro.js?v=4"></script>
-<script src="escena.js?v=1"></script>
+<script src="escena.js?v=2"></script>
 <script src="ritmo.js?v=5"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=2"></script>
@@ -2698,7 +2701,7 @@ function mapCen(id){var m=mapById(id);if(m){m.cen=1;touch(false)}}
 /* el mapa de un lugar son dos imágenes: primero el tablero cenital y después su ambientación; si la segunda falla, el tablero se queda */
 function mapaDoble(btn,el,tx,poner){if(!ES){kieRun(btn,el,tx,"16:9",poner);return}var e=ES.encargos(tx);
   kieRun(btn,el,e.tablero.prompt,"16:9",function(b){var id=poner(b);if(!id)return;mapCen(id);el.textContent="Tablero colocado. Generando la imagen de ambientación…";
-    return kieGen(e.ambiente.prompt,"16:9",function(t){el.textContent="Ambientación: "+t}).then(function(a){return ambSet(id,a)},function(x){throw{msg:"el tablero está colocado, pero la ambientación ha fallado"+(x&&x.msg?" ("+x.msg+")":"")}})},e.tablero.model)}
+    return kieGen(e.ambiente.prompt,"16:9",function(t){el.textContent="Ambientación: "+t}).then(function(a){return ambSet(id,a)},function(x){throw{msg:"el tablero está colocado, pero la ambientación ha fallado"+(x&&x.msg?" ("+x.msg+")":"")}})},e.tablero.model,"Tablero y ambientación generados y colocados.")}
 
 var mgT={mg:null,img:null};
 function mapHasImg(id){for(var i=0;i<S.maps.length;i++)if(S.maps[i].id===id)return!!S.maps[i].src;return false}
@@ -2830,8 +2833,8 @@ $("#kie-key").value=kie.key;$("#kie-model").value=kie.model;if($("#kie-model").s
 $("#kie-key").addEventListener("change",kieSave);$("#kie-model").addEventListener("change",kieSave);
 $("#kie-test").onclick=function(){kieSave();var el=$("#kie-msg");if(!kie.key){el.textContent="Escribe primero tu clave de API de Kie.ai.";return}el.textContent="Comprobando…";
   kieApi("/api/v1/chat/credit").then(function(c){el.textContent="Clave correcta. Te quedan "+fmt(+c||0)+" créditos. Cada imagen gasta unos 6,5."},function(e){el.textContent=kieErr(e)})};
-function kieRun(btn,el,prompt,aspect,done,model){if(!kieOn())return;if(!prompt){el.textContent="Crea primero el prompt.";return}var old=btn.textContent;btn.disabled=true;
-  kieGen(prompt,aspect,function(t){el.textContent=t},model).then(function(b){return done(b)}).then(function(){btn.disabled=false;btn.textContent=old;el.textContent=model?"Tablero y ambientación generados y colocados.":"Imagen generada y colocada."},function(e){btn.disabled=false;btn.textContent=old;el.textContent=kieErr(e)})}
+function kieRun(btn,el,prompt,aspect,done,model,ok){if(!kieOn())return;if(!prompt){el.textContent="Crea primero el prompt.";return}var old=btn.textContent;btn.disabled=true;
+  kieGen(prompt,aspect,function(t){el.textContent=t},model).then(function(b){return done(b)}).then(function(){btn.disabled=false;btn.textContent=old;el.textContent=ok||"Imagen generada y colocada."},function(e){btn.disabled=false;btn.textContent=old;el.textContent=kieErr(e)})}
 /* generación de golpe: una cola que pide las imágenes de una en una y sigue aunque alguna falle.
    Solo se detiene sola si Kie.ai rechaza la clave o no quedan créditos. K: {btn, stop, el, items(), nada} */
 var KIE_COSTE=6.5,lote=null;
@@ -2874,7 +2877,7 @@ function placeItems(s,antiguos){var L=[];(s.places||[]).forEach(function(p){var 
       return(st.antiguo?mapaViejo(c.map,b):placeSetMap(s2,c,b)).then(function(){mapCen(c.map)})}});
     if(ES&&(st.ambiente||(st.tablero&&!st.antiguo)))L.push({label:p.title+" (ambientación)",prompt:e.ambiente.prompt,aspect:"16:9",done:function(b){var s2=story(),c=null;(s2.places||[]).forEach(function(x){if(x.id===p.id)c=x});return c&&c.map?ambSet(c.map,b):null}})});return L}
 /* un mapa anterior a los tableros cenitales: su imagen pasa a ser la ambientación y el tablero nuevo ocupa su sitio, con las figuras y la cuadrícula como estaban */
-function mapaViejo(id,b){return idbGet(id).then(function(old){return old?idbPut("amb-"+id,old):null}).then(function(){return idbPut(id,b)}).then(function(){var m=mapById(id);if(!m)return;if(imgCache[id]){URL.revokeObjectURL(imgCache[id]);delete imgCache[id]}m.amb=String(Date.now());m.src={t:"idb",v:String(Date.now())};touch(false);if(!$("#tab-mapa").hidden)drawMapUI()})}
+function mapaViejo(id,b){var m0=mapById(id);return(m0&&m0.amb?Promise.resolve(null):idbGet(id).then(function(old){return old?idbPut("amb-"+id,old):null})).then(function(){return idbPut(id,b)}).then(function(){var m=mapById(id);if(!m)return;if(imgCache[id]){URL.revokeObjectURL(imgCache[id]);delete imgCache[id]}m.amb=String(Date.now());m.src={t:"idb",v:String(Date.now())};touch(false);if(!$("#tab-mapa").hidden)drawMapUI()})}
 $("#place-all").onclick=function(){loteGo({btn:this,stop:$("#place-stop"),el:$("#place-lote"),nada:"Todos los lugares de esta historia tienen ya su tablero y su imagen de ambientación. Si falta alguno, añádelo o pulsa «Revisar qué mapas hacen falta».",items:function(s){return placeItems(s,false)}})};
 $("#place-cen").onclick=function(){loteGo({btn:this,stop:$("#place-stop"),el:$("#place-lote"),nada:"No queda ningún mapa antiguo: todos los lugares se juegan ya sobre un tablero cenital.",items:function(s){return placeItems(s,true)}})};
 $("#npc-stop").onclick=$("#place-stop").onclick=loteStop;
@@ -5521,6 +5524,7 @@ function idb(){if(!idbP)idbP=new Promise(function(res,rej){try{var r=indexedDB.o
 function idbPut(k,v){return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction("maps","readwrite");t.objectStore("maps").put(v,k);t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})}
 function idbGet(k){return idb().then(function(d){return new Promise(function(res,rej){var q=d.transaction("maps").objectStore("maps").get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
 function idbDel(k){idb().then(function(d){d.transaction("maps","readwrite").objectStore("maps").delete(k)}).catch(function(){})}
+function idbKeys(){return idb().then(function(d){return new Promise(function(res,rej){var q=d.transaction("maps").objectStore("maps").getAllKeys();q.onsuccess=function(){res(q.result.map(String))};q.onerror=function(){rej(q.error)}})})}
 function mapSrc(m,cb){if(m.src.t==="url"){cb(m.src.v);return}if(imgCache[m.id]){cb(imgCache[m.id]);return}
   idbGet(m.id).then(function(b){if(b){imgCache[m.id]=URL.createObjectURL(b);cb(imgCache[m.id])}else cb(null)},function(){cb(null)})}
 function mapMsg(t){$("#map-read").textContent=t}
@@ -5924,7 +5928,22 @@ $("#lb-planos").onclick=function(){if(!LB)return;loteGo({btn:this,stop:$("#lb-pl
   var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0];
   return{label:m.name,prompt:LB.ESTILO_PLANO+(pl&&pl.mapHint||m.desc||(pl?pl.title+(pl.note?". "+pl.note:""):m.name)),aspect:"16:9",model:LB.MODELO_PLANO,done:function(b){return idbPut("plan-"+m.id,b).then(function(){S.maps.forEach(function(o){if(o.id===m.id)o.plan=LB.V_PLANO+Date.now()});touch(false)})}}})}})};
 $("#lb-planos-stop").onclick=loteStop;
-function lbDraw(){var s=story(),c=$("#lb-card");if(!c||!LB)return;var J=lbJob,run=!!J&&!J.err,L=lbIdx();
+function lbPlanPrompt(s,m){var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0];return LB.ESTILO_PLANO+(pl&&pl.mapHint||m.desc||(pl?pl.title+(pl.note?". "+pl.note:""):m.name))}
+function lbPlanPut(id,b){return idbPut("plan-"+id,b).then(function(){var o=mapById(id);if(o)o.plan=LB.V_PLANO+Date.now();touch(false)})}
+/* las imágenes viven en el navegador donde se crearon: aquí se avisa de las que faltan en este y se pueden volver a generar */
+var lbAus=[],lbAusK="";
+function lbCheck(s){if(!ES)return;var M=S.maps.filter(function(m){return storyMap(s,m.id)&&ES.claveAmb(m)}),k=s.id+"|"+M.map(function(m){return m.id+(m.amb||"")+(m.cen||"")}).join(",");if(k===lbAusK)return;lbAusK=k;
+  idbKeys().then(function(K){if(k!==lbAusK)return;lbAus=ES.ausentes(M,K).map(function(m){return m.id});var n=lbAus.length,el=$("#lb-aviso");el.hidden=!n;$("#lb-amb").hidden=!n;
+    if(n)el.textContent=(n===1?"Falta la imagen de 1 de los "+M.length+" lugares":"Faltan las imágenes de "+n+" de los "+M.length+" lugares")+" en este navegador: se crearon en otro, y las imágenes no viajan con la cuenta. La aventura saldría sin esas ilustraciones. Puedes montarla en el navegador donde las creaste o volver a generarlas aquí."},function(){})}
+$("#lb-amb").onclick=function(){if(!ES)return;loteGo({btn:this,stop:$("#lb-planos-stop"),el:$("#lb-lote"),nada:"No falta ninguna ilustración en este navegador.",items:function(s){return lbAus.map(mapById).filter(Boolean).map(function(m){var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0];
+  return{label:m.name,prompt:ES.encargos(placeDesc(s,pl,m)).ambiente.prompt,aspect:"16:9",done:function(b){lbAusK="";return ambSet(m.id,b)}}})}})};
+function lbPlist(){var s=story(),el=$("#lb-plist");if(!s||!el)return;var M=S.maps.filter(function(m){return storyMap(s,m.id)&&LB.planoVale(m.plan)});
+  el.innerHTML=M.length?M.map(function(m){return'<div class="lb-row"><span style="display:flex;gap:10px;align-items:center;min-width:0"><img data-lb-th="'+esc(m.id)+'" alt="" style="width:120px;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--line);border-radius:4px;background:var(--raised)"><b style="overflow-wrap:anywhere">'+esc(m.name)+'</b></span><button type="button" data-lb-redo="'+esc(m.id)+'">Rehacer este plano</button></div>'}).join(""):'<p class="sub">Todavía no hay ningún plano dibujado.</p>';
+  M.forEach(function(m){lbUrl("plan-"+m.id,360).then(function(d){var im=el.querySelector('[data-lb-th="'+m.id+'"]');if(im&&d)im.src=d})})}
+$("#lb-pbox").addEventListener("toggle",function(){if(this.open)lbPlist()});
+$("#lb-plist").addEventListener("click",function(e){var b=e.target.closest("[data-lb-redo]"),s=story(),m=b&&mapById(b.getAttribute("data-lb-redo"));if(!m||!s)return;
+  kieRun(b,$("#lb-lote"),lbPlanPrompt(s,m),"16:9",function(bl){return lbPlanPut(m.id,bl).then(lbPlist)},LB.MODELO_PLANO,"Plano de «"+m.name+"» rehecho.")});
+function lbDraw(){var s=story(),c=$("#lb-card");if(!c||!LB)return;if(s)lbCheck(s);var J=lbJob,run=!!J&&!J.err,L=lbIdx();
   if(s){var E=lbEnt(s),T=LB.trozos(E);$("#lb-info").textContent=E.length?"Convierte lo jugado en «"+s.title+"» en una aventura escrita para que otro máster la dirija: portada y contraportada con la imagen de la historia, resumen y ganchos, escenas con texto para leer y guía de tiradas, cada mapa como ilustración y, aparte, su plano para dibujar dividido en cuadrantes, personajes y criaturas. Con la IA son "+(T.length+1)+" llamadas al motor; sin ella, se monta con lo que narró el máster.":"Cuando la historia tenga algo narrado, aquí podrás convertirla en una aventura para imprimir."}
   $("#lb-ia").disabled=run;$("#lb-raw").disabled=!!J;$("#lb-ia").textContent=J&&J.err?"Seguir escribiendo":"Escribir con la IA";$("#lb-stop").hidden=!(J&&!J.raw);
   $("#lb-list").innerHTML=L.length?L.map(function(b){return'<div class="lb-row"><span><b style="overflow-wrap:anywhere">'+esc(b.title)+'</b><br><span class="sub">'+esc([b.d,b.partes+(b.partes===1?" escena":" escenas"),b.mapas+(b.mapas===1?" mapa":" mapas"),b.ia?"escrita con la IA":"sin IA"].join(" · "))+'</span></span><span class="bar"><button type="button" data-lb-open="'+esc(b.id)+'">Abrir</button><button type="button" class="ghost" data-lb-rm="'+esc(b.id)+'">Borrar</button></span></div>'}).join(""):'<p class="sub">Todavía no hay ninguna aventura. Las que hagas se guardan en este navegador.</p>'}
