@@ -1,0 +1,50 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import "../criaturas.js";
+
+const C = globalThis.CRIATURAS;
+const N = ["Rata gigante", "Bandido", "Capitán bandido", "Goblin guerrero", "Jefe goblin", "Esqueleto", "Lobo", "Lobo terrible", "Mago renegado", "Oso pardo"];
+
+test("la clave quita acentos y mayúsculas", () => {
+  assert.equal(C.clave("  Capitán  Bandido "), "capitan bandido");
+});
+
+test("encuentra los nombres completos, también en plural y sin acentos", () => {
+  assert.deepEqual(C.enTexto("Tres esqueletos guardan la cripta y dos ratas gigantes roen el grano. El capitan bandido espera.", N), ["Rata gigante", "Capitán bandido", "Esqueleto"]);
+});
+
+test("no confunde una palabra con otra más larga", () => {
+  assert.deepEqual(C.enTexto("El lobotomizado paseaba por la bandidolandia.", N), []);
+});
+
+test("un nombre largo gana al corto que contiene", () => {
+  assert.deepEqual(C.enTexto("Un lobo terrible acecha.", N), ["Lobo terrible"]);
+  assert.deepEqual(C.enTexto("Un lobo terrible y, lejos, tres lobos.", N), ["Lobo", "Lobo terrible"]);
+});
+
+test("la especie suelta trae su variante básica, pero un oficio suelto no trae nada", () => {
+  assert.deepEqual(C.enTexto("Una partida de goblins ha tomado el molino.", N), ["Goblin guerrero"]);
+  assert.deepEqual(C.enTexto("El capitán del puerto y un mago de la corte discuten con el jefe.", N), []);
+  assert.deepEqual(C.enTexto("Hay un oso en la cueva.", N), ["Oso pardo"]);
+});
+
+test("el texto de la historia reúne descripción, capítulos, misiones y notas", () => {
+  const t = C.texto({ desc: "D", chapters: [{ title: "T", note: "N", foes: "F", leer: "L", ends: "E" }], quests: [{ title: "Q", steps: [{ x: "S" }] }], notes: [{ text: "X" }], npcs: [{ name: "Lobo", role: "R", wants: "W" }] });
+  ["D", "T", "N", "F", "L", "E", "Q", "S", "X", "R", "W"].forEach((k) => assert.ok(t.includes(k), k));
+  assert.ok(!t.includes("Lobo"), "el nombre de un PNJ no cuenta como criatura");
+  assert.equal(C.texto(null), "");
+});
+
+test("lee las criaturas que propone el modelo y descarta lo que no vale", () => {
+  const L = C.leer([{ nombre: " Ahogado ", vd: "1", aspecto: "Cadáver hinchado" }, { nombre: "" }, null, "Lobo", { nombre: "ahogado", vd: 2 }, { nombre: "x".repeat(90), vd: "1/2" }]);
+  assert.deepEqual(L.map((x) => [x.n, x.vd]), [["Ahogado", "1"], ["Lobo", ""], ["x".repeat(60), "1/2"]]);
+  assert.equal(L[0].desc, "Cadáver hinchado");
+  assert.deepEqual(C.leer("no"), []);
+  assert.equal(C.leer(Array.from({ length: 30 }, (_, i) => ({ nombre: "C" + i }))).length, 12);
+});
+
+test("solo quedan las que la historia no tiene ya", () => {
+  const mons = [["Esqueleto", 13], ["Lobo Terrible", 14]];
+  assert.deepEqual(C.nuevas(mons, ["esqueleto", "Lobo", "Lobo terrible", "Bandido", "bandido"]), ["Lobo", "Bandido"]);
+  assert.deepEqual(C.nuevas(null, ["Lobo"]), ["Lobo"]);
+});
