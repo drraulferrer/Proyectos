@@ -856,7 +856,21 @@ dt{color:var(--ink)} dd{color:var(--muted)}
 .fgrid label,.wide{display:flex;flex-direction:column;gap:3px} .fgrid input,.fgrid select,.wide textarea,.wide input{width:100%}
 textarea{min-height:5.5em}
 /* personajes */
-.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px;align-items:start}
+.pcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+@media(max-width:1180px){.pcards{grid-template-columns:minmax(0,1fr)}}
+.pcard .pc-top{flex-wrap:wrap}.pcard .pc-top .t{flex:1 1 8em}
+.pc-hero{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:16px;align-items:start}
+.pc-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pc-body{aspect-ratio:2/3;border-radius:var(--rc);overflow:hidden;background:var(--raised);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.pc-body img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 12%;cursor:zoom-in;display:block}
+.pc-noimg{font-family:var(--display);font-size:3rem;color:var(--muted)}
+.pc-abs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pc-ab{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px 10px;background:var(--raised);border-radius:var(--r);overflow:hidden;min-width:0;text-transform:none;letter-spacing:0}
+.pc-ab span{font-size:.7rem;color:var(--muted)}.pc-ab b{font-size:1.2rem;line-height:1.1;font-variant-numeric:tabular-nums}.pc-ab small{font-size:.74rem;color:var(--muted)}
+.pc-ab i{position:absolute;left:0;bottom:0;height:3px;width:var(--v,0%);background:var(--brass)}.pc-ab.top b{color:var(--brass)}
+.pc-chips{display:flex;flex-wrap:wrap;gap:6px}.pc-chip{font-size:.8rem;padding:3px 9px;border-radius:999px;background:var(--raised)}
+.cc-abs{grid-template-columns:repeat(6,minmax(0,1fr));margin:8px 0}.cc-abs .pc-ab input{width:100%;max-width:4.4em;text-align:center;padding:2px;min-height:30px}
+@media(max-width:560px){.pc-hero{grid-template-columns:minmax(0,1fr)}.pc-body{aspect-ratio:4/3}.cc-abs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--rc);padding:18px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .pc-top{display:flex;gap:12px;align-items:center;min-width:0} .pc-top .t{flex:1;min-width:0;overflow-wrap:anywhere} .pc-top .t b{display:block}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -1079,7 +1093,7 @@ label{display:flex;flex-direction:column;gap:3px}
         <button type="button" id="btn-srest" class="dm" title="Una hora de respiro">Descanso corto</button>
         <button type="button" id="btn-rest" class="dm" title="Todos recuperan sus PG máximos y sus espacios de conjuro">Descanso largo</button>
         <button type="button" class="pri dm" id="btn-addpc">+ Nuevo personaje</button></div></div>
-    <p id="ch-msg" class="sub" role="status"></p><input id="pc-pic-file" type="file" accept="image/*" hidden>
+    <p id="ch-msg" class="sub" role="status"></p><input id="pc-pic-file" type="file" accept="image/*" hidden><input id="pc-body-file" type="file" accept="image/*" hidden>
     <div class="chips" id="ch-filters"></div>
     <div id="ch-cards"></div>
   </section>
@@ -1924,7 +1938,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="piloto.js?v=3"></script>
 <script src="bitacora.js?v=2"></script>
 <script src="tiradas.js?v=1"></script>
-<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=1"></script>
+<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=1"></script><script src="cuerpo.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -2695,6 +2709,13 @@ $("#ch-cards").addEventListener("click",function(e){var a=e.target.closest("[dat
     el.textContent="Redactando el prompt…";
     run("Escribe en inglés, en una sola frase de 45 palabras como máximo, la descripción visual de este personaje de fantasía para un generador de imágenes: especie, edad aparente, rasgos de la cara, pelo, ropa o armadura, arma y actitud. Devuelve solo la frase, sin comillas ni explicaciones.\n\nNombre: "+(p.name||"sin nombre")+"\nEspecie y clase: "+who+"\nCómo es: "+(p.look||"no descrito; dedúcelo de su especie y su clase"),function(){}).then(function(r){drawIA();
       if(r.text&&!r.err&&pcGenId===p.id){pcGenText=PCSTYLE+r.text.trim().replace(/^["«]|["»]$/g,"");el.textContent="Prompt listo. Cópialo y pégalo en tu generador de imágenes."}else el.textContent="No se pudo usar la IA; el prompt es el básico.";drawChars()})}});
+$("#ch-cards").addEventListener("click",function(e){var u=e.target.closest("[data-pc-bodyup]"),b=e.target.closest("[data-pc-body]"),el=$("#ch-msg"),p;
+  if(u){pcPicTarget=u.dataset.pcBodyup;$("#pc-body-file").click();return}
+  p=b&&pc(b.dataset.pcBody);if(!p||!CU)return;if(!kieOn()){el.textContent="Para generar la imagen, pon tu clave de Kie.ai en «Ajustes». También puedes subir una imagen vertical con «Editar», «Subir cuerpo entero».";return}
+  var lk=$("#c-"+p.id+"-look");if(lk&&lk.value.trim()!==(p.look||"")){p.look=lk.value.trim();touch(false)}
+  kieRun(b,el,CU.encargo(p),CU.ASPECTO,function(bl){return setPcBody(p,bl)},null,"Imagen de cuerpo entero creada. El avatar es el recorte de la cabeza; si no encaja, sube otro con «Editar», «Cambiar retrato».")});
+$("#pc-body-file").onchange=function(){var f=this.files&&this.files[0],p=pc(pcPicTarget),el=$("#ch-msg");this.value="";if(!f||!p||!CU)return;
+  setPcBody(p,f,!!p.pic).then(function(){el.textContent="Imagen de cuerpo entero guardada."+(p.pic?"":" El avatar es el recorte de la cabeza.")},function(){el.textContent="No se ha podido guardar esa imagen en este navegador."})};
 $("#pc-pic-file").onchange=function(){var f=this.files&&this.files[0],p=pc(pcPicTarget);this.value="";if(!f||!p)return;
   imgPrep(f,900).then(function(r){return idbPut("pc-"+p.id,r.blob).then(function(){delete picCache["pc-"+p.id];p.pic=Date.now();touch()})}).catch(function(){$("#ch-msg").textContent="No se ha podido guardar esa imagen en este navegador."})};
 
@@ -2866,6 +2887,16 @@ function placeSetMap(s,c,f){var m=null;S.maps.forEach(function(o){if(o.id===c.ma
   if(imgCache[m.id])URL.revokeObjectURL(imgCache[m.id]);imgCache[m.id]=URL.createObjectURL(f);m.src={t:"idb",v:String(Date.now())};touch(false);return idbPut(m.id,f).then(null,function(){})}
 function npcPrompt(n){return PCSTYLE+[n.name,n.role,n.where?"found at "+n.where:""].filter(Boolean).join(", ")+", fantasy non-player character"}
 function setMonPic(i,blob){var s=story();if(!s||!s.mons[i])return Promise.reject();return imgPrep(blob,900).then(function(r){var id=s.mons[i][9]||uid();return idbPut("mon-"+id,r.blob).then(function(){delete picCache[id];stEdit(function(x){x.mons[i][9]=id})})})}
+/* la imagen de cuerpo entero (cuerpo.js) se guarda en IndexedDB como pcf-<id>; el avatar es el recorte de su cabeza */
+var CU=window.CUERPO||null;
+function pcBody(p){if(!p||!p.body)return"";var id="pcf-"+p.id;if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);if(typing())pendingDraw=true;else draw()}},function(){})}return""}
+function pcBodyTag(p){var u=pcBody(p)||pcPic(p),n=p.name||"Sin nombre";return'<div class="pc-body">'+(u?'<img src="'+esc(u)+'" data-full="'+esc(u)+'" data-cap="'+esc(n)+'" alt="'+esc("Imagen de "+n)+'">':'<span class="pc-noimg" aria-hidden="true">'+esc((n.trim().charAt(0)||"?").toUpperCase())+'</span>')+'</div>'}
+function pcAbs(p){if(!CU||!p.full)return"";sheet(p);return'<div class="pc-abs">'+CU.caracteristicas(p.ab).map(function(a){return'<div class="pc-ab'+(a.top?" top":"")+'"><span>'+ABN[a.k]+'</span><b>'+a.mod+'</b><small>'+a.v+'</small><i style="--v:'+a.pct+'%"></i></div>'}).join("")+'</div>'}
+function pcSkills(p){if(!p.full)return"";sheet(p);var sk=SKL.map(function(x,i){return p.sk.indexOf(x[0])>=0?'<span class="pc-chip">'+esc(x[0])+' <b>'+sgn(skillBonus(p,i))+'</b></span>':""}).join("");
+  return(sk?'<div class="pc-chips">'+sk+'</div>':"")+(p.cast&&p.spells.length?'<p class="sub sheetl"><b>Conjuros:</b> '+esc(p.spells.join(", "))+'</p>':"")}
+function pcHead(blob){return new Promise(function(res,rej){var u=URL.createObjectURL(blob),im=new Image();im.onload=function(){var r=CU.recorte(im.naturalWidth,im.naturalHeight),c=document.createElement("canvas");URL.revokeObjectURL(u);if(!r.s){rej();return}
+  c.width=c.height=Math.min(600,r.s);c.getContext("2d").drawImage(im,r.x,r.y,r.s,r.s,0,0,c.width,c.height);c.toBlob(function(b){b?res(b):rej()},"image/jpeg",.88)};im.onerror=function(){URL.revokeObjectURL(u);rej()};im.src=u})}
+function setPcBody(p,blob,sinAvatar){return imgPrep(blob,1400).then(function(r){return idbPut("pcf-"+p.id,r.blob).then(function(){delete picCache["pcf-"+p.id];p.body=Date.now();touch();return sinAvatar?null:pcHead(r.blob).then(function(h){return setPcPic(p,h)})})})}
 function setPcPic(p,blob){return imgPrep(blob,900).then(function(r){return idbPut("pc-"+p.id,r.blob).then(function(){delete picCache["pc-"+p.id];p.pic=Date.now();touch()})})}
 function setNpcPic(id,blob){return imgPrep(blob,900).then(function(r){return idbPut("npc-"+id,r.blob).then(function(){delete picCache["npc-"+id];stEdit(function(s){s.npcs.forEach(function(n){if(n.id===id)n.pic="propia"})})})})}
 $("#mon-gen-kie").onclick=function(){var i=genIdx;kieRun(this,$("#mon-msg"),$("#mon-gen-text").value,"1:1",function(b){return setMonPic(i,b)})};
@@ -4818,12 +4849,12 @@ function ccSkills(){var c=CC_CL[CC.cl],b=CC_BG[CC.bg],fix=b.sk.slice(),pool=(c.s
   var sp=CC_SP[CC.sp];if(!sp.sk||sp.sk.indexOf(CC.ex)<0||fix.indexOf(CC.ex)>=0||CC.sk.indexOf(CC.ex)>=0)CC.ex=sp.sk?(sp.sk.filter(function(x){return fix.indexOf(x)<0&&CC.sk.indexOf(x)<0})[0]||""):"";
   return{fix:fix,pool:pool,n:c.n}}
 function ccSpellOpts(lv){var c=CC_CL[CC.cl],k=flat(CC.cl);if(!CCSP||!c.c)return[];return CCSP.filter(function(s){return s[1]===lv&&s[3].some(function(x){return flat(x)===k})}).map(function(s){return s[0]})}
-function ccSheet(){var c=CC_CL[CC.cl],A=ccAb(),lv=Math.max(1,Math.min(20,int(CC.lv,1))),con=ccM(A.con),sp=CC_SP[CC.sp],hp=c.hd+con+(lv-1)*(Math.floor(c.hd/2)+1+con)+(sp.hp?lv:0),S2=ccSkills();
+function ccSheet(){var c=CC_CL[CC.cl],A=ccAb(),X=CC.abx||{};ABK.forEach(function(k){if(typeof X[k]==="number")A[k]=X[k]});var lv=Math.max(1,Math.min(20,int(CC.lv,1))),con=ccM(A.con),sp=CC_SP[CC.sp],hp=c.hd+con+(lv-1)*(Math.floor(c.hd/2)+1+con)+(sp.hp?lv:0),S2=ccSkills();
   return{A:A,hp:Math.max(1,hp),ca:c.ca(A),sk:S2.fix.concat(CC.sk).concat(CC.ex?[CC.ex]:[]),pb:2+Math.floor((lv-1)/4)}}
 function ccHtml(){var c=CC_CL[CC.cl],b=CC_BG[CC.bg],sp=CC_SP[CC.sp],sh=ccSheet(),S2=ccSkills(),o=function(L,v){return L.map(function(x){return'<option'+(x===v?" selected":"")+'>'+esc(x)+'</option>'}).join("")},ab=function(L,v){return L.map(function(k){return'<option value="'+k+'"'+(k===v?" selected":"")+'>'+ABL[k]+'</option>'}).join("")};
   var ai=canAsk(),q=CC.q;
   var chat='<div class="cc-chat">'+(CC.chat.length?'<ol class="cc-log">'+CC.chat.map(function(x){return'<li class="'+x.r+'">'+esc(x.t)+'</li>'}).join("")+'</ol>':"")+
-    (CC.busy?'<p class="sub">Pensando…</p>':q?'<p class="cc-q"><b>'+esc(q.pregunta)+'</b></p><div class="bar cc-opts">'+(q.opciones||[]).map(function(x){return'<button type="button" data-cco="'+esc(x)+'">'+esc(x)+'</button>'}).join("")+'</div><div class="bar"><input id="cc-free" placeholder="O escribe tu respuesta" style="flex:1 1 14em"><button type="button" data-cco="">Responder</button></div>':"")+
+    (CC.busy?'<p class="sub">Pensando…</p>':q?'<p class="cc-q"><b>'+esc(q.pregunta)+'</b></p><div class="bar cc-opts">'+(q.opciones||[]).map(function(x){return'<button type="button" data-cco="'+esc(x)+'">'+esc(x)+'</button>'}).join("")+'</div><div class="bar"><input id="cc-free" placeholder="O escribe tu respuesta" style="flex:1 1 14em"><button type="button" data-cco="">Responder</button></div>':CC.chat.length&&ai?'<div class="bar"><input id="cc-free" placeholder="Pide un cambio: que sea más sigilosa, otro trasfondo, otro nombre" style="flex:1 1 14em"><button type="button" data-cco="">Pedir el cambio a la IA</button></div>':"")+
     (CC.msg?'<p class="sub" role="status">'+esc(CC.msg)+'</p>':"")+'</div>';
   var tr=ccSpellOpts(0),cj=ccSpellOpts(1);
   return'<summary>Crear un personaje paso a paso</summary><p class="sub">Elige especie, clase y trasfondo de la SRD 5.2.1 (reglas de 2024) o deja que el máster IA te pregunte y proponga una combinación. Todo se puede retocar antes de crear la ficha.</p>'+
@@ -4838,7 +4869,10 @@ function ccHtml(){var c=CC_CL[CC.cl],b=CC_BG[CC.bg],sp=CC_SP[CC.sp],sh=ccSheet()
       (c.t?'<div class="cc-spl">'+tr.map(function(x){var on=CC.tr.indexOf(x)>=0;return'<label class="ck"><input type="checkbox" data-cctr="'+esc(x)+'"'+(on?" checked":"")+(!on&&CC.tr.length>=c.t?" disabled":"")+'> '+esc(x)+'</label>'}).join("")+'</div>':"")+
       (c.l?'<div class="cc-spl">'+cj.map(function(x){var on=CC.cj.indexOf(x)>=0;return'<label class="ck"><input type="checkbox" data-cccj="'+esc(x)+'"'+(on?" checked":"")+(!on&&CC.cj.length>=c.l?" disabled":"")+'> '+esc(x)+'</label>'}).join("")+'</div>':"")+'</fieldset>':"")+
     '<label class="wide">Personalidad e historia<textarea id="cc-bio" rows="3" placeholder="Qué quiere, qué teme, de dónde viene">'+esc(CC.bio)+'</textarea></label>'+
-    '<div class="cc-prev"><b>Resultado:</b> '+ABK.map(function(k){return ABN[k]+' '+sh.A[k]+' ('+sgn(ccM(sh.A[k]))+')'}).join(" · ")+'<br>PG '+sh.hp+' · CA '+sh.ca+' · competencia '+sgn(sh.pb)+' · salvaciones '+c.sv.map(function(k){return ABN[k]}).join(" y ")+' · arma: '+esc(c.w[0])+' '+c.w[1]+sgn(ccM(sh.A[c.w[2]]))+'<br>Habilidades: '+esc(sh.sk.join(", "))+'</div>'+
+    '<div class="cc-prev"><b>Resultado.</b> Puedes cambiar a mano las seis características.<div class="pc-abs cc-abs">'+ABK.map(function(k){return'<label class="pc-ab"><span>'+ABN[k]+'</span><b>'+sgn(ccM(sh.A[k]))+'</b><input id="cc-ab-'+k+'" data-ccab="'+k+'" type="number" min="3" max="20" value="'+sh.A[k]+'" aria-label="'+ABL[k]+'"></label>'}).join("")+'</div>'+
+      '<div class="tiles"><div><span>PG</span><b>'+sh.hp+'</b></div><div><span>CA</span><b>'+sh.ca+'</b></div><div><span>Competencia</span><b>'+sgn(sh.pb)+'</b></div></div>'+
+      '<p class="sub" style="margin:8px 0 0">Salvaciones: '+c.sv.map(function(k){return ABN[k]}).join(" y ")+'. Arma: '+esc(c.w[0])+' '+c.w[1]+sgn(ccM(sh.A[c.w[2]]))+'.<br>Habilidades: '+esc(sh.sk.join(", "))+'.</p>'+
+      (Object.keys(CC.abx||{}).length?'<div class="bar"><button type="button" class="ghost" id="cc-abr">Volver al reparto recomendado</button></div>':"")+'</div>'+
     '<div class="bar"><button type="button" class="pri" id="cc-make">Crear este personaje</button></div>'}
 function ccDraw(){var el=$("#cc");if(!el)return;var open=el.open,f=document.activeElement&&document.activeElement.id,v=f==="cc-free"?$("#cc-free").value:null;el.innerHTML=ccHtml();el.open=open;if(f&&$("#"+f)){var x=$("#"+f);x.focus();if(v!=null)x.value=v}}
 (function(){var r=$("#rest-box")||$("#ch-msg");if(r)r.insertAdjacentHTML("beforebegin",'<details class="card dm" id="cc"></details>');var a=$("#tab-personajes .acts");if(a)a.insertAdjacentHTML("beforeend",'<button type="button" id="cc-open">Crear con ayuda</button>')})();
@@ -4848,6 +4882,7 @@ $("#cc").addEventListener("change",function(e){var t=e.target,id=t.id;
   if(id==="cc-sp"){CC.sp=t.value;CC.ex=""}else if(id==="cc-cl"){CC.cl=t.value;CC.sk=[];CC.tr=[];CC.cj=[];CC.b2=CC.b1=""}else if(id==="cc-bg"){CC.bg=t.value;CC.b2=CC.b1=""}
   else if(id==="cc-b2"){CC.b2=t.value;if(CC.b1===CC.b2)CC.b1=""}else if(id==="cc-b1")CC.b1=t.value;else if(id==="cc-ex")CC.ex=t.value;else if(id==="cc-lv")CC.lv=Math.max(1,Math.min(20,int(t.value,1)));
   else if(id==="cc-name"){CC.name=t.value;return}else if(id==="cc-bio"){CC.bio=t.value;return}else if(id==="cc-idea"){CC.idea=t.value;return}
+  else if(t.dataset.ccab){CC.abx=CC.abx||{};var av=int(t.value,0);if(av>=3&&av<=20)CC.abx[t.dataset.ccab]=av;else delete CC.abx[t.dataset.ccab]}
   else if(t.dataset.ccsk){CC.sk=CC.sk.filter(function(x){return x!==t.dataset.ccsk});if(t.checked)CC.sk.push(t.dataset.ccsk)}
   else if(t.dataset.cctr){CC.tr=CC.tr.filter(function(x){return x!==t.dataset.cctr});if(t.checked)CC.tr.push(t.dataset.cctr)}
   else if(t.dataset.cccj){CC.cj=CC.cj.filter(function(x){return x!==t.dataset.cccj});if(t.checked)CC.cj.push(t.dataset.cccj)}else return;ccDraw()});
@@ -4856,7 +4891,7 @@ function ccPrompt(){var R=CCOR||{};return"Eres un asesor que ayuda a crear un pe
   "SOLO puedes proponer estas opciones:\nESPECIES: "+Object.keys(CC_SP).map(function(k){return k+" ("+CC_SP[k].r+")"}).join("; ")+"\nCLASES: "+Object.keys(CC_CL).map(function(k){return k+" ("+CC_CL[k].r+"; característica principal "+ABL[CC_CL[k].p[0]]+")"}).join("; ")+
   "\nTRASFONDOS: "+Object.keys(CC_BG).map(function(k){var b=CC_BG[k];return k+" (aumenta "+b.ab.map(function(x){return ABL[x]}).join(", ")+"; dote "+b.d+"; habilidades "+b.sk.join(" y ")+")"}).join("; ")+
   "\nHABILIDADES: "+ALLSK.join(", ")+(CCSP?"\n\nCONJUROS POR CLASE (usa estos nombres exactos):\n"+Object.keys(CC_CL).filter(function(k){return CC_CL[k].c}).map(function(k){var kk=flat(k),f=function(l){return CCSP.filter(function(s){return s[1]===l&&s[3].some(function(x){return flat(x)===kk})}).map(function(s){return s[0]}).join(", ")};return k+": trucos: "+(f(0)||"ninguno")+". Nivel 1: "+f(1)+"."}).join("\n"):"")+(R.dotes_origen?"\n\nDOTES DE ORIGEN (texto de la SRD 5.2.1):\n"+R.dotes_origen.slice(0,1800):"")+
-  "\n\nCómo trabajar: haz UNA pregunta cada vez para entender qué personaje quiere (papel en el grupo, estilo de combate o magia, personalidad, de dónde viene). Da de 2 a 5 opciones cortas y concretas. Ten en cuenta las combinaciones que funcionan bien: que la característica que suba el trasfondo coincida con la principal de la clase, y que la especie aporte algo útil. Tras 3 a 6 preguntas, propón el personaje.\n"+
+  "\n\nCómo trabajar: haz UNA pregunta cada vez para entender qué personaje quiere (papel en el grupo, estilo de combate o magia, personalidad, de dónde viene). Da de 2 a 5 opciones cortas y concretas. Ten en cuenta las combinaciones que funcionan bien: que la característica que suba el trasfondo coincida con la principal de la clase, y que la especie aporte algo útil. Tras 3 a 6 preguntas, propón el personaje. Si después de tu propuesta el jugador pide un cambio, devuelve otra vez el personaje completo con ese cambio aplicado.\n"+
   "Responde SOLO con JSON, sin texto alrededor. Para preguntar: {\"pregunta\":\"...\",\"opciones\":[\"...\",\"...\"]}. Para proponer: {\"personaje\":{\"nombre\":\"...\",\"especie\":\"...\",\"clase\":\"...\",\"trasfondo\":\"...\",\"aumento2\":\"fue|des|con|int|sab|car\",\"aumento1\":\"fue|des|con|int|sab|car\",\"habilidades\":[\"...\"],\"trucos\":[\"...\"],\"conjuros\":[\"...\"],\"historia\":\"3 o 4 frases sobre quién es y qué quiere\",\"por_que\":\"1 o 2 frases explicando por qué esta combinación funciona\"}}"}
 function ccTurn(){if(CC.busy)return;CC.busy=true;CC.msg="";ccDraw();var tx=CC.chat.map(function(x){return(x.r==="ia"?"ASESOR: ":"JUGADOR: ")+x.t}).join("\n"),
   pr=ccPrompt()+"\n\nIDEA INICIAL DEL JUGADOR: "+(CC.idea||"(ninguna, pregúntale)")+(tx?"\n\nCONVERSACIÓN HASTA AHORA:\n"+tx:"")+"\n\nTu siguiente respuesta en JSON:",box=document.createElement("p");
@@ -4865,11 +4900,12 @@ function ccTurn(){if(CC.busy)return;CC.busy=true;CC.msg="";ccDraw();var tx=CC.ch
     else if(j.pregunta){CC.q={pregunta:String(j.pregunta).slice(0,300),opciones:(Array.isArray(j.opciones)?j.opciones:[]).slice(0,5).map(function(x){return String(x).slice(0,120)})};CC.chat.push({r:"ia",t:CC.q.pregunta})}
     else CC.msg="La IA ha respondido algo que no entiendo. Prueba otra vez.";ccDraw()})}
 function ccPick(L,v){v=flat(v||"");return L.filter(function(x){return flat(x)===v})[0]||L.filter(function(x){return v&&(flat(x).indexOf(v)>=0||v.indexOf(flat(x))>=0)})[0]||""}
-function ccApply(p){var sp=ccPick(Object.keys(CC_SP),p.especie),cl=ccPick(Object.keys(CC_CL),p.clase),bg=ccPick(Object.keys(CC_BG),p.trasfondo);if(sp)CC.sp=sp;if(cl)CC.cl=cl;if(bg)CC.bg=bg;
+function ccApply(p){CC.abx={};var sp=ccPick(Object.keys(CC_SP),p.especie),cl=ccPick(Object.keys(CC_CL),p.clase),bg=ccPick(Object.keys(CC_BG),p.trasfondo);if(sp)CC.sp=sp;if(cl)CC.cl=cl;if(bg)CC.bg=bg;
   var ab=function(x){x=flat(x||"").slice(0,3);return ABK.indexOf(x)>=0?x:""};CC.b2=ab(p.aumento2);CC.b1=ab(p.aumento1);CC.name=String(p.nombre||CC.name||"").slice(0,60);CC.bio=String(p.historia||CC.bio||"").slice(0,800);
   var S2=ccSkills();CC.sk=(p.habilidades||[]).map(function(x){return ccPick(S2.pool,x)}).filter(function(x,i,A){return x&&A.indexOf(x)===i}).slice(0,S2.n);
   var c=CC_CL[CC.cl];CC.tr=(p.trucos||[]).map(function(x){return ccPick(ccSpellOpts(0),x)}).filter(Boolean).slice(0,c.t||0);CC.cj=(p.conjuros||[]).map(function(x){return ccPick(ccSpellOpts(1),x)}).filter(Boolean).slice(0,c.l||0)}
 $("#cc").addEventListener("click",function(e){var t=e.target;
+  if(t.closest("#cc-abr")){CC.abx={};ccDraw();return}
   if(t.closest("#cc-ask")){CC.chat=[];CC.q=null;CC.idea=($("#cc-idea")||{}).value||CC.idea||"";if(!canAsk()){CC.msg="Configura primero el motor de IA en «Máster IA».";ccDraw();return}ccTurn();return}
   var b=t.closest("[data-cco]");if(b){var a=b.dataset.cco||(($("#cc-free")||{}).value||"").trim();if(!a)return;CC.chat.push({r:"yo",t:a});CC.q=null;ccTurn();return}
   if(t.closest("#cc-make")){var c=CC_CL[CC.cl],sh=ccSheet(),s=story(),A=sh.A,lv=Math.max(1,Math.min(20,int(CC.lv,1)));
@@ -5229,16 +5265,16 @@ function drawChars(){var camps={},n=0;S.party.forEach(function(p){if(p.story&&st
   $("#ch-filters").innerHTML=S.stories.length?'<button type="button" class="fchip" data-chf="" aria-pressed="'+(chFilter==="")+'">Todas las historias</button>'+S.stories.map(function(s){return'<button type="button" class="fchip" data-chf="'+s.id+'" aria-pressed="'+(chFilter===s.id)+'">'+esc(s.title)+'</button>'}).join(""):"";
   var q=chQ.toLowerCase(),L=S.party.filter(function(p){return(!chFilter||p.story===chFilter)&&(!q||[p.name,p.race,p.cls,p.player].join(" ").toLowerCase().indexOf(q)>=0)});
   $("#ch-cards").innerHTML=L.length?'<div class="pcards">'+L.map(function(p){var r=p.max?Math.max(0,Math.min(1,p.hp/p.max)):0,s=storyById(p.story),ed=chEdit===p.id&&!players;
-    return'<article class="pcard"><div class="pc-top">'+pcAva(p)+'<span class="t"><b>'+esc(p.name||"Sin nombre")+'</b><span class="sub">'+esc(pcSub(p))+'</span></span>'+(p.status==="pausa"?'<span class="badge pause">En pausa</span>':'<span class="badge ok">Activo</span>')+fiBadge(p,true)+'</div>'+
-    '<div class="tiles"><div><span>CA</span><b>'+esc(p.ac)+'</b></div><div><span>PG máx</span><b>'+esc(p.max)+'</b></div><div><span>Nivel</span><b>'+esc(p.level)+'</b></div></div>'+
+    return'<article class="pcard"><div class="pc-hero">'+pcBodyTag(p)+'<div class="pc-main"><div class="pc-top">'+pcAva(p)+'<span class="t"><b>'+esc(p.name||"Sin nombre")+'</b><span class="sub">'+esc(pcSub(p))+'</span></span>'+(p.status==="pausa"?'<span class="badge pause">En pausa</span>':'<span class="badge ok">Activo</span>')+fiBadge(p,true)+'</div>'+
+    '<div class="tiles"><div><span>CA</span><b>'+esc(p.ac)+'</b></div><div><span>PG máx</span><b>'+esc(p.max)+'</b></div><div><span>Nivel</span><b>'+esc(p.level)+'</b></div><div><span>Velocidad</span><b>'+fmt(p.speed==null?9:p.speed)+' m</b></div><div><span>Iniciativa</span><b>'+sgn(int(p.init,0))+'</b></div><div><span>Percepción</span><b>'+esc(p.pp)+'</b></div></div>'+
     '<div><div class="rowb"><span>Puntos de golpe</span><b>'+esc(p.hp)+"/"+esc(p.max)+'</b></div><div class="bar2 hp"><i class="'+(r<=.25?"low":r<=.6?"half":"")+'" style="width:'+Math.round(r*100)+'%"></i></div></div>'+
-    sheetLine(p)+featLine(p)+xpHtml(p)+(p.bio&&!ed?'<details class="pc-bio"><summary>Historia personal</summary><p>'+esc(p.bio)+'</p></details>':"")+'<div class="pc-foot"><span>'+esc([p.player,s?s.title:"Sin historia"].filter(Boolean).join(" | "))+'</span><button type="button" class="ghost dm" data-ch-edit="'+p.id+'">'+(ed?"Listo":"Editar")+'</button>'+(ed?"":'<button type="button" class="ghost dm" data-pc-kie="'+p.id+'">'+(pcPic(p)?"Nuevo retrato con Kie.ai":"Retrato con Kie.ai"))+'</button></div>'+
+    pcAbs(p)+'</div></div>'+pcSkills(p)+featLine(p)+xpHtml(p)+(p.bio&&!ed?'<details class="pc-bio"><summary>Historia personal</summary><p>'+esc(p.bio)+'</p></details>':"")+'<div class="pc-foot"><span>'+esc([p.player,s?s.title:"Sin historia"].filter(Boolean).join(" | "))+'</span><button type="button" class="ghost dm" data-ch-edit="'+p.id+'">'+(ed?"Listo":"Editar")+'</button>'+(ed?"":'<button type="button" class="ghost dm" data-pc-body="'+p.id+'">'+(p.body?"Nueva imagen con Kie.ai":"Imagen con Kie.ai"))+'</button></div>'+
     (ed?'<div class="fgrid">'+PF.map(function(c){return'<label>'+c[1]+'<input id="c-'+p.id+'-'+c[0]+'" data-pc="'+p.id+'" data-f="'+c[0]+'" '+(c[2]==="n"?'type="number"':"")+' value="'+esc(p[c[0]]==null?"":p[c[0]])+'"></label>'}).join("")+
       '<label>Campaña en la que juega<select id="c-'+p.id+'-story" data-pc="'+p.id+'" data-f="story"><option value="">Sin historia</option>'+S.stories.map(function(x){return'<option value="'+x.id+'"'+(p.story===x.id?" selected":"")+'>'+esc(x.title)+'</option>'}).join("")+'</select></label>'+
       '<label>Estado<select id="c-'+p.id+'-status" data-pc="'+p.id+'" data-f="status"><option value="activo">Activo</option><option value="pausa"'+(p.status==="pausa"?" selected":"")+'>En pausa</option></select></label></div>'+
       '<label class="wide">Cómo es, para generar su retrato<input id="c-'+p.id+'-look" data-pc="'+p.id+'" data-f="look" value="'+esc(p.look||"")+'" placeholder="Pelirroja, cicatriz en la ceja, armadura de placas abollada, mirada desafiante"></label>'+
        '<label class="wide">Historia personal y trasfondo<textarea id="c-'+p.id+'-bio" data-pc="'+p.id+'" data-f="bio" rows="5" placeholder="De dónde viene, qué quiere, qué teme, a quién debe algo y qué secreto guarda">'+esc(p.bio||"")+'</textarea></label>'+
-      '<div class="bar"><button type="button" data-pc-pic="'+p.id+'">'+(p.pic?"Cambiar retrato":"Subir retrato")+'</button><button type="button" data-pc-gen="'+p.id+'">Generar imagen</button><button type="button" data-pc-kie="'+p.id+'">Generar con Kie.ai</button></div>'+
+      '<div class="bar"><button type="button" data-pc-pic="'+p.id+'">'+(p.pic?"Cambiar retrato":"Subir retrato")+'</button><button type="button" data-pc-bodyup="'+p.id+'">'+(p.body?"Cambiar cuerpo entero":"Subir cuerpo entero")+'</button><button type="button" data-pc-gen="'+p.id+'">Crear el prompt</button><button type="button" data-pc-body="'+p.id+'">Cuerpo entero y avatar con Kie.ai</button><button type="button" data-pc-kie="'+p.id+'">Solo el retrato con Kie.ai</button></div>'+
       (pcGenId===p.id?'<label class="wide">Prompt para el generador de imágenes<textarea id="pcg-text" style="min-height:7em" readonly>'+esc(pcGenText)+'</textarea></label><div class="bar"><button type="button" class="pri" data-pc-copy="1">Copiar el prompt</button></div><p class="sub">Pégalo en tu generador de imágenes, pide formato cuadrado, descarga el resultado y súbelo con «Subir retrato».</p>':"")+
       sheetHtml(p)+fiHtml(p)+'<div class="bar"><button type="button" class="ghost hurt" data-rmpc="'+p.id+'">Eliminar personaje</button></div>':"")+'</article>'}).join("")+'</div>'
     :'<div class="empty"><p><b>'+(S.party.length?"Ningún personaje coincide.":"Todavía no hay personajes.")+'</b></p><p>Cada personaje tendrá aquí su tarjeta con CA, puntos de golpe y nivel, para no preguntarlo en mitad de la escena.</p></div>'}
