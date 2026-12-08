@@ -49,7 +49,24 @@
     if (r && !/^(no|ninguno|ninguna|nada|-)\.?$/i.test(r)) o.rest = r;
     var f = txt(x.enemigos, 500);
     if (f && !/^(no|ninguno|nada|-)\.?$/i.test(f)) o.foes = f;
+    [["leer", "leer", 500], ["tiradas", "checks", 400], ["desenlaces", "ends", 400]].forEach(function (q) {
+      var v = txt(x[q[0]], q[2]);
+      if (v && !/^(no|ninguno|ninguna|nada|-)\.?$/i.test(v)) o[q[1]] = v;
+    });
     return o;
+  }
+
+  /* Los ganchos de la historia: como mucho tres frases. */
+  function leerGanchos(v) {
+    return (Array.isArray(v) ? v : []).map(function (g) { return typeof g === "string" ? txt(g, 240) : ""; }).filter(Boolean).slice(0, 3);
+  }
+
+  /* El modelo de aventura publicada que siguen el generador de historias y el de aventuras para imprimir
+     (está descrito entero en modelo-aventura.md). */
+  function modeloAventura() {
+    return "Modelo de aventura. La historia debe poder dirigirla alguien que no la ha escrito, como un módulo publicado. En «ganchos» da dos formas distintas de meter al grupo en la aventura (un encargo con su recompensa, un encuentro en el camino, un aliado que pide ayuda). " +
+      "Cada capítulo es una escena con sus piezas: en «leer», entre 40 y 70 palabras para leer en voz alta al empezar, en segunda persona del plural y en presente, con lo que los personajes ven, oyen y huelen y sin decidir por ellos; en «tiradas», dos o tres pruebas previsibles con su característica, su habilidad y su CD (por ejemplo «Seguir el rastro: Sabiduría (Supervivencia) CD 12»), con CD entre 10 y 18 según la tensión del capítulo; en «desenlaces», qué cambia si el grupo lucha, si negocia y si fracasa o no hace nada. " +
+      "Los PNJ hablan: lo que saben llega como rumores o testimonios, cada uno con una parte de la verdad. Ningún combate es obligatorio si hay con quien hablar. ";
   }
 
   /* Un hito llega como texto o como {paso, dificultad}. Se devuelven en orden de dificultad creciente,
@@ -113,12 +130,14 @@
   }
 
   /* Línea de un capítulo para el contexto del máster IA. */
-  function ctxCapitulo(c) {
+  function ctxCapitulo(c, actual) {
     if (!c) return "";
     var o = "";
     if (es(c.k)) o += " [tramo: " + TRAMOS[c.k][0].toLowerCase() + (c.ten ? ", tensión " + c.ten + "/5" : "") + "]";
     if (c.rest) o += " [interludio: " + c.rest + "]";
     if (c.foes) o += " [enemigos, solo para ti: " + c.foes + "]";
+    if (actual && c.checks) o += " [guía de tiradas: " + c.checks + "]";
+    if (actual && c.ends) o += " [desenlaces previstos: " + c.ends + "]";
     return o;
   }
 
@@ -198,7 +217,7 @@
   }
 
   g.RITMO = {
-    jugado: jugado, TRAMOS: TRAMOS, CLAVES: CLAVES, tramo: tramo, leerCapitulo: leerCapitulo, leerHitos: leerHitos, plantilla: plantilla,
+    jugado: jugado, leerGanchos: leerGanchos, modeloAventura: modeloAventura, TRAMOS: TRAMOS, CLAVES: CLAVES, tramo: tramo, leerCapitulo: leerCapitulo, leerHitos: leerHitos, plantilla: plantilla,
     fundamentos: fundamentos, ritmoHistoria: ritmoHistoria, enemigosReactivos: enemigosReactivos, mapaTramo: mapaTramo,
     mapaHistoria: mapaHistoria, etiqueta: etiqueta, ctxCapitulo: ctxCapitulo, ctxNarrador: ctxNarrador, revisar: revisar,
     reloj: reloj, avanza: avanza, callados: callados
