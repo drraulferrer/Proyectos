@@ -1976,7 +1976,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="piloto.js?v=3"></script>
 <script src="bitacora.js?v=2"></script>
 <script src="tiradas.js?v=1"></script>
-<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=2"></script><script src="cuerpo.js?v=1"></script><script src="invitacion.js?v=1"></script><script src="hoja.js?v=1"></script>
+<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=2"></script><script src="cuerpo.js?v=1"></script><script src="invitacion.js?v=1"></script><script src="hoja.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -5269,6 +5269,14 @@ function addImported(j,how){var el=$("#ch-msg"),s=story(),mx=num(j.pg_max),hp=j.
   var shm=sheetApply(p,j);S.party.push(p);chEdit=p.id;shOpen=p.id;chQ="";$("#ch-q").value="";touch();el.textContent="«"+p.name+"» importado "+how+". "+shm+" Revisa los datos y pulsa «Listo».";
   var c=$("#c-"+p.id+"-name");if(c)c.scrollIntoView({block:"center"})}
 var IMPQ="Extrae los datos de esta hoja de personaje de Dungeons & Dragons y responde solo con JSON, sin más texto, con esta forma: {\"nombre\":\"\",\"especie\":\"\",\"clase\":\"\",\"nivel\":0,\"ca\":0,\"pg_max\":0,\"pg_actuales\":0,\"percepcion_pasiva\":0,\"iniciativa\":0,\"jugador\":\"\",\"caracteristicas\":{\"fue\":10,\"des\":10,\"con\":10,\"int\":10,\"sab\":10,\"car\":10},\"salvaciones\":[\"fue\"],\"habilidades\":[\"Atletismo\"],\"velocidad_m\":9,\"ataque\":0,\"dano\":\"1d8+3\",\"caracteristica_conjuros\":\"\",\"cd_conjuros\":0,\"ataque_conjuros\":0,\"conjuros\":[]}. En caracteristicas van las puntuaciones, no los modificadores. En salvaciones y habilidades van solo aquellas en las que es competente, con los nombres en español. La velocidad va en metros: 30 pies son 9 metros. En conjuros van los nombres en español. La CA es la clase de armadura. La iniciativa es el modificador, con su signo. Usa 0 o cadena vacía en lo que no aparezca.";
+/* Los campos de formulario y el texto de un PDF de personaje. Lo usan el panel del máster y la invitación del jugador. */
+function pdfCampos(f){return f.arrayBuffer().then(function(buf){return loadPdf().then(function(lib){return lib.getDocument({data:buf,isEvalSupported:false}).promise})}).then(function(doc){var F={},T=[],ps=[];
+    for(var i=1;i<=Math.min(doc.numPages,5);i++)ps.push(doc.getPage(i).then(function(pg){return Promise.all([pg.getAnnotations().then(function(A){A.forEach(function(a){if(a.fieldName&&a.fieldValue!=null&&String(a.fieldValue).trim()!==""){F[nk(a.fieldName)]=a.fieldValue;T.push(a.fieldName+": "+a.fieldValue)}})}),
+      pg.getTextContent().then(function(tc){T.push(tc.items.map(function(x){return x.str}).join(" "))})])}));
+    return Promise.all(ps).then(function(){return{F:F,T:T}})})}
+/* La ficha del sitio de jugadores a partir de un PDF de D&D Beyond; null si el PDF no trae campos de personaje. */
+function pdfFicha(f){return pdfCampos(f).then(function(d){var j=fromFields(d.F);if(!j||!HJ)return null;var ex=sheetFromFields(d.F,d.T.join("\n")),q={};Object.keys(ex).forEach(function(k){j[k]=ex[k]});sheetApply(q,j);
+    return HJ.limpia({nombre:j.nombre,especie:j.especie,clase:j.clase,trasfondo:String(d.F.background||""),nivel:j.nivel||1,ca:j.ca||10,pg:j.pg_max||10,ab:q.ab,sv:q.sv,sk:q.sk,vel:typeof q.speed==="number"?q.speed:9})})}
 function importPdf(f){var el=$("#ch-msg");el.textContent="Leyendo el PDF…";
   f.arrayBuffer().then(function(buf){return loadPdf().then(function(lib){return lib.getDocument({data:buf,isEvalSupported:false}).promise})}).then(function(doc){var F={},T=[],ps=[];
     for(var i=1;i<=Math.min(doc.numPages,5);i++)ps.push(doc.getPage(i).then(function(pg){return Promise.all([pg.getAnnotations().then(function(A){A.forEach(function(a){if(a.fieldName&&a.fieldValue!=null&&String(a.fieldValue).trim()!==""){F[nk(a.fieldName)]=a.fieldValue;T.push(a.fieldName+": "+a.fieldValue)}})}),
@@ -6786,13 +6794,25 @@ function psForget(){PS.me=null;PS.built=false;PS.ficha=null;PS.pjKey="";PS.pjFor
 function psMine(){for(var i=0;i<PS.players.length;i++)if(PS.me&&PS.players[i].id===PS.me.id)return PS.players[i];return null}
 function psPages(){var P=PS.snap&&Array.isArray(PS.snap.pages)?PS.snap.pages:[];return P.slice(0,200).map(function(p){return{tab:psStr(p&&p.tab,8),html:psSafe(p&&p.html)}})}
 function psCover(){var c=PS.snap&&PS.snap.cover;return typeof c==="string"&&PS_IMG.test(c)?c:"img/castillo.jpg"}
+var psExtra={};
 function psFichaForm(pre,f){f=f||{};var ab=f.ab||{};function i(k,l,v,x){return'<label>'+l+'<input id="'+pre+k+'" value="'+esc(v==null?"":v)+'" '+(x||'maxlength="60"')+'></label>'}
-  return'<div class="ps-fg">'+i("nombre","Nombre del personaje",f.nombre)+i("especie","Especie",f.especie)+i("clase","Clase",f.clase)+i("trasfondo","Trasfondo",f.trasfondo)+
+  psExtra[pre]=f.sv||f.sk||f.vel!=null?{sv:f.sv,sk:f.sk,vel:f.vel}:null;
+  return'<div class="bar"><button type="button" data-ps-imp="'+pre+'">Importar de D&amp;D Beyond</button><input type="file" id="'+pre+'pdf" accept="application/pdf" hidden></div>'+
+    '<p class="dj-m" id="'+pre+'imp" role="status">En D&amp;D Beyond, abre tu personaje y usa «Export to PDF». Elige aquí ese archivo y la ficha se rellena sola; el PDF no sale de tu navegador.</p><div class="ps-fg">'+i("nombre","Nombre del personaje",f.nombre)+i("especie","Especie",f.especie)+i("clase","Clase",f.clase)+i("trasfondo","Trasfondo",f.trasfondo)+
     i("nivel","Nivel",f.nivel||1,'type="number" min="1" max="20" inputmode="numeric"')+i("ca","Clase de armadura",f.ca||10,'type="number" min="1" max="40" inputmode="numeric"')+i("pg","Puntos de golpe",f.pg||10,'type="number" min="1" max="999" inputmode="numeric"')+'</div>'+
     '<div class="ps-fg ab">'+(HJ?HJ.ABK:[]).map(function(k){return i("ab-"+k,HJ.ABL[k],ab[k]||10,'type="number" min="1" max="30" inputmode="numeric"')}).join("")+'</div>'+
     '<label>Su historia, en unas líneas<textarea id="'+pre+'historia" maxlength="1200" rows="4">'+esc(f.historia||"")+'</textarea></label>'}
 function psFichaRead(pre){if(!HJ)return null;function v(k){var e=document.getElementById(pre+k);return e?e.value:""}var ab={};HJ.ABK.forEach(function(k){ab[k]=v("ab-"+k)});
-  return HJ.limpia({nombre:v("nombre"),especie:v("especie"),clase:v("clase"),trasfondo:v("trasfondo"),nivel:v("nivel"),ca:v("ca"),pg:v("pg"),ab:ab,historia:v("historia")})}
+  var x=psExtra[pre]||{};return HJ.limpia({nombre:v("nombre"),especie:v("especie"),clase:v("clase"),trasfondo:v("trasfondo"),nivel:v("nivel"),ca:v("ca"),pg:v("pg"),ab:ab,historia:v("historia"),sv:x.sv,sk:x.sk,vel:x.vel})}
+function psFichaFill(pre,f){function w(k,v){var e=document.getElementById(pre+k);if(e)e.value=v==null?"":v}["nombre","especie","clase","trasfondo","nivel","ca","pg"].forEach(function(k){w(k,f[k])});HJ.ABK.forEach(function(k){w("ab-"+k,f.ab[k])});
+  psExtra[pre]={sv:f.sv,sk:f.sk,vel:f.vel}}
+/* un solo oyente para los dos formularios: el de la invitación y el de la pestaña «Personaje» */
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-ps-imp]");if(!b)return;var i=document.getElementById(b.getAttribute("data-ps-imp")+"pdf");if(i)i.click()});
+document.addEventListener("change",function(e){var i=e.target;if(!i||!i.id||!/^ps[mf]-pdf$/.test(i.id))return;var pre=i.id.slice(0,4),f=i.files&&i.files[0],el=document.getElementById(pre+"imp");i.value="";if(!f||!el)return;
+  if(f.size>20*1024*1024){el.textContent="Ese archivo pesa demasiado para ser una hoja de personaje.";return}el.textContent="Leyendo el PDF…";
+  pdfFicha(f).then(function(x){if(!document.getElementById(pre+"imp"))return;if(!x){el.textContent="Ese PDF no trae los campos de una hoja de D&D Beyond. Rellena la ficha a mano.";return}
+    psFichaFill(pre,x);el.textContent="Importado: "+HJ.resumen(x)+"."+(x.sk?" Competente en "+x.sk.join(", ")+".":"")+" Repasa los números antes de enviar; la historia se escribe aparte."},
+  function(){if(document.getElementById(pre+"imp"))el.textContent="No se ha podido leer ese PDF. Hace falta conexión la primera vez, para cargar el lector."})});
 function psFichaSend(f){return psApi("PUT","mesas/"+PS.id+"/ficha",{ficha:f},PS.me.token).then(function(d){PS.ficha=HJ.limpia(d.ficha)||f;PS.pjKey="";return PS.ficha})}
 function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(sn.next);
   if(!PS.open){var ini=(psStr(sn.title,120).match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/)||["✦"])[0].toUpperCase();
