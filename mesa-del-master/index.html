@@ -1871,7 +1871,7 @@ body.mesa .mb-coach .coach{flex-direction:row;flex-wrap:wrap;align-items:center;
 body.mesa .mb-coach .coach-ph,body.mesa .mb-coach .coach-x{display:none}
 body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
-<script src="ritmo.js?v=3"></script>
+<script src="ritmo.js?v=4"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=2"></script>
 <script src="mundo.js?v=3"></script>
@@ -5337,8 +5337,9 @@ function apPre(li){var s=story(),A=apS(),X=[],u=apLastU();A.dec=[];A.arb=[];A.ar
   if(apOn("chat"))X.push(PL.AVISO_CHAT);
   if(apOn("ritmo")&&RT&&RT.reloj&&s.live){var L=s.live;L.tr=(L.tr|0)+1;L.voz=L.voz&&typeof L.voz==="object"?L.voz:{};
     (A.voz.length?A.voz:tAct?[tAct]:[]).forEach(function(n){var p=pcByName(n);if(p)L.voz[p.name]=L.tr});A.voz=[];
-    A.fase=RT.reloj({min:(Date.now()-L.t0)/6e4,plan:apCfg().plan,sinAvance:L.sa|0,combate:apFight(),callados:apOn("chat")?RT.callados(roster().map(function(p){return p.name}).filter(Boolean),L.voz,L.tr,5):[]});
-    if(A.fase.orden)X.push(A.fase.orden)}
+    var ahora=Date.now();if(!L.tl&&L.tr>1&&!L.fz)L.fz="apertura"; /* sesión abierta antes de este reloj: no se le anuncia una apertura a media partida */L.ms=RT.jugado?RT.jugado(L.ms,L.tl,ahora):ahora-L.t0;L.tl=ahora;
+    A.fase=RT.reloj({min:L.ms/6e4,dicho:L.fz||"",plan:apCfg().plan,sinAvance:L.sa|0,combate:apFight(),callados:apOn("chat")?RT.callados(roster().map(function(p){return p.name}).filter(Boolean),L.voz,L.tr,5):[]});
+    L.fz=A.fase.fase;if(A.fase.orden)X.push(A.fase.orden)}
   var N=apOn("pnj")&&PJ&&u&&canAsk()?PJ.implicados(s.npcs,u,s.npcs.filter(function(n){return!n.follow&&npcTokMap(n)===curMap()}).map(function(n){return n.id})):[];
   if(!N.length)return Promise.resolve(X.join("\n\n"));
   li.textContent=N.map(function(n){return n.name}).join(" y ")+(N.length>1?" deciden…":" decide…");
@@ -5393,7 +5394,7 @@ function apDraw(){var box=$("#ap"),A=apS(),a=apCfg(),s=story();box.hidden=S.ia.m
   $("#ap-chat").checked=a.chat;$("#ap-pnj").checked=a.pnj;$("#ap-reglas").checked=a.reglas;$("#ap-ritmo").checked=a.ritmo;$("#ap-plan").value=String(a.plan);if($("#ap-plan").selectedIndex<0)$("#ap-plan").value="180";
   var L=[],cfg=s&&sjMesaAp(s),F={apertura:"apertura",desarrollo:"desarrollo",climax:"clímax",cierre:"cierre",prorroga:"fuera de tiempo"};
   if(a.chat)L.push(A.err||(!cfg?"Esta historia no tiene sitio de jugadores: créalo en «Sitio de jugadores» para usar su chat.":!canAsk()?"Falta configurar el motor de IA.":!A.sync?"Conectando con el chat de la mesa…":A.buf.length?"Chat de la mesa: hay mensajes en espera; se narran cuando pasen 8 segundos sin que nadie escriba.":"Escuchando el chat de la mesa. Lo que empiece por // no se narra."));
-  if(a.ritmo&&s&&s.live){var o=RT&&RT.reloj?RT.reloj({min:(Date.now()-s.live.t0)/6e4,plan:a.plan}):null;if(o)L.push("Minuto "+o.min+" de "+o.plan+", "+F[o.fase]+"."+((s.live.sa|0)>=4?" "+(s.live.sa|0)+" turnos sin avance.":""))}
+  if(a.ritmo&&s&&s.live){var o=RT&&RT.reloj?RT.reloj({min:(s.live.ms||0)/6e4,plan:a.plan}):null;if(o)L.push("Minuto "+o.min+" de "+o.plan+", "+F[o.fase]+"."+((s.live.sa|0)>=4?" "+(s.live.sa|0)+" turnos sin avance.":""))}
   if(A.dec.length)L.push(A.dec.join(". ")+".");
   $("#ap-st").textContent=L.join(" ");
   var ul=$("#ap-arb");ul.hidden=!A.arb.length&&!A.arbWait;ul.innerHTML=ul.hidden?"":'<li><b>Árbitro</b> '+esc(A.arbFin||(A.arbWait?"Revisando la última respuesta…":""))+'</li>'+A.arb.map(function(x){return'<li class="sub">'+esc(x)+'</li>'}).join("")}

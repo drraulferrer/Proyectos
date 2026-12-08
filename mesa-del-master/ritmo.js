@@ -142,15 +142,24 @@
     o = o && typeof o === "object" ? o : {};
     var plan = Math.max(30, Math.min(480, parseInt(o.plan, 10) || 180)), min = Math.max(0, parseInt(o.min, 10) || 0), p = min / plan, quedan = Math.max(0, plan - min);
     var fase = p >= 1 ? "prorroga" : p >= 0.87 ? "cierre" : p >= 0.65 ? "climax" : p < 0.12 ? "apertura" : "desarrollo", L = [];
+    /* La orden de cada fase se da una sola vez (o.dicho = la última fase ya avisada). Repetida en cada turno, el narrador
+       cerraba todas sus respuestas con un «hasta la próxima sesión». */
+    if (o.dicho === fase) { /* ya avisada */ } else
     if (fase === "apertura") L.push("La sesión acaba de empezar: sitúa la escena en dos frases y da al grupo un motivo para actuar ya.");
-    if (fase === "climax") L.push("Queda un tercio de la sesión: conduce lo que hay abierto hacia su momento de mayor tensión y no abras tramas nuevas.");
-    if (fase === "cierre") L.push("Quedan " + quedan + " minutos de sesión: " + (o.combate ? "resuelve el combate en marcha sin alargarlo" : "resuelve la escena en curso y no empieces un combate nuevo") + ", y prepara un final con un gancho para la próxima.");
-    if (fase === "prorroga") L.push("La sesión ha superado el tiempo previsto: " + (o.combate ? "acaba el combate en marcha cuanto antes y cierra" : "cierra en esta respuesta") + " con las consecuencias de lo ocurrido y un gancho para la próxima sesión.");
+    else if (fase === "climax") L.push("Queda un tercio de la sesión: conduce lo que hay abierto hacia su momento de mayor tensión y no abras tramas nuevas.");
+    else if (fase === "cierre") L.push("Quedan " + quedan + " minutos de sesión: " + (o.combate ? "resuelve el combate en marcha sin alargarlo" : "resuelve la escena en curso y no empieces un combate nuevo") + ", y prepara un final con un gancho para la próxima.");
+    else if (fase === "prorroga") L.push("La sesión ha superado el tiempo previsto: " + (o.combate ? "acaba el combate en marcha cuanto antes y cierra" : "cierra en esta respuesta") + " con las consecuencias de lo ocurrido y un gancho para la próxima sesión.");
     if (!o.combate && (parseInt(o.sinAvance, 10) || 0) >= 4 && fase !== "prorroga")
       L.push("El grupo lleva " + parseInt(o.sinAvance, 10) + " turnos sin avanzar: introduce un hecho nuevo que obligue a decidir (alguien llega, algo se rompe, una pista clara) en lugar de describir más.");
     var C = (Array.isArray(o.callados) ? o.callados : []).map(function (x) { return txt(x, 40); }).filter(Boolean).slice(0, 3);
     if (C.length) L.push((C.length === 1 ? C[0] + " lleva" : C.join(", ") + " llevan") + " varios turnos sin actuar: termina dándole" + (C.length === 1 ? "" : "s") + " pie directamente.");
     return { fase: fase, plan: plan, min: min, quedan: quedan, orden: L.length ? "RELOJ DE LA SESIÓN. " + L.join(" ") : "" };
+  }
+  /* Tiempo jugado: suma lo que ha pasado desde el turno anterior, con un tope por turno (15 minutos). Así una pausa larga
+     o volver a la partida otro día sin haber cerrado la sesión no agotan el reloj. */
+  function jugado(ms, ultimo, ahora, tope) {
+    var m = Math.max(0, +ms || 0), u = +ultimo || 0, t = tope > 0 ? tope : 15 * 60000;
+    return u > 0 && ahora > u ? m + Math.min(ahora - u, t) : m;
   }
   /* Una respuesta hace avanzar la sesión si cambia de mapa, abre combate, pide una tirada o cumple un objetivo. */
   function avanza(texto) { return /\[(MAPA|COMBATE|TIRADA|OBJETIVO)\b/i.test(String(texto || "")); }
@@ -189,7 +198,7 @@
   }
 
   g.RITMO = {
-    TRAMOS: TRAMOS, CLAVES: CLAVES, tramo: tramo, leerCapitulo: leerCapitulo, leerHitos: leerHitos, plantilla: plantilla,
+    jugado: jugado, TRAMOS: TRAMOS, CLAVES: CLAVES, tramo: tramo, leerCapitulo: leerCapitulo, leerHitos: leerHitos, plantilla: plantilla,
     fundamentos: fundamentos, ritmoHistoria: ritmoHistoria, enemigosReactivos: enemigosReactivos, mapaTramo: mapaTramo,
     mapaHistoria: mapaHistoria, etiqueta: etiqueta, ctxCapitulo: ctxCapitulo, ctxNarrador: ctxNarrador, revisar: revisar,
     reloj: reloj, avanza: avanza, callados: callados
