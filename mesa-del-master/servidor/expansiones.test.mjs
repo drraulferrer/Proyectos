@@ -172,3 +172,15 @@ test("una subclase que se llama igual en dos manuales no se mezcla: la segunda l
   assert.equal(S[1].rasgos.length, 2);
   assert.equal(S[0].rasgos.length, 1);
 });
+
+test("pnjFuera señala la especie o subclase de un PNJ que sale de un manual no aceptado", () => {
+  const X = globalThis.EXPANSIONES;
+  const E = [{ tipo: "especie", n: "Tabaxi", libro: "Volo" }, { tipo: "especie", n: "Elfo", libro: "PHB14" },
+    { tipo: "subclase", n: "Dominio de la Forja", clase: "Clérigo", libro: "Xanathar" }, { tipo: "subclase", n: "Dominio de la Vida", clase: "Clérigo", libro: "PHB14" }];
+  const srd = { sp: ["Elfo", "Enano"], subs: ["Dominio de la Vida"] };
+  assert.deepEqual(X.pnjFuera({ sp: "tabaxi", cl: "Clérigo (Dominio de la Forja)" }, E, [], srd), [{ que: "especie", n: "Tabaxi", libro: "Volo" }, { que: "subclase", n: "Dominio de la Forja", libro: "Xanathar" }]);
+  assert.deepEqual(X.pnjFuera({ sp: "Tabaxi", cl: "Clériga del Dominio de la Forja" }, E, ["Volo", "Xanathar"], srd), []);
+  assert.deepEqual(X.pnjFuera({ sp: "Elfo", cl: "Clérigo (Dominio de la Vida)" }, E, [], srd), []);
+  assert.deepEqual(X.pnjFuera({ sp: "", cl: "Tabernero" }, E, [], srd), []);
+  assert.deepEqual(X.pnjFuera(null, E, [], srd), []);
+});

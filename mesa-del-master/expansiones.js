@@ -168,6 +168,30 @@
     return "REGLAS DE LA PARTIDA: D&D 2024, SRD 5.2.1 y estos manuales: " + on.join(", ") + ". Puedes usar sus opciones; las de manuales que no estén en esta lista no valen en esta partida." + (ops.length ? " Opciones disponibles de esos manuales: " + ops.join(", ") + "." : "");
   }
 
-  g.EXPANSIONES = { leeXlsx: leeXlsx, dePlanilla: dePlanilla, activas: activas, fusiona: fusiona, limpiaManual: limpiaManual,
+  /* Especie y subclase de un PNJ ({ sp, cl } en texto libre) que salen de un manual no aceptado en la historia.
+     srd = { sp: especies de la SRD, subs: subclases de la SRD }: con esos nombres no hay aviso aunque otro libro los repita. */
+  function pnjFuera(n, E, on, srd) {
+    if (!n) return [];
+    on = Array.isArray(on) ? on : []; E = Array.isArray(E) ? E : []; srd = srd || {};
+    var SP = (srd.sp || []).map(plano), SB = (srd.subs || []).map(plano), out = [];
+    function vale(L) { return L.some(function (e) { return !e.libro || on.indexOf(e.libro) >= 0; }); }
+    var sp = plano(n.sp);
+    if (sp && SP.indexOf(sp) < 0) {
+      var L = E.filter(function (e) { return e && e.tipo === "especie" && plano(e.n) === sp; });
+      if (L.length && !vale(L)) out.push({ que: "especie", n: L[0].n, libro: L[0].libro });
+    }
+    var cl = plano(n.cl), vistos = {};
+    if (cl) E.forEach(function (e) {
+      if (!e || e.tipo !== "subclase" || !e.n) return;
+      var k = plano(e.n);
+      if (vistos[k] || SB.indexOf(k) >= 0 || cl.indexOf(k) < 0) return;
+      vistos[k] = 1;
+      var M = E.filter(function (x) { return x && x.tipo === "subclase" && plano(x.n) === k; });
+      if (!vale(M)) out.push({ que: "subclase", n: e.n, libro: e.libro });
+    });
+    return out;
+  }
+
+  g.EXPANSIONES = { pnjFuera: pnjFuera, leeXlsx: leeXlsx, dePlanilla: dePlanilla, activas: activas, fusiona: fusiona, limpiaManual: limpiaManual,
     usados: usados, choques: choques, librosDe: librosDe, resumen: resumen, reglasIA: reglasIA };
 })(typeof window !== "undefined" ? window : globalThis);
