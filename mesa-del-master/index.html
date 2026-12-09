@@ -1009,7 +1009,7 @@ label{display:flex;flex-direction:column;gap:3px}
               <span class="eyebrow">Mapa para «<span id="mg-name"></span>»</span>
               <label class="wide">Qué debe verse en el mapa<input id="mg-desc" placeholder="Cripta inundada con columnas rotas, un altar al norte y dos entradas"></label>
               <div class="bar"><button type="button" id="mg-go">Crear el prompt</button></div>
-              <label class="wide">Prompt para el generador de imágenes<textarea id="mg-text" style="min-height:8em" readonly></textarea></label>
+              <label class="wide">Prompt para el generador de imágenes<textarea id="mg-text" style="min-height:8em"></textarea></label>
               <div class="bar"><button type="button" class="pri" id="mg-copy">Copiar el prompt</button> <button type="button" class="kie-only" id="mg-kie">Generar con Kie.ai</button><button type="button" id="mg-up">Subir el mapa generado</button><button type="button" id="mg-x" class="ghost">Cerrar</button><input id="mg-file" type="file" accept="image/*" hidden></div>
               <p class="sub">Pega el prompt en tu generador de imágenes y pide formato horizontal, 16:9. Al subir el resultado se crea el mapa, queda asignado y se cargará solo cuando la historia llegue allí. La cuadrícula la pone el panel: ajústala después en «Mapa».</p>
               <p id="mg-msg" class="sub" role="status"></p>
@@ -1043,7 +1043,7 @@ label{display:flex;flex-direction:column;gap:3px}
               <span class="eyebrow">Imagen de <span id="mon-gen-name"></span></span>
               <label class="wide">Aspecto de la criatura<input id="mon-gen-desc" placeholder="Cómo es: forma, piel, armas, actitud"></label>
               <div class="bar"><button type="button" id="mon-gen-go">Crear el prompt</button></div>
-              <label class="wide">Prompt para el generador de imágenes<textarea id="mon-gen-text" style="min-height:7em" readonly></textarea></label>
+              <label class="wide">Prompt para el generador de imágenes<textarea id="mon-gen-text" style="min-height:7em"></textarea></label>
               <div class="bar"><button type="button" class="pri" id="mon-gen-copy">Copiar el prompt</button> <button type="button" class="kie-only" id="mon-gen-kie">Generar con Kie.ai</button><button type="button" id="mon-gen-up">Subir la imagen generada</button><button type="button" id="mon-gen-x" class="ghost">Cerrar</button></div>
               <p class="sub">Pega el prompt en tu generador de imágenes, por ejemplo Kie.ai, pide formato cuadrado, descarga el resultado y súbelo aquí. El estilo coincide con el de los retratos del bestiario.</p>
             </div>
@@ -1095,6 +1095,28 @@ label{display:flex;flex-direction:column;gap:3px}
           <div class="card"><h2>Resumen</h2><div id="sd-sum" class="stack" style="gap:10px"></div></div>
           <div class="card"><h2>Botín del grupo</h2><div id="sd-loot"></div>
             <form id="loot-form" class="bar dm" autocomplete="off"><label style="flex:1 1 12em">Añadir al botín<input id="loot-x" placeholder="Llave de plata, 30 po…" style="width:100%"></label><button type="submit">Añadir</button></form><div class="bar dm"><button type="button" id="loot-ai" class="ghost">Proponer botín con IA</button></div><p id="loot-msg" class="sub dm" role="status"></p></div>
+          <div class="card"><h2>Objetos de la historia</h2><div id="sd-items"></div>
+            <div class="bar dm"><button type="button" class="pri" id="it-find">Crear los objetos de esta historia</button><button type="button" id="it-all" class="kie-only">Generar las imágenes que faltan</button><button type="button" id="it-stop" class="ghost" hidden>Parar</button></div>
+            <p id="it-lote" class="sub dm" role="status"></p>
+            <details class="dm" id="it-add"><summary>Añadir un objeto a mano</summary>
+              <form id="it-form" class="stack" style="gap:8px;padding-top:8px" autocomplete="off">
+                <label class="wide">Nombre<input id="it-n" required maxlength="80" placeholder="Espada de la marea"></label>
+                <div class="bar"><label>Tipo<select id="it-k"></select></label><label>Rareza<select id="it-r"></select></label><label>Manual<select id="it-libro"></select></label><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="it-sint"> Requiere sintonización</label></div>
+                <label class="wide">Qué hace<textarea id="it-q" maxlength="400" style="min-height:3.5em" placeholder="+1 al ataque y al daño; el agua no la oxida"></textarea></label>
+                <label class="wide">Aspecto<input id="it-a" maxlength="300" placeholder="Hoja verdosa con conchas incrustadas"></label>
+                <label class="wide">Dónde está o quién lo tiene<input id="it-d" maxlength="160" placeholder="En la cripta bajo el faro"></label>
+                <button type="submit">Añadir al registro</button>
+              </form></details>
+            <div id="it-gen" class="stack dm" style="gap:8px;border-top:1px solid var(--divider);padding-top:12px" hidden>
+              <span class="eyebrow">Imagen de <span id="it-gen-name"></span></span>
+              <label class="wide">Aspecto del objeto<input id="it-gen-desc" maxlength="300" placeholder="Material, forma, color, detalles"></label>
+              <div class="bar"><button type="button" id="it-gen-go">Crear el prompt</button></div>
+              <label class="wide">Prompt para el generador de imágenes<textarea id="it-gen-text" style="min-height:7em"></textarea></label>
+              <div class="bar"><button type="button" class="pri" id="it-gen-copy">Copiar el prompt</button> <button type="button" class="kie-only" id="it-gen-kie">Generar con Kie.ai</button><button type="button" id="it-gen-up">Subir la imagen generada</button><button type="button" id="it-gen-x" class="ghost">Cerrar</button></div>
+              <p class="sub">Puedes cambiar el prompt antes de generar: Kie.ai recibe el texto tal como esté en el cuadro.</p>
+            </div>
+            <input id="it-pic-file" type="file" accept="image/*" hidden>
+            <p id="it-msg" class="sub dm" role="status"></p></div>
           <details class="panel dm" id="cat"><summary>Catálogo: objetos mágicos, tesoros y trampas</summary>
             <p class="small muted">Ideas listas para meter en la historia. Los objetos y tesoros van al botín del grupo; las trampas y los hallazgos, a las notas del DM.</p>
             <div class="bar"><label style="flex:1 1 9em">Buscar<input id="cat-q" placeholder="poción, fuego…" style="width:100%"></label><label>Tipo<select id="cat-k"></select></label><button type="button" id="cat-rnd">Uno al azar</button></div>
@@ -1171,7 +1193,7 @@ label{display:flex;flex-direction:column;gap:3px}
       </div>
       <div class="bar"><span id="m-pic"></span><label style="flex:1 1 14em">Aspecto, para su imagen<input id="m-look" placeholder="Reptil bípedo de escamas verdes, con cresta y un garrote de hueso" style="width:100%"></label>
         <button type="button" id="m-up">Subir imagen</button><button type="button" id="m-gen">Generar imagen</button><button type="button" class="kie-only" id="m-kie">Generar con Kie.ai</button></div>
-      <div id="m-genbox" class="stack" style="gap:8px" hidden><label class="wide">Prompt para el generador de imágenes<textarea id="m-gen-text" style="min-height:6em" readonly></textarea></label>
+      <div id="m-genbox" class="stack" style="gap:8px" hidden><label class="wide">Prompt para el generador de imágenes<textarea id="m-gen-text" style="min-height:6em"></textarea></label>
         <div class="bar"><button type="button" class="pri" id="m-gen-copy">Copiar el prompt</button></div><p class="sub">Pégalo en tu generador de imágenes, pide formato cuadrado, descarga el resultado y súbelo con «Subir imagen».</p></div>
       <p class="small muted">El daño admite varias partes, como 1d6+2+1d4. Para ponerle imagen, la criatura se guarda en la historia en mesa. Las cifras del bestiario son orientativas y editables.</p>
     </form>
@@ -1386,7 +1408,7 @@ label{display:flex;flex-direction:column;gap:3px}
           <p id="img-why" class="out" style="color:var(--ink)"></p>
           <label class="wide">Qué debe verse en el mapa<input id="img-desc" placeholder="Sala común con chimenea, barra larga y una escalera"></label>
           <div class="bar"><button type="button" id="img-go">Crear el prompt</button></div>
-          <label class="wide">Prompt para el generador de imágenes<textarea id="img-text" style="min-height:8em" readonly></textarea></label>
+          <label class="wide">Prompt para el generador de imágenes<textarea id="img-text" style="min-height:8em"></textarea></label>
           <div class="bar"><button type="button" class="pri" id="img-copy">Copiar el prompt</button> <button type="button" class="kie-only" id="img-kie">Generar con Kie.ai</button><button type="button" id="img-up">Subir el mapa generado</button><button type="button" id="img-x" class="ghost">Cerrar</button><input id="img-file" type="file" accept="image/*" hidden></div>
           <p class="sub">Con Kie.ai salen dos imágenes: el tablero visto desde arriba, sobre el que se mueven las figuras, y la imagen de ambientación, que aparece en la narración al entrar en el lugar. Mientras tanto podéis seguir jugando sobre el tablero en blanco.</p>
           <p id="img-msg" class="sub" role="status"></p>
@@ -2007,6 +2029,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="expansiones.js?v=4"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
+<script src="objetos.js?v=1"></script>
 <script src="asesor.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
@@ -2044,7 +2067,7 @@ function norm(o){var b=blank(),SN=window.SANEO;if(!o||typeof o!=="object")return
   b.rev=o.rev||"";b.party=Array.isArray(o.party)?o.party:[];b.notes=typeof o.notes==="string"?o.notes:"";b.checks=o.checks&&typeof o.checks==="object"?o.checks:{};
   var c=o.combat||{};b.combat={round:int(c.round,0),turnId:c.turnId||null,list:Array.isArray(c.list)?c.list:[],auto:!!c.auto,log:Array.isArray(c.log)?c.log:[],over:c.over||null,byIA:!!c.byIA,simTxt:typeof c.simTxt==="string"?c.simTxt:"",sim:SN?SN.sim(c.sim):null,fx:Array.isArray(c.fx)?c.fx.slice(-12):[],fxn:int(c.fxn,0),goal:c.goal&&typeof c.goal==="object"?c.goal:null,lfx:Array.isArray(c.lfx)?c.lfx.slice(-30):[]};
   function arr(v){return Array.isArray(v)?v:[]}
-  b.stories=arr(o.stories).filter(function(x){return x&&x.id}).map(function(x){if(x.expOn!=null)x.expOn=arr(x.expOn).filter(function(y){return typeof y==="string"}).map(function(y){return y.slice(0,90)}).slice(0,300);x.chapters=arr(x.chapters);x.sessions=arr(x.sessions);x.notes=arr(x.notes);x.npcs=arr(x.npcs);x.loot=arr(x.loot);x.places=arr(x.places).filter(function(p){return p&&p.id&&p.title});x.mons=arr(x.mons).filter(function(m){return Array.isArray(m)&&m.length>=9});x.quests=arr(x.quests);x.next=x.next||{date:"",time:""};return x});
+  b.stories=arr(o.stories).filter(function(x){return x&&x.id}).map(function(x){if(x.expOn!=null)x.expOn=arr(x.expOn).filter(function(y){return typeof y==="string"}).map(function(y){return y.slice(0,90)}).slice(0,300);x.chapters=arr(x.chapters);x.sessions=arr(x.sessions);x.notes=arr(x.notes);x.npcs=arr(x.npcs);x.loot=arr(x.loot);x.places=arr(x.places).filter(function(p){return p&&p.id&&p.title});x.mons=arr(x.mons).filter(function(m){return Array.isArray(m)&&m.length>=9});x.items=window.OBJETOS?arr(x.items).map(OBJETOS.limpia).filter(Boolean).slice(0,200):arr(x.items);x.quests=arr(x.quests);x.next=x.next||{date:"",time:""};return x});
   b.libros=window.PROGRESION?arr(o.libros).map(window.PROGRESION.limpiaLibro).filter(Boolean).slice(0,600):arr(o.libros);
   b.manuales=window.EXPANSIONES?arr(o.manuales).map(window.EXPANSIONES.limpiaManual).filter(Boolean).slice(0,300):[];b.expOn=Array.isArray(o.expOn)?o.expOn.filter(function(x){return typeof x==="string"}).map(function(x){return x.slice(0,90)}).slice(0,300):null;
   b.models=arr(o.models).filter(function(m){return m&&/^[A-Za-z0-9_-]{4,40}$/.test(m.id)}).slice(0,16).map(function(m){return{id:m.id,n:typeof m.n==="string"&&m.n?m.n.slice(0,60):"Figura",e:Math.abs(int(m.e,0))%3,tr:int(m.tr,0),tx:m.tx?1:0}});
@@ -2248,7 +2271,7 @@ function drawStory(){var s=story();$("#sd-none").hidden=!!s;$("#sd").hidden=!s;i
     ((q.giver||q.reward)?'<p>'+esc([q.giver?"Encargo de "+q.giver:"",q.reward?"Recompensa: "+q.reward:""].filter(Boolean).join(" | "))+'</p>':"")+'</div>'}).join(""):'<p class="sub">Lo que el grupo tiene pendiente. Pulsa el estado para marcarla como completada o fallida.</p>';
   $("#sd-npcs").innerHTML=s.npcs.length?s.npcs.map(function(n){var b=NST[n.st]||NST.neutral;return'<div class="note"><div class="rowb"><span style="display:flex;gap:10px;align-items:center;min-width:0">'+npcTag(n)+'<span style="min-width:0"><b style="overflow-wrap:anywhere">'+esc(n.name)+'</b>'+npcCtl(n)+'</span></span><span><button type="button" class="badge '+b[1]+'" data-npc="'+n.id+'" title="Cambiar actitud">'+b[0]+'</button> <button type="button" class="ghost dm" data-npc-ed="'+n.id+'" style="min-height:24px;padding:0 6px">Editar</button> <button type="button" class="ghost dm" data-npc-rm="'+n.id+'" aria-label="Quitar PNJ" style="min-height:24px;padding:0 6px">✕</button></span></div>'+
     ((n.sp||n.cl)?'<p><b>'+esc([n.sp,n.cl].filter(Boolean).join(" · "))+'</b></p>':"")+((n.role||n.where)?'<p>'+esc([n.role,n.where].filter(Boolean).join(" | "))+'</p>':"")+'<div class="dm">'+npcAviso(n,s)+'</div>'+(n.wants?'<p>Quiere: '+esc(n.wants)+'</p>':"")+(n.secret?'<p class="dm" style="color:var(--warn)">Secreto: '+esc(n.secret)+'</p>':"")+'</div>'}).join(""):'<p class="sub">La gente que el grupo conoce: quién es, qué quiere y qué esconde.</p>';npcOpts();
-  drawMons();drawLoot();drawPlaces();
+  drawMons();drawLoot();drawItems();drawPlaces();
   $("#st-cover").innerHTML=Object.keys(COVERS).map(function(k){return'<option value="'+k+'">'+COVERS[k]+'</option>'}).join("")+(s.cover==="propia"?'<option value="propia">Imagen propia</option>':"");
   setVal("#st-title",s.title);setVal("#st-system",s.system||"");$("#st-franja").value=INV&&INV.franja(s.franja)?s.franja:"";$("#st-status").value=s.status;$("#st-cover").value=COVERS[s.cover]||s.cover==="propia"?s.cover:"castillo";setVal("#st-date",s.next.date||"");setVal("#st-time",s.next.time||"");setVal("#st-desc",s.desc||"");
   $("#st-map").innerHTML='<option value="">Sin mapa fijo</option>'+S.maps.map(function(m){return'<option value="'+m.id+'"'+(s.mapId===m.id?" selected":"")+'>'+esc(m.name)+'</option>'}).join("")}
@@ -2703,6 +2726,53 @@ var MAGIC=[["Poción de curación","Al beberla recuperas 2d4+2 PG.",0],["Poción
 function genLoot(xp){var s=story(),po=Math.max(2,Math.round(xp/8*(.6+Math.random()*.9))),out=[po+" po"],tier=xp>=1800?2:xp>=450?1:0;
   if(Math.random()<Math.min(.75,.2+xp/1500)){var L=MAGIC.filter(function(m){return m[2]<=tier&&m[2]>=tier-1}),m=L[Math.floor(Math.random()*L.length)];if(m)out.push(m[0]+" (objeto mágico: "+m[1]+")")}
   if(s){s.loot=s.loot||[];out.forEach(function(x,i){var o={id:uid(),x:x,t:Date.now()};if(i>0)o.libro="SRD 5.2.1";s.loot.push(o)})}return out}
+/* los objetos de la historia (objetos.js): registro con su manual, su imagen (obj-<pic>) y paso al botín */
+var OB=window.OBJETOS||null,itGenId=null,itPicId=null;
+function itPic(o){if(!o||!o.pic)return"";var id="obj-"+o.pic;if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);if(typing())pendingDraw=true;else draw()}},function(){})}return""}
+function itLibros(){return["SRD 5.2.1"].concat(expRaw()).concat(["Propio"])}
+function itFind(id){var s=story();return s&&(s.items||[]).filter(function(o){return o.id===id})[0]}
+function drawItems(){var s=story(),el=$("#sd-items");if(!s||!el||!OB)return;var L=s.items||[];
+  el.innerHTML=L.length?L.map(function(o){var u=itPic(o);return'<div class="note"><div class="rowb"><span style="display:flex;gap:10px;align-items:center;min-width:0">'+
+    (u?'<img class="mpic" src="'+esc(u)+'" data-full="'+esc(u)+'" data-cap="'+esc(o.n)+'" alt="'+esc(o.n)+'" style="width:52px;height:52px" loading="lazy">':"")+
+    '<span style="min-width:0"><b>'+esc(o.n)+'</b><small style="display:block;color:var(--muted)">'+esc(OB.linea(o))+'</small></span></span>'+
+    '<span class="bar dm" style="gap:4px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="ghost" data-it-gen="'+o.id+'">'+(o.pic?"Cambiar imagen":"Generar imagen")+'</button><button type="button" class="ghost" data-it-bot="'+o.id+'">Al botín</button><button type="button" class="ghost" data-it-rm="'+o.id+'" aria-label="Quitar '+esc(o.n)+' del registro">✕</button></span></div>'+
+    (o.q?'<p style="margin:6px 0 0">'+esc(o.q)+'</p>':"")+(o.d||o.a?'<p class="sub" style="margin:4px 0 0">'+esc([o.d?"Dónde: "+o.d:"",o.a?"Aspecto: "+o.a:""].filter(Boolean).join(". "))+'</p>':"")+'</div>'}).join(""):
+    '<p class="sub">Los objetos mágicos, armas especiales y reliquias que importan en esta historia, con su manual y su imagen. Créalos con la IA a partir de la historia o añádelos a mano.</p>'}
+function itSelects(){var k=$("#it-k"),r=$("#it-r"),lb=$("#it-libro");if(!OB||!k)return;
+  if(!k.options.length)k.innerHTML=OB.TIPOS.map(function(t){return'<option value="'+t[0]+'">'+esc(t[1])+'</option>'}).join("");
+  if(!r.options.length)r.innerHTML='<option value="">Sin rareza</option>'+OB.RAREZAS.map(function(x){return'<option>'+esc(x)+'</option>'}).join("");
+  var v=lb.value;lb.innerHTML=itLibros().map(function(x){return'<option>'+esc(x)+'</option>'}).join("");if(v)lb.value=v}
+$("#it-add").addEventListener("toggle",itSelects);
+$("#it-form").addEventListener("submit",function(e){e.preventDefault();var o=OB&&OB.limpia({id:uid(),n:val("#it-n"),k:$("#it-k").value,r:$("#it-r").value,sint:$("#it-sint").checked,q:val("#it-q"),a:val("#it-a"),d:val("#it-d"),libro:$("#it-libro").value});
+  if(!o)return;stEdit(function(s){s.items=(s.items||[]).concat([o])});["#it-n","#it-q","#it-a","#it-d"].forEach(function(q){$(q).value=""});$("#it-sint").checked=false;$("#it-msg").textContent="«"+o.n+"» añadido al registro."});
+$("#it-find").onclick=function(){var s0=story(),el=$("#it-msg"),btn=this;if(!s0||!OB)return;if(!canAsk()){el.textContent="Configura un motor de IA en «Máster IA» para crear los objetos desde la historia, o añádelos a mano.";return}
+  var R=roster(),lv=R.length?Math.round(R.reduce(function(a,p){return a+int(p.level,1)},0)/R.length):int(s0.lvl,1),ya=(s0.items||[]).map(function(o){return o.n});btn.disabled=true;
+  askJSON(OB.encargo({titulo:s0.title,texto:CR?CR.texto(s0):(s0.desc||""),libros:EX?EX.botinIA(expRaw()):"",ya:ya,nivel:lv}),el).then(function(j){btn.disabled=false;if(!j)return;
+    var s1=story();if(!s1||s1.id!==s0.id)return;var L=OB.leer(j,(s1.items||[]).map(function(o){return o.n})).map(function(o){o.id=uid();return o});
+    if(!L.length){el.textContent="La IA no ha propuesto ningún objeto nuevo. Prueba otra vez o añádelos a mano.";return}
+    stEdit(function(s){s.items=(s.items||[]).concat(L)});logAct(L.length+" objetos añadidos a "+s0.title);el.textContent="Añadidos: "+L.map(function(o){return o.n}).join(", ")+". Revisa el manual de cada uno y quita lo que no encaje."},function(){btn.disabled=false})};
+function itGenOpen(id){var o=itFind(id);if(!o||!OB)return;itGenId=id;$("#it-gen").hidden=false;$("#it-gen-name").textContent=o.n;$("#it-gen-desc").value=o.a||"";$("#it-gen-text").value=OB.prompt(o);
+  $("#it-msg").textContent=o.a?"Prompt listo. Puedes cambiarlo en el cuadro antes de generar.":"Escribe el aspecto del objeto para que el prompt sea útil.";$("#it-gen").scrollIntoView({block:"nearest"})}
+$("#it-gen-go").onclick=function(){var o=itFind(itGenId),el=$("#it-msg"),tx=$("#it-gen-text");if(!o)return;var ds=$("#it-gen-desc").value.trim();
+  if(ds!==(o.a||""))stEdit(function(s){(s.items||[]).forEach(function(x){if(x.id===o.id)x.a=ds.slice(0,300)})},false);o=itFind(itGenId);tx.value=OB.prompt(o);
+  if(!canAsk()||busy){el.textContent="Prompt listo. Puedes cambiarlo en el cuadro antes de generar.";return}
+  el.textContent="Redactando el prompt…";
+  run("Escribe en inglés, en una sola frase de 45 palabras como máximo, la descripción visual de este objeto de fantasía para un generador de imágenes: forma, materiales, colores, adornos y el brillo mágico si lo tiene. Sin personas ni manos. Devuelve solo la frase, sin comillas ni explicaciones.\n\nObjeto: "+o.n+"\nTipo: "+OB.linea(o)+"\nAspecto: "+(o.a||"no descrito; dedúcelo del nombre")+"\nQué hace: "+(o.q||""),function(){}).then(function(r){drawIA();
+    if(itGenId!==o.id)return;if(r.text&&!r.err){tx.value=OB.prompt(o,r.text.trim().replace(/^["«]|["»]$/g,""));el.textContent="Prompt listo. Puedes cambiarlo en el cuadro antes de generar."}else el.textContent="No se pudo usar la IA; el prompt es el básico."})};
+$("#it-gen-copy").onclick=function(){var tx=$("#it-gen-text"),el=$("#it-msg");if(!tx.value)return;function fb(){tx.focus();tx.select();el.textContent="Texto seleccionado: cópialo con Ctrl+C."}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx.value).then(function(){el.textContent="Prompt copiado."},fb);else fb()};
+function setItPic(id,blob){return imgPrep(blob,900).then(function(r){var o=itFind(id);if(!o)return;var pid=o.pic||uid();return idbPut("obj-"+pid,r.blob).then(function(){delete picCache["obj-"+pid];stEdit(function(s){(s.items||[]).forEach(function(x){if(x.id===id)x.pic=pid})})})})}
+$("#it-gen-kie").onclick=function(){var id=itGenId,tx=$("#it-gen-text").value.trim();if(!id)return;kieRun(this,$("#it-msg"),tx,"1:1",function(b){return setItPic(id,b)},null,"Imagen creada y guardada en el registro.")};
+$("#it-gen-up").onclick=function(){if(!itGenId)return;itPicId=itGenId;$("#it-pic-file").click()};
+$("#it-gen-x").onclick=function(){$("#it-gen").hidden=true;itGenId=null};
+$("#it-pic-file").onchange=function(){var f=this.files&&this.files[0],id=itPicId;this.value="";if(!f||!id)return;setItPic(id,f).then(function(){$("#it-msg").textContent="Imagen guardada."},function(){$("#it-msg").textContent="No se ha podido guardar esa imagen en este navegador."})};
+$("#sd-items").addEventListener("click",function(e){var b;
+  if(b=e.target.closest("[data-it-gen]"))itGenOpen(b.dataset.itGen);
+  else if(b=e.target.closest("[data-it-bot]")){var o=itFind(b.dataset.itBot);if(!o)return;stEdit(function(s){var x={id:uid(),x:OB.alBotin(o),t:Date.now()};if(o.libro)x.libro=o.libro;s.loot=(s.loot||[]).concat([x])});$("#it-msg").textContent="«"+o.n+"» apuntado en el botín del grupo."}
+  else if(b=e.target.closest("[data-it-rm]")){var id=b.dataset.itRm,o2=itFind(id);if(!o2||!confirm("¿Quitar «"+o2.n+"» del registro?"))return;if(o2.pic)idbDel("obj-"+o2.pic);if(itGenId===id){$("#it-gen").hidden=true;itGenId=null}stEdit(function(s){s.items=(s.items||[]).filter(function(x){return x.id!==id})})}});
+$("#it-all").onclick=function(){if(!OB)return;loteGo({btn:this,stop:$("#it-stop"),el:$("#it-lote"),nada:"Todos los objetos del registro tienen ya imagen.",items:function(s){return(s.items||[]).filter(function(o){return!o.pic}).map(function(o){
+  return{label:o.n,prompt:OB.prompt(o),aspect:"1:1",done:function(b){return setItPic(o.id,b)}}})}})};
+$("#it-stop").onclick=loteStop;
 /* botín con IA: coherente con la historia, con el nivel del grupo y con los manuales que acepta la historia */
 $("#loot-ai").onclick=function(){var s0=story(),el=$("#loot-msg"),btn=this;if(!s0||!EX)return;var R=roster(),lv=R.length?Math.round(R.reduce(function(a,p){return a+int(p.level,1)},0)/R.length):int(s0.lvl,1);
   btn.disabled=true;askJSON("Propón botín para el grupo en esta historia de rol: entre 3 y 6 cosas que encajen con lo que está pasando. Mezcla monedas, objetos corrientes con interés para la trama y como mucho 2 objetos mágicos, con una rareza adecuada a un grupo de nivel "+lv+" (común o poco común hasta nivel 4, rara como mucho hasta nivel 10). "+EX.botinIA(expRaw())+" Responde solo con JSON, sin más texto: {\"objetos\":[{\"nombre\":\"\",\"que\":\"qué hace, en una frase\",\"rareza\":\"vacío si no es mágico\",\"manual\":\"\"}]}\n\nGRUPO: "+(R.map(function(p){return p.name+" ("+[p.race,p.cls,"nivel "+int(p.level,1)].filter(Boolean).join(", ")+")"}).join("; ")||"sin personajes")+
@@ -3070,7 +3140,7 @@ $("#mon-gen-kie").onclick=function(){var i=genIdx;monAmbas(this,$("#mon-msg"),i,
 ["mg","img"].forEach(function(P){$("#"+P+"-kie").onclick=function(){var tx=$("#"+P+"-text").value;if(!tx){$("#"+P+"-msg").textContent="Crea primero el prompt.";return}mapaDoble(this,$("#"+P+"-msg"),tx,function(b){return mgUpload(P,b)})}});
 $("#ch-cards").addEventListener("click",function(e){var b=e.target.closest("[data-pc-kie]"),p=b&&pc(b.dataset.pcKie);if(!p)return;
   var lk=$("#c-"+p.id+"-look");if(lk&&lk.value.trim()!==(p.look||"")){p.look=lk.value.trim();touch(false)}
-  var pr=pcGenId===p.id&&pcGenText?pcGenText:PCSTYLE+([p.race,p.cls].filter(Boolean).join(" ")||"adventurer")+(p.look?", "+p.look:"");kieRun(b,$("#ch-msg"),pr,"1:1",function(bl){return setPcPic(p,bl)})});
+  var ed=pcGenId===p.id&&$("#pcg-text")?$("#pcg-text").value.trim():"";if(ed)pcGenText=ed;var pr=ed||(pcGenId===p.id&&pcGenText?pcGenText:"")||PCSTYLE+([p.race,p.cls].filter(Boolean).join(" ")||"adventurer")+(p.look?", "+p.look:"");kieRun(b,$("#ch-msg"),pr,"1:1",function(bl){return setPcPic(p,bl)})});
 $("#sd-npcs").addEventListener("click",function(e){var b=e.target.closest("[data-npc-kie]"),n=b&&npcById(b.dataset.npcKie);if(!n)return;
   kieRun(b,$("#npc-msg"),npcPrompt(n),"1:1",function(bl){return setNpcPic(n.id,bl)})});
 $("#npc-all").onclick=function(){loteGo({btn:this,stop:$("#npc-stop"),el:$("#npc-lote"),nada:"Todos los PNJ de esta historia tienen ya retrato propio.",items:function(s){return(s.npcs||[]).filter(function(n){return n.pic!=="propia"}).map(function(n){
@@ -3689,7 +3759,7 @@ $("#m-gen").onclick=function(){var i=mEnsure();if(i<0)return;var ds=$("#m-look")
 $("#m-gen-copy").onclick=function(){var tx=$("#m-gen-text"),el=$("#m-msg"),fb=function(){tx.focus();tx.select();el.textContent="Texto seleccionado: cópialo con Ctrl+C."};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx.value).then(function(){el.textContent="Prompt copiado."},fb);else fb()};
 $("#m-kie").onclick=function(){var i=mEnsure();if(i<0)return;var ds=$("#m-look").value.trim(),n=$("#m-name").value.trim();
-  monAmbas(this,$("#m-msg"),i,GENSTYLE+(ds?n+", "+ds:n+", a fantasy monster"),function(b){return setMonPic(i,b).then(function(){setTimeout(mPicDraw,300)})})};
+  var ed=!$("#m-genbox").hidden&&$("#m-gen-text").value.trim();monAmbas(this,$("#m-msg"),i,ed||GENSTYLE+(ds?n+", "+ds:n+", a fantasy monster"),function(b){return setMonPic(i,b).then(function(){setTimeout(mPicDraw,300)})})};
 /* ---- importar la ficha completa de D&D Beyond ---- */
 var ABEN={fue:["str","strength"],des:["dex","dexterity"],con:["con","constitution"],int:["int","intelligence"],sab:["wis","wisdom"],car:["cha","charisma"]};
 var SKEN=["acrobatics","athletics","arcana","deception","history","performance","intimidation","investigation","sleightofhand","medicine","nature","perception","insight","persuasion","religion","stealth","survival","animalhandling"];
@@ -3969,7 +4039,7 @@ function playersBtn(){var tab=false;try{tab=sessionStorage.getItem(LS+"-jug")===
 var drawIA0=drawIA;drawIA=function(){drawIA0();var w=$("#ia-setup");if(w)w.hidden=inArtifact||canAsk()||players};
 
 /* ---- detalle de historia en pestañas ---- */
-var SDT=[["cap","Capítulos y lugares",["sd-chaps","sd-places"]],["pnj","PNJ",["sd-npcs"]],["mis","Misiones y botín",["sd-quests","sd-loot","cat"]],["cri","Criaturas",["sd-mons"]],["not","Notas y sesiones",["sd-notes","sd-ses","sd-edit","sd-imp","sd-reg"]],["coh","Coherencia",["sd-coh"]],["all","Todo",[]]],sdTab="cap";
+var SDT=[["cap","Capítulos y lugares",["sd-chaps","sd-places"]],["pnj","PNJ",["sd-npcs"]],["mis","Misiones y botín",["sd-quests","sd-loot","sd-items","cat"]],["cri","Criaturas",["sd-mons"]],["not","Notas y sesiones",["sd-notes","sd-ses","sd-edit","sd-imp","sd-reg"]],["coh","Coherencia",["sd-coh"]],["all","Todo",[]]],sdTab="cap";
 try{sdTab=localStorage.getItem(LS+"-sdt")||"cap"}catch(e){}
 (function(){var g=document.querySelector("#tab-historia .grid2");if(!g)return;var reg=[].filter.call(document.querySelectorAll("#tab-historia .card.dm"),function(c){return!c.querySelector("[id^=sd-]")&&!c.id})[0];if(reg)reg.id="sd-reg";
   SDT.forEach(function(t){t[2].forEach(function(id){var e=document.getElementById(id);if(!e)return;var c=e.closest(".card,details.panel,details.card")||e;if(id==="cat")c=e;c.dataset.sdt=t[0]})});
@@ -5650,7 +5720,7 @@ function drawChars(){if(typeof lbDraw==="function"&&$("#lb")&&!$("#lb").contains
       '<label class="wide">Cómo es, para generar su retrato<input id="c-'+p.id+'-look" data-pc="'+p.id+'" data-f="look" value="'+esc(p.look||"")+'" placeholder="Pelirroja, cicatriz en la ceja, armadura de placas abollada, mirada desafiante"></label>'+
        '<label class="wide">Historia personal y trasfondo<textarea id="c-'+p.id+'-bio" data-pc="'+p.id+'" data-f="bio" rows="5" placeholder="De dónde viene, qué quiere, qué teme, a quién debe algo y qué secreto guarda">'+esc(p.bio||"")+'</textarea></label>'+
       '<div class="bar"><button type="button" data-pc-pic="'+p.id+'">'+(p.pic?"Cambiar retrato":"Subir retrato")+'</button><button type="button" data-pc-bodyup="'+p.id+'">'+(p.body?"Cambiar cuerpo entero":"Subir cuerpo entero")+'</button><button type="button" data-pc-gen="'+p.id+'">Crear el prompt</button><button type="button" data-pc-body="'+p.id+'">Cuerpo entero y avatar con Kie.ai</button><button type="button" data-pc-kie="'+p.id+'">Solo el retrato con Kie.ai</button><button type="button" data-fg-up="'+p.id+'">Importar figura .glb</button></div>'+
-      (pcGenId===p.id?'<label class="wide">Prompt para el generador de imágenes<textarea id="pcg-text" style="min-height:7em" readonly>'+esc(pcGenText)+'</textarea></label><div class="bar"><button type="button" class="pri" data-pc-copy="1">Copiar el prompt</button></div><p class="sub">Pégalo en tu generador de imágenes, pide formato cuadrado, descarga el resultado y súbelo con «Subir retrato».</p>':"")+
+      (pcGenId===p.id?'<label class="wide">Prompt para el generador de imágenes<textarea id="pcg-text" style="min-height:7em">'+esc(pcGenText)+'</textarea></label><div class="bar"><button type="button" class="pri" data-pc-copy="1">Copiar el prompt</button></div><p class="sub">Pégalo en tu generador de imágenes, pide formato cuadrado, descarga el resultado y súbelo con «Subir retrato».</p>':"")+
       sheetHtml(p)+fiHtml(p)+'<div class="bar"><button type="button" class="ghost hurt" data-rmpc="'+p.id+'">Eliminar personaje</button></div>':"")+'</article>'}).join("")+'</div>'
     :'<div class="empty"><p><b>'+(S.party.length?"Ningún personaje coincide.":"Todavía no hay personajes.")+'</b></p><p>Cada personaje tendrá aquí su tarjeta con CA, puntos de golpe y nivel, para no preguntarlo en mitad de la escena.</p></div>'}
 $("#ch-filters").addEventListener("click",function(e){var b=e.target.closest("[data-chf]");if(b){chFilter=b.dataset.chf;drawChars()}});
