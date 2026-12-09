@@ -1979,7 +1979,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="escena.js?v=2"></script>
 <script src="ritmo.js?v=5"></script>
 <script src="pnj.js?v=3"></script>
-<script src="ficha.js?v=2"></script>
+<script src="ficha.js?v=3"></script>
 <script src="progresion.js?v=2"></script>
 <script src="expansiones.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
@@ -4965,8 +4965,8 @@ function libros(){return EX?EX.activas(librosTodos(),ccMan()):librosTodos()}
 function manuales(){var M=(Array.isArray(S.manuales)?S.manuales:[]).slice(),T=M.map(function(m){return m.t});librosTodos().forEach(function(x){if(x.libro&&T.indexOf(x.libro)<0){T.push(x.libro);M.push({id:"propio-"+T.length,t:x.libro,linea:"",mundo:"",tipo:""})}});return M}
 function conOpciones(t){return librosTodos().some(function(x){return x.libro===t})}
 function expOn(){return ccMan()}
-function ccSPs(todo){var o={};Object.keys(CC_SP).forEach(function(k){o[k]=CC_SP[k]});(todo?librosTodos():libros()).forEach(function(x){if(x.tipo==="especie"&&!o[x.n])o[x.n]={t:x.t,v:x.v,r:x.r||"Rasgos de "+(x.libro||"tus libros"),propia:1}});return o}
-function ccBGs(todo){var o={};Object.keys(CC_BG).forEach(function(k){o[k]=CC_BG[k]});(todo?librosTodos():libros()).forEach(function(x){if(x.tipo==="trasfondo"&&!o[x.n])o[x.n]={ab:x.ab,d:x.d||"",sk:x.sk,h:x.h||"",propia:1}});return o}
+function ccSPs(todo){var o={};Object.keys(CC_SP).forEach(function(k){o[k]=CC_SP[k]});(Array.isArray(todo)?todo:todo?librosTodos():libros()).forEach(function(x){if(x.tipo==="especie"&&!o[x.n])o[x.n]={t:x.t,v:x.v,r:x.r||"Rasgos de "+(x.libro||"tus libros"),propia:1}});return o}
+function ccBGs(todo){var o={};Object.keys(CC_BG).forEach(function(k){o[k]=CC_BG[k]});(Array.isArray(todo)?todo:todo?librosTodos():libros()).forEach(function(x){if(x.tipo==="trasfondo"&&!o[x.n])o[x.n]={ab:x.ab,d:x.d||"",sk:x.sk,h:x.h||"",propia:1}});return o}
 function ccFix(){if(!ccSPs()[CC.sp])CC.sp="Humano";if(!ccBGs()[CC.bg])CC.bg="Soldado";if(!CC.met)CC.met="std";["mae","tr","cj"].forEach(function(k){if(!Array.isArray(CC[k]))CC[k]=[]});if(!CC.mej||typeof CC.mej!=="object")CC.mej={}}
 function ccLv(){return Math.max(1,Math.min(20,int(CC.lv,1)))}
 function ccBase(){var c=CC_CL[CC.cl],A={};if(CC.met==="pts"){ABK.forEach(function(k){var v=int(CC.pts&&CC.pts[k],8);A[k]=Math.max(8,Math.min(15,v))});return A}
@@ -5034,7 +5034,7 @@ var LBV={linea:"Por edición",mundo:"Por mundo"};
 /* ---- manuales por historia y por personaje: selector con borrador y «Aplicar» ----
    k = "sd" (la historia abierta), "gen" (la historia que va a generar la IA) o "cc" (el personaje del asistente) */
 var MS={},GENMAN=[];
-function msCur(k){var s=story();return k==="sd"?(s?expRaw():[]):k==="gen"?GENMAN:ccMan()}
+function msCur(k){var s=story();if(k==="pc")return pcMan(pc(chEdit));return k==="sd"?(s?expRaw():[]):k==="gen"?GENMAN:ccMan()}
 function msIgual(a,b){return a.slice().sort().join("|")===b.slice().sort().join("|")}
 function msHtml(k,tit){var on=msCur(k),st=MS[k]||{},M=manuales(),open=st.open&&M.length;
   var h='<div class="ms-head"><span><b>'+tit+':</b> '+esc(EX?EX.resumen(on):on.join(", "))+'</span>'+(M.length?'<button type="button" class="ghost" data-ms-open="'+k+'">'+(open?"Cancelar":"Cambiar")+'</button>':'<span class="sub">Para elegir otros manuales, importa tu hoja en «Ajustes».</span>')+'</div>';
@@ -5054,31 +5054,34 @@ function manQue(c){var T={subclase:"subclase",dote:"dote",especie:"especie",tras
 function manAviso(p,s,yo){var c=EX&&s?EX.choques(p,librosTodos(),Array.isArray(s.expOn)?s.expOn:[]):[];if(!c.length)return"";var L=EX.librosDe(c);
   return'<div class="ms-warn" role="status"><p><b>'+(yo?"No encaja con «"+esc(s.title)+"»":esc(p.name)+" no encaja")+':</b> usa '+esc(manQue(c))+', que la historia no acepta.</p><div class="bar"><button type="button" data-man-ok="'+s.id+'" data-man-l="'+esc(L.join("\n"))+'">Aceptar '+esc(L.length>1?L.length+" manuales":"«"+L[0]+"»")+' en la historia</button>'+(yo&&chEdit===p.id?'<span class="sub">o cambia esas opciones en la ficha</span>':'<button type="button" class="ghost" data-man-pc="'+p.id+'">Ajustar '+(yo?"el personaje":"a "+esc(p.name))+'</button>')+'</div></div>'}
 function manBadge(p){var s=storyById(p.story);return EX&&s&&EX.choques(p,librosTodos(),Array.isArray(s.expOn)?s.expOn:[]).length?'<span class="badge dm bad">Fuera de las reglas de la historia</span>':""}
-function msBox(k){var s=story();
+function msBox(k,p){var s=story();
+  if(k==="pc"){p=p||pc(chEdit);if(!p)return"";var hs=storyById(p.story);return msHtml("pc","Manuales de este personaje")+'<p class="sub">'+(Array.isArray(p.man)?(hs?'<button type="button" class="ghost" data-ms-reset="pc">Usar los de «'+esc(hs.title)+'»</button>':""):hs?"Sigue los de «"+esc(hs.title)+"». La revisión de reglas usa estos manuales.":"La revisión de reglas usa estos manuales.")+'</p>'}
   if(k==="sd"){if(!s)return"";var C=manChoques(s);return'<h2>Reglas y manuales</h2>'+msHtml("sd","Esta historia acepta")+'<p class="sub">Se aplican a la narración del máster IA, a «Crear con ayuda» y a la revisión de cada ficha.</p>'+C.map(function(x){return manAviso(x.p,s)}).join("")+(MS.sd&&MS.sd.msg?'<p class="sub" role="status">'+esc(MS.sd.msg)+'</p>':"")}
   if(k==="gen")return msHtml("gen","Reglas de la historia nueva");
   var on=ccMan(),fuera=s?on.filter(function(l){return expRaw().indexOf(l)<0}):[];
   return msHtml("cc","Manuales de este personaje")+(Array.isArray(CC.man)&&s?'<p class="sub">'+(fuera.length?"":"Dentro de las reglas de «"+esc(s.title)+"». ")+'<button type="button" class="ghost" data-ms-reset="cc">Usar los de la historia</button></p>':"")+
     (fuera.length?'<div class="ms-warn" role="status"><p><b>«'+esc(s.title)+'» no acepta '+esc(fuera.join(", "))+'.</b> Si eliges opciones de '+(fuera.length>1?"esos manuales":"ese manual")+', el personaje no encajará en la historia.</p><div class="bar"><button type="button" data-man-ok="'+s.id+'" data-man-l="'+esc(fuera.join("\n"))+'">Aceptarlos también en la historia</button></div></div>':"")}
-function msDraw(k){if(k==="cc"){ccDraw();return}var el=$("#"+k+"-man");if(el)el.innerHTML=msBox(k)}
+function msDraw(k){if(k==="cc"){ccDraw();return}if(k==="pc"){var p=pc(chEdit);if(p&&typeof sheet==="function")sheet(p);drawChars();return}var el=$("#"+k+"-man");if(el)el.innerHTML=msBox(k)}
 function msAll(){msDraw("sd");msDraw("gen");ccDraw();if(typeof drawChars==="function"&&location.hash==="#personajes")drawChars()}
 function msApply(k){var st=MS[k];if(!st||!st.d)return;var D=st.d.slice(),s=story();st.open=false;
   if(k==="sd"&&s){s.expOn=D;st.msg="Aplicado: "+(EX?EX.resumen(D):D.join(", "))+".";logAct("Reglas de «"+s.title+"»: "+(EX?EX.resumen(D):D.join(", ")));touch()}
   else if(k==="gen")GENMAN=D;
   else if(k==="cc")CC.man=s&&msIgual(D,expRaw())?null:D;
+  else if(k==="pc"){var p=pc(chEdit);if(p){sheet(p);var hs=storyById(p.story);if(hs&&msIgual(D,Array.isArray(hs.expOn)?hs.expOn:[]))delete p.man;else p.man=D;logAct("Manuales de "+(p.name||"un personaje")+": "+(EX?EX.resumen(D):D.join(", ")));touch()}}
   msAll()}
-document.addEventListener("click",function(e){var t=e.target,b;if(t.closest("[data-man-ok],[data-man-pc],[data-ms-reset],[data-ms-open],[data-ms-apply],[data-ms-vista],[data-ms-grp],[data-ms-all]"))e.stopPropagation();
+document.addEventListener("click",function(e){var t=e.target,b;if(t.closest("[data-man-ok],[data-man-pc],[data-pcman-add],[data-ms-reset],[data-ms-open],[data-ms-apply],[data-ms-vista],[data-ms-grp],[data-ms-all]"))e.stopPropagation();
   if((b=t.closest("[data-man-ok]"))){var s=storyById(b.dataset.manOk),L=String(b.dataset.manL||"").split("\n").filter(Boolean);if(!s)return;
     s.expOn=(Array.isArray(s.expOn)?s.expOn:[]).filter(function(x){return L.indexOf(x)<0}).concat(L);logAct("Reglas de «"+s.title+"»: "+EX.resumen(s.expOn));touch();if(MS.sd)MS.sd.msg="";msAll();draw();return}
   if((b=t.closest("[data-man-pc]"))){var p=pc(b.dataset.manPc);if(!p)return;chEdit=p.id;if(location.hash!=="#personajes"){location.hash="personajes";route()}draw();setTimeout(function(){var c=document.querySelector('[data-ch-edit="'+p.id+'"]');if(c)c.scrollIntoView({block:"center"})},50);return}
-  if((b=t.closest("[data-ms-reset]"))){CC.man=null;MS.cc={};ccDraw();return}
-  var box=t.closest("#sd-man,#gen-man,#cc-man");if(!box)return;var k=box.id.split("-")[0],st=MS[k]=MS[k]||{};
+  if((b=t.closest("[data-ms-reset]"))){if(b.dataset.msReset==="pc"){var q=pc(chEdit);if(q){sheet(q);delete q.man;touch()}MS.pc={};drawChars();return}CC.man=null;MS.cc={};ccDraw();return}
+  if((b=t.closest("[data-pcman-add]"))){var r=pc(b.dataset.pcmanAdd),l=b.dataset.l;if(!r||!l)return;sheet(r);r.man=pcMan(r).filter(function(x){return x!==l}).concat([l]);logAct("Manuales de "+(r.name||"un personaje")+": "+EX.resumen(r.man));touch();drawChars();return}
+  var box=t.closest("#sd-man,#gen-man,#cc-man,#pc-man");if(!box)return;var k=box.id.split("-")[0],st=MS[k]=MS[k]||{};
   if((b=t.closest("[data-ms-open]"))){st.open=!st.open;st.d=msCur(k).slice();st.msg="";msDraw(k);return}
   if((b=t.closest("[data-ms-apply]"))){msApply(k);return}
   if((b=t.closest("[data-ms-vista]"))){st.vista=b.dataset.msVista;msDraw(k);return}
   if((b=t.closest("[data-ms-grp]"))){var modo=st.vista==="mundo"?"mundo":"linea",T=manuales().filter(function(m){return lbGrupo(m,modo)===b.dataset.msGrp}).map(function(m){return m.t}),R=st.d.filter(function(x){return T.indexOf(x)<0});st.d=b.dataset.msV==="1"?R.concat(T):R;msDraw(k);return}
   if((b=t.closest("[data-ms-all]"))){st.d=b.dataset.msAll==="1"?manuales().map(function(m){return m.t}):[];msDraw(k);return}},true);
-document.addEventListener("change",function(e){var t=e.target;if(t.dataset.msT==null)return;var box=t.closest("#sd-man,#gen-man,#cc-man");if(!box)return;e.stopPropagation();
+document.addEventListener("change",function(e){var t=e.target;if(t.dataset.msT==null)return;var box=t.closest("#sd-man,#gen-man,#cc-man,#pc-man");if(!box)return;e.stopPropagation();
   var k=box.id.split("-")[0],st=MS[k];if(!st||!st.d)return;st.d=st.d.filter(function(x){return x!==t.dataset.msT});if(t.checked)st.d.push(t.dataset.msT);
   var op=[].map.call(box.querySelectorAll("details[open]>summary"),function(x){return x.textContent.replace(/ \(.*$/,"")});msDraw(k);[].forEach.call(box.querySelectorAll("details>summary"),function(x){if(op.indexOf(x.textContent.replace(/ \(.*$/,""))>=0)x.parentNode.open=true})},true);
 
@@ -5161,7 +5164,7 @@ $("#cc").addEventListener("click",function(e){var t=e.target;
     var p={id:uid(),name:(CC.name||"").trim()||"Sin nombre",race:CC.sp,cls:CC.cl,bg:CC.bg,player:"",level:lv,ac:sh.ca,hp:sh.hp,max:sh.hp,pp:10,init:0,story:chFilter||(s?s.id:""),status:"activo",
       ab:A,sv:c.sv.slice(),sk:sh.sk.slice(),spells:CC.tr.concat(CC.cj),cast:c.c||"",speed:ccSPs()[CC.sp].v,dmg:c.w[1]+(ccM(A[c.w[2]])?sgn(ccM(A[c.w[2]])):""),
       bio:CC.bio,feats:[],traits:"",tool:ccBGs()[CC.bg].h,xp:LVX[lv-1]||0};
-    ccExtra(p,sh);sheetCalc(p);if(FI&&!FI.revisar(p,fiR()).I.some(fiErr))p.okf=FI.firma(p);S.party.push(p);logAct("Personaje creado con el asistente: "+p.name);touch();
+    if(Array.isArray(CC.man))p.man=CC.man.slice();ccExtra(p,sh);sheetCalc(p);if(FI&&!FI.revisar(p,fiR(p)).I.some(fiErr))p.okf=FI.firma(p);S.party.push(p);logAct("Personaje creado con el asistente: "+p.name);touch();
     CC={sp:CC.sp,cl:CC.cl,bg:CC.bg,b2:"",b1:"",sk:[],ex:"",tr:[],cj:[],name:"",lv:1,met:CC.met,mae:[],mej:{},bio:"",chat:[],q:null,busy:false,msg:"Creado: "+p.name+", "+p.race+" "+p.cls.toLowerCase()+" de nivel "+lv+". Ya está en la lista, con la ficha completa."};ccDraw()}});
 /* ---- modelos con razonamiento (Qwen3, DeepSeek R1…): se quita el bloque <think> ---- */
 function stripThink(t){t=String(t||"");t=t.replace(/<think>[\s\S]*?<\/think>\s*/gi,"");var i=t.search(/<think>/i);if(i>=0)t=t.slice(0,i);return t.replace(/^\s+/,"")}
@@ -5500,26 +5503,33 @@ $("#imp-file").onchange=function(){var f=this.files&&this.files[0];this.value=""
 var PF=[["name","Nombre","t"],["race","Especie","t"],["cls","Clase","t"],["bg","Trasfondo","t"],["player","Jugador","t"],["level","Nivel","n"],["ac","CA","n"],["hp","PG actuales","n"],["max","PG máx.","n"],["pp","Percepción pasiva","n"],["init","Mod. iniciativa","n"],["xp","Experiencia (PX)","n"]];
 /* ---- verificación de reglas de una ficha hecha a mano (ficha.js) ---- */
 var FI=window.FICHA||null,fiProp={},fiMsg={},fiBusy=null;
-function fiR(){return{cl:CC_CL,bg:ccBGs(1),sp:ccSPs(1),conj:CCSP,skills:ALLSK}}
+/* manuales de un personaje: los suyos, o si no tiene, los de su historia */
+function pcMan(p){if(p&&Array.isArray(p.man))return p.man;var s=p&&storyById(p.story);return s&&Array.isArray(s.expOn)?s.expOn:[]}
+function fiPlano(t){return String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
+function fiR(p){var on=p?pcMan(p):ccMan(),A=EX?EX.activas(librosTodos(),on):librosTodos(),R={cl:CC_CL,bg:ccBGs(A),sp:ccSPs(A),conj:CCSP,skills:ALLSK};
+  if(!PG)return R;R.fuente="la SRD 5.2.1"+(on.length?" ni de "+(on.length>3?"sus "+on.length+" manuales":on.join(" ni de ")):"");
+  R.subs={};Object.keys(CC_CL).forEach(function(k){R.subs[k]=PG.subclasesDe(k,A)});R.dotes=PG.todasDotes(A).map(function(d){return d.n});
+  R.otros={};librosTodos().forEach(function(x){if(x.libro&&A.indexOf(x)<0&&!R.otros[fiPlano(x.n)])R.otros[fiPlano(x.n)]=x.libro});return R}
 function fiErr(x){return x.l==="err"}
-function fiBadge(p,corta){if(!FI||players)return"";var ok=FI.aprobada(p),n=ok?0:FI.revisar(p,fiR()).I.filter(fiErr).length;if(corta&&!ok&&!n&&!p.rv)return"";
+function fiBadge(p,corta){if(!FI||players)return"";var ok=FI.aprobada(p),n=ok?0:FI.revisar(p,fiR(p)).I.filter(fiErr).length;if(corta&&!ok&&!n&&!p.rv)return"";
   return'<span class="badge dm '+(ok?"ok":n?"bad":"pause")+'">'+(ok?"Aprobado":n?n+" por ajustar":"Sin aprobar")+'</span>'}
-function fiHtml(p){if(!FI)return"";if(!CCSP)ccLoad();var rev=FI.revisar(p,fiR()),I=rev.I,E=I.filter(fiErr).length,ok=FI.aprobada(p),pr=fiProp[p.id],m=fiMsg[p.id];
-  return'<div class="fiv dm"><h3>Reglas de creación '+fiBadge(p)+'</h3>'+manAviso(p,storyById(p.story),1)+
+function fiHtml(p){if(!FI)return"";if(!CCSP)ccLoad();var rev=FI.revisar(p,fiR(p)),I=rev.I,E=I.filter(fiErr).length,ok=FI.aprobada(p),pr=fiProp[p.id],m=fiMsg[p.id];
+  var fl=EX?EX.librosDe(I.filter(function(x){return x.libro})):[];
+  return'<div class="fiv dm"><h3>Reglas de creación '+fiBadge(p)+'</h3><div id="pc-man" class="stack" style="gap:6px">'+msBox("pc",p)+'</div>'+(fl.length?'<div class="bar">'+fl.map(function(l){return'<button type="button" data-pcman-add="'+p.id+'" data-l="'+esc(l)+'">Usar también «'+esc(l)+'» en este personaje</button>'}).join("")+'</div>':"")+manAviso(p,storyById(p.story),1)+
     (I.length?'<ul class="fiv-l">'+I.map(function(x){return'<li class="'+x.l+'"><b>'+(x.l==="err"?"Ajustar":"Revisar")+':</b> '+esc(x.t)+'</li>'}).join("")+'</ul>':'<p class="sub">La ficha cumple las reglas de creación de la SRD 5.2.1 que el panel sabe comprobar.</p>')+
     (pr?'<div class="gen-prev"><p><b>Propuesta de la IA.</b> '+esc(pr.por)+'</p><ul>'+pr.D.map(function(x){return'<li>'+esc(x)+'</li>'}).join("")+'</ul><p class="sub">'+(pr.quedan?"Con estos cambios aún "+(pr.quedan===1?"quedaría 1 cosa":"quedarían "+pr.quedan+" cosas")+" por ajustar.":"Con estos cambios no queda nada por ajustar.")+'</p><div class="bar"><button type="button" class="pri" data-fi-ap="'+p.id+'">Aplicar cambios</button><button type="button" class="ghost" data-fi-no="'+p.id+'">Descartar</button></div></div>':"")+
     '<div class="bar">'+(I.length&&!pr?'<button type="button" data-fi-ai="'+p.id+'"'+(canAsk()&&fiBusy!==p.id?"":" disabled")+'>'+(fiBusy===p.id?"Ajustando…":"Ajustar con IA")+'</button>':"")+(ok?"":'<button type="button" class="'+(E?"ghost":"pri")+'" data-fi-ok="'+p.id+'">'+(E?"Aprobar con excepciones":"Aprobar personaje")+'</button>')+'</div>'+
     (I.length&&!pr&&!canAsk()?'<p class="sub">Para «Ajustar con IA», configura el motor en «Máster IA».</p>':"")+(m?'<p class="sub" role="status">'+esc(m)+'</p>':"")+'</div>'}
 function fiClick(e){var t=e.target.closest("[data-fi-ok],[data-fi-ai],[data-fi-ap],[data-fi-no]");if(!t||!FI)return false;var id=t.dataset.fiOk||t.dataset.fiAi||t.dataset.fiAp||t.dataset.fiNo,p=pc(id);if(!p)return true;sheet(p);
-  if(t.dataset.fiOk){var n=FI.revisar(p,fiR()).I.filter(fiErr).length;p.okf=FI.firma(p);delete p.rv;delete fiProp[id];fiMsg[id]="";logAct("Personaje aprobado"+(n?" con "+n+(n===1?" excepción":" excepciones"):"")+": "+(p.name||"sin nombre"));touch();return true}
+  if(t.dataset.fiOk){var n=FI.revisar(p,fiR(p)).I.filter(fiErr).length;p.okf=FI.firma(p);delete p.rv;delete fiProp[id];fiMsg[id]="";logAct("Personaje aprobado"+(n?" con "+n+(n===1?" excepción":" excepciones"):"")+": "+(p.name||"sin nombre"));touch();return true}
   if(t.dataset.fiNo){delete fiProp[id];fiMsg[id]="";drawChars();return true}
   if(t.dataset.fiAp){var pr=fiProp[id];if(!pr)return true;var q=FI.aplicar(p,pr.c);["ab","max","hp","ac","speed","sv","sk","spells","cast"].forEach(function(k){if(q[k]!==undefined)p[k]=q[k]});delete fiProp[id];sheetCalc(p);
-    var r=FI.revisar(p,fiR()).I.filter(fiErr).length;fiMsg[id]="Cambios aplicados. "+(r?(r===1?"Queda 1 cosa":"Quedan "+r+" cosas")+" por ajustar.":"Ya se puede aprobar.");logAct("Ficha ajustada con IA: "+(p.name||"sin nombre"));touch();return true}
-  var rev=FI.revisar(p,fiR()),box=document.createElement("p");fiBusy=id;fiMsg[id]="";drawChars();
-  askJSON(FI.prompt(p,rev,fiR()),box).then(function(j){fiBusy=null;var p2=pc(id);if(!p2){drawChars();return}
+    var r=FI.revisar(p,fiR(p)).I.filter(fiErr).length;fiMsg[id]="Cambios aplicados. "+(r?(r===1?"Queda 1 cosa":"Quedan "+r+" cosas")+" por ajustar.":"Ya se puede aprobar.");logAct("Ficha ajustada con IA: "+(p.name||"sin nombre"));touch();return true}
+  var rev=FI.revisar(p,fiR(p)),box=document.createElement("p");fiBusy=id;fiMsg[id]="";drawChars();
+  askJSON(FI.prompt(p,rev,fiR(p)),box).then(function(j){fiBusy=null;var p2=pc(id);if(!p2){drawChars();return}
     if(!j)fiMsg[id]=box.textContent||"La IA no ha respondido. Prueba otra vez.";
-    else{var d=FI.leer(j,fiR()),D=FI.cambios(p2,d.c);if(!D.length)fiMsg[id]="La IA no ha propuesto ningún cambio válido. Prueba otra vez o ajusta la ficha a mano.";
-      else fiProp[id]={c:d.c,por:d.por,D:D,quedan:FI.revisar(FI.aplicar(p2,d.c),fiR()).I.filter(fiErr).length}}
+    else{var d=FI.leer(j,fiR(p2)),D=FI.cambios(p2,d.c);if(!D.length)fiMsg[id]="La IA no ha propuesto ningún cambio válido. Prueba otra vez o ajusta la ficha a mano.";
+      else fiProp[id]={c:d.c,por:d.por,D:D,quedan:FI.revisar(FI.aplicar(p2,d.c),fiR(p2)).I.filter(fiErr).length}}
     drawChars()});return true}
 function drawChars(){if(typeof lbDraw==="function"&&$("#lb")&&!$("#lb").contains(document.activeElement))lbDraw();var camps={},n=0;S.party.forEach(function(p){if(p.story&&storyById(p.story)){if(!camps[p.story])n++;camps[p.story]=1}});
   $("#ch-sub").textContent=S.party.length+(S.party.length===1?" personaje":" personajes")+(n?" en "+n+(n===1?" historia":" historias"):"");
@@ -5544,7 +5554,7 @@ $("#ch-q").addEventListener("input",function(){chQ=this.value.trim();drawChars()
 $("#ch-cards").addEventListener("change",function(e){var t=e.target,p=pc(t.dataset.pc);if(!p)return;var f=t.dataset.f;
   p[f]=t.type==="number"?int(t.value,0):t.value.trim();if(p.hp>p.max)p.hp=p.max;if(p.hp<0)p.hp=0;touch(false);drawOrder();drawDiff();drawPanel()});
 $("#ch-cards").addEventListener("click",function(e){if(fiClick(e))return;var b=e.target.closest("[data-ch-edit]"),r=e.target.closest("[data-rmpc]"),p;
-  if(b){p=pc(b.dataset.chEdit);if(chEdit===b.dataset.chEdit){chEdit=null;if(p&&FI&&!FI.aprobada(p)){var fn=FI.revisar(sheet(p),fiR()).I.filter(fiErr).length;$("#ch-msg").textContent=fn?(p.name||"El personaje")+" tiene "+(fn===1?"1 cosa":fn+" cosas")+" por ajustar según las reglas de creación. Ábrelo con «Editar» para verlas.":(p.name||"El personaje")+" está sin aprobar. Ábrelo con «Editar» y pulsa «Aprobar personaje».";}if(p&&p.isNew){delete p.isNew;logAct("Nuevo personaje: "+(p.name||"sin nombre")+(p.cls?", "+p.cls.toLowerCase():""));touch(false)}}else chEdit=b.dataset.chEdit;draw()}
+  if(b){p=pc(b.dataset.chEdit);if(chEdit===b.dataset.chEdit){chEdit=null;if(p&&FI&&!FI.aprobada(p)){var fn=FI.revisar(sheet(p),fiR(p)).I.filter(fiErr).length;$("#ch-msg").textContent=fn?(p.name||"El personaje")+" tiene "+(fn===1?"1 cosa":fn+" cosas")+" por ajustar según las reglas de creación. Ábrelo con «Editar» para verlas.":(p.name||"El personaje")+" está sin aprobar. Ábrelo con «Editar» y pulsa «Aprobar personaje».";}if(p&&p.isNew){delete p.isNew;logAct("Nuevo personaje: "+(p.name||"sin nombre")+(p.cls?", "+p.cls.toLowerCase():""));touch(false)}}else chEdit=b.dataset.chEdit;draw()}
   else if(r){var id=r.dataset.rmpc;S.party=S.party.filter(function(x){return x.id!==id});S.combat.list=S.combat.list.filter(function(c){return c.pcId!==id});chEdit=null;touch()}});
 $("#btn-addpc").onclick=function(){var s=story(),p={id:uid(),name:"",race:"",cls:"",player:"",level:1,ac:10,hp:10,max:10,pp:10,init:0,story:chFilter||(s?s.id:""),status:"activo",isNew:true,rv:true};S.party.push(p);chEdit=p.id;chQ="";$("#ch-q").value="";touch();var i=$("#c-"+p.id+"-name");if(i)i.focus()};
 $("#btn-rest").onclick=function(){var cs=[];S.party.forEach(function(p){p.hp=p.max;p.feat={};p.used=[0,0,0,0,0,0,0,0,0];p.hdUsed=0;if(int(p.cans,0)>0){p.cans=int(p.cans,0)-1;cs.push(p.name+(p.cans?" baja a Cansancio "+p.cans:" se libra del Cansancio"))}});

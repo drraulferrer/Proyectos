@@ -119,3 +119,20 @@ test("leer descarta lo que no es de la ficha y aplicar devuelve una ficha nueva"
   assert.deepEqual(F.leer(null, R).c, {}); assert.deepEqual(F.leer({ cambios: { ca: 15 } }, R).c, { ac: 15 });
   assert.deepEqual(F.revisar(F.aplicar(p, d.c.ab ? { ab: { int: 17 }, max: 7, sv: ["int", "sab"] } : {}), R).I, []);
 });
+
+test("con los manuales del personaje: subclase y dotes se comprueban y lo ajeno dice de qué libro es", () => {
+  const RM = { ...R, fuente: "la SRD 5.2.1 ni de Tasha", subs: { Guerrero: ["Campeón", "Caballero rúnico"] }, dotes: ["Alerta", "Mejora de característica", "Telepático"],
+    otros: { "guardian de las sombras": "Xanathar", "piel de dragon": "Xanathar", "goliat de piedra": "Volo" } };
+  const ok = { ...guerrero(), level: 3, max: 31, sub: "Caballero rúnico", feats: ["Alerta", "Telepático (Int)"] };
+  assert.deepEqual(F.revisar(ok, RM).I.filter((x) => x.k === "sub" || x.k === "feats"), []);
+  const mal = F.revisar({ ...ok, sub: "Guardián de las sombras", feats: ["Alerta", "Piel de dragón", "Inventada"] }, RM).I;
+  const sub = mal.filter((x) => x.k === "sub")[0], fe = mal.filter((x) => x.k === "feats");
+  assert.equal(sub.l, "err"); assert.match(sub.t, /Guardián de las sombras.*Xanathar.*este personaje no usa/);
+  assert.equal(sub.libro, "Xanathar");
+  assert.equal(fe.length, 2); assert.match(fe[0].t, /Piel de dragón.*Xanathar/); assert.equal(fe[0].libro, "Xanathar");
+  assert.equal(fe[1].l, "warn"); assert.match(fe[1].t, /Inventada.*SRD 5\.2\.1 ni de Tasha/);
+  const esp = F.revisar({ ...ok, race: "Goliat de piedra" }, RM).I.filter((x) => x.k === "race")[0];
+  assert.match(esp.t, /Volo.*este personaje no usa/); assert.equal(esp.libro, "Volo");
+  assert.match(F.revisar({ ...ok, race: "Otra" }, RM).I.filter((x) => x.k === "race")[0].t, /de la SRD 5\.2\.1 ni de Tasha/);
+  assert.deepEqual(F.revisar({ ...guerrero(), sub: "Lo que sea", feats: ["Inventada"] }, R).I.filter((x) => x.k === "sub" || x.k === "feats"), [], "sin listas no se revisan");
+});

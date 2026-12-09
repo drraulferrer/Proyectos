@@ -136,6 +136,22 @@
   }
 
   /* Lo que no cuadra en la ficha p. Devuelve { I: avisos, clase, trasfondo, especie, fijo } con los nombres reconocidos. */
+  /* opciones de otros manuales: si el panel sabe de qué libro son, se dice; si no, se avisa de que no se reconocen */
+  function fuera(R, k, que, n, sinLibro) {
+    var lb = obj(R.otros) ? R.otros[plano(n)] || "" : "";
+    return lb ? { l: "err", k: k, libro: lb, t: que + " es de " + lb + ", que este personaje no usa." } : { l: "warn", k: k, t: sinLibro };
+  }
+  function revManuales(p, R, cl, fuente, I) {
+    var sub = String(p.sub || "").trim();
+    if (sub && cl && obj(R.subs) && !lista(R.subs[cl]).some(function (x) { return plano(x) === plano(sub); }))
+      I.push(fuera(R, "sub", "La subclase «" + sub + "»", sub, "«" + sub + "» no es una subclase de " + cl.toLowerCase() + " de " + fuente + "."));
+    if (!Array.isArray(R.dotes)) return;
+    var D = R.dotes.map(plano);
+    lista(p.feats).forEach(function (f) {
+      var n = String(f || "").replace(/\s*\(.*$/, "").trim();
+      if (n && D.indexOf(plano(n)) < 0) I.push(fuera(R, "feats", "La dote «" + n + "»", n, "La dote «" + n + "» no es de " + fuente + "."));
+    });
+  }
   function revisar(p, R) {
     p = obj(p) || {}; R = obj(R) || {};
     var I = [], lv = nivel(p), cl = buscar(R.cl, p.cls), bn = buscar(R.bg, p.bg), sn = buscar(R.sp, p.race), c = cl ? R.cl[cl] : null, bg = bn ? R.bg[bn] : null, sp = sn ? R.sp[sn] : null, fijo = 0;
@@ -144,10 +160,12 @@
     if (!String(p.cls || "").trim()) I.push({ l: "err", k: "cls", t: "Falta la clase." });
     else if (varias(R.cl, p.cls)) I.push({ l: "warn", k: "cls", t: "Parece multiclase: salvaciones, habilidades, puntos de golpe y conjuros no se comprueban." });
     else if (!c) I.push({ l: "warn", k: "cls", t: "«" + p.cls + "» no es una clase de la SRD 5.2.1: salvaciones, habilidades, puntos de golpe y conjuros no se comprueban." });
+    var fuente = String(R.fuente || "la SRD 5.2.1");
     if (!String(p.race || "").trim()) I.push({ l: "err", k: "race", t: "Falta la especie." });
-    else if (!sp) I.push({ l: "warn", k: "race", t: "«" + p.race + "» no es una especie de la SRD 5.2.1: su velocidad y sus rasgos no se comprueban." });
+    else if (!sp) I.push(fuera(R, "race", "La especie «" + p.race + "»", p.race, "«" + p.race + "» no es una especie de " + fuente + ": su velocidad y sus rasgos no se comprueban."));
     if (!String(p.bg || "").trim()) I.push({ l: "warn", k: "bg", t: "Falta el trasfondo: de él salen dos habilidades, una dote y el aumento de características." });
-    else if (!bg) I.push({ l: "warn", k: "bg", t: "«" + p.bg + "» no es un trasfondo de la SRD 5.2.1: sus habilidades y su aumento no se comprueban." });
+    else if (!bg) I.push(fuera(R, "bg", "El trasfondo «" + p.bg + "»", p.bg, "«" + p.bg + "» no es un trasfondo de " + fuente + ": sus habilidades y su aumento no se comprueban."));
+    revManuales(p, R, cl, fuente, I);
     var V = revCaracteristicas(p, bg, cl, lv, I);
     if (c) {
       fijo = revPG(p, c, sp, V, lv, I);
