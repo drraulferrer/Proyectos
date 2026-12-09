@@ -54,7 +54,7 @@
       var o = typeof x === "string" ? { nombre: x } : x && typeof x === "object" ? x : {}, n = txt(o.nombre).replace(/\s+/g, " ").trim().slice(0, 60), k = clave(n);
       if (!k || visto[k]) return;
       visto[k] = 1;
-      L.push({ n: n, vd: txt(o.vd).trim().slice(0, 6), desc: txt(o.aspecto).replace(/\s+/g, " ").trim().slice(0, 300) });
+      L.push({ n: n, vd: txt(o.vd).trim().slice(0, 6), desc: txt(o.aspecto).replace(/\s+/g, " ").trim().slice(0, 300), libro: txt(o.manual).replace(/\s+/g, " ").trim().slice(0, 60) });
     });
     return L;
   }
@@ -91,5 +91,30 @@
     return L;
   }
 
-  g.CRIATURAS = { TOPE: TOPE, clave: clave, enTexto: enTexto, texto: texto, leer: leer, nuevas: nuevas, sueltas: sueltas, leerIntegracion: leerIntegracion };
+  /* De los manuales aceptados en la historia (on: títulos), los que traen monstruos: los que el catálogo marca como
+     bestiario y los que lo dicen en el título (Monster Manual, Volo, Mordenkainen, Fizban, Bigby…). */
+  var BEST_RE = /bestiar|monst|volo|mordenkainen|fizban|bigby|creature|foes/i;
+  function bestiarios(manuales, on) {
+    var M = arr(manuales);
+    return arr(on).filter(function (n) {
+      var m = M.filter(function (x) { return x && x.t === n; })[0];
+      return BEST_RE.test(n) || !!(m && BEST_RE.test(txt(m.tipo)));
+    });
+  }
+
+  /* Lo que la IA tiene que saber para que las criaturas encajen con las reglas de la historia y con el grupo.
+     o = { on: manuales aceptados, bestiarios: los que traen monstruos, grupo: [{ n, r, c, l }] } */
+  function contexto(o) {
+    o = o || {};
+    var B = arr(o.bestiarios).map(txt).filter(Boolean), G = arr(o.grupo).filter(function (p) { return p && p.n; }).slice(0, 8), L = [];
+    L.push(B.length ? "CRIATURAS DE ESTA PARTIDA: el bestiario de la SRD 5.2.1 y estos bestiarios: " + B.join(", ") + ". Puedes sacarlas de ahí con el nombre que tienen en el libro y decir en «manual» de cuál sale; no valen las de otros manuales." :
+      "CRIATURAS DE ESTA PARTIDA: el bestiario de la SRD 5.2.1; no valen las de otros manuales.");
+    L.push("Si ninguna encaja, puedes inventar una propia para esta historia (en «manual» pon «propia») con un valor de desafío coherente con lo que hace.");
+    if (G.length) L.push("GRUPO: " + G.length + (G.length === 1 ? " personaje: " : " personajes: ") + G.map(function (p) {
+      return txt(p.n).slice(0, 40) + " (" + [txt(p.r), txt(p.c), p.l ? "nivel " + p.l : ""].filter(Boolean).join(", ") + ")";
+    }).join("; ") + ". Elige criaturas que pongan a prueba a este grupo en concreto: que no anulen de golpe lo que mejor hace ni dejen sin uso lo que sabe hacer, y que encajen con el tono, los lugares y los PNJ de la historia.");
+    return L.join(" ");
+  }
+
+  g.CRIATURAS = { bestiarios: bestiarios, contexto: contexto, TOPE: TOPE, clave: clave, enTexto: enTexto, texto: texto, leer: leer, nuevas: nuevas, sueltas: sueltas, leerIntegracion: leerIntegracion };
 })(typeof window !== "undefined" ? window : globalThis);

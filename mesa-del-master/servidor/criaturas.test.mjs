@@ -69,3 +69,27 @@ test("lee la propuesta de integración y la ciñe a las criaturas y capítulos q
   assert.deepEqual(L[1], { n: "Esqueleto", ok: true, cap: 0, x: "Guardan la cripta", lugar: null });
   assert.deepEqual(C.leerIntegracion(null, ["Lobo"], 3), []);
 });
+
+test("bestiarios reconoce los manuales de monstruos aceptados en la historia", () => {
+  const M = [{ t: "Monster Manual (2024)", tipo: "Reglas básicas" }, { t: "Flee Mortals", tipo: "Bestiario" }, { t: "Tasha's Cauldron of Everything", tipo: "Suplemento" }, { t: "Volo's Guide to Monsters", tipo: "Suplemento" }];
+  assert.deepEqual(globalThis.CRIATURAS.bestiarios(M, ["Monster Manual (2024)", "Tasha's Cauldron of Everything", "Flee Mortals"]), ["Monster Manual (2024)", "Flee Mortals"]);
+  assert.deepEqual(globalThis.CRIATURAS.bestiarios(M, []), []);
+  assert.deepEqual(globalThis.CRIATURAS.bestiarios(null, null), []);
+});
+
+test("contexto dice de qué bestiarios sacar las criaturas y contra qué grupo", () => {
+  const C = globalThis.CRIATURAS;
+  const t = C.contexto({ on: ["Monster Manual (2024)", "Tasha"], bestiarios: ["Monster Manual (2024)"], grupo: [{ n: "Dorna", r: "Enano", c: "Guerrero", l: 3 }, { n: "Ilsa", r: "Elfa", c: "Mago", l: 3 }] });
+  assert.match(t, /SRD 5\.2\.1 y estos bestiarios: Monster Manual \(2024\)/);
+  assert.match(t, /no valen las de otros manuales/);
+  assert.match(t, /GRUPO: 2 personajes: Dorna \(Enano, Guerrero, nivel 3\); Ilsa \(Elfa, Mago, nivel 3\)/);
+  const s = C.contexto({ on: ["Tasha"], bestiarios: [], grupo: [] });
+  assert.match(s, /bestiario de la SRD 5\.2\.1/);
+  assert.doesNotMatch(s, /GRUPO/);
+});
+
+test("leer guarda el manual del que sale cada criatura", () => {
+  const L = globalThis.CRIATURAS.leer([{ nombre: "Contemplador", vd: "13", aspecto: "Un ojo flotante", manual: "Monster Manual (2024)" }, { nombre: "Lobo" }]);
+  assert.equal(L[0].libro, "Monster Manual (2024)");
+  assert.equal(L[1].libro, "");
+});
