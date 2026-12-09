@@ -490,7 +490,7 @@ body.doc-file{background:#fbf8f1;margin:0}
 /* creador de personajes */
 #cc summary{cursor:pointer;font-weight:600}#cc .cc-start{margin:10px 0;padding:12px;border-radius:12px;background:var(--raised)}
 .cc-log{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px}.cc-log li{padding:8px 12px;border-radius:12px;max-width:85%}.cc-log li.ia{background:var(--surface);border:1px solid var(--divider)}.cc-log li.yo{align-self:flex-end;background:rgba(201,164,92,.18)}
-.cc-q{margin:8px 0 4px}.cc-opts button{white-space:normal;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px;max-width:22em}.cc-opts button .sub{font-weight:400}.cc-paso{margin:8px 0 0;color:var(--brass)}
+.cc-q{margin:8px 0 4px}#sd-loot .list li{flex-wrap:wrap}#sd-loot .list li .t{flex:1 1 11em;min-width:11em}.cc-opts button{white-space:normal;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px;max-width:22em}.cc-opts button .sub{font-weight:400}.cc-paso{margin:8px 0 0;color:var(--brass)}
 .cc-form{margin-top:12px}#cc fieldset{border:1px solid var(--divider);border-radius:10px;padding:8px 12px;margin:10px 0;display:flex;flex-wrap:wrap;gap:4px 16px}#cc legend{padding:0 6px;font-weight:600}
 .ms-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.ms-warn{border:1px solid rgba(217,160,91,.6);border-radius:8px;padding:8px 12px;margin:8px 0}.ms-warn p{margin:0 0 6px}
 .lb-seg{flex:0 0 auto}.lb-seg button{flex:0 0 auto;white-space:nowrap;padding:4px 12px}
@@ -1072,7 +1072,7 @@ label{display:flex;flex-direction:column;gap:3px}
         <div class="stack">
           <div class="card"><h2>Resumen</h2><div id="sd-sum" class="stack" style="gap:10px"></div></div>
           <div class="card"><h2>Botín del grupo</h2><div id="sd-loot"></div>
-            <form id="loot-form" class="bar dm" autocomplete="off"><label style="flex:1 1 12em">Añadir al botín<input id="loot-x" placeholder="Llave de plata, 30 po…" style="width:100%"></label><button type="submit">Añadir</button></form></div>
+            <form id="loot-form" class="bar dm" autocomplete="off"><label style="flex:1 1 12em">Añadir al botín<input id="loot-x" placeholder="Llave de plata, 30 po…" style="width:100%"></label><button type="submit">Añadir</button></form><div class="bar dm"><button type="button" id="loot-ai" class="ghost">Proponer botín con IA</button></div><p id="loot-msg" class="sub dm" role="status"></p></div>
           <details class="panel dm" id="cat"><summary>Catálogo: objetos mágicos, tesoros y trampas</summary>
             <p class="small muted">Ideas listas para meter en la historia. Los objetos y tesoros van al botín del grupo; las trampas y los hallazgos, a las notas del DM.</p>
             <div class="bar"><label style="flex:1 1 9em">Buscar<input id="cat-q" placeholder="poción, fuego…" style="width:100%"></label><label>Tipo<select id="cat-k"></select></label><button type="button" id="cat-rnd">Uno al azar</button></div>
@@ -1982,7 +1982,8 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=3"></script>
 <script src="progresion.js?v=2"></script>
-<script src="expansiones.js?v=3"></script>
+<script src="expansiones.js?v=4"></script>
+<script src="grupo.js?v=1"></script>
 <script src="asesor.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
@@ -2026,7 +2027,7 @@ function norm(o){var b=blank(),SN=window.SANEO;if(!o||typeof o!=="object")return
   b.models=arr(o.models).filter(function(m){return m&&/^[A-Za-z0-9_-]{4,40}$/.test(m.id)}).slice(0,16).map(function(m){return{id:m.id,n:typeof m.n==="string"&&m.n?m.n.slice(0,60):"Figura",e:Math.abs(int(m.e,0))%3,tr:int(m.tr,0)}});
   if(o.fig3&&typeof o.fig3==="object")Object.keys(o.fig3).slice(0,400).forEach(function(k){var f=o.fig3[k];if(f&&typeof f.m==="string")b.fig3[k.slice(0,70)]={m:f.m,g:Math.abs(int(f.g,0))%4}});
   b.storyId=o.storyId||null;b.thumbs=o.thumbs&&typeof o.thumbs==="object"?o.thumbs:{};b.g18=o.g18&&typeof o.g18==="object"?{pos:arr(o.g18.pos).filter(function(x){return Array.isArray(x)&&x.length>=6}),pox:arr(o.g18.pox).filter(function(x){return Array.isArray(x)&&x.length>=3})}:{pos:[],pox:[]};b.show=o.show&&typeof o.show==="object"?o.show:null;b.spot=o.spot&&typeof o.spot==="object"&&o.spot.c?o.spot:{k:"",c:{}};b.activity=arr(o.activity);
-  b.party.forEach(function(p){if(!p.status)p.status="activo"});
+  b.party.forEach(function(p){if(!p.status)p.status="activo"});if(!o.grupoV){if(b.stories.length)b.party.forEach(function(p){if(!p.story)p.libre=true});}b.grupoV=1;
   if(!b.stories.length&&(b.party.length||b.notes||b.ia.premise)){var st=mkStory("Mi historia",0);st.desc=b.ia.premise;
     if(b.notes)st.notes.push({id:uid(),title:"Notas de la partida",text:b.notes,t:Date.now()});
     b.party.forEach(function(p){if(!p.story)p.story=st.id});b.stories=[st];b.storyId=st.id}
@@ -2154,7 +2155,13 @@ var stFilter="todas", chFilter="", chQ="", chEdit=null;
 function motorGo(){location.hash="ajustes";setTimeout(function(){var m=$("#motor");if(!m)return;m.open=true;m.scrollIntoView({block:"center"});var i=$("#mo-base");if(i)i.focus()},80)}
 function story(){for(var i=0;i<S.stories.length;i++)if(S.stories[i].id===S.storyId)return S.stories[i];return S.stories[0]||null}
 function storyById(id){for(var i=0;i<S.stories.length;i++)if(S.stories[i].id===id)return S.stories[i];return null}
-function roster(){var s=story();return S.party.filter(function(p){return p.status!=="pausa"&&(!s||!p.story||p.story===s.id)})}
+var GR=window.GRUPO||null;
+function roster(){var s=story(),sid=s?s.id:null;return S.party.filter(function(p){return GR?GR.enGrupo(p,sid):p.status!=="pausa"&&(!sid||p.story===sid)})}
+/* quien sale del grupo (en pausa o en otra historia) sale también del combate y de los mapas de esta historia */
+function mesaLimpia(){var s=story(),sid=s?s.id:null,F=GR?GR.fuera(S.party,sid):[];if(!F.length)return;
+  S.combat.list=S.combat.list.filter(function(c){return!c.pcId||F.indexOf(c.pcId)<0});
+  S.maps.forEach(function(m){if(m.id===S.mapId||storyMap(s,m.id))m.tokens=m.tokens.filter(function(t){return F.indexOf(t.ref)<0})})}
+function pcStory(p,sid){if(GR)GR.asignar(p,sid);else p.story=sid||""}
 function logAct(x){S.activity.unshift({t:Date.now(),x:x});S.activity=S.activity.slice(0,20)}
 function day0(t){var d=new Date(t);d.setHours(0,0,0,0);return d.getTime()}
 function ago(t){var n=Math.round((day0(Date.now())-day0(t))/864e5);if(n<=0)return"Hoy";if(n===1)return"Ayer";if(n<7)return"Hace "+n+" días";if(n<28)return"Hace "+Math.round(n/7)+(Math.round(n/7)===1?" semana":" semanas");
@@ -2652,9 +2659,16 @@ $("#npc-pic-file").onchange=function(){var f=this.files&&this.files[0],id=npcTar
 var MAGIC=[["Poción de curación","Al beberla recuperas 2d4+2 PG.",0],["Poción de curación",  "Al beberla recuperas 2d4+2 PG.",0],["Pergamino de conjuro de nivel 1","Un conjuro de un solo uso que elige quien dirige.",0],["Poción de escalada","Durante una hora trepas con la soltura de una araña.",0],["Arma +1","Suma 1 a las tiradas de ataque y de daño.",1],["Escudo +1","Suma 1 más a la CA mientras lo empuñas.",1],["Capa élfica","Ventaja en las pruebas de Sigilo con la capucha puesta.",1],["Botas élficas","Tus pasos no hacen ruido.",1],["Bolsa de contención","Por dentro es mucho más grande que por fuera.",1],["Varita de proyectiles mágicos","Tiene cargas para lanzar proyectiles que no fallan.",1],["Anillo de protección","Suma 1 a la CA y a las tiradas de salvación.",2],["Amuleto de salud","Tu Constitución pasa a ser 19 mientras lo llevas.",2],["Armadura +1","Suma 1 a la CA que da la armadura.",2]];
 function genLoot(xp){var s=story(),po=Math.max(2,Math.round(xp/8*(.6+Math.random()*.9))),out=[po+" po"],tier=xp>=1800?2:xp>=450?1:0;
   if(Math.random()<Math.min(.75,.2+xp/1500)){var L=MAGIC.filter(function(m){return m[2]<=tier&&m[2]>=tier-1}),m=L[Math.floor(Math.random()*L.length)];if(m)out.push(m[0]+" (objeto mágico: "+m[1]+")")}
-  if(s){s.loot=s.loot||[];out.forEach(function(x){s.loot.push({id:uid(),x:x,t:Date.now()})})}return out}
+  if(s){s.loot=s.loot||[];out.forEach(function(x,i){var o={id:uid(),x:x,t:Date.now()};if(i>0)o.libro="SRD 5.2.1";s.loot.push(o)})}return out}
+/* botín con IA: coherente con la historia, con el nivel del grupo y con los manuales que acepta la historia */
+$("#loot-ai").onclick=function(){var s0=story(),el=$("#loot-msg"),btn=this;if(!s0||!EX)return;var R=roster(),lv=R.length?Math.round(R.reduce(function(a,p){return a+int(p.level,1)},0)/R.length):int(s0.lvl,1);
+  btn.disabled=true;askJSON("Propón botín para el grupo en esta historia de rol: entre 3 y 6 cosas que encajen con lo que está pasando. Mezcla monedas, objetos corrientes con interés para la trama y como mucho 2 objetos mágicos, con una rareza adecuada a un grupo de nivel "+lv+" (común o poco común hasta nivel 4, rara como mucho hasta nivel 10). "+EX.botinIA(expRaw())+" Responde solo con JSON, sin más texto: {\"objetos\":[{\"nombre\":\"\",\"que\":\"qué hace, en una frase\",\"rareza\":\"vacío si no es mágico\",\"manual\":\"\"}]}\n\nGRUPO: "+(R.map(function(p){return p.name+" ("+[p.race,p.cls,"nivel "+int(p.level,1)].filter(Boolean).join(", ")+")"}).join("; ")||"sin personajes")+
+    "\n\nYA TIENEN: "+((s0.loot||[]).map(function(o){return o.x}).join("; ").slice(0,1500)||"nada")+"\n\nHISTORIA: "+s0.title+"\n"+(CR?CR.texto(s0):(s0.desc||"")).slice(0,7000),el).then(function(j){btn.disabled=false;if(!j)return;
+    var L=EX.leeBotin(j),s1=story();if(!L.length||!s1||s1.id!==s0.id){el.textContent="La IA no ha propuesto nada que se pueda apuntar. Prueba otra vez.";return}
+    stEdit(function(s){s.loot=s.loot||[];L.forEach(function(o){var x={id:uid(),x:o.x,t:Date.now()};if(o.libro)x.libro=o.libro;s.loot.push(x)})});logAct("Botín propuesto con IA en "+s0.title);
+    el.textContent="Apuntado: "+L.map(function(o){return o.x.split(":")[0]+(o.libro?" ("+o.libro+")":"")}).join(", ")+". Quita lo que no quieras."},function(){btn.disabled=false})};
 function drawLoot(){var s=story(),el=$("#sd-loot");if(!s)return;var L=s.loot||[];
-  el.innerHTML=L.length?'<ul class="list">'+L.slice().reverse().map(function(o){return'<li><span class="dot"></span><span class="t">'+esc(o.x)+'<time>'+ago(o.t)+'</time></span><button type="button" class="ghost dm" data-loot-rm="'+o.id+'" aria-label="Quitar" style="min-height:24px;padding:0 6px">✕</button></li>'}).join("")+'</ul>':'<p class="sub">Lo que el grupo va consiguiendo. Al ganar un combate automático el botín se apunta aquí solo.</p>'}
+  el.innerHTML=L.length?'<ul class="list">'+L.slice().reverse().map(function(o){return'<li><span class="dot"></span><span class="t">'+esc(o.x)+'<time>'+(o.libro?esc(CR&&CR.clave(o.libro)==="propio"?"Propio":o.libro)+" · ":"")+ago(o.t)+'</time></span><button type="button" class="ghost dm" data-loot-rm="'+o.id+'" aria-label="Quitar" style="min-height:24px;padding:0 6px">✕</button></li>'}).join("")+'</ul>':'<p class="sub">Lo que el grupo va consiguiendo. Al ganar un combate automático el botín se apunta aquí solo.</p>'}
 $("#loot-form").addEventListener("submit",function(e){e.preventDefault();var v=val("#loot-x");if(!v)return;stEdit(function(s){s.loot=(s.loot||[]).concat([{id:uid(),x:v,t:Date.now()}])})});
 $("#tab-historia").addEventListener("click",function(e){var b=e.target.closest("[data-loot-rm]");if(b)stEdit(function(s){s.loot=(s.loot||[]).filter(function(o){return o.id!==b.dataset.lootRm})})});
 
@@ -3848,7 +3862,7 @@ document.addEventListener("click",function(e){var k=null,b=null;Object.keys(RMK)
   var snap=JSON.stringify(S);setTimeout(function(){if(JSON.stringify(S)!==snap){undoSnap=snap;undoShow(RMK[k]+".")}},0)},true);
 
 /* ---- personajes sin historia: pasan a la historia en mesa ---- */
-function adoptParty(s){var n=0;if(!s)return 0;S.party.forEach(function(p){if(!p.story||!storyById(p.story)){p.story=s.id;n++}});return n}
+function adoptParty(s){if(!s)return 0;var ids=GR?GR.adoptar(S.party,s.id,function(id){return!!storyById(id)}):[];S.party.forEach(function(p){if(ids.indexOf(p.id)>=0)p.story=s.id});mesaLimpia();return ids.length}
 
 /* ---- dados flotantes ---- */
 (function(){var f=document.createElement("button");f.type="button";f.id="dice-fab";f.title="Dados";f.setAttribute("aria-label","Abrir los dados");
@@ -4712,11 +4726,11 @@ function castHtml(){if(!S.party.length||!S.stories.length)return"";
 var castOpen=false,castMsg="";
 function castDraw(){var el=$("#cast");if(!el)return;var h=castHtml();el.hidden=!h;if(!h)return;var ck=[].map.call(el.querySelectorAll("[data-cast-ck]:checked"),function(x){return x.dataset.castCk});el.innerHTML=h;el.open=castOpen;ck.forEach(function(id){var x=el.querySelector('[data-cast-ck="'+id+'"]');if(x)x.checked=true})}
 $("#cast").addEventListener("toggle",function(){castOpen=this.open});
-$("#cast").addEventListener("change",function(e){var t=e.target;if(!t.dataset.cast)return;var p=pc(t.dataset.cast);if(!p)return;p.story=t.value;var s=storyById(t.value);castMsg=p.name+(s?" juega ahora en «"+s.title+"».":" se queda sin historia: se unirá a la próxima que abras.");touch();castDraw()});
+$("#cast").addEventListener("change",function(e){var t=e.target;if(!t.dataset.cast)return;var p=pc(t.dataset.cast);if(!p)return;pcStory(p,t.value);mesaLimpia();var s=storyById(t.value);castMsg=p.name+(s?" juega ahora en «"+s.title+"».":" se queda sin historia hasta que lo metas en una.");touch();castDraw()});
 $("#cast").addEventListener("click",function(e){var b=e.target.closest("[data-castdo]");if(!b)return;var el=$("#cast"),act=b.dataset.castdo;
   if(act==="all"){[].forEach.call(el.querySelectorAll("[data-cast-ck]"),function(x){x.checked=true});return}
   var ids=[].map.call(el.querySelectorAll("[data-cast-ck]:checked"),function(x){return x.dataset.castCk}),sid=$("#cast-to").value,s=storyById(sid);if(!ids.length){castMsg="Marca primero algún personaje.";castDraw();return}if(!s)return;
-  var n=0;ids.forEach(function(id){var p=pc(id);if(!p)return;if(act==="move"){p.story=sid;n++}else if(p.story!==sid){pcClone(p,sid);n++}});
+  var n=0;ids.forEach(function(id){var p=pc(id);if(!p)return;if(act==="move"){pcStory(p,sid);n++}else if(p.story!==sid){pcClone(p,sid);n++}});
   [].forEach.call(el.querySelectorAll("[data-cast-ck]"),function(x){x.checked=false});touch();draw();
   castMsg=n?(act==="move"?n+(n>1?" personajes movidos":" personaje movido"):n+(n>1?" personajes copiados":" personaje copiado"))+" a «"+s.title+"».":"Ya estaban en esa historia.";castDraw()});
 var drawCharsAH=drawChars;drawChars=function(){drawCharsAH();castDraw()};
@@ -4724,7 +4738,7 @@ var drawCharsAH=drawChars;drawChars=function(){drawCharsAH();castDraw()};
 var drawStoryAH=drawStory;drawStory=function(){drawStoryAH();var s=story(),sum=$("#sd-sum");if(!s||!sum)return;var old=$("#sd-cast");if(old)old.remove();if(!S.party.length)return;
   var host=sum.closest(".card")||sum;host.insertAdjacentHTML("afterend",'<div class="card dm" id="sd-cast"><h2>Personajes en esta historia</h2><p class="sub">Pulsa para meter o sacar a un personaje. Si estaba en otra historia, se mueve a esta.</p><div class="chips">'+
     S.party.map(function(p){var on=p.story===s.id,o=!on&&storyById(p.story);return'<button type="button" class="fchip" data-sdcast="'+esc(p.id)+'" aria-pressed="'+on+'">'+esc(p.name)+(o?' <span class="sub">('+esc(o.title)+')</span>':"")+'</button>'}).join("")+'</div></div>')};
-document.addEventListener("click",function(e){var b=e.target.closest("[data-sdcast]");if(!b)return;var s=story(),p=pc(b.dataset.sdcast);if(!s||!p)return;p.story=p.story===s.id?"":s.id;touch();draw()});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-sdcast]");if(!b)return;var s=story(),p=pc(b.dataset.sdcast);if(!s||!p)return;pcStory(p,p.story===s.id?"":s.id);mesaLimpia();touch();draw()});
 /* ---- borrar historias ---- */
 RMK["data-stdel"]="Historia eliminada";
 function stDelete(id){var s=storyById(id);if(!s)return;
@@ -5583,7 +5597,7 @@ function drawChars(){if(typeof lbDraw==="function"&&$("#lb")&&!$("#lb").contains
 $("#ch-filters").addEventListener("click",function(e){var b=e.target.closest("[data-chf]");if(b){chFilter=b.dataset.chf;drawChars()}});
 $("#ch-q").addEventListener("input",function(){chQ=this.value.trim();drawChars()});
 $("#ch-cards").addEventListener("change",function(e){var t=e.target,p=pc(t.dataset.pc);if(!p)return;var f=t.dataset.f;
-  p[f]=t.type==="number"?int(t.value,0):t.value.trim();if(p.hp>p.max)p.hp=p.max;if(p.hp<0)p.hp=0;touch(false);drawOrder();drawDiff();drawPanel()});
+  p[f]=t.type==="number"?int(t.value,0):t.value.trim();if(f==="story")pcStory(p,p[f]);if(f==="story"||f==="status")mesaLimpia();if(p.hp>p.max)p.hp=p.max;if(p.hp<0)p.hp=0;touch(false);drawOrder();drawDiff();drawPanel()});
 $("#ch-cards").addEventListener("click",function(e){if(fiClick(e))return;var b=e.target.closest("[data-ch-edit]"),r=e.target.closest("[data-rmpc]"),p;
   if(b){p=pc(b.dataset.chEdit);if(chEdit===b.dataset.chEdit){chEdit=null;if(p&&FI&&!FI.aprobada(p)){var fn=FI.revisar(sheet(p),fiR(p)).I.filter(fiErr).length;$("#ch-msg").textContent=fn?(p.name||"El personaje")+" tiene "+(fn===1?"1 cosa":fn+" cosas")+" por ajustar según las reglas de creación. Ábrelo con «Editar» para verlas.":(p.name||"El personaje")+" está sin aprobar. Ábrelo con «Editar» y pulsa «Aprobar personaje».";}if(p&&p.isNew){delete p.isNew;logAct("Nuevo personaje: "+(p.name||"sin nombre")+(p.cls?", "+p.cls.toLowerCase():""));touch(false)}}else chEdit=b.dataset.chEdit;draw()}
   else if(r){var id=r.dataset.rmpc;S.party=S.party.filter(function(x){return x.id!==id});S.combat.list=S.combat.list.filter(function(c){return c.pcId!==id});chEdit=null;touch()}});
@@ -6180,7 +6194,7 @@ var DJT=[["ini","Portada"],["cron","Crónica"],["gente","Gente"],["lug","Lugares
 function djDia(t){var d=new Date(+t||0);return!t||isNaN(d)?"":d.toLocaleDateString("es-ES",{day:"numeric",month:"long"})}
 function dj(s){var d=s.diary||{};return{show:d.show||{},hide:d.hide||{},pages:Array.isArray(d.pages)?d.pages:[]}}
 function djEdit(fn){stEdit(function(s){var d=dj(s);fn(d,s);s.diary=d},false);djDraw()}
-function djParty(s){return S.party.filter(function(p){return p.story===s.id||(!p.story&&s.id===S.storyId)})}
+function djParty(s){return S.party.filter(function(p){return p.story===s.id||(!p.story&&!p.libre&&s.id===S.storyId)})}
 function djSes(s){var d=dj(s),o=[];s.sessions.forEach(function(x,i){if(!d.hide[x.id])o.push({n:i+1,x:x})});return o}
 function djNpcs(s){var d=dj(s);return s.npcs.filter(function(n){return d.show[n.id]})}
 function djPlaces(s){var d=dj(s);return(s.places||[]).filter(function(p){return d.show[p.id]})}
