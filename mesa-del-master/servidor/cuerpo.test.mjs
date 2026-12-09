@@ -40,3 +40,11 @@ test("las características salen con su modificador y marcan la más alta", () =
   assert.equal(A[0].pct, 50);
   assert.equal(C.caracteristicas(null).length, 6);
 });
+
+test("el encargo de una criatura pide su cuerpo entero, sola y en vertical", () => {
+  const t = C.encargoCriatura("Lobo huargo", "lobo enorme de pelaje gris con cicatrices");
+  assert.ok(/full body/i.test(t) && /creature/i.test(t) && /2:3/.test(t));
+  assert.ok(t.endsWith("Lobo huargo, lobo enorme de pelaje gris con cicatrices"));
+  assert.ok(C.encargoCriatura("Ghoul", "", "a gaunt grey ghoul with long claws").endsWith("a gaunt grey ghoul with long claws"));
+  assert.ok(C.encargoCriatura("Ghoul").endsWith("Ghoul, a fantasy monster"));
+});
