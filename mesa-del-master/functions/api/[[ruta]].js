@@ -771,7 +771,9 @@ async function meshyCrear(db, env, mesa, req) {
   if (!total || total.n > LIM.meshyDiaTotal) throw new Fallo(429, "Este servidor ya ha pedido " + LIM.meshyDiaTotal + " figuras en un día. Vuelve a probar mañana.");
   const f = await contar("meshy:" + mesa.id);
   if (!f || f.n > LIM.meshyDia) throw new Fallo(429, "Esta mesa ya ha pedido " + LIM.meshyDia + " figuras en un día. Vuelve a probar mañana.");
-  const r = await m.pedir(MESHY, { method: "POST", headers: m.cab, body: JSON.stringify({ image_url: b.img, should_remesh: true, target_polycount: 30000, should_texture: false }) });
+  const r = await m.pedir(MESHY, { method: "POST", headers: m.cab, body: JSON.stringify(b.textura === true
+    ? { image_url: b.img, should_remesh: true, target_polycount: 30000, should_texture: true, texture_resolution: "2k", enable_pbr: false }
+    : { image_url: b.img, should_remesh: true, target_polycount: 30000, should_texture: false }) });
   const d = await r.json().catch(() => null);
   if (!r.ok || !d || typeof d.result !== "string") {
     throw new Fallo(502, r.status === 401 ? "Meshy no acepta la clave configurada." : r.status === 402 ? "La cuenta de Meshy se ha quedado sin créditos." : "Meshy no ha aceptado la imagen.");
@@ -790,9 +792,11 @@ async function meshyTarea(env, tid) {
   if (!r.ok || !d || typeof d !== "object") throw new Fallo(502, "Meshy no responde. Prueba en un momento.");
   return { d, m };
 }
-function archivoDe(d) {
+/* sin textura basta el .stl; la textura solo viaja en el .glb */
+function archivoDe(d, quiere) {
   const u = d.model_urls && typeof d.model_urls === "object" ? d.model_urls : {};
-  const fmt = typeof u.stl === "string" && u.stl ? "stl" : typeof u.glb === "string" && u.glb ? "glb" : "";
+  const hay = (k) => typeof u[k] === "string" && !!u[k];
+  const fmt = quiere === "glb" && hay("glb") ? "glb" : hay("stl") ? "stl" : hay("glb") ? "glb" : "";
   return { fmt, url: fmt ? u[fmt] : "" };
 }
 async function meshyVer(env, tid) {
@@ -805,9 +809,9 @@ async function meshyVer(env, tid) {
     error: estado === "FAILED" ? limpio(d.task_error && d.task_error.message, 200) || "Meshy no ha podido crear la figura." : "",
   });
 }
-async function meshyArchivo(env, tid) {
+async function meshyArchivo(env, tid, quiere) {
   const { d, m } = await meshyTarea(env, tid);
-  const a = archivoDe(d);
+  const a = archivoDe(d, quiere);
   if (d.status !== "SUCCEEDED" || !a.fmt) throw new Fallo(409, "La figura todavía no está lista.");
   let u;
   try {
@@ -865,7 +869,7 @@ export async function atender(req, env) {
       soloDm(q);
       if (p.length === 3 && M === "POST") return await meshyCrear(db, env, mesa, req);
       if (p.length === 4 && M === "GET") return await meshyVer(env, idTarea(p[3]));
-      if (p.length === 5 && p[4] === "archivo" && M === "GET") return await meshyArchivo(env, idTarea(p[3]));
+      if (p.length === 5 && p[4] === "archivo" && M === "GET") return await meshyArchivo(env, idTarea(p[3]), url.searchParams.get("formato"));
     }
     if (p[2] === "modelos") {
       if (p.length === 3 && M === "GET") return miembro(q), await listarModelos(db, mesa);
