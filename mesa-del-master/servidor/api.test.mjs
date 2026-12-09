@@ -600,6 +600,29 @@ test("crear una figura con Meshy: solo el máster, con la clave del servidor y s
   assert.deepEqual(Array.from(new Uint8Array(await a.arrayBuffer())), [1, 2, 3, 4]);
 });
 
+test("Meshy con textura: pide la textura y entrega el .glb aunque haya .stl", async () => {
+  const visto = [];
+  const FETCH = async (url, o) => {
+    visto.push({ url: String(url), o: o || {} });
+    if (o && o.method === "POST") return Response.json({ result: "tarea-0002-abcd" });
+    if (/tarea-0002-abcd$/.test(url)) return Response.json({ status: "SUCCEEDED", progress: 100, model_urls: { stl: "https://assets.meshy.ai/x/m.stl", glb: "https://assets.meshy.ai/x/m.glb" } });
+    if (/m\.glb$/.test(url)) return new Response(new Uint8Array([9, 9]), { headers: { "content-length": "2" } });
+    if (/m\.stl$/.test(url)) return new Response(new Uint8Array([5]), { headers: { "content-length": "1" } });
+    return new Response("{}", { status: 404 });
+  };
+  const { env, api, id, clave } = await montar({ CLAVE_MESHY: "k", FETCH });
+  assert.equal((await api("POST", "mesas/" + id + "/meshy", { img: PNG, textura: true }, clave)).estado, 200);
+  const pedido = JSON.parse(visto[0].o.body);
+  assert.equal(pedido.should_texture, true);
+  assert.equal(pedido.texture_resolution, "2k");
+  assert.equal(pedido.enable_pbr, false);
+  const a = await atender(new Request("https://mesa.test/api/mesas/" + id + "/meshy/tarea-0002-abcd/archivo?formato=glb", { headers: { authorization: "Bearer " + clave } }), env);
+  assert.equal(a.headers.get("x-formato"), "glb");
+  assert.deepEqual(Array.from(new Uint8Array(await a.arrayBuffer())), [9, 9]);
+  const b = await atender(new Request("https://mesa.test/api/mesas/" + id + "/meshy/tarea-0002-abcd/archivo", { headers: { authorization: "Bearer " + clave } }), env);
+  assert.equal(b.headers.get("x-formato"), "stl");
+});
+
 test("Meshy: sin clave no hay servicio, hay tope diario y no se descarga antes de tiempo", async () => {
   const sin = await montar();
   assert.equal((await sin.api("GET", "ping")).data.meshy, false);
