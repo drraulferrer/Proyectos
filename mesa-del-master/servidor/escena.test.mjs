@@ -63,3 +63,17 @@ test("ausentes lista los mapas cuya ambientación no está guardada en este nave
   assert.deepEqual(E.ausentes(M, null).map((m) => m.id), ["a", "b"]);
   assert.deepEqual(E.ausentes(null, []), []);
 });
+
+test("cada modelo de Kie recibe solo los parámetros que admite", () => {
+  assert.deepEqual(E.kieInput("seedream/4.5-text-to-image", "p", "16:9"), { prompt: "p", aspect_ratio: "16:9", quality: "basic" });
+  assert.deepEqual(E.kieInput("seedream/5-lite-text-to-image", "p", "1:1"), { prompt: "p", aspect_ratio: "1:1", quality: "basic" });
+  assert.deepEqual(E.kieInput("nano-banana-2", "p", "16:9"), { prompt: "p", aspect_ratio: "16:9", resolution: "1K", output_format: "jpg" });
+  assert.deepEqual(E.kieInput("gpt-image-2-text-to-image", "p", "3:4"), { prompt: "p", aspect_ratio: "3:4", resolution: "1K" });
+  assert.equal(E.kieInput("nano-banana-2", "x".repeat(5000), "1:1").prompt.length, 2900, "el prompt se recorta igual para todos");
+});
+
+test("los modelos que se ofrecen para personajes y ambientación incluyen GPT y Nano Banana", () => {
+  const ids = E.MODELOS_IMAGEN.map((m) => m.id);
+  assert.ok(ids.includes("nano-banana-2") && ids.includes("gpt-image-2-text-to-image") && ids.includes(E.MODELO_TABLERO));
+  E.MODELOS_IMAGEN.forEach((m) => assert.ok(m.n, m.id));
+});
