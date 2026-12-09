@@ -77,5 +77,33 @@
 
   function alBotin(o) { o = o || {}; return (txt(o.n, 80) + (o.r ? " (" + o.r + ")" : "") + (txt(o.q, 200) ? ": " + txt(o.q, 200) : "")).slice(0, 300); }
 
-  g.OBJETOS = { TIPOS: TIPOS, RAREZAS: RAREZAS, ESTILO: ESTILO, limpia: limpia, leer: leer, encargo: encargo, prompt: prompt, linea: linea, alBotin: alBotin, tipoDe: tipoDe };
+  function enBotin(o, botin) { var n = norm(o.n); return !!n && (botin || []).some(function (x) { return norm(x).indexOf(n) >= 0; }); }
+
+  /* Comprobaciones sin IA. ctx = { libros: manuales aceptados, pnj: [{name, st}], botin: [texto], texto: capítulos, misiones y lugares }.
+     Devuelve [{ l: "warn" | "info", t, id }] en el orden del registro. */
+  function revisar(L, ctx) {
+    L = Array.isArray(L) ? L : []; ctx = ctx || {};
+    var ok = ["srd", "srd 5.2.1", "propio", "propia"].concat((ctx.libros || []).map(norm)), corpus = norm(ctx.texto || ""), W = [], visto = {};
+    L.forEach(function (o) {
+      if (!o || !txt(o.n, 80)) return;
+      var n = norm(o.n).replace(/\s+/g, " "), add = function (l, t) { W.push({ l: l, t: t, id: o.id || "" }); };
+      if (visto[n]) { add("warn", "«" + o.n + "» está dos veces en el registro."); return; }
+      visto[n] = 1;
+      var lb = txt(o.libro, 60), tiene = enBotin(o, ctx.botin), d = norm(o.d);
+      if (lb && ok.indexOf(norm(lb)) < 0) add("warn", "«" + o.n + "» sale de «" + lb + "», un manual que esta historia no acepta.");
+      if (d && !tiene) (ctx.pnj || []).forEach(function (p) { if (p && p.st === "muerto" && norm(p.name) && d.indexOf(norm(p.name)) >= 0) add("warn", "«" + o.n + "» lo tiene " + p.name + ", que ha muerto. Decide quién lo recoge o dónde queda."); });
+      if (!d && !tiene) add("info", "«" + o.n + "» no dice dónde está ni quién lo tiene, así que el máster no sabe cómo hacerlo aparecer.");
+      if ((o.k === "reliquia" || o.k === "llave") && !tiene && corpus.indexOf(n) < 0) add("info", "«" + o.n + "» es una pieza de la trama, pero no la nombran los capítulos, las misiones ni los lugares.");
+    });
+    return W;
+  }
+
+  /* el registro, en líneas, para el texto que lee la revisión con IA */
+  function paraRevision(L, botin) {
+    return (Array.isArray(L) ? L : []).filter(function (o) { return o && txt(o.n, 80); }).map(function (o) {
+      return "- " + txt(o.n, 80) + " (" + linea(o) + "). Dónde: " + (txt(o.d, 160) || "sin decir") + "." + (enBotin(o, botin) ? " Ya lo tiene el grupo." : "");
+    }).join("\n");
+  }
+
+  g.OBJETOS = { revisar: revisar, paraRevision: paraRevision, TIPOS: TIPOS, RAREZAS: RAREZAS, ESTILO: ESTILO, limpia: limpia, leer: leer, encargo: encargo, prompt: prompt, linea: linea, alBotin: alBotin, tipoDe: tipoDe };
 })(typeof window !== "undefined" ? window : globalThis);
