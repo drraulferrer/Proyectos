@@ -160,6 +160,8 @@ body:not(.help-on) .help{display:none!important}
 .foes{display:flex;flex-wrap:wrap;gap:12px}
 .foe{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;background:var(--surface);border-radius:var(--rc);font-size:.85rem;font-weight:500;max-width:130px;text-align:center}
 .foe .mpic{border-radius:10px}
+.amb-mini{width:84px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;flex:none;display:block;margin-top:6px}.amb-mini[hidden]{display:none}
+#lb-ctl{justify-content:center;cursor:default}#lb-ctl[hidden]{display:none}
 #lightbox{position:fixed;inset:0;z-index:50;background:rgba(8,6,12,.92);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px;cursor:zoom-out}
 #lightbox figure{margin:0;display:flex;flex-direction:column;gap:12px;align-items:center;max-width:100%}
 #lightbox img{max-width:100%;max-height:78vh;border-radius:var(--rc);border:1px solid var(--line)}
@@ -490,6 +492,7 @@ body.doc-file{background:#fbf8f1;margin:0}
 .cc-log{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px}.cc-log li{padding:8px 12px;border-radius:12px;max-width:85%}.cc-log li.ia{background:var(--surface);border:1px solid var(--divider)}.cc-log li.yo{align-self:flex-end;background:rgba(201,164,92,.18)}
 .cc-q{margin:8px 0 4px}.cc-opts button{white-space:normal;text-align:left}
 .cc-form{margin-top:12px}#cc fieldset{border:1px solid var(--divider);border-radius:10px;padding:8px 12px;margin:10px 0;display:flex;flex-wrap:wrap;gap:4px 16px}#cc legend{padding:0 6px;font-weight:600}
+.lb-seg{flex:0 0 auto}.lb-seg button{flex:0 0 auto;white-space:nowrap;padding:4px 12px}
 .cc-ras{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.cc-ras b{display:inline-block;min-width:1.6em;color:var(--brass)}
 .cc-spl{display:flex;flex-wrap:wrap;gap:4px 16px;width:100%}.cc-spl+.cc-spl{border-top:1px dashed var(--divider);padding-top:6px}
 .cc-prev{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--raised);font-size:.92rem;line-height:1.6}
@@ -1860,7 +1863,7 @@ label{display:flex;flex-direction:column;gap:3px}
 </aside>
 </div>
 
-<div id="lightbox" hidden><figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure></div>
+<div id="lightbox" hidden><figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption><div id="lb-ctl" class="bar" hidden></div></figure></div>
 <style id="obsidiana">
 /* Mr Eaves solo tiene un peso: los títulos van en 400 */
 h1,#ps h1{font-family:var(--title);letter-spacing:.03em}
@@ -2200,6 +2203,7 @@ function drawStory(){var s=story();$("#sd-none").hidden=!!s;$("#sd").hidden=!s;i
   drawZero();
   $("#sd-chaps").innerHTML=s.chapters.length?s.chapters.map(function(c,i){var b=CST[c.st]||CST.pend;return'<div class="chap '+(CST[c.st]?c.st:"pend")+'"><span class="n">'+(c.st==="hecho"?"✓":i+1)+'</span><span class="t"><b>'+(i+1)+". "+esc(c.title)+'</b>'+(c.note?'<small>'+esc(c.note)+'</small>':"")+chapHtml(c)+'</span>'+
     '<button type="button" class="badge '+b[1]+'" data-chap="'+c.id+'" title="Cambiar estado">'+b[0]+'</button><button type="button" class="ghost dm" data-chap-rm="'+c.id+'" aria-label="Quitar capítulo">✕</button></div>'}).join(""):'<p class="sub">Divide la historia en capítulos para ver el progreso. Pulsa el estado de cada uno para avanzarlo.</p>';
+  ambFill($("#sd-chaps"));
   $("#sd-ses").innerHTML=s.sessions.length?s.sessions.slice().reverse().map(function(x,i){return'<li><span class="n ava sm adm">'+(s.sessions.length-i)+'</span><span class="t"><b>'+esc(fdate(x.d))+'</b> · '+fmt(+x.h||0)+' h<small>'+esc(x.x||"Sin resumen")+'</small></span><button type="button" class="ghost dm" data-ses-rm="'+x.id+'" aria-label="Quitar sesión">✕</button></li>'}).join(""):'<li><span class="t sub">Aún no hay sesiones registradas.</span></li>';
   var done=s.chapters.filter(function(c){return c.st==="hecho"}).length;
   $("#sd-sum").innerHTML=[["Sesiones jugadas",s.sessions.length],["Horas de juego",fmt(hours(s))],["Personajes",S.party.filter(function(p){return p.story===s.id}).length],["Capítulos completados",done+" de "+s.chapters.length],["PNJ creados",s.npcs.length],["Misiones abiertas",'<span style="color:var(--brass)">'+s.quests.filter(function(q){return q.st==="abierta"}).length+'</span>']].map(function(r){return'<div class="rowb"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'}).join("");
@@ -2492,7 +2496,7 @@ function chapRitmo(c){if(!RT)return"";var o="";if(RT.etiqueta(c))o+='<small clas
   if(c.rest)o+='<small class="dm rt-rest">Interludio: '+esc(c.rest)+'</small>';if(c.foes)o+='<small class="dm">Enemigos: '+esc(c.foes)+'</small>';
   o+='<select class="dm" data-chap-k="'+c.id+'" aria-label="Tramo del capítulo" style="min-height:28px;padding:0 6px;font-size:.8rem;margin-top:4px"><option value="">Tramo: sin marcar</option>'+RT.CLAVES.map(function(k){return'<option value="'+k+'"'+(c.k===k?" selected":"")+'>'+RT.TRAMOS[k][0]+'</option>'}).join("")+'</select> ';
   if(c.k)o+='<select class="dm" data-chap-ten="'+c.id+'" aria-label="Tensión del capítulo" style="min-height:28px;padding:0 6px;font-size:.8rem;margin-top:4px">'+[1,2,3,4,5].map(function(n){return'<option value="'+n+'"'+(c.ten===n?" selected":"")+'>Tensión '+n+'</option>'}).join("")+'</select> <button type="button" class="ghost dm" data-chap-rest="'+c.id+'" style="min-height:28px;padding:0 8px;font-size:.8rem;margin-top:4px">'+(c.rest?"Editar interludio":"Marcar interludio")+'</button> ';return o}
-function chapHtml(c){var o=chapRitmo(c);if(c.mapHint&&!mapName(c.map))o+='<small>Mapa que conviene: '+esc(c.mapHint)+'</small>';
+function chapHtml(c){var o=ambMini(c.map,c.title)+chapRitmo(c);if(c.mapHint&&!mapName(c.map))o+='<small>Mapa que conviene: '+esc(c.mapHint)+'</small>';
   o+='<button type="button" class="ghost dm" data-chap-gen="'+c.id+'" style="min-height:28px;padding:0 8px;font-size:.8rem;margin-top:4px">Generar mapa</button> ';
   if(S.maps.length)o+='<select class="dm" data-chap-map="'+c.id+'" id="cm-'+c.id+'" aria-label="Mapa del capítulo" style="min-height:28px;padding:0 6px;font-size:.8rem;margin-top:4px;max-width:16em"><option value="">Sin mapa asignado</option>'+S.maps.map(function(m){return'<option value="'+m.id+'"'+(c.map===m.id?" selected":"")+'>Mapa: '+esc(m.name)+'</option>'}).join("")+'</select>';return o}
 $("#sd-chaps").addEventListener("change",function(e){var d=e.target.dataset,rid=d.chapK||d.chapTen;if(!rid||!RT)return;var v=e.target.value;stEdit(function(s){s.chapters.forEach(function(c){if(c.id!==rid)return;if(d.chapK){if(v){c.k=v;if(!c.ten)c.ten=RT.TRAMOS[v][1]}else{delete c.k;delete c.ten}}else c.ten=Math.max(1,Math.min(5,parseInt(v,10)||1))})})});
@@ -2572,8 +2576,8 @@ function picTag(name,px){var u=monPic(name);return u?'<img class="mpic" src="'+e
 function drawFoes(){var seen={},L=[];S.combat.list.forEach(function(c){if(c.pcId||!c.base||seen[c.base])return;seen[c.base]=1;if(monPic(c.base))L.push(c.base)});
   var el=$("#cb-foes");el.hidden=!L.length;el.innerHTML=L.map(function(n){return'<button type="button" class="foe" data-pic="'+esc(n)+'">'+picTag(n,96)+'<span>'+esc(n)+'</span></button>'}).join("")}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-pic]"),lb=$("#lightbox");
-  var fu=e.target.closest("[data-full]");if(fu){$("#lb-img").src=fu.getAttribute("data-full");$("#lb-cap").textContent=fu.getAttribute("data-cap")||"";lb.hidden=false;return}
-  if(b){var n=b.getAttribute("data-pic"),u=monPic(n);if(!u)return;$("#lb-img").src=u;$("#lb-cap").textContent=n;lb.hidden=false;return}
+  if(e.target.closest("#lb-ctl"))return;var fu=e.target.closest("[data-full]");if(fu){$("#lb-ctl").hidden=true;$("#lb-img").src=fu.getAttribute("data-full");$("#lb-cap").textContent=fu.getAttribute("data-cap")||"";lb.hidden=false;return}
+  if(b){var n=b.getAttribute("data-pic"),u=monPic(n);if(!u)return;$("#lb-ctl").hidden=true;$("#lb-img").src=u;$("#lb-cap").textContent=n;lb.hidden=false;return}
   if(e.target.closest("#lightbox"))lb.hidden=true});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")$("#lightbox").hidden=true});
 function drawMons(){var s=story(),el=$("#sd-mons");if(!s)return;
@@ -2823,11 +2827,31 @@ function mapFromText(t){var g=/\[MAPA:\s*([^\]]+)\]/i.exec(t||"");if(!g)return;v
 /* La historia lleva la escena a otro mapa: fuera las figuras que dejó allí una escena anterior (piloto.js, despejar). */
 function mapClear(){if(!PL||!PL.despejar)return;var m=curMap();m.tokens=PL.despejar(m.tokens,{auto:S.ia.mode==="auto",cofre:isChest,vivo:function(r){return!!(pc(r)||find(r))}})}
 function placesCtx(s){var L=s.places||[];return L.length?"LUGARES DE LA HISTORIA: "+L.map(function(p){return p.title+(p.map&&mapHasImg(p.map)?" (con mapa)":" (sin imagen todavía)")}).join("; ")+".":""}
+/* ---- miniaturas de ambientación en capítulos y lugares, y visor con todas las de la historia ---- */
+var AMBG={L:[],i:0,busy:""};
+function ambMini(mapId,cap){var m=mapId?mapById(mapId):null;if(!m||!ES||!ES.claveAmb(m))return"";return'<img class="amb-mini" data-amb-mini="'+esc(m.id)+'" data-cap="'+esc(cap)+'" alt="Ambientación de '+esc(cap)+'. Pulsa para ampliar" hidden>'}
+function ambFill(root){if(!root)return;root.querySelectorAll("img[data-amb-mini]:not([src])").forEach(function(im){var m=mapById(im.dataset.ambMini);if(!m){im.remove();return}ambSrc(m,function(u){if(u){im.src=u;im.hidden=false}else im.remove()})})}
+function ambList(s){var L=[],vistos={},add=function(id,cap){var m=id?mapById(id):null;if(m&&ES&&ES.claveAmb(m)&&!vistos[id]){vistos[id]=1;L.push({id:id,cap:cap})}};
+  (s.places||[]).forEach(function(p){add(p.map,p.title)});(s.chapters||[]).forEach(function(c,i){add(c.map,"Capítulo "+(i+1)+": "+c.title)});return L}
+function ambShow(i){var L=AMBG.L,n=L.length;if(!n)return;AMBG.i=(i+n)%n;var g=L[AMBG.i],m=mapById(g.id),lb=$("#lightbox"),ctl=$("#lb-ctl");if(!m)return;
+  $("#lb-img").removeAttribute("src");$("#lb-img").alt="Ambientación de "+g.cap;$("#lb-cap").textContent=AMBG.busy||(g.cap+(n>1?" · "+(AMBG.i+1)+" de "+n:""));
+  ambSrc(m,function(u){if(u&&AMBG.L[AMBG.i]===g)$("#lb-img").src=u});
+  ctl.innerHTML=(n>1?'<button type="button" class="ghost" data-amb-nav="-1" aria-label="Ilustración anterior">Anterior</button><button type="button" class="ghost" data-amb-nav="1" aria-label="Ilustración siguiente">Siguiente</button>':"")+
+    '<button type="button" class="ghost dm kie-only" data-amb-redo="1"'+(AMBG.busy?" disabled":"")+'>Rehacer esta ilustración</button>';ctl.hidden=false;lb.hidden=false}
+function ambRedo(){var s=story(),g=AMBG.L[AMBG.i],m=g&&mapById(g.id);if(!s||!m||!ES||AMBG.busy)return;
+  if(!confirm("Rehacer la ilustración de «"+g.cap+"» gasta créditos de Kie.ai (unos 6,5) y sustituye la actual. ¿Seguir?"))return;
+  var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0],prompt=ES.encargos(placeDesc(s,pl,m)).ambiente.prompt,say=function(t){AMBG.busy="Rehaciendo «"+g.cap+"»: "+t;if(!$("#lightbox").hidden&&AMBG.L[AMBG.i]===g)$("#lb-cap").textContent=AMBG.busy};
+  say("enviando…");ambShow(AMBG.i);
+  kieGen(prompt,"16:9",say).then(function(b){return ambSet(m.id,b)}).then(function(){AMBG.busy="";if(!$("#lightbox").hidden)ambShow(AMBG.i);draw()},function(x){AMBG.busy="";if(!$("#lightbox").hidden){ambShow(AMBG.i);$("#lb-cap").textContent="No se ha rehecho: "+kieErr(x)}})}
+document.addEventListener("click",function(e){var mi=e.target.closest("[data-amb-mini]");if(mi){var s=story();if(!s)return;AMBG.L=ambList(s);var k=AMBG.L.map(function(x){return x.id}).indexOf(mi.dataset.ambMini);if(k<0){AMBG.L.unshift({id:mi.dataset.ambMini,cap:mi.dataset.cap||""});k=0}e.stopPropagation();ambShow(k);return}
+  var nv=e.target.closest("[data-amb-nav]");if(nv){e.stopPropagation();ambShow(AMBG.i+int(nv.dataset.ambNav,1));return}
+  if(e.target.closest("[data-amb-redo]")){e.stopPropagation();ambRedo();return}},true);
+document.addEventListener("keydown",function(e){if($("#lightbox").hidden||$("#lb-ctl").hidden||AMBG.L.length<2)return;if(e.key==="ArrowRight")ambShow(AMBG.i+1);else if(e.key==="ArrowLeft")ambShow(AMBG.i-1)});
 function drawPlaces(){var s=story(),el=$("#sd-places");if(!s)return;var L=s.places||[];
-  el.innerHTML=L.length?L.map(function(p){var ok=p.map&&mapHasImg(p.map);return'<div class="note"><div class="rowb"><b style="overflow-wrap:anywhere">'+esc(p.title)+'</b><span><span class="badge '+(ok?"ok":"pause")+'">'+(ok?"Con mapa":"Falta el mapa")+'</span> <button type="button" class="ghost dm" data-place-rm="'+p.id+'" aria-label="Quitar lugar" style="min-height:24px;padding:0 6px">✕</button></span></div>'+
+  el.innerHTML=L.length?L.map(function(p){var ok=p.map&&mapHasImg(p.map);return'<div class="note"><div class="rowb"><span style="min-width:0"><b style="overflow-wrap:anywhere">'+esc(p.title)+'</b>'+ambMini(p.map,p.title)+'</span><span><span class="badge '+(ok?"ok":"pause")+'">'+(ok?"Con mapa":"Falta el mapa")+'</span> <button type="button" class="ghost dm" data-place-rm="'+p.id+'" aria-label="Quitar lugar" style="min-height:24px;padding:0 6px">✕</button></span></div>'+
     (p.mapHint?'<p>'+esc(p.mapHint)+'</p>':"")+'<span class="bar dm" style="gap:6px"><button type="button" class="ghost" data-place-gen="'+p.id+'" style="min-height:28px;padding:0 8px;font-size:.8rem">Generar mapa</button>'+
     (S.maps.length?'<select data-place-map="'+p.id+'" id="pm-'+p.id+'" aria-label="Mapa del lugar" style="min-height:28px;padding:0 6px;font-size:.8rem;max-width:16em"><option value="">Sin mapa asignado</option>'+S.maps.map(function(m){return'<option value="'+m.id+'"'+(p.map===m.id?" selected":"")+'>Mapa: '+esc(m.name)+'</option>'}).join("")+'</select>':"")+'</span></div>'}).join("")
-    :'<p class="sub">Los sitios donde ocurre la historia: posadas, calles, guaridas. Cada uno necesita su mapa para poder mover las figuras.</p>'}
+    :'<p class="sub">Los sitios donde ocurre la historia: posadas, calles, guaridas. Cada uno necesita su mapa para poder mover las figuras.</p>';ambFill(el)}
 $("#sd-places").addEventListener("click",function(e){var g=e.target.closest("[data-place-gen]"),r=e.target.closest("[data-place-rm]");
   if(g)mgOpen("mg",g.dataset.placeGen);else if(r)stEdit(function(s){s.places=s.places.filter(function(p){return p.id!==r.dataset.placeRm})})});
 $("#sd-places").addEventListener("change",function(e){var id=e.target.dataset.placeMap;if(!id)return;var v=e.target.value;stEdit(function(s){s.places.forEach(function(p){if(p.id===id)p.map=v||null})})});
@@ -5001,11 +5025,18 @@ function lbForm(){var t=LB.tipo,o=function(L){return L.map(function(x){return'<o
   f+='</div>'+(t==="subclase"?'<label class="wide">Rasgos, uno por línea con su nivel<textarea id="lb-rasgos" rows="4" placeholder="3 Forma de la bestia&#10;6 Alma bestial&#10;10 Furia contagiosa&#10;14 Llamada de la caza"></textarea></label>':"")+
     '<label class="wide">Qué hace, con tus palabras<textarea id="lb-r" rows="3" maxlength="1200" placeholder="Un resumen para la mesa y para la IA"></textarea></label>';
   return f}
-function lbExpHtml(){var M=manuales(),ON=expOn();if(!M.length)return"";var grupo=function(tit,L,abierto){return L.length?'<details class="cc-sk"'+(abierto?" open":"")+'><summary>'+tit+' ('+L.length+')</summary><div class="cc-spl">'+L.map(function(m){return'<label class="ck"><input type="checkbox" data-exp="'+esc(m.t)+'"'+(ON.indexOf(m.t)>=0?" checked":"")+'> '+esc(m.t)+(m.linea?' <span class="sub">'+esc(m.linea)+'</span>':"")+'</label>'}).join("")+'</div></details>':""};
-  var con=M.filter(function(m){return conOpciones(m.t)}),sin=M.filter(function(m){return!conOpciones(m.t)}),ln=function(re){return sin.filter(function(m){return re.test(m.linea||"")})};
+var LBV={linea:"Por edición",mundo:"Por mundo"};
+function lbGrupo(m,modo){if(modo==="mundo"){var w=String(m.mundo||"").trim();return!w||/^pendiente/i.test(w)?"Mundo sin confirmar":w}var l=m.linea||"";return/2024/.test(l)?"Línea 5.5 (2024)":/2014/.test(l)?"Línea 5e (2014)":"Sin edición confirmada"}
+function lbExpHtml(){var M=manuales(),ON=expOn(),modo=LB.vista==="mundo"?"mundo":"linea";if(!M.length)return"";
+  var G={},orden=[];M.forEach(function(m){var k=lbGrupo(m,modo);if(!G[k]){G[k]=[];orden.push(k)}G[k].push(m)});
+  if(modo==="linea")orden=["Línea 5.5 (2024)","Línea 5e (2014)","Sin edición confirmada"].filter(function(k){return G[k]});
+  else orden.sort(function(a,b){return(/sin confirmar/.test(a)?1:0)-(/sin confirmar/.test(b)?1:0)||G[b].length-G[a].length||a.localeCompare(b,"es")});
+  var grupo=function(k){var L=G[k],n=L.filter(function(m){return ON.indexOf(m.t)>=0}).length;
+    return'<details class="cc-sk"'+(n?" open":"")+'><summary>'+esc(k)+' ('+n+' de '+L.length+')</summary><div class="bar"><button type="button" class="ghost" data-exp-grp="'+esc(k)+'" data-exp-v="1">Marcar los '+L.length+'</button><button type="button" class="ghost" data-exp-grp="'+esc(k)+'" data-exp-v="0">Desmarcar</button></div><div class="cc-spl">'+
+      L.map(function(m){return'<label class="ck"><input type="checkbox" data-exp="'+esc(m.t)+'"'+(ON.indexOf(m.t)>=0?" checked":"")+'> '+esc(m.t)+' <span class="sub">'+esc([modo==="mundo"?m.linea:m.mundo,conOpciones(m.t)?"con opciones":""].filter(function(x){return x&&!/^pendiente/i.test(x)}).join(" · "))+'</span></label>'}).join("")+'</div></details>'};
   return'<fieldset class="cc-sk"><legend>'+(story()?'Manuales que acepta «'+esc(story().title)+'»':'Manuales de esta mesa')+' ('+ON.length+(ON.length===1?' activo':' activos')+', además de la SRD)</legend><p class="sub">Cada partida acepta sus propios manuales: si marcas uno y no otro, solo salen las subclases, dotes, especies y trasfondos del marcado. Vale para «Crear con ayuda» y la revisión de reglas. Los que no tienen opciones apuntadas sirven para que la IA sepa qué libros usáis.</p>'+
-    grupo("Con opciones para personajes",con,true)+grupo("Línea 5.5 (2024)",ln(/2024/),false)+grupo("Línea 5e (2014)",ln(/2014/),false)+grupo("Sin edición confirmada",sin.filter(function(m){return!/2014|2024/.test(m.linea||"")}),false)+
-    '<div class="bar"><button type="button" class="ghost" data-exp-all="1">Marcar todos</button><button type="button" class="ghost" data-exp-all="0">Solo la SRD</button></div></fieldset>'}
+    '<div class="bar"><div class="seg lb-seg" role="group" aria-label="Agrupar manuales">'+Object.keys(LBV).map(function(k){return'<button type="button" data-lb-vista="'+k+'" aria-pressed="'+(k===modo)+'">'+LBV[k]+'</button>'}).join("")+'</div><button type="button" class="ghost" data-exp-all="1">Marcar todos</button><button type="button" class="ghost" data-exp-all="0">Desmarcar todos</button></div>'+
+    orden.map(grupo).join("")+'</fieldset>'}
 function lbHtml(){if(!PG)return"";var L=librosTodos();
   return'<summary>Tus libros y expansiones</summary><p class="sub">Añade subclases, dotes, especies y trasfondos de los manuales que tengas, como El caldero de Tasha para todo o la Guía de Xanathar, una a una o importando tu hoja de cálculo. Aparecen en «Crear con ayuda» junto a los de la SRD, y la IA puede proponerlos. Se guardan solo en tu panel.</p>'+
     (EX?'<label>Importar hoja de cálculo (.xlsx)<input type="file" id="lb-xlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>':"")+lbExpHtml()+
@@ -5035,6 +5066,8 @@ $("#lb").addEventListener("change",function(e){var t=e.target;if(t.id==="lb-tipo
       LB.msg="Importados "+r.libros.length+" manuales y "+r.entradas.length+" opciones de personaje. Marca abajo los que acepta esta partida."+(sal.length?" Saltadas: "+sal.join(", ")+".":"");touch();lbDraw();ccDraw()})
     .catch(function(err){LB.msg=err&&err.message?err.message:"No se pudo leer la hoja.";lbDraw()})}});
 $("#lb").addEventListener("click",function(e){var t=e.target,b=t.closest("[data-lb-del]");
+  var vb=t.closest("[data-lb-vista]");if(vb){LB.vista=vb.dataset.lbVista;lbDraw();return}
+  var eg=t.closest("[data-exp-grp]");if(eg){var modo=LB.vista==="mundo"?"mundo":"linea",T=manuales().filter(function(m){return lbGrupo(m,modo)===eg.dataset.expGrp}).map(function(m){return m.t}),ON=expOn().filter(function(x){return T.indexOf(x)<0});setExp(eg.dataset.expV==="1"?ON.concat(T):ON);touch();lbDraw();ccDraw();return}
   var ea=t.closest("[data-exp-all]");if(ea){setExp(ea.dataset.expAll==="1"?manuales().map(function(m){return m.t}):[]);touch();lbDraw();ccDraw();return}
   if(b){var i=int(b.dataset.lbDel,-1),x=librosTodos()[i];if(!x)return;S.libros=librosTodos().filter(function(y,j){return j!==i});LB.msg="Quitado: "+x.n+".";touch();lbDraw();ccDraw();return}
   if(!t.closest("#lb-add")||!PG)return;var raw=lbRead(),en=PG.limpiaLibro(raw);if(!en){LB.msg=lbErr(raw);lbDraw();return}
