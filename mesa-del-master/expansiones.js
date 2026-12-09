@@ -135,5 +135,36 @@
     return (prev || []).filter(function (e) { return !e.libro || L.indexOf(e.libro) < 0; }).concat(nuevas || []);
   }
 
-  g.EXPANSIONES = { leeXlsx: leeXlsx, dePlanilla: dePlanilla, activas: activas, fusiona: fusiona, limpiaManual: limpiaManual };
+  /* qué entradas de otros manuales usa un personaje: subclase (de su clase), dotes, especie y trasfondo */
+  function usados(p, E) {
+    if (!p || typeof p !== "object") return [];
+    var feats = Array.isArray(p.feats) ? p.feats.map(plano) : [], R = [];
+    (E || []).forEach(function (e) {
+      if (!e || !e.libro) return;
+      var n = plano(e.n), si = false;
+      if (e.tipo === "subclase") si = n === plano(p.sub) && (!e.clase || !p.cls || plano(e.clase) === plano(p.cls));
+      else if (e.tipo === "dote") si = feats.some(function (f) { return f === n || f.indexOf(n + " (") === 0; });
+      else if (e.tipo === "especie") si = n === plano(p.race);
+      else if (e.tipo === "trasfondo") si = n === plano(p.bg);
+      if (si && !R.some(function (u) { return u.libro === e.libro && u.n === e.n; })) R.push({ libro: e.libro, tipo: e.tipo, n: e.n });
+    });
+    return R;
+  }
+  function choques(p, E, on) { on = Array.isArray(on) ? on : []; return usados(p, E).filter(function (u) { return on.indexOf(u.libro) < 0; }); }
+  function librosDe(U) { return (U || []).map(function (u) { return u.libro; }).filter(function (x, i, A) { return A.indexOf(x) === i; }); }
+  function resumen(on) {
+    on = Array.isArray(on) ? on : [];
+    if (!on.length) return "Solo la SRD 5.2.1";
+    var L = ["SRD 5.2.1"].concat(on.slice(0, on.length > 4 ? 3 : on.length)), resto = on.length > 4 ? on.length - 3 : 0;
+    return resto ? L.join(", ") + " y " + resto + " más" : L.slice(0, -1).join(", ") + " y " + L[L.length - 1];
+  }
+  function reglasIA(on, E) {
+    on = Array.isArray(on) ? on : [];
+    if (!on.length) return "REGLAS DE LA PARTIDA: D&D 2024, SRD 5.2.1. Solo valen las opciones de la SRD 5.2.1; no propongas subclases, dotes, especies ni trasfondos de otros manuales.";
+    var ops = activas(E, on).filter(function (e) { return e.libro; }).slice(0, 60).map(function (e) { return e.n + " (" + e.libro + ")"; });
+    return "REGLAS DE LA PARTIDA: D&D 2024, SRD 5.2.1 y estos manuales: " + on.join(", ") + ". Puedes usar sus opciones; las de manuales que no estén en esta lista no valen en esta partida." + (ops.length ? " Opciones disponibles de esos manuales: " + ops.join(", ") + "." : "");
+  }
+
+  g.EXPANSIONES = { leeXlsx: leeXlsx, dePlanilla: dePlanilla, activas: activas, fusiona: fusiona, limpiaManual: limpiaManual,
+    usados: usados, choques: choques, librosDe: librosDe, resumen: resumen, reglasIA: reglasIA };
 })(typeof window !== "undefined" ? window : globalThis);
