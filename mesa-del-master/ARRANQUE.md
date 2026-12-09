@@ -183,7 +183,8 @@ Las preferencias de cada dispositivo van aparte en `localStorage`: motor de IA, 
 - **Nada con derechos de autor en el repositorio.** El repositorio y la web son públicos. Los mapas del pack comprado se cargan desde Drive en cada navegador y no se copian. Las aventuras y manuales no se vuelcan: el usuario pega su texto o elige sus páginas y el resultado se queda en su navegador.
 - **Ninguna clave en el código.** Las claves de IA, Google y ElevenLabs las escribe el usuario en la web y se guardan en su navegador.
 - **Datos reales, no de muestra.** Los indicadores salen de lo que el usuario registra. La única historia de ejemplo, «La campana hundida», es original y va marcada como ejemplo.
-- **Un solo tema, oscuro**, según el diseño «Crónicas» del usuario: Cinzel para títulos, Liter para texto, acento dorado.
+- **Un solo tema, oscuro**, según el diseño «Crónicas» del usuario, con acento dorado.
+- **Tipografía de los manuales** (9-dic-2026, decisión del usuario): las imitaciones libres de Solbera, CC BY-SA 4.0, servidas desde `fuentes/` y declaradas en `fuentes/fuentes.css` (créditos en `fuentes/LEEME.md` y al pie de `manual.html`; pruebas en `servidor/fuentes.test.mjs`). Scaly Sans es el texto de la interfaz (`--body`), Mr Eaves Small Caps los encabezados (`--display`), Nodesto Caps Condensed los `h1` (`--title`) y Bookinsanity el texto de lectura (`--read`: diario, cartas, libro). Scaly Sans y Mr Eaves solo traen cifras de estilo antiguo, en las que el cero se lee como una "o"; por eso las pilas empiezan por `Cifras` y `Cifras Titulo`, dos familias limitadas a los dígitos con `unicode-range` que toman las cifras alineadas de Bookinsanity y de Nodesto. Ya no se carga nada de Google Fonts. La copia de Claude no lleva estos ficheros adjuntos y cae en las fuentes del sistema hasta que se republiquen con ella.
 - **Las cifras del bestiario son aproximadas** y editables. Conviene contrastarlas con el Manual de Monstruos.
 
 ## Límites conocidos

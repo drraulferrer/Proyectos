@@ -12,7 +12,7 @@ import { atender } from "../functions/api/[[ruta]].js";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const PUERTO = parseInt(process.argv[2], 10) || 8788;
-const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".jpg": "image/jpeg", ".png": "image/png", ".mp3": "audio/mpeg", ".webmanifest": "application/manifest+json" };
+const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".jpg": "image/jpeg", ".png": "image/png", ".mp3": "audio/mpeg", ".webmanifest": "application/manifest+json", ".css": "text/css", ".otf": "font/otf" };
 
 const sqlite = new DatabaseSync(":memory:");
 sqlite.exec(readFileSync(new URL("./esquema.sql", import.meta.url), "utf8"));
