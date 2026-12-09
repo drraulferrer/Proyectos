@@ -156,3 +156,19 @@ test("resumen y reglasIA cuentan qué manuales valen en la partida", () => {
   const r = X.reglasIA(["Tasha"], [{ tipo: "subclase", n: "Senda de la bestia", clase: "Bárbaro", libro: "Tasha" }, { tipo: "dote", n: "Otra", libro: "Volo" }]);
   assert.match(r, /Tasha/); assert.match(r, /Senda de la bestia/); assert.doesNotMatch(r, /Otra|Volo/);
 });
+
+test("una subclase que se llama igual en dos manuales no se mezcla: la segunda lleva la abreviatura", () => {
+  const X = globalThis.EXPANSIONES;
+  const H = {
+    Libros: [{ id_libro: "phb24", abreviatura: "PHB24", titulo: "Players Handbook (2024)", linea_edicion: "5.5 (2024)" }, { id_libro: "phb14", abreviatura: "PHB14", titulo: "Players Handbook (2014)", linea_edicion: "5e (2014)" }],
+    Subclases: [
+      { clase_es: "Bardo", subclase_es: "Colegio del valor", libro: "Players Handbook (2024)", nivel: "3", rasgo_es: "Inspiración de combate", resumen: "a" },
+      { clase_es: "Bardo", subclase_es: "Colegio del valor", libro: "Players Handbook (2014)", nivel: "3", rasgo_es: "Competencias adicionales", resumen: "b" },
+      { clase_es: "Bardo", subclase_es: "Colegio del valor", libro: "Players Handbook (2014)", nivel: "6", rasgo_es: "Ataque adicional", resumen: "c" }
+    ]
+  };
+  const S = X.dePlanilla(H).entradas.filter((e) => e.tipo === "subclase");
+  assert.deepEqual(S.map((e) => e.n + "/" + e.libro), ["Colegio del valor/Players Handbook (2024)", "Colegio del valor (PHB14)/Players Handbook (2014)"]);
+  assert.equal(S[1].rasgos.length, 2);
+  assert.equal(S[0].rasgos.length, 1);
+});
