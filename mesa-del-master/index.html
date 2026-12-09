@@ -1973,6 +1973,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="ritmo.js?v=5"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=2"></script>
+<script src="progresion.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=3"></script>
@@ -1984,7 +1985,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 "use strict";
 var RT=window.RITMO||null;
 var INV=window.INVITACION||null;
-var HJ=window.HOJA||null;
+var HJ=window.HOJA||null,PG=window.PROGRESION||null;
 var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function uid(){return Math.random().toString(36).slice(2,10)}
@@ -2001,7 +2002,7 @@ var CONDS=[["Agarrado","Velocidad 0. Desventaja al atacar a quien no sea su agar
 var CHECK=[["c1","Leer el capítulo «Cómo jugar» del Manual del Jugador. El resto se consulta."],["c2","Sesión cero: qué tono queréis, qué temas no, cada cuánto se juega."],["c3","Cada jugador tiene su hoja hecha y sabe su CA, PG y ataque principal."],["c4","Una aventura corta preparada: un gancho, tres escenas, un final."],["c5","Dos combates montados aquí, de dificultad baja o moderada."],["c6","Cinco nombres de PNJ apuntados para improvisar."],["c7","Figuras, dados y algo donde dibujar el mapa."]];
 
 /* ---- estado ---- */
-function blank(){return{rev:"",party:[],combat:{round:0,turnId:null,list:[]},notes:"",checks:{},stories:[],storyId:null,activity:[],maps:[],mapId:null,models:[],fig3:{},ia:{mode:"copiloto",premise:"",summary:"",log:[],old:[]}}}
+function blank(){return{rev:"",party:[],libros:[],combat:{round:0,turnId:null,list:[]},notes:"",checks:{},stories:[],storyId:null,activity:[],maps:[],mapId:null,models:[],fig3:{},ia:{mode:"copiloto",premise:"",summary:"",log:[],old:[]}}}
 function mkStory(t,i){return{id:uid(),title:t,system:"D&D 5.5",status:"activa",desc:"",cover:["castillo","dragon","bosque","cripta","puerto","montana","desierto","pantano","taberna","ciudad","barco","volcan"][i%12],chapters:[],sessions:[],notes:[],npcs:[],quests:[],mons:[],places:[],next:{date:"",time:""}}}
 function norm(o){var b=blank(),SN=window.SANEO;if(!o||typeof o!=="object")return b;if(SN)o=SN.ids(o);
   b.maps=Array.isArray(o.maps)?(SN?o.maps.map(SN.mapa).filter(Boolean):o.maps.filter(function(m){return m&&m.id&&m.cell>0&&m.w>0&&m.h>0}).map(function(m){m.tokens=Array.isArray(m.tokens)?m.tokens:[];m.fx=Array.isArray(m.fx)?m.fx:[];return m})):[];b.mapId=o.mapId||null;
@@ -2010,6 +2011,7 @@ function norm(o){var b=blank(),SN=window.SANEO;if(!o||typeof o!=="object")return
   var c=o.combat||{};b.combat={round:int(c.round,0),turnId:c.turnId||null,list:Array.isArray(c.list)?c.list:[],auto:!!c.auto,log:Array.isArray(c.log)?c.log:[],over:c.over||null,byIA:!!c.byIA,simTxt:typeof c.simTxt==="string"?c.simTxt:"",sim:SN?SN.sim(c.sim):null,fx:Array.isArray(c.fx)?c.fx.slice(-12):[],fxn:int(c.fxn,0),goal:c.goal&&typeof c.goal==="object"?c.goal:null,lfx:Array.isArray(c.lfx)?c.lfx.slice(-30):[]};
   function arr(v){return Array.isArray(v)?v:[]}
   b.stories=arr(o.stories).filter(function(x){return x&&x.id}).map(function(x){x.chapters=arr(x.chapters);x.sessions=arr(x.sessions);x.notes=arr(x.notes);x.npcs=arr(x.npcs);x.loot=arr(x.loot);x.places=arr(x.places).filter(function(p){return p&&p.id&&p.title});x.mons=arr(x.mons).filter(function(m){return Array.isArray(m)&&m.length>=9});x.quests=arr(x.quests);x.next=x.next||{date:"",time:""};return x});
+  b.libros=window.PROGRESION?arr(o.libros).map(window.PROGRESION.limpiaLibro).filter(Boolean).slice(0,200):arr(o.libros);
   b.models=arr(o.models).filter(function(m){return m&&/^[A-Za-z0-9_-]{4,40}$/.test(m.id)}).slice(0,16).map(function(m){return{id:m.id,n:typeof m.n==="string"&&m.n?m.n.slice(0,60):"Figura",e:Math.abs(int(m.e,0))%3,tr:int(m.tr,0)}});
   if(o.fig3&&typeof o.fig3==="object")Object.keys(o.fig3).slice(0,400).forEach(function(k){var f=o.fig3[k];if(f&&typeof f.m==="string")b.fig3[k.slice(0,70)]={m:f.m,g:Math.abs(int(f.g,0))%4}});
   b.storyId=o.storyId||null;b.thumbs=o.thumbs&&typeof o.thumbs==="object"?o.thumbs:{};b.g18=o.g18&&typeof o.g18==="object"?{pos:arr(o.g18.pos).filter(function(x){return Array.isArray(x)&&x.length>=6}),pox:arr(o.g18.pox).filter(function(x){return Array.isArray(x)&&x.length>=3})}:{pos:[],pox:[]};b.show=o.show&&typeof o.show==="object"?o.show:null;b.spot=o.spot&&typeof o.spot==="object"&&o.spot.c?o.spot:{k:"",c:{}};b.activity=arr(o.activity);
@@ -2157,7 +2159,7 @@ function coverOf(s,big){if(s.cover==="propia"){var ck=s.id+"|"+(s.cv||0);if(cove
   var k=COVERS[s.cover]?s.cover:"castillo";return"img/"+k+(big&&k==="castillo"?"-banner":"")+".jpg"}
 function ava(name,sm){var w=(name||"?").replace(/\(.*?\)/g,"").trim().split(/\s+/),i=((w[0]||"?").charAt(0)+(w[1]?w[1].charAt(0):(w[0]||"").charAt(1))).toUpperCase(),h=0;
   for(var k=0;k<name.length;k++)h=(h*31+name.charCodeAt(k))%5;return'<span class="ava a'+h+(sm?" sm":"")+'" title="'+esc(name)+'">'+esc(i)+'</span>'}
-function pcSub(p){return[p.race,p.cls].filter(Boolean).join(" | ")||"Sin clase apuntada"}
+function pcSub(p){return[p.race,p.cls?p.cls+(p.sub?" ("+p.sub+")":""):""].filter(Boolean).join(" | ")||"Sin clase apuntada"}
 function meta(s){var n=S.party.filter(function(p){return p.story===s.id}).length;return esc(s.system||"D&D 5.5")+" | "+s.sessions.length+(s.sessions.length===1?" sesión":" sesiones")+" | "+n+(n===1?" jugador":" jugadores")}
 function lastSes(s){var L=s.sessions;return L.length?"Última sesión: "+ago(new Date(L[L.length-1].d+"T12:00:00").getTime()).toLowerCase():"Sin estrenar"}
 function openStory(id){S.storyId=id;adoptParty(storyById(id));iaBind();useStoryMap();var os=storyById(id);if(os)chapterMap(os);touch(false);if(location.hash==="#historia"){route();draw()}else location.hash="historia"}
@@ -3115,7 +3117,7 @@ function slotTable(p){var c=String(p.cls||"").toLowerCase(),l=Math.max(1,Math.mi
   if(/palad|explorador/.test(c))return z([[2],[2],[3],[3],[4,2],[4,2],[4,3],[4,3],[4,3,2],[4,3,2],[4,3,3],[4,3,3],[4,3,3,1],[4,3,3,1],[4,3,3,2],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2]][l-1]);
   if(!castGuess(p.cls))return z([]);
   return z([[2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2,1],[4,3,3,3,2,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1],[4,3,3,3,2,1,1,1,1],[4,3,3,3,3,1,1,1,1],[4,3,3,3,3,2,1,1,1],[4,3,3,3,3,2,2,1,1]][l-1])}
-function sheetCalc(p){sheet(p);var pb=prof(p);p.init=abMod(p,"des");p.pp=10+skillBonus(p,11);p.atk=pb+Math.max(abMod(p,"fue"),abMod(p,"des"));
+function sheetCalc(p){sheet(p);var pb=prof(p);p.init=abMod(p,"des")+(PG?PG.extraIniciativa(p.feats,pb):0);p.pp=10+skillBonus(p,11);p.atk=pb+Math.max(abMod(p,"fue"),abMod(p,"des"));
   if(p.cast){p.satk=pb+abMod(p,p.cast);p.sdc=8+pb+abMod(p,p.cast)}p.slots=slotTable(p);slotsOf(p);p.full=true}
 function ckBox(id,k,v,on,label){return'<label class="ck"><input type="checkbox" data-sh="'+id+'" data-k="'+k+'" data-v="'+esc(v)+'"'+(on?" checked":"")+'> '+esc(label)+'</label>'}
 function shIn(id,k,label,val,extra){return'<label>'+label+'<input data-sh="'+id+'" data-k="'+k+'" value="'+esc(val==null?"":val)+'" '+(extra||'type="number"')+'></label>'}
@@ -3130,7 +3132,7 @@ function sheetHtml(p){sheet(p);slotsOf(p);var id=p.id;
       shIn(id,"atk","Bono de ataque",p.atk==null?"":p.atk)+shIn(id,"dmg","Daño del arma",p.dmg||"",'placeholder="1d8+3"')+(p.cast?shIn(id,"satk","Ataque de conjuro",p.satk==null?"":p.satk)+shIn(id,"sdc","CD de conjuros",p.sdc==null?"":p.sdc)+
       slvl(p,1).map(function(l){return'<label>Espacios de nivel '+l+'<input type="number" min="0" max="9" data-sh="'+id+'" data-k="slot" data-v="'+(l-1)+'" value="'+p.slots[l-1]+'"></label>'}).join(""):"")+'</div>'+
     (p.cast?'<span class="eyebrow">Conjuros que conoce o tiene preparados</span>'+[0,1,2,3].map(function(l){return'<div class="chk"><b class="lv">'+(l?"Nivel "+l:"Trucos")+'</b>'+SPELLS.filter(function(x){return x[1]===l}).map(function(x){return ckBox(id,"spells",x[0],p.spells.indexOf(x[0])>=0,x[0])}).join("")+'</div>'}).join(""):"")+
-    '<div class="bar"><button type="button" data-sh-calc="'+id+'">Calcular desde la ficha</button></div><p class="sub">«Calcular desde la ficha» rellena iniciativa, percepción pasiva, ataque, ataque y CD de conjuros y espacios según la clase y el nivel. Contrasta el resultado con tu hoja.</p></details>'}
+    pcExtraHtml(p)+'<div class="bar"><button type="button" data-sh-calc="'+id+'">Calcular desde la ficha</button></div><p class="sub">«Calcular desde la ficha» rellena iniciativa, percepción pasiva, ataque, ataque y CD de conjuros y espacios según la clase y el nivel. Contrasta el resultado con tu hoja.</p></details>'}
 var shOpen=null;
 function shRedraw(){setTimeout(function(){var a=document.activeElement,q=a&&a.dataset&&a.dataset.sh?'[data-sh="'+a.dataset.sh+'"][data-k="'+a.dataset.k+'"]'+(a.dataset.v!=null?'[data-v="'+a.dataset.v+'"]':""):"";drawChars();if(q){var n=document.querySelector(q);if(n)n.focus()}},0)}
 $("#ch-cards").addEventListener("change",function(e){var t=e.target,p=t.dataset.sh&&pc(t.dataset.sh);if(!p)return;sheet(p);var k=t.dataset.k,v=t.dataset.v;p.full=true;
@@ -4891,44 +4893,130 @@ var CC_CL={"Bárbaro":{hd:12,p:["fue","con","des","sab","car","int"],sv:["fue","
 function ccM(v){return Math.floor((int(v,10)-10)/2)}
 var CC={sp:"Humano",cl:"Guerrero",bg:"Soldado",b2:"",b1:"",sk:[],ex:"",tr:[],cj:[],name:"",lv:1,bio:"",chat:[],q:null,busy:false,msg:""},CCSP=null,CCOR=null;
 function ccLoad(){if(!CCSP)fetch("data/srd-conjuros.json").then(function(r){return r.json()}).then(function(d){CCSP=d.c||[];ccDraw();if(chEdit&&!$("#tab-personajes").hidden)drawChars()},function(){});if(!CCOR)fetch("data/srd-origenes.json").then(function(r){return r.json()}).then(function(d){CCOR=d},function(){})}
-function ccAb(){var c=CC_CL[CC.cl],b=CC_BG[CC.bg],A={},arr=[15,14,13,12,10,8];c.p.forEach(function(k,i){A[k]=arr[i]});
+function ccAb(){var c=CC_CL[CC.cl],b=ccBGs()[CC.bg],A=ccBase();if(CC.b2==="tres"){b.ab.forEach(function(k){A[k]=Math.min(20,A[k]+1)});CC.b1="";return ccConMejoras(A)}
   var b2=b.ab.indexOf(CC.b2)>=0?CC.b2:b.ab.slice().sort(function(x,y){return c.p.indexOf(x)-c.p.indexOf(y)})[0],b1=b.ab.indexOf(CC.b1)>=0&&CC.b1!==b2?CC.b1:b.ab.filter(function(x){return x!==b2}).sort(function(x,y){return c.p.indexOf(x)-c.p.indexOf(y)})[0];
-  CC.b2=b2;CC.b1=b1;A[b2]=Math.min(20,A[b2]+2);A[b1]=Math.min(20,A[b1]+1);return A}
-function ccSkills(){var c=CC_CL[CC.cl],b=CC_BG[CC.bg],fix=b.sk.slice(),pool=(c.sk||ALLSK).filter(function(x){return fix.indexOf(x)<0});CC.sk=CC.sk.filter(function(x){return pool.indexOf(x)>=0}).slice(0,c.n);
-  var sp=CC_SP[CC.sp];if(!sp.sk||sp.sk.indexOf(CC.ex)<0||fix.indexOf(CC.ex)>=0||CC.sk.indexOf(CC.ex)>=0)CC.ex=sp.sk?(sp.sk.filter(function(x){return fix.indexOf(x)<0&&CC.sk.indexOf(x)<0})[0]||""):"";
+  CC.b2=b2;CC.b1=b1;A[b2]=Math.min(20,A[b2]+2);A[b1]=Math.min(20,A[b1]+1);return ccConMejoras(A)}
+function ccSkills(){var c=CC_CL[CC.cl],b=ccBGs()[CC.bg],fix=b.sk.slice(),pool=(c.sk||ALLSK).filter(function(x){return fix.indexOf(x)<0});CC.sk=CC.sk.filter(function(x){return pool.indexOf(x)>=0}).slice(0,c.n);
+  var sp=ccSPs()[CC.sp];if(!sp.sk||sp.sk.indexOf(CC.ex)<0||fix.indexOf(CC.ex)>=0||CC.sk.indexOf(CC.ex)>=0)CC.ex=sp.sk?(sp.sk.filter(function(x){return fix.indexOf(x)<0&&CC.sk.indexOf(x)<0})[0]||""):"";
   return{fix:fix,pool:pool,n:c.n}}
 function ccSpellOpts(lv){var c=CC_CL[CC.cl],k=flat(CC.cl);if(!CCSP||!c.c)return[];return CCSP.filter(function(s){return s[1]===lv&&s[3].some(function(x){return flat(x)===k})}).map(function(s){return s[0]})}
-function ccSheet(){var c=CC_CL[CC.cl],A=ccAb(),X=CC.abx||{};ABK.forEach(function(k){if(typeof X[k]==="number")A[k]=X[k]});var lv=Math.max(1,Math.min(20,int(CC.lv,1))),con=ccM(A.con),sp=CC_SP[CC.sp],hp=c.hd+con+(lv-1)*(Math.floor(c.hd/2)+1+con)+(sp.hp?lv:0),S2=ccSkills();
-  return{A:A,hp:Math.max(1,hp),ca:c.ca(A),sk:S2.fix.concat(CC.sk).concat(CC.ex?[CC.ex]:[]),pb:2+Math.floor((lv-1)/4)}}
-function ccHtml(){var c=CC_CL[CC.cl],b=CC_BG[CC.bg],sp=CC_SP[CC.sp],sh=ccSheet(),S2=ccSkills(),o=function(L,v){return L.map(function(x){return'<option'+(x===v?" selected":"")+'>'+esc(x)+'</option>'}).join("")},ab=function(L,v){return L.map(function(k){return'<option value="'+k+'"'+(k===v?" selected":"")+'>'+ABL[k]+'</option>'}).join("")};
+function ccSheet(){var c=CC_CL[CC.cl],A=ccSheetA();var lv=Math.max(1,Math.min(20,int(CC.lv,1))),con=ccM(A.con),sp=ccSPs()[CC.sp],hp=c.hd+con+(lv-1)*(Math.floor(c.hd/2)+1+con)+(sp.hp?lv:0),S2=ccSkills();
+  return{A:A,hp:Math.max(1,hp),ca:c.ca(A)+(PG?PG.extraCA(ccDotes()):0),sk:S2.fix.concat(CC.sk).concat(CC.ex?[CC.ex]:[]),pb:2+Math.floor((lv-1)/4)}}
+function ccHtml(){ccFix();var c=CC_CL[CC.cl],b=ccBGs()[CC.bg],sp=ccSPs()[CC.sp],sh=ccSheet(),S2=ccSkills(),o=function(L,v){return L.map(function(x){return'<option'+(x===v?" selected":"")+'>'+esc(x)+'</option>'}).join("")},ab=function(L,v){return L.map(function(k){return'<option value="'+k+'"'+(k===v?" selected":"")+'>'+ABL[k]+'</option>'}).join("")};
   var ai=canAsk(),q=CC.q;
   var chat='<div class="cc-chat">'+(CC.chat.length?'<ol class="cc-log">'+CC.chat.map(function(x){return'<li class="'+x.r+'">'+esc(x.t)+'</li>'}).join("")+'</ol>':"")+
     (CC.busy?'<p class="sub">Pensando…</p>':q?'<p class="cc-q"><b>'+esc(q.pregunta)+'</b></p><div class="bar cc-opts">'+(q.opciones||[]).map(function(x){return'<button type="button" data-cco="'+esc(x)+'">'+esc(x)+'</button>'}).join("")+'</div><div class="bar"><input id="cc-free" placeholder="O escribe tu respuesta" style="flex:1 1 14em"><button type="button" data-cco="">Responder</button></div>':CC.chat.length&&ai?'<div class="bar"><input id="cc-free" placeholder="Pide un cambio: que sea más sigilosa, otro trasfondo, otro nombre" style="flex:1 1 14em"><button type="button" data-cco="">Pedir el cambio a la IA</button></div>':"")+
     (CC.msg?'<p class="sub" role="status">'+esc(CC.msg)+'</p>':"")+'</div>';
   var tr=ccSpellOpts(0),cj=ccSpellOpts(1);
-  return'<summary>Crear un personaje paso a paso</summary><p class="sub">Elige especie, clase y trasfondo de la SRD 5.2.1 (reglas de 2024) o deja que el máster IA te pregunte y proponga una combinación. Todo se puede retocar antes de crear la ficha.</p>'+
+  return'<summary>Crear un personaje paso a paso</summary><p class="sub">Elige especie, clase y trasfondo de la SRD 5.2.1 (reglas de 2024), o de tus libros, o deja que el máster IA te pregunte y proponga una combinación. Todo se puede retocar antes de crear la ficha.</p>'+
     '<div class="cc-start"><label class="wide">Tu idea, en una frase<input id="cc-idea" placeholder="Un enano gruñón que cura a sus amigos pero odia a los nigromantes" value="'+esc(CC.idea||"")+'"></label><div class="bar"><button type="button" class="pri" id="cc-ask"'+(ai?"":" disabled")+'>'+(CC.chat.length?"Volver a empezar con la IA":"Que me pregunte la IA")+'</button>'+(ai?"":'<span class="sub">Para usar la IA, configura el motor en «Máster IA» (sirve cualquier modelo, por ejemplo Qwen en Ollama u OpenRouter).</span>')+'</div>'+chat+'</div>'+
     '<div class="fgrid cc-form"><label>Nombre<input id="cc-name" value="'+esc(CC.name)+'" placeholder="Dorna Pedernal"></label><label>Nivel<input id="cc-lv" type="number" min="1" max="20" value="'+int(CC.lv,1)+'"></label>'+
-    '<label>Especie<select id="cc-sp">'+o(Object.keys(CC_SP),CC.sp)+'</select></label><label>Clase<select id="cc-cl">'+o(Object.keys(CC_CL),CC.cl)+'</select></label><label>Trasfondo<select id="cc-bg">'+o(Object.keys(CC_BG),CC.bg)+'</select></label>'+
-    '<label>+2 a<select id="cc-b2">'+ab(b.ab,CC.b2)+'</select></label><label>+1 a<select id="cc-b1">'+ab(b.ab.filter(function(k){return k!==CC.b2}),CC.b1)+'</select></label></div>'+
+    '<label>Especie<select id="cc-sp">'+o(Object.keys(ccSPs()),CC.sp)+'</select></label><label>Clase<select id="cc-cl">'+o(Object.keys(CC_CL),CC.cl)+'</select></label><label>Trasfondo<select id="cc-bg">'+o(Object.keys(ccBGs()),CC.bg)+'</select></label>'+
+    '<label>+2 a<select id="cc-b2">'+ab(b.ab,CC.b2)+'<option value="tres"'+(CC.b2==="tres"?" selected":"")+'>+1 a las tres</option></select></label>'+(CC.b2==="tres"?"":'<label>+1 a<select id="cc-b1">'+ab(b.ab.filter(function(k){return k!==CC.b2}),CC.b1)+'</select></label>')+'</div>'+
     '<p class="sub"><b>'+esc(CC.sp)+':</b> '+esc(sp.r)+'. '+esc(sp.t)+', '+fmt(sp.v)+' m.<br><b>'+esc(CC.cl)+':</b> '+esc(c.r)+'. Dado de golpe d'+c.hd+'.<br><b>'+esc(CC.bg)+':</b> dote '+esc(b.d)+', habilidades '+esc(b.sk.join(" y "))+', herramienta: '+esc(b.h)+'.</p>'+
     '<fieldset class="cc-sk"><legend>Habilidades de clase: elige '+S2.n+' ('+CC.sk.length+' de '+S2.n+')</legend>'+S2.pool.map(function(x){var on=CC.sk.indexOf(x)>=0;return'<label class="ck"><input type="checkbox" data-ccsk="'+esc(x)+'"'+(on?" checked":"")+(!on&&CC.sk.length>=S2.n?" disabled":"")+'> '+esc(x)+'</label>'}).join("")+'</fieldset>'+
     (sp.sk?'<label>'+(CC.sp==="Elfo"?"Sentidos agudos":"Hábil")+': una habilidad más<select id="cc-ex">'+o(sp.sk.filter(function(x){return S2.fix.indexOf(x)<0&&CC.sk.indexOf(x)<0}),CC.ex)+'</select></label>':"")+
-    (c.c&&(tr.length||cj.length)?'<fieldset class="cc-sp"><legend>Conjuros'+(c.t?': '+c.t+' trucos':"")+(c.l?(c.t?" y ":": ")+c.l+' de nivel 1':"")+'</legend>'+
-      (c.t?'<div class="cc-spl">'+tr.map(function(x){var on=CC.tr.indexOf(x)>=0;return'<label class="ck"><input type="checkbox" data-cctr="'+esc(x)+'"'+(on?" checked":"")+(!on&&CC.tr.length>=c.t?" disabled":"")+'> '+esc(x)+'</label>'}).join("")+'</div>':"")+
-      (c.l?'<div class="cc-spl">'+cj.map(function(x){var on=CC.cj.indexOf(x)>=0;return'<label class="ck"><input type="checkbox" data-cccj="'+esc(x)+'"'+(on?" checked":"")+(!on&&CC.cj.length>=c.l?" disabled":"")+'> '+esc(x)+'</label>'}).join("")+'</div>':"")+'</fieldset>':"")+
+    ccMasHtml()+ccSpHtml()+
     '<label class="wide">Personalidad e historia<textarea id="cc-bio" rows="3" placeholder="Qué quiere, qué teme, de dónde viene">'+esc(CC.bio)+'</textarea></label>'+
     '<div class="cc-prev"><b>Resultado.</b> Puedes cambiar a mano las seis características.<div class="pc-abs cc-abs">'+ABK.map(function(k){return'<label class="pc-ab"><span>'+ABN[k]+'</span><b>'+sgn(ccM(sh.A[k]))+'</b><input id="cc-ab-'+k+'" data-ccab="'+k+'" type="number" min="3" max="20" value="'+sh.A[k]+'" aria-label="'+ABL[k]+'"></label>'}).join("")+'</div>'+
       '<div class="tiles"><div><span>PG</span><b>'+sh.hp+'</b></div><div><span>CA</span><b>'+sh.ca+'</b></div><div><span>Competencia</span><b>'+sgn(sh.pb)+'</b></div></div>'+
-      '<p class="sub" style="margin:8px 0 0">Salvaciones: '+c.sv.map(function(k){return ABN[k]}).join(" y ")+'. Arma: '+esc(c.w[0])+' '+c.w[1]+sgn(ccM(sh.A[c.w[2]]))+'.<br>Habilidades: '+esc(sh.sk.join(", "))+'.</p>'+
+      '<p class="sub" style="margin:8px 0 0">Salvaciones: '+c.sv.map(function(k){return ABN[k]}).join(" y ")+'. Arma: '+(function(){var a=ccArma();return esc(a.n)+' '+a.d+sgn(ccM(sh.A[a.k]))+(a.m?' (maestría: '+esc(a.m)+')':"")})()+'.<br>Habilidades: '+esc(sh.sk.join(", "))+'.</p>'+
       (Object.keys(CC.abx||{}).length?'<div class="bar"><button type="button" class="ghost" id="cc-abr">Volver al reparto recomendado</button></div>':"")+'</div>'+
     '<div class="bar"><button type="button" class="pri" id="cc-make">Crear este personaje</button></div>'}
+/* ---- asistente completo: subida de nivel, dotes, maestría, linajes y tus libros (progresion.js) ---- */
+function libros(){return Array.isArray(S.libros)?S.libros:[]}
+function ccSPs(){var o={};Object.keys(CC_SP).forEach(function(k){o[k]=CC_SP[k]});libros().forEach(function(x){if(x.tipo==="especie"&&!o[x.n])o[x.n]={t:x.t,v:x.v,r:x.r||"Rasgos de "+(x.libro||"tus libros"),propia:1}});return o}
+function ccBGs(){var o={};Object.keys(CC_BG).forEach(function(k){o[k]=CC_BG[k]});libros().forEach(function(x){if(x.tipo==="trasfondo"&&!o[x.n])o[x.n]={ab:x.ab,d:x.d||"",sk:x.sk,h:x.h||"",propia:1}});return o}
+function ccFix(){if(!ccSPs()[CC.sp])CC.sp="Humano";if(!ccBGs()[CC.bg])CC.bg="Soldado";if(!CC.met)CC.met="std";["mae","tr","cj"].forEach(function(k){if(!Array.isArray(CC[k]))CC[k]=[]});if(!CC.mej||typeof CC.mej!=="object")CC.mej={}}
+function ccLv(){return Math.max(1,Math.min(20,int(CC.lv,1)))}
+function ccBase(){var c=CC_CL[CC.cl],A={};if(CC.met==="pts"){ABK.forEach(function(k){var v=int(CC.pts&&CC.pts[k],8);A[k]=Math.max(8,Math.min(15,v))});return A}
+  var arr=CC.met==="4d6"&&Array.isArray(CC.roll)?CC.roll.slice().sort(function(a,b){return b-a}):[15,14,13,12,10,8];c.p.forEach(function(k,i){A[k]=arr[i]});return A}
+/* las mejoras de nivel y el don épico, en orden; cada una sobre las características que deja la anterior */
+function ccMejoras(){if(!PG)return[];var lv=ccLv(),P=CC_CL[CC.cl].p;return PG.elecciones(CC.cl,lv).map(function(e){var m=CC.mej[e.nivel]||{},n=m.d||"Mejora de característica",d=PG.dote(n,libros()),L=d&&d.ab?(d.ab[0]==="*"?ABK:d.ab):[],pri=P.filter(function(k){return L.indexOf(k)>=0})[0]||L[0],E=Array.isArray(m.e)&&m.e.length?m.e:d&&d.dos?[pri,pri]:pri?[pri]:[];
+  return{nivel:e.nivel,tipo:e.tipo,d:n,e:E}})}
+function ccConMejoras(A){var r=A;ccMejoras().forEach(function(m){r=PG.aplicaDote(r,m.d,m.e,libros())});return r}
+function ccDotes(){var b=ccBGs()[CC.bg],D=[b&&b.d].filter(Boolean);if(CC.sp==="Humano"&&CC.do2)D.push(CC.do2);if(PG&&PG.estilo(CC.cl,ccLv())&&CC.est)D.push(CC.est);ccMejoras().forEach(function(m){D.push(m.d)});return D}
+function ccLin(){var L=PG&&PG.LINAJES[CC.sp];if(!L)return null;if(!L.ops.some(function(o){return o.n===CC.lin}))CC.lin=L.ops[0].n;return L}
+function ccArma(){var c=CC_CL[CC.cl],a=PG&&CC.mae.length?PG.ARMAS.filter(function(x){return x.n===CC.mae[0]})[0]:null;
+  if(!a)return{n:c.w[0],d:c.w[1],k:c.w[2]};var sutil=/sutil/.test(a.p);return{n:a.n,d:a.d,k:a.dist?"des":sutil?(ccSheetA().des>ccSheetA().fue?"des":"fue"):"fue",m:a.m}}
+function ccSheetA(){var A=ccAb(),X=CC.abx||{};ABK.forEach(function(k){if(typeof X[k]==="number")A[k]=X[k]});return A}
+function ccSpN(){var c=CC_CL[CC.cl];if(!c.c)return{t:0,l:0,max:0};if(!PG)return{t:c.t||0,l:c.l||0,max:1};var n=PG.conjuros(CC.cl,ccLv());return{t:n.trucos,l:n.preparados,max:n.max}}
+function ccSpellsUp(max){var o=[];for(var l=1;l<=max;l++)ccSpellOpts(l).forEach(function(x){o.push([l,x])});return o}
+function ccSel(id,L,v,extra){return'<select'+(id?' id="'+id+'"':"")+(extra||"")+'>'+L.map(function(x){var k=Array.isArray(x)?x[0]:x,t=Array.isArray(x)?x[1]:x;return'<option value="'+esc(k)+'"'+(k===v?" selected":"")+'>'+esc(t)+'</option>'}).join("")+'</select>'}
+function ccAbSel(dot,m,i){var d=PG.dote(dot,libros()),L=d&&d.ab?(d.ab[0]==="*"?ABK:d.ab):[];if(!L.length)return"";var v=m.e[i]||L[0];
+  return'<select data-ccmea="'+m.nivel+':'+i+'" aria-label="Característica que sube">'+L.map(function(k){return'<option value="'+k+'"'+(k===v?" selected":"")+'>'+ABL[k]+'</option>'}).join("")+'</select>'}
+function ccMasHtml(){if(!PG)return"";var lv=ccLv(),c=CC_CL[CC.cl],L=ccLin(),h="",A=ccSheetA(),ctx={nivel:lv,ab:A,clase:CC.cl};
+  h+='<fieldset class="cc-sk"><legend>Características</legend><div class="bar">'+ccSel("cc-met",[["std","Conjunto estándar: 15, 14, 13, 12, 10, 8"],["pts","Compra de 27 puntos"],["4d6","Tirar 4d6 seis veces"]],CC.met)+
+    (CC.met==="4d6"?'<button type="button" id="cc-roll">'+(CC.roll?"Volver a tirar":"Tirar")+'</button>'+(CC.roll?'<span class="sub">'+CC.roll.join(", ")+', repartidos según la clase</span>':""):"")+'</div>'+
+    (CC.met==="pts"?(function(){var B=ccBase(),cp=PG.compraPuntos(B);return'<div class="pc-abs cc-abs">'+ABK.map(function(k){return'<label class="pc-ab"><span>'+ABN[k]+'</span><input data-ccpt="'+k+'" type="number" min="8" max="15" value="'+B[k]+'" aria-label="'+ABL[k]+' base"></label>'}).join("")+'</div><p class="sub" role="status">'+cp.coste+' de 27 puntos'+(cp.coste>27?": te pasas":"")+'.</p>'})():"")+'</fieldset>';
+  if(L)h+='<label>'+esc(L.etq)+ccSel("cc-lin",L.ops.map(function(o){return[o.n,o.n+" ("+o.r.charAt(0).toLowerCase()+o.r.slice(1)+")"]}),CC.lin)+'</label>';
+  if(CC.sp==="Humano")h+='<label>Versátil: otra dote de origen'+ccSel("cc-do2",[["","Elige una"]].concat(PG.todasDotes(libros()).filter(function(d){return d.cat==="origen"}).map(function(d){return[d.n,d.n]})),CC.do2||"")+'</label>';
+  if(lv>=PG.NIVEL_SUB){var SB=PG.subclasesDe(CC.cl,libros());if(SB.indexOf(CC.sub)<0)CC.sub=SB[0];h+='<label>Subclase (nivel '+PG.NIVEL_SUB+')'+ccSel("cc-sub",SB,CC.sub)+'</label>'}
+  if(PG.estilo(CC.cl,lv)){var ES=PG.dotesDisponibles(ctx,"estilo",libros()).map(function(d){return d.n});if(ES.indexOf(CC.est)<0)CC.est=ES[0];h+='<label>Estilo de combate'+ccSel("cc-est",ES,CC.est)+'</label>'}
+  var nm=PG.maestrias(CC.cl,lv);if(nm){CC.mae=CC.mae.filter(function(x){return PG.armasDe(CC.cl).some(function(a){return a.n===x})}).slice(0,nm);
+    h+='<fieldset class="cc-sk"><legend>Maestría con armas: elige '+nm+' ('+CC.mae.length+' de '+nm+'). La primera es el arma de la ficha.</legend>'+PG.armasDe(CC.cl).map(function(a){var on=CC.mae.indexOf(a.n)>=0;return'<label class="ck" title="'+esc(a.m+": "+PG.MAESTRIAS[a.m])+'"><input type="checkbox" data-ccmae="'+esc(a.n)+'"'+(on?" checked":"")+(!on&&CC.mae.length>=nm?" disabled":"")+'> '+esc(a.n)+' <span class="sub">'+esc(a.d+" · "+a.m)+'</span></label>'}).join("")+'</fieldset>'}
+  var M=ccMejoras();if(M.length)h+='<fieldset class="cc-sk"><legend>Mejoras y dotes por nivel</legend>'+M.map(function(m){var DS=PG.dotesDisponibles({nivel:m.nivel,ab:A,clase:CC.cl},null,libros()).filter(function(d){return m.tipo==="epico"||d.cat!=="epico"}),d=PG.dote(m.d,libros());
+    return'<div class="bar"><span>Nivel '+m.nivel+'</span>'+ccSel("",DS.map(function(x){return[x.n,x.n+(x.propia?" ("+(x.libro||"tus libros")+")":"")]}),m.d,' data-ccmej="'+m.nivel+'" aria-label="Dote del nivel '+m.nivel+'"')+ccAbSel(m.d,m,0)+(d&&d.dos?ccAbSel(m.d,m,1):"")+'</div>'+(d?'<p class="sub">'+esc(d.r)+'</p>':"")}).join("")+'</fieldset>';
+  var R=PG.rasgos(CC.cl,lv,CC.sub,libros());h+='<details class="cc-sk"><summary>Rasgos de '+esc(CC.cl.toLowerCase())+' hasta el nivel '+lv+' ('+R.length+')</summary><p class="sub">'+R.map(function(x){return'<b>'+x.lv+'</b> '+esc(x.n)}).join(" · ")+'</p></details>';
+  return h}
+function ccSpHtml(){var c=CC_CL[CC.cl],n=ccSpN();if(!c.c||(!n.t&&!n.l))return"";var tr=ccSpellOpts(0),cj=ccSpellsUp(n.max);CC.tr=CC.tr.slice(0,n.t);CC.cj=CC.cj.filter(function(x){return cj.some(function(y){return y[1]===x})}).slice(0,n.l);if(!tr.length&&!cj.length)return"";
+  return'<fieldset class="cc-sp"><legend>Conjuros: '+(n.t?n.t+' trucos y ':"")+n.l+' preparados'+(n.max>1?', hasta nivel '+n.max:' de nivel 1')+' ('+CC.tr.length+' y '+CC.cj.length+')</legend>'+
+    (n.t?'<div class="cc-spl">'+tr.map(function(x){var on=CC.tr.indexOf(x)>=0;return'<label class="ck"><input type="checkbox" data-cctr="'+esc(x)+'"'+(on?" checked":"")+(!on&&CC.tr.length>=n.t?" disabled":"")+'> '+esc(x)+'</label>'}).join("")+'</div>':"")+
+    '<div class="cc-spl">'+cj.map(function(y){var x=y[1],on=CC.cj.indexOf(x)>=0;return'<label class="ck"><input type="checkbox" data-cccj="'+esc(x)+'"'+(on?" checked":"")+(!on&&CC.cj.length>=n.l?" disabled":"")+'> '+esc(x)+(n.max>1?' <span class="sub">'+y[0]+'</span>':"")+'</label>'}).join("")+'</div></fieldset>'}
+function ccChange(t){var id=t.id,v=t.value;
+  if(id==="cc-met"){CC.met=v;if(v==="pts"&&!CC.pts)CC.pts={fue:8,des:8,con:8,int:8,sab:8,car:8};CC.abx={}}
+  else if(t.dataset.ccpt){CC.pts=CC.pts||{};CC.pts[t.dataset.ccpt]=Math.max(8,Math.min(15,int(v,8)))}
+  else if(id==="cc-lin")CC.lin=v;else if(id==="cc-sub")CC.sub=v;else if(id==="cc-est")CC.est=v;else if(id==="cc-do2")CC.do2=v;
+  else if(t.dataset.ccmae){CC.mae=CC.mae.filter(function(x){return x!==t.dataset.ccmae});if(t.checked)CC.mae.push(t.dataset.ccmae)}
+  else if(t.dataset.ccmej){CC.mej[t.dataset.ccmej]={d:v,e:[]}}
+  else if(t.dataset.ccmea){var q=t.dataset.ccmea.split(":"),cur=ccMejoras().filter(function(x){return String(x.nivel)===q[0]})[0];if(!cur)return false;var E=cur.e.slice();E[+q[1]]=v;CC.mej[q[0]]={d:cur.d,e:E}}
+  else return false;return true}
+function ccExtra(p,sh){var lv=p.level,L=ccLin(),a=ccArma(),sp=ccSPs()[CC.sp],lc=L&&PG?PG.conjurosLinaje(CC.sp,CC.lin,lv):[];
+  p.feats=ccDotes();if(PG&&lv>=PG.NIVEL_SUB&&CC.sub)p.sub=CC.sub;if(PG&&PG.maestrias(CC.cl,lv))p.mae=CC.mae.slice();
+  p.traits=(sp?sp.r:"")+(L?". "+L.etq+": "+CC.lin:"");if(PG)p.clsf=PG.rasgos(CC.cl,lv,CC.sub,libros()).map(function(x){return x.n}).filter(function(x,i,A){return A.indexOf(x)===i});
+  p.spells=p.spells.concat(lc.filter(function(x){return p.spells.indexOf(x)<0}));if(L&&CC.lin==="Elfo de los bosques")p.speed=10.5;
+  p.dmg=a.d+(ccM(sh.A[a.k])?sgn(ccM(sh.A[a.k])):"");p.lin=L?CC.lin:"";return p}
+/* ---- tus libros: opciones de otros manuales que tenga el máster ---- */
+var LB={tipo:"subclase",msg:""};
+function lbForm(){var t=LB.tipo,o=function(L){return L.map(function(x){return'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>'}).join("")},abo=o(ABK.map(function(k){return[k,ABL[k]]})),sko=o(ALLSK.map(function(k){return[k,k]}));
+  var f='<div class="fgrid"><label>Tipo'+ccSel("lb-tipo",[["subclase","Subclase"],["dote","Dote"],["especie","Especie"],["trasfondo","Trasfondo"]],t)+'</label><label>Nombre<input id="lb-n" maxlength="60" placeholder="'+(t==="subclase"?"Senda de la bestia":t==="dote"?"Afortunado":t==="especie"?"Aasimar":"Ermitaño")+'"></label><label>Manual<input id="lb-libro" maxlength="60" placeholder="El caldero de Tasha para todo"></label>';
+  if(t==="subclase")f+='<label>Clase<select id="lb-clase">'+o(Object.keys(CC_CL).map(function(k){return[k,k]}))+'</select></label>';
+  if(t==="dote")f+='<label>Categoría<select id="lb-cat">'+o([["origen","De origen"],["general","General (nivel 4 o más)"],["estilo","Estilo de combate"],["epico","Don épico (nivel 19)"]])+'</select></label><label>Sube una característica<select id="lb-ab"><option value="">No</option><option value="*">Cualquiera</option>'+abo+'</select></label>';
+  if(t==="especie")f+='<label>Tamaño<input id="lb-t" value="Mediano" maxlength="30"></label><label>Velocidad (m)<input id="lb-v" type="number" step="1.5" min="0" value="9"></label>';
+  if(t==="trasfondo")f+=[0,1,2].map(function(i){return'<label>Característica '+(i+1)+'<select id="lb-ab'+i+'">'+abo.replace('value="'+ABK[i*2]+'"','value="'+ABK[i*2]+'" selected')+'</select></label>'}).join("")+[0,1].map(function(i){return'<label>Habilidad '+(i+1)+'<select id="lb-sk'+i+'">'+sko+'</select></label>'}).join("")+
+    '<label>Dote de origen<select id="lb-d">'+o(PG.todasDotes(libros()).filter(function(d){return d.cat==="origen"}).map(function(d){return[d.n,d.n]}))+'</select></label><label>Herramienta<input id="lb-h" maxlength="60"></label>';
+  f+='</div>'+(t==="subclase"?'<label class="wide">Rasgos, uno por línea con su nivel<textarea id="lb-rasgos" rows="4" placeholder="3 Forma de la bestia&#10;6 Alma bestial&#10;10 Furia contagiosa&#10;14 Llamada de la caza"></textarea></label>':"")+
+    '<label class="wide">Qué hace, con tus palabras<textarea id="lb-r" rows="3" maxlength="1200" placeholder="Un resumen para la mesa y para la IA"></textarea></label>';
+  return f}
+function lbHtml(){if(!PG)return"";var L=libros();
+  return'<summary>Tus libros: opciones de otros manuales</summary><p class="sub">Añade subclases, dotes, especies y trasfondos de los manuales que tengas, como El caldero de Tasha para todo o la Guía de Xanathar. Aparecen en «Crear con ayuda» junto a los de la SRD, y la IA puede proponerlos. Se guardan solo en tu panel.</p>'+
+    (L.length?'<ul class="list">'+L.map(function(x,i){return'<li><span><b>'+esc(x.n)+'</b> <span class="sub">'+esc({subclase:"Subclase de "+(x.clase||"").toLowerCase(),dote:"Dote",especie:"Especie",trasfondo:"Trasfondo"}[x.tipo]+(x.libro?" · "+x.libro:""))+'</span></span><button type="button" class="ghost" data-lb-del="'+i+'" aria-label="Quitar '+esc(x.n)+'">Quitar</button></li>'}).join("")+'</ul>':'<p class="sub">Todavía no hay ninguna.</p>')+
+    lbForm()+'<div class="bar"><button type="button" class="pri" id="lb-add">Añadir</button></div><p class="sub" role="status">'+esc(LB.msg)+'</p>'}
+function lbDraw(){var el=$("#lb");if(el)el.innerHTML=lbHtml()}
+function lbRead(){var v=function(id){var e=$("#"+id);return e?e.value:""},t=LB.tipo,e={tipo:t,n:v("lb-n"),libro:v("lb-libro"),r:v("lb-r")};
+  if(t==="subclase"){e.clase=v("lb-clase");e.rasgos=v("lb-rasgos").split("\n").map(function(l){var m=l.trim().match(/^(\d{1,2})\s*[:.\-]?\s*(.+)$/);return m?[+m[1],m[2]]:null}).filter(Boolean)}
+  if(t==="dote"){e.cat=v("lb-cat");if(v("lb-ab"))e.ab=[v("lb-ab")]}
+  if(t==="especie"){e.t=v("lb-t");e.v=parseFloat(v("lb-v"))}
+  if(t==="trasfondo"){e.ab=[v("lb-ab0"),v("lb-ab1"),v("lb-ab2")];e.sk=[v("lb-sk0"),v("lb-sk1")];e.d=v("lb-d");e.h=v("lb-h")}
+  return e}
+function pcExtraHtml(p){var mae=Array.isArray(p.mae)?p.mae.map(function(n){var a=PG?PG.ARMAS.filter(function(x){return x.n===n})[0]:null;return n+(a?" ("+a.m+")":"")}).join(", "):"";
+  var L=[["Subclase",p.sub],["Dotes",Array.isArray(p.feats)?p.feats.join(", "):""],["Maestría con armas",mae],["Rasgos de especie",typeof p.traits==="string"?p.traits:""],["Rasgos de clase",Array.isArray(p.clsf)?p.clsf.join(", "):""]].filter(function(x){return x[1]});
+  return L.length?'<p class="sub">'+L.map(function(x){return'<b>'+x[0]+':</b> '+esc(x[1])}).join("<br>")+'</p>':""}
+function lbErr(e){if(!String(e.n||"").trim())return"Falta el nombre.";if(e.tipo==="trasfondo")return"Un trasfondo necesita tres características distintas y dos habilidades distintas.";return"Revisa los campos."}
 function ccDraw(){var el=$("#cc");if(!el)return;var open=el.open,f=document.activeElement&&document.activeElement.id,v=f==="cc-free"?$("#cc-free").value:null;el.innerHTML=ccHtml();el.open=open;if(f&&$("#"+f)){var x=$("#"+f);x.focus();if(v!=null)x.value=v}}
-(function(){var r=$("#rest-box")||$("#ch-msg");if(r)r.insertAdjacentHTML("beforebegin",'<details class="card dm" id="cc"></details>');var a=$("#tab-personajes .acts");if(a)a.insertAdjacentHTML("beforeend",'<button type="button" id="cc-open">Crear con ayuda</button>')})();
+(function(){var r=$("#rest-box")||$("#ch-msg");if(r)r.insertAdjacentHTML("beforebegin",'<details class="card dm" id="cc"></details><details class="card dm" id="lb"></details>');var a=$("#tab-personajes .acts");if(a)a.insertAdjacentHTML("beforeend",'<button type="button" id="cc-open">Crear con ayuda</button>')})();
 $("#cc-open").onclick=function(){var el=$("#cc");el.open=true;ccLoad();ccDraw();el.scrollIntoView({block:"start",behavior:"smooth"})};
+$("#lb").addEventListener("toggle",function(){if(this.open)lbDraw()});
+$("#lb").addEventListener("change",function(e){if(e.target.id==="lb-tipo"){LB.tipo=e.target.value;LB.msg="";lbDraw()}});
+$("#lb").addEventListener("click",function(e){var t=e.target,b=t.closest("[data-lb-del]");
+  if(b){var i=int(b.dataset.lbDel,-1),x=libros()[i];if(!x)return;S.libros=libros().filter(function(y,j){return j!==i});LB.msg="Quitado: "+x.n+".";touch();lbDraw();ccDraw();return}
+  if(!t.closest("#lb-add")||!PG)return;var raw=lbRead(),en=PG.limpiaLibro(raw);if(!en){LB.msg=lbErr(raw);lbDraw();return}
+  if(libros().some(function(y){return y.tipo===en.tipo&&flat(y.n)===flat(en.n)})){LB.msg="Ya tienes "+en.n+" en tus libros.";lbDraw();return}
+  S.libros=libros().concat([en]);LB.msg="Añadido: "+en.n+". Ya sale en «Crear con ayuda».";touch();lbDraw();ccDraw()});
+lbDraw();
 $("#cc").addEventListener("toggle",function(){if(this.open){ccLoad();if(!this.innerHTML.trim()||!$("#cc-sp"))ccDraw()}});
-$("#cc").addEventListener("change",function(e){var t=e.target,id=t.id;
-  if(id==="cc-sp"){CC.sp=t.value;CC.ex=""}else if(id==="cc-cl"){CC.cl=t.value;CC.sk=[];CC.tr=[];CC.cj=[];CC.b2=CC.b1=""}else if(id==="cc-bg"){CC.bg=t.value;CC.b2=CC.b1=""}
+$("#cc").addEventListener("change",function(e){var t=e.target,id=t.id;if(ccChange(t)){ccDraw();return}
+  if(id==="cc-sp"){CC.sp=t.value;CC.ex="";CC.lin="";CC.do2=""}else if(id==="cc-cl"){CC.cl=t.value;CC.sk=[];CC.tr=[];CC.cj=[];CC.b2=CC.b1="";CC.mae=[];CC.mej={};CC.sub="";CC.est=""}else if(id==="cc-bg"){CC.bg=t.value;CC.b2=CC.b1=""}
   else if(id==="cc-b2"){CC.b2=t.value;if(CC.b1===CC.b2)CC.b1=""}else if(id==="cc-b1")CC.b1=t.value;else if(id==="cc-ex")CC.ex=t.value;else if(id==="cc-lv")CC.lv=Math.max(1,Math.min(20,int(t.value,1)));
   else if(id==="cc-name"){CC.name=t.value;return}else if(id==="cc-bio"){CC.bio=t.value;return}else if(id==="cc-idea"){CC.idea=t.value;return}
   else if(t.dataset.ccab){CC.abx=CC.abx||{};var av=int(t.value,0);if(av>=3&&av<=20)CC.abx[t.dataset.ccab]=av;else delete CC.abx[t.dataset.ccab]}
@@ -4937,11 +5025,11 @@ $("#cc").addEventListener("change",function(e){var t=e.target,id=t.id;
   else if(t.dataset.cccj){CC.cj=CC.cj.filter(function(x){return x!==t.dataset.cccj});if(t.checked)CC.cj.push(t.dataset.cccj)}else return;ccDraw()});
 $("#cc").addEventListener("input",function(e){var id=e.target.id;if(id==="cc-name")CC.name=e.target.value;else if(id==="cc-bio")CC.bio=e.target.value;else if(id==="cc-idea")CC.idea=e.target.value});
 function ccPrompt(){var R=CCOR||{};return"Eres un asesor que ayuda a crear un personaje de Dungeons & Dragons 5.5 (reglas de 2024, SRD 5.2.1 en español) a alguien que puede ser novato. Habla en español de España, con frases cortas y sin tecnicismos innecesarios.\n\n"+
-  "SOLO puedes proponer estas opciones:\nESPECIES: "+Object.keys(CC_SP).map(function(k){return k+" ("+CC_SP[k].r+")"}).join("; ")+"\nCLASES: "+Object.keys(CC_CL).map(function(k){return k+" ("+CC_CL[k].r+"; característica principal "+ABL[CC_CL[k].p[0]]+")"}).join("; ")+
-  "\nTRASFONDOS: "+Object.keys(CC_BG).map(function(k){var b=CC_BG[k];return k+" (aumenta "+b.ab.map(function(x){return ABL[x]}).join(", ")+"; dote "+b.d+"; habilidades "+b.sk.join(" y ")+")"}).join("; ")+
-  "\nHABILIDADES: "+ALLSK.join(", ")+(CCSP?"\n\nCONJUROS POR CLASE (usa estos nombres exactos):\n"+Object.keys(CC_CL).filter(function(k){return CC_CL[k].c}).map(function(k){var kk=flat(k),f=function(l){return CCSP.filter(function(s){return s[1]===l&&s[3].some(function(x){return flat(x)===kk})}).map(function(s){return s[0]}).join(", ")};return k+": trucos: "+(f(0)||"ninguno")+". Nivel 1: "+f(1)+"."}).join("\n"):"")+(R.dotes_origen?"\n\nDOTES DE ORIGEN (texto de la SRD 5.2.1):\n"+R.dotes_origen.slice(0,1800):"")+
+  "SOLO puedes proponer estas opciones:\nESPECIES: "+Object.keys(ccSPs()).map(function(k){return k+" ("+ccSPs()[k].r+")"}).join("; ")+"\nCLASES: "+Object.keys(CC_CL).map(function(k){return k+" ("+CC_CL[k].r+"; característica principal "+ABL[CC_CL[k].p[0]]+")"}).join("; ")+
+  "\nTRASFONDOS: "+Object.keys(ccBGs()).map(function(k){var b=ccBGs()[k];return k+" (aumenta "+b.ab.map(function(x){return ABL[x]}).join(", ")+"; dote "+b.d+"; habilidades "+b.sk.join(" y ")+")"}).join("; ")+
+  "\nHABILIDADES: "+ALLSK.join(", ")+(PG?"\nNIVEL DEL PERSONAJE: "+ccLv()+"\nSUBCLASES (desde nivel 3): "+Object.keys(CC_CL).map(function(k){return k+": "+PG.subclasesDe(k,libros()).join(" o ")}).join("; ")+"\nLINAJES DE ESPECIE: "+Object.keys(PG.LINAJES).map(function(k){return k+": "+PG.LINAJES[k].ops.map(function(o){return o.n}).join(", ")}).join("; ")+(libros().length?"\nOPCIONES DE OTROS MANUALES DEL MÁSTER (puedes proponerlas): "+libros().map(function(x){return x.tipo+" "+x.n+(x.clase?" de "+x.clase.toLowerCase():"")+(x.r?": "+x.r.slice(0,200):"")}).join("; "):""):"")+(CCSP?"\n\nCONJUROS POR CLASE (usa estos nombres exactos):\n"+Object.keys(CC_CL).filter(function(k){return CC_CL[k].c}).map(function(k){var kk=flat(k),f=function(l){return CCSP.filter(function(s){return s[1]===l&&s[3].some(function(x){return flat(x)===kk})}).map(function(s){return s[0]}).join(", ")};return k+": trucos: "+(f(0)||"ninguno")+". Nivel 1: "+f(1)+"."}).join("\n"):"")+(R.dotes_origen?"\n\nDOTES DE ORIGEN (texto de la SRD 5.2.1):\n"+R.dotes_origen.slice(0,1800):"")+
   "\n\nCómo trabajar: haz UNA pregunta cada vez para entender qué personaje quiere (papel en el grupo, estilo de combate o magia, personalidad, de dónde viene). Da de 2 a 5 opciones cortas y concretas. Ten en cuenta las combinaciones que funcionan bien: que la característica que suba el trasfondo coincida con la principal de la clase, y que la especie aporte algo útil. Tras 3 a 6 preguntas, propón el personaje. Si después de tu propuesta el jugador pide un cambio, devuelve otra vez el personaje completo con ese cambio aplicado.\n"+
-  "Responde SOLO con JSON, sin texto alrededor. Para preguntar: {\"pregunta\":\"...\",\"opciones\":[\"...\",\"...\"]}. Para proponer: {\"personaje\":{\"nombre\":\"...\",\"especie\":\"...\",\"clase\":\"...\",\"trasfondo\":\"...\",\"aumento2\":\"fue|des|con|int|sab|car\",\"aumento1\":\"fue|des|con|int|sab|car\",\"habilidades\":[\"...\"],\"trucos\":[\"...\"],\"conjuros\":[\"...\"],\"historia\":\"3 o 4 frases sobre quién es y qué quiere\",\"por_que\":\"1 o 2 frases explicando por qué esta combinación funciona\"}}"}
+  "Responde SOLO con JSON, sin texto alrededor. Para preguntar: {\"pregunta\":\"...\",\"opciones\":[\"...\",\"...\"]}. Para proponer: {\"personaje\":{\"nombre\":\"...\",\"especie\":\"...\",\"clase\":\"...\",\"trasfondo\":\"...\",\"subclase\":\"solo desde nivel 3\",\"linaje\":\"si la especie tiene\",\"aumento2\":\"fue|des|con|int|sab|car\",\"aumento1\":\"fue|des|con|int|sab|car\",\"habilidades\":[\"...\"],\"trucos\":[\"...\"],\"conjuros\":[\"...\"],\"historia\":\"3 o 4 frases sobre quién es y qué quiere\",\"por_que\":\"1 o 2 frases explicando por qué esta combinación funciona\"}}"}
 function ccTurn(){if(CC.busy)return;CC.busy=true;CC.msg="";ccDraw();var tx=CC.chat.map(function(x){return(x.r==="ia"?"ASESOR: ":"JUGADOR: ")+x.t}).join("\n"),
   pr=ccPrompt()+"\n\nIDEA INICIAL DEL JUGADOR: "+(CC.idea||"(ninguna, pregúntale)")+(tx?"\n\nCONVERSACIÓN HASTA AHORA:\n"+tx:"")+"\n\nTu siguiente respuesta en JSON:",box=document.createElement("p");
   askJSON(pr,box).then(function(j){CC.busy=false;if(!j){CC.msg=box.textContent||"La IA no ha respondido. Prueba otra vez.";ccDraw();return}
@@ -4949,20 +5037,22 @@ function ccTurn(){if(CC.busy)return;CC.busy=true;CC.msg="";ccDraw();var tx=CC.ch
     else if(j.pregunta){CC.q={pregunta:String(j.pregunta).slice(0,300),opciones:(Array.isArray(j.opciones)?j.opciones:[]).slice(0,5).map(function(x){return String(x).slice(0,120)})};CC.chat.push({r:"ia",t:CC.q.pregunta})}
     else CC.msg="La IA ha respondido algo que no entiendo. Prueba otra vez.";ccDraw()})}
 function ccPick(L,v){v=flat(v||"");return L.filter(function(x){return flat(x)===v})[0]||L.filter(function(x){return v&&(flat(x).indexOf(v)>=0||v.indexOf(flat(x))>=0)})[0]||""}
-function ccApply(p){CC.abx={};var sp=ccPick(Object.keys(CC_SP),p.especie),cl=ccPick(Object.keys(CC_CL),p.clase),bg=ccPick(Object.keys(CC_BG),p.trasfondo);if(sp)CC.sp=sp;if(cl)CC.cl=cl;if(bg)CC.bg=bg;
+function ccApply(p){CC.abx={};var sp=ccPick(Object.keys(ccSPs()),p.especie),cl=ccPick(Object.keys(CC_CL),p.clase),bg=ccPick(Object.keys(ccBGs()),p.trasfondo);if(sp)CC.sp=sp;if(cl)CC.cl=cl;if(bg)CC.bg=bg;
   var ab=function(x){x=flat(x||"").slice(0,3);return ABK.indexOf(x)>=0?x:""};CC.b2=ab(p.aumento2);CC.b1=ab(p.aumento1);CC.name=String(p.nombre||CC.name||"").slice(0,60);CC.bio=String(p.historia||CC.bio||"").slice(0,800);
   var S2=ccSkills();CC.sk=(p.habilidades||[]).map(function(x){return ccPick(S2.pool,x)}).filter(function(x,i,A){return x&&A.indexOf(x)===i}).slice(0,S2.n);
-  var c=CC_CL[CC.cl];CC.tr=(p.trucos||[]).map(function(x){return ccPick(ccSpellOpts(0),x)}).filter(Boolean).slice(0,c.t||0);CC.cj=(p.conjuros||[]).map(function(x){return ccPick(ccSpellOpts(1),x)}).filter(Boolean).slice(0,c.l||0)}
+  var c=CC_CL[CC.cl];var N=ccSpN(),UP=ccSpellsUp(N.max).map(function(y){return y[1]});CC.tr=(p.trucos||[]).map(function(x){return ccPick(ccSpellOpts(0),x)}).filter(Boolean).slice(0,N.t);CC.cj=(p.conjuros||[]).map(function(x){return ccPick(UP,x)}).filter(Boolean).slice(0,N.l);
+  if(PG){var sb=ccPick(PG.subclasesDe(CC.cl,libros()),p.subclase);if(sb)CC.sub=sb;var LN=PG.LINAJES[CC.sp];if(LN){var ln=ccPick(LN.ops.map(function(o){return o.n}),p.linaje);if(ln)CC.lin=ln}}}
 $("#cc").addEventListener("click",function(e){var t=e.target;
   if(t.closest("#cc-abr")){CC.abx={};ccDraw();return}
+  if(t.closest("#cc-roll")&&PG){CC.roll=PG.tira4d6(d);CC.abx={};ccDraw();return}
   if(t.closest("#cc-ask")){CC.chat=[];CC.q=null;CC.idea=($("#cc-idea")||{}).value||CC.idea||"";if(!canAsk()){CC.msg="Configura primero el motor de IA en «Máster IA».";ccDraw();return}ccTurn();return}
   var b=t.closest("[data-cco]");if(b){var a=b.dataset.cco||(($("#cc-free")||{}).value||"").trim();if(!a)return;CC.chat.push({r:"yo",t:a});CC.q=null;ccTurn();return}
   if(t.closest("#cc-make")){var c=CC_CL[CC.cl],sh=ccSheet(),s=story(),A=sh.A,lv=Math.max(1,Math.min(20,int(CC.lv,1)));
     var p={id:uid(),name:(CC.name||"").trim()||"Sin nombre",race:CC.sp,cls:CC.cl,bg:CC.bg,player:"",level:lv,ac:sh.ca,hp:sh.hp,max:sh.hp,pp:10,init:0,story:chFilter||(s?s.id:""),status:"activo",
-      ab:A,sv:c.sv.slice(),sk:sh.sk.slice(),spells:CC.tr.concat(CC.cj),cast:c.c||"",speed:CC_SP[CC.sp].v,dmg:c.w[1]+(ccM(A[c.w[2]])?sgn(ccM(A[c.w[2]])):""),
-      bio:CC.bio,feats:[CC_BG[CC.bg].d],traits:CC_SP[CC.sp].r,tool:CC_BG[CC.bg].h,xp:LVX[lv-1]||0};
-    sheetCalc(p);if(FI&&!FI.revisar(p,fiR()).I.some(fiErr))p.okf=FI.firma(p);S.party.push(p);logAct("Personaje creado con el asistente: "+p.name);touch();
-    CC={sp:CC.sp,cl:CC.cl,bg:CC.bg,b2:"",b1:"",sk:[],ex:"",tr:[],cj:[],name:"",lv:1,bio:"",chat:[],q:null,busy:false,msg:"Creado: "+p.name+", "+p.race+" "+p.cls.toLowerCase()+" de nivel "+lv+". Ya está en la lista, con la ficha completa."};ccDraw()}});
+      ab:A,sv:c.sv.slice(),sk:sh.sk.slice(),spells:CC.tr.concat(CC.cj),cast:c.c||"",speed:ccSPs()[CC.sp].v,dmg:c.w[1]+(ccM(A[c.w[2]])?sgn(ccM(A[c.w[2]])):""),
+      bio:CC.bio,feats:[],traits:"",tool:ccBGs()[CC.bg].h,xp:LVX[lv-1]||0};
+    ccExtra(p,sh);sheetCalc(p);if(FI&&!FI.revisar(p,fiR()).I.some(fiErr))p.okf=FI.firma(p);S.party.push(p);logAct("Personaje creado con el asistente: "+p.name);touch();
+    CC={sp:CC.sp,cl:CC.cl,bg:CC.bg,b2:"",b1:"",sk:[],ex:"",tr:[],cj:[],name:"",lv:1,met:CC.met,mae:[],mej:{},bio:"",chat:[],q:null,busy:false,msg:"Creado: "+p.name+", "+p.race+" "+p.cls.toLowerCase()+" de nivel "+lv+". Ya está en la lista, con la ficha completa."};ccDraw()}});
 /* ---- modelos con razonamiento (Qwen3, DeepSeek R1…): se quita el bloque <think> ---- */
 function stripThink(t){t=String(t||"");t=t.replace(/<think>[\s\S]*?<\/think>\s*/gi,"");var i=t.search(/<think>/i);if(i>=0)t=t.slice(0,i);return t.replace(/^\s+/,"")}
 var otherAN=other;other=function(input,o){o=o||{};var on=o.onText;if(on)o.onText=function(u){var x=stripThink(u&&u.text);on({text:x})};return otherAN(input,o).then(function(r){if(r&&typeof r.text==="string")r.text=stripThink(r.text);return r})};
@@ -5300,7 +5390,7 @@ $("#imp-file").onchange=function(){var f=this.files&&this.files[0];this.value=""
 var PF=[["name","Nombre","t"],["race","Especie","t"],["cls","Clase","t"],["bg","Trasfondo","t"],["player","Jugador","t"],["level","Nivel","n"],["ac","CA","n"],["hp","PG actuales","n"],["max","PG máx.","n"],["pp","Percepción pasiva","n"],["init","Mod. iniciativa","n"],["xp","Experiencia (PX)","n"]];
 /* ---- verificación de reglas de una ficha hecha a mano (ficha.js) ---- */
 var FI=window.FICHA||null,fiProp={},fiMsg={},fiBusy=null;
-function fiR(){return{cl:CC_CL,bg:CC_BG,sp:CC_SP,conj:CCSP,skills:ALLSK}}
+function fiR(){return{cl:CC_CL,bg:ccBGs(),sp:ccSPs(),conj:CCSP,skills:ALLSK}}
 function fiErr(x){return x.l==="err"}
 function fiBadge(p,corta){if(!FI||players)return"";var ok=FI.aprobada(p),n=ok?0:FI.revisar(p,fiR()).I.filter(fiErr).length;if(corta&&!ok&&!n&&!p.rv)return"";
   return'<span class="badge dm '+(ok?"ok":n?"bad":"pause")+'">'+(ok?"Aprobado":n?n+" por ajustar":"Sin aprobar")+'</span>'}
