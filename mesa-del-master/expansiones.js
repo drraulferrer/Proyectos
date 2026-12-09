@@ -163,9 +163,9 @@
   }
   function reglasIA(on, E) {
     on = Array.isArray(on) ? on : [];
-    if (!on.length) return "REGLAS DE LA PARTIDA: D&D 2024, SRD 5.2.1. Solo valen las opciones de la SRD 5.2.1; no propongas subclases, dotes, especies ni trasfondos de otros manuales.";
+    if (!on.length) return "REGLAS DE LA PARTIDA: D&D 2024, SRD 5.2.1. Solo valen las opciones de la SRD 5.2.1; no propongas subclases, dotes, especies, trasfondos ni objetos mágicos de otros manuales.";
     var ops = activas(E, on).filter(function (e) { return e.libro; }).slice(0, 60).map(function (e) { return e.n + " (" + e.libro + ")"; });
-    return "REGLAS DE LA PARTIDA: D&D 2024, SRD 5.2.1 y estos manuales: " + on.join(", ") + ". Puedes usar sus opciones; las de manuales que no estén en esta lista no valen en esta partida." + (ops.length ? " Opciones disponibles de esos manuales: " + ops.join(", ") + "." : "");
+    return "REGLAS DE LA PARTIDA: D&D 2024, SRD 5.2.1 y estos manuales: " + on.join(", ") + ". Puedes usar sus opciones y sus objetos mágicos; los de manuales que no estén en esta lista no valen en esta partida." + (ops.length ? " Opciones disponibles de esos manuales: " + ops.join(", ") + "." : "");
   }
 
   /* Especie y subclase de un PNJ ({ sp, cl } en texto libre) que salen de un manual no aceptado en la historia.
@@ -192,6 +192,23 @@
     return out;
   }
 
-  g.EXPANSIONES = { pnjFuera: pnjFuera, leeXlsx: leeXlsx, dePlanilla: dePlanilla, activas: activas, fusiona: fusiona, limpiaManual: limpiaManual,
+  /* Botín: de qué manuales pueden salir los objetos mágicos, y lectura de lo que propone la IA */
+  function botinIA(on) {
+    on = Array.isArray(on) ? on : [];
+    return "OBJETOS MÁGICOS DE ESTA PARTIDA: " + (on.length ? "los de la SRD 5.2.1 y los de estos manuales: " + on.join(", ") + "." : "solo los de la SRD 5.2.1.") +
+      " No uses objetos de otros manuales. Di en «manual» de cuál sale cada uno; si inventas uno para esta historia, pon «propio». Para monedas y objetos corrientes deja «manual» vacío.";
+  }
+  function leeBotin(j) {
+    var L = j && Array.isArray(j.objetos) ? j.objetos : [];
+    return L.map(function (o) {
+      if (typeof o === "string") o = { nombre: o };
+      if (!o || typeof o !== "object") return null;
+      var n = texto(o.nombre, 80); if (!n) return null;
+      var r = texto(o.rareza, 30), q = texto(o.que, 200);
+      return { x: (n + (r ? " (" + r + ")" : "") + (q ? ": " + q : "")).slice(0, 300), libro: texto(o.manual, 60) };
+    }).filter(Boolean).slice(0, 8);
+  }
+
+  g.EXPANSIONES = { botinIA: botinIA, leeBotin: leeBotin, pnjFuera: pnjFuera, leeXlsx: leeXlsx, dePlanilla: dePlanilla, activas: activas, fusiona: fusiona, limpiaManual: limpiaManual,
     usados: usados, choques: choques, librosDe: librosDe, resumen: resumen, reglasIA: reglasIA };
 })(typeof window !== "undefined" ? window : globalThis);

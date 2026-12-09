@@ -184,3 +184,23 @@ test("pnjFuera señala la especie o subclase de un PNJ que sale de un manual no 
   assert.deepEqual(X.pnjFuera({ sp: "", cl: "Tabernero" }, E, [], srd), []);
   assert.deepEqual(X.pnjFuera(null, E, [], srd), []);
 });
+
+test("botinIA dice de qué manuales pueden salir los objetos mágicos", () => {
+  const X = globalThis.EXPANSIONES;
+  assert.match(X.botinIA([]), /solo los de la SRD 5\.2\.1/);
+  assert.match(X.botinIA(["Dungeon Master's Guide (2024)", "Xanathar"]), /SRD 5\.2\.1 y los de estos manuales: Dungeon Master's Guide \(2024\), Xanathar/);
+  assert.match(X.reglasIA([], []), /objetos mágicos/);
+});
+
+test("leeBotin limpia los objetos que propone la IA y guarda su manual", () => {
+  const L = globalThis.EXPANSIONES.leeBotin({ objetos: [
+    { nombre: "Capa de la mantarraya", que: "Respiras bajo el agua con la capucha puesta.", rareza: "poco común", manual: "Dungeon Master's Guide (2024)" },
+    { nombre: "120 po" }, { nombre: "" }, "Llave de hierro"
+  ] });
+  assert.deepEqual(L, [
+    { x: "Capa de la mantarraya (poco común): Respiras bajo el agua con la capucha puesta.", libro: "Dungeon Master's Guide (2024)" },
+    { x: "120 po", libro: "" }, { x: "Llave de hierro", libro: "" }
+  ]);
+  assert.equal(globalThis.EXPANSIONES.leeBotin(null).length, 0);
+  assert.equal(globalThis.EXPANSIONES.leeBotin({ objetos: Array(20).fill("x") }).length, 8);
+});
