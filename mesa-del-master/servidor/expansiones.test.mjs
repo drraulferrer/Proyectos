@@ -128,3 +128,31 @@ test("limpiaManual sanea el catálogo guardado", () => {
     { id: "tasha", t: "Tasha b", ed: "2014", linea: "5e (2014)", mundo: "Genérico", tipo: "Suplemento", ab: "TCE" });
   assert.equal(X.limpiaManual({ id: "", t: "" }), null);
 });
+
+test("usados dice qué manuales usa un personaje y choques los que su historia no acepta", () => {
+  const X = globalThis.EXPANSIONES;
+  const E = [
+    { tipo: "subclase", n: "Guardián de las sombras", clase: "Guerrero", libro: "Xanathar" },
+    { tipo: "dote", n: "Telepático", libro: "Tasha" },
+    { tipo: "especie", n: "Goliat de piedra", libro: "Tasha" },
+    { tipo: "trasfondo", n: "Heredero", libro: "Volo" },
+    { tipo: "dote", n: "Sin libro" }
+  ];
+  const p = { cls: "Guerrero", sub: "Guardián de las sombras", feats: ["Alerta", "Telepático (Int)"], race: "Goliat de piedra", bg: "Soldado" };
+  assert.deepEqual(X.usados(p, E).map((u) => u.libro + "/" + u.n), ["Xanathar/Guardián de las sombras", "Tasha/Telepático", "Tasha/Goliat de piedra"]);
+  assert.deepEqual(X.choques(p, E, ["Tasha"]).map((u) => u.libro), ["Xanathar"]);
+  assert.deepEqual(X.choques(p, E, ["Tasha", "Xanathar"]), []);
+  assert.deepEqual(X.usados({ cls: "Mago", sub: "Guardián de las sombras" }, E), [], "la subclase cuenta solo en su clase");
+  assert.deepEqual(X.usados(null, E), []);
+  assert.deepEqual(X.librosDe(X.usados(p, E)), ["Xanathar", "Tasha"]);
+});
+
+test("resumen y reglasIA cuentan qué manuales valen en la partida", () => {
+  const X = globalThis.EXPANSIONES;
+  assert.equal(X.resumen([]), "Solo la SRD 5.2.1");
+  assert.equal(X.resumen(["Tasha"]), "SRD 5.2.1 y Tasha");
+  assert.equal(X.resumen(["A", "B", "C", "D", "E"]), "SRD 5.2.1, A, B, C y 2 más");
+  assert.match(X.reglasIA([]), /solo valen las opciones de la SRD 5\.2\.1/i);
+  const r = X.reglasIA(["Tasha"], [{ tipo: "subclase", n: "Senda de la bestia", clase: "Bárbaro", libro: "Tasha" }, { tipo: "dote", n: "Otra", libro: "Volo" }]);
+  assert.match(r, /Tasha/); assert.match(r, /Senda de la bestia/); assert.doesNotMatch(r, /Otra|Volo/);
+});
