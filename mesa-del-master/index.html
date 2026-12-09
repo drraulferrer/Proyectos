@@ -436,7 +436,7 @@ body.solo-cb #cb-stage .lfx,body.solo-cb #cb-stage .hang{width:min(100%,900px);m
 #doc-body .lb .lb-amb h2{position:absolute;left:48px;right:48px;top:204px;z-index:1;margin:0;font-size:1.75rem;text-shadow:0 0 10px #f3ead4,0 0 4px #f3ead4}.lb-amb figcaption{padding:0 48px;font-size:.8rem;font-style:italic;color:#4a3a22;text-align:right}
 .lb-ilu{margin:6px 0 12px;break-inside:avoid}.lb-ilu img{display:block;width:100%;height:auto;border:2px solid #6e1410}.lb-ilu figcaption{font-size:.82rem;font-style:italic;color:#4a3a22;margin-top:4px}.lb-clave{display:block;margin-top:4px}
 .lb-map{margin:6px 0 14px;break-inside:avoid}#doc-body .lb-map h3{font-weight:700;color:#6e1410;font-size:1rem;margin:0 0 4px}.lb-map svg{display:block;width:100%;height:auto;border:2px solid #6e1410}.lb-map figcaption{font-size:.82rem;color:#4a3a22;margin-top:6px;background:#dcd8cf;padding:6px 10px}
-.lb-pnj,.lb-stat{break-inside:avoid;overflow:hidden;margin:0 0 14px}.lb-pic{float:right;width:104px;height:130px;object-fit:cover;border-radius:3px;border:2px solid #7a1f12;box-shadow:0 1px 4px rgba(0,0,0,.3);margin:2px 0 8px 12px}.lb-rol{font-style:italic}
+.lb-pnj,.lb-stat{break-inside:avoid;overflow:hidden;margin:0 0 14px}.lb-pic{float:right;width:104px;height:130px;object-fit:cover;border-radius:3px;border:2px solid #7a1f12;box-shadow:0 1px 4px rgba(0,0,0,.3);margin:2px 0 8px 12px}.lb-rol{font-style:italic}.lb-pic.lb-cuerpo{width:38%;height:auto;aspect-ratio:2/3;object-fit:cover}
 .lb-stat{background:#e9e1cc;border-top:3px solid #7a1f12;border-bottom:3px solid #7a1f12;padding:10px 12px}#doc-body .lb-stat h3{font-weight:700;font-size:1.25rem;color:#221a10;margin-top:0}.lb-stat p{color:#6e1410}
 @media (min-width:760px),print{.lb-txt{columns:2;column-gap:2em}}
 @page libro{margin:17mm 16mm 18mm;background:#f3ead4}@page lbfull{margin:0}
@@ -1976,7 +1976,7 @@ body.mesa .mb-coach .coach-ph,body.mesa .mb-coach .coach-x{display:none}
 body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
 <script src="saneo.js?v=1"></script>
-<script src="libro.js?v=5"></script>
+<script src="libro.js?v=6"></script>
 <script src="escena.js?v=3"></script>
 <script src="ritmo.js?v=5"></script>
 <script src="pnj.js?v=3"></script>
@@ -1990,7 +1990,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="piloto.js?v=3"></script>
 <script src="bitacora.js?v=2"></script>
 <script src="tiradas.js?v=1"></script>
-<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=1"></script><script src="invitacion.js?v=1"></script><script src="hoja.js?v=2"></script>
+<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=2"></script><script src="invitacion.js?v=1"></script><script src="hoja.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -2607,7 +2607,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-pic]
   if(e.target.closest("#lightbox"))lb.hidden=true});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")$("#lightbox").hidden=true});
 function drawMons(){var s=story(),el=$("#sd-mons");if(!s)return;
-  el.innerHTML=(s.mons||[]).length?s.mons.map(function(m,i){return'<div class="note"><div class="rowb"><span style="display:flex;gap:10px;align-items:center;min-width:0">'+picTag(m[0],44)+'<b style="overflow-wrap:anywhere">'+esc(m[0])+'</b></span><span><span class="badge done">VD '+esc(m[4])+'</span> <button type="button" class="ghost dm" data-mon-pic="'+i+'" style="min-height:24px;padding:0 6px">'+(m[9]?"Cambiar foto":"Poner foto")+'</button> <button type="button" class="ghost dm" data-mon-gen="'+i+'" style="min-height:24px;padding:0 6px">Generar imagen</button>'+(m[9]&&window.FGB&&FGB.meshy()?' <button type="button" class="ghost dm" data-mon-3d="'+i+'" style="min-height:24px;padding:0 6px">'+(FGB.mon(m[0])?"Nueva figura 3D":"Generar figura 3D")+'</button>':"")+' <button type="button" class="ghost dm" data-mon-rm="'+i+'" aria-label="Quitar criatura" style="min-height:24px;padding:0 6px">✕</button></span></div>'+(function(f){return f.t?'<p class="sub" style="margin:2px 0 0">'+esc(f.t)+(f.est?" · cifras estimadas por su VD: revísalas con el manual":"")+'</p>':""})(monFuente(m))+'<p>CA '+esc(m[1])+' | '+esc(m[2])+' PG | iniciativa '+sgn(int(m[3],0))+' | '+esc(m[7])+' × '+esc(m[8])+' '+sgn(int(m[5],0))+', '+esc(m[6])+'</p>'+(m[10]?'<p>'+esc(m[10])+'</p>':"")+'</div>'}).join("")
+  el.innerHTML=(s.mons||[]).length?s.mons.map(function(m,i){var cu=monBodyUrl(m);return'<div class="note"><div class="rowb"><span style="display:flex;gap:10px;align-items:center;min-width:0">'+picTag(m[0],44)+(cu?'<img class="mpic" src="'+esc(cu)+'" data-full="'+esc(cu)+'" data-cap="'+esc(m[0])+'" alt="'+esc(m[0]+", cuerpo entero")+'" style="width:30px;height:44px;object-fit:cover" loading="lazy">':"")+'<b style="overflow-wrap:anywhere">'+esc(m[0])+'</b></span><span><span class="badge done">VD '+esc(m[4])+'</span> <button type="button" class="ghost dm" data-mon-pic="'+i+'" style="min-height:24px;padding:0 6px">'+(m[9]?"Cambiar foto":"Poner foto")+'</button> <button type="button" class="ghost dm" data-mon-gen="'+i+'" style="min-height:24px;padding:0 6px">Generar imagen</button>'+((m[9]||m[12])&&window.FGB&&FGB.meshy()?' <button type="button" class="ghost dm" data-mon-3d="'+i+'" style="min-height:24px;padding:0 6px">'+(FGB.mon(m[0])?"Nueva figura 3D":"Generar figura 3D")+'</button>':"")+' <button type="button" class="ghost dm" data-mon-rm="'+i+'" aria-label="Quitar criatura" style="min-height:24px;padding:0 6px">✕</button></span></div>'+(function(f){return f.t?'<p class="sub" style="margin:2px 0 0">'+esc(f.t)+(f.est?" · cifras estimadas por su VD: revísalas con el manual":"")+'</p>':""})(monFuente(m))+'<p>CA '+esc(m[1])+' | '+esc(m[2])+' PG | iniciativa '+sgn(int(m[3],0))+' | '+esc(m[7])+' × '+esc(m[8])+' '+sgn(int(m[5],0))+', '+esc(m[6])+'</p>'+(m[10]?'<p>'+esc(m[10])+'</p>':"")+'</div>'}).join("")
     :'<p class="sub">Criaturas propias de esta historia. Aparecen en el bestiario de «Combate» y el máster IA puede usarlas.</p>'}
 $("#sd-mons").addEventListener("click",function(e){var b=e.target.closest("[data-mon-pic]");if(!b)return;picTarget=int(b.dataset.monPic,-1);$("#mon-pic-file").click()});
 $("#mon-pic-file").onchange=function(){var f=this.files&&this.files[0],s=story(),i=picTarget;this.value="";if(!f||!s||!s.mons[i])return;
@@ -2959,7 +2959,8 @@ function kieDraw(){$("#kie").hidden=!!(window.claude&&window.claude.use)&&!deskM
 function kieSave(){kie.key=$("#kie-key").value.trim();kie.model=$("#kie-model").value;try{localStorage.setItem(LS+"-kie",JSON.stringify(kie))}catch(e){}kieDraw();draw();if(onAjustes)onAjustes()}
 function kieApi(path,opt){opt=opt||{};opt.headers=Object.assign({Authorization:"Bearer "+kie.key},opt.headers||{});return fetch("https://api.kie.ai"+path,opt).then(function(r){return r.json().catch(function(){return{code:r.status,msg:"respuesta ilegible"}}).then(function(j){if(!r.ok||(j.code&&j.code!==200))throw{st:j.code||r.status,msg:j.msg||""};return j.data})})}
 function kieErr(e){var st=e&&e.st;return st===401?"Kie.ai ha rechazado la clave. Revísala en «Generador de imágenes».":st===402?"No quedan créditos en tu cuenta de Kie.ai.":st===429?"Kie.ai dice que vas demasiado rápido. Espera un momento.":e&&e.msg?"Kie.ai ha respondido: "+String(e.msg).slice(0,140):e&&e.t?"La imagen tarda demasiado. Mira en tu cuenta de Kie.ai si ha salido.":"No se puede conectar con Kie.ai."}
-function kieGen(prompt,aspect,say,model){if(kieBusy)return Promise.reject({msg:"ya hay una imagen generándose"});kieBusy=true;say("Enviando a Kie.ai…");
+/* libre: va a la vez que otra (el cuerpo entero de una criatura junto a su retrato) y no ocupa el turno */
+function kieGen(prompt,aspect,say,model,libre){if(kieBusy&&!libre)return Promise.reject({msg:"ya hay una imagen generándose"});if(!libre)kieBusy=true;say("Enviando a Kie.ai…");
   return kieApi("/api/v1/jobs/createTask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:model||kie.model,input:ES&&ES.kieInput?ES.kieInput(model||kie.model,prompt,aspect):{prompt:String(prompt).slice(0,2900),aspect_ratio:aspect,quality:"basic"}})}).then(function(d){
     var id=d&&d.taskId,t0=Date.now(),lim=/^gpt-image/.test(model||kie.model)?300000:150000;if(!id)throw{msg:"no ha devuelto tarea"};
     return new Promise(function(res,rej){(function poll(){setTimeout(function(){kieApi("/api/v1/jobs/recordInfo?taskId="+encodeURIComponent(id)).then(function(x){
@@ -2967,13 +2968,13 @@ function kieGen(prompt,aspect,say,model){if(kieBusy)return Promise.reject({msg:"
         else if(x.state==="fail")rej({msg:x.failMsg||"la generación ha fallado"});
         else if(Date.now()-t0>lim)rej({t:1});
         else{say("Generando con Kie.ai… "+Math.round((Date.now()-t0)/1000)+" s");poll()}},rej)},3000)})()})
-  }).then(function(b){kieBusy=false;return b},function(e){kieBusy=false;throw e})}
+  }).then(function(b){if(!libre)kieBusy=false;return b},function(e){if(!libre)kieBusy=false;throw e})}
 $("#kie-key").value=kie.key;$("#kie-model").value=kie.model;if($("#kie-model").selectedIndex<0)$("#kie-model").selectedIndex=0;
 $("#kie-key").addEventListener("change",kieSave);$("#kie-model").addEventListener("change",kieSave);
 $("#kie-test").onclick=function(){kieSave();var el=$("#kie-msg");if(!kie.key){el.textContent="Escribe primero tu clave de API de Kie.ai.";return}el.textContent="Comprobando…";
   kieApi("/api/v1/chat/credit").then(function(c){el.textContent="Clave correcta. Te quedan "+fmt(+c||0)+" créditos. Cada imagen gasta unos 6,5."},function(e){el.textContent=kieErr(e)})};
 function kieRun(btn,el,prompt,aspect,done,model,ok){if(!kieOn())return;if(!prompt){el.textContent="Crea primero el prompt.";return}var old=btn.textContent;btn.disabled=true;
-  kieGen(prompt,aspect,function(t){el.textContent=t},model).then(function(b){return done(b)}).then(function(){btn.disabled=false;btn.textContent=old;el.textContent=ok||"Imagen generada y colocada."},function(e){btn.disabled=false;btn.textContent=old;el.textContent=kieErr(e)})}
+  kieGen(prompt,aspect,function(t){el.textContent=t},model).then(function(b){return done(b)}).then(function(){btn.disabled=false;btn.textContent=old;el.textContent=(typeof ok==="function"?ok():ok)||"Imagen generada y colocada."},function(e){btn.disabled=false;btn.textContent=old;el.textContent=kieErr(e)})}
 /* generación de golpe: una cola que pide las imágenes de una en una y sigue aunque alguna falle.
    Solo se detiene sola si Kie.ai rechaza la clave o no quedan créditos. K: {btn, stop, el, items(), nada} */
 var KIE_COSTE=6.5,lote=null;
@@ -2990,13 +2991,23 @@ function loteNext(L){if(lote!==L)return;if(L.halt){loteEnd(L,"Parado.");return}v
     L.fail.push(it.label);L.i++;if(e&&e.st===429)setTimeout(function(){loteNext(L)},20000);else loteNext(L)})}
 function loteGo(K){var s=story(),items;if(!s||!kieOn())return;if(lote){K.el.textContent="Ya hay una cola en marcha. Espera a que termine o párala.";return}items=K.items(s);
   if(!items.length){K.el.textContent=K.nada;return}
-  if(K.btn.dataset.ok!==String(items.length)){K.btn.dataset.ok=String(items.length);K.el.textContent="Son "+items.length+" imágenes, unos "+fmt(Math.round(items.length*KIE_COSTE))+" créditos de Kie.ai, y cada una tarda alrededor de medio minuto. Pulsa otra vez para empezar.";
+  var nI=items.reduce(function(a,it){return a+(it.n||1)},0);
+  if(K.btn.dataset.ok!==String(items.length)){K.btn.dataset.ok=String(items.length);K.el.textContent=(nI===1?"Es 1 imagen":"Son "+nI+" imágenes")+", unos "+fmt(Math.round(nI*KIE_COSTE))+" créditos de Kie.ai, y "+(nI===1?"tarda":"cada una tarda")+" alrededor de medio minuto. Pulsa otra vez para empezar.";
     setTimeout(function(){delete K.btn.dataset.ok},8000);return}
   delete K.btn.dataset.ok;lote={K:K,sid:s.id,items:items,i:0,ok:0,fail:[],halt:false};K.btn.disabled=true;K.stop.hidden=false;loteNext(lote)}
 function loteStop(){if(lote){lote.halt=true;loteSay(lote,"Se para al acabar la imagen en curso…")}}
 function placeSetMap(s,c,f){var m=null;S.maps.forEach(function(o){if(o.id===c.map&&!o.src)m=o});if(!m){m=newMap(c.title.slice(0,60));S.maps.push(m);c.map=m.id}m.story=s.id;if(!m.desc)m.desc=(c.mapHint||c.note||"").slice(0,400);
   if(imgCache[m.id])URL.revokeObjectURL(imgCache[m.id]);imgCache[m.id]=URL.createObjectURL(f);m.src={t:"idb",v:String(Date.now())};touch(false);return idbPut(m.id,f).then(null,function(){})}
 function npcPrompt(n){return PCSTYLE+[n.name,n.sp,n.cl,n.role,n.where?"found at "+n.where:""].filter(Boolean).join(", ")+", fantasy non-player character"}
+/* la imagen de cuerpo entero de una criatura (cuerpo.js): va al libro y es la que se manda a Meshy. Se guarda como monf-<m[12]> */
+function monBodyUrl(m){if(!m||!m[12])return"";var id="monf-"+m[12];if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);if(typing())pendingDraw=true;else draw()}},function(){})}return""}
+function setMonBody(name,blob){return imgPrep(blob,1400).then(function(r){var s=story(),i=-1;(s&&s.mons||[]).forEach(function(x,k){if(i<0&&x[0]===name)i=k});if(i<0)return;var id=s.mons[i][12]||uid();
+  return idbPut("monf-"+id,r.blob).then(function(){delete picCache["monf-"+id];stEdit(function(x){var m=x.mons[i];if(m.length<12)m[11]=m[11]||"";m[12]=id})})})}
+function monBodyGen(m){return kieGen(CU?CU.encargoCriatura(m[0],m[10]):GENSTYLE+m[0],"2:3",function(){},null,true).then(function(b){return setMonBody(m[0],b)})}
+/* el retrato y, a la vez, el cuerpo entero; si falla el cuerpo, el retrato se queda */
+function monAmbas(btn,el,i,prompt,poner){var s=story(),m=s&&s.mons[i];if(!m||!kieOn())return;var err="";
+  var par=CU?monBodyGen(m).then(null,function(e){err=kieErr(e)}):Promise.resolve();
+  kieRun(btn,el,prompt,"1:1",function(b){return poner(b).then(function(){return par})},null,function(){return err?"Retrato creado. La imagen de cuerpo entero ha fallado. "+err:CU?"Retrato e imagen de cuerpo entero creados. La de cuerpo entero va al libro de la aventura y es la que se manda a Meshy.":"Retrato creado."})}
 function setMonPic(i,blob){var s=story();if(!s||!s.mons[i])return Promise.reject();return imgPrep(blob,900).then(function(r){var id=s.mons[i][9]||uid();return idbPut("mon-"+id,r.blob).then(function(){delete picCache[id];stEdit(function(x){x.mons[i][9]=id})})})}
 /* la imagen de cuerpo entero (cuerpo.js) se guarda en IndexedDB como pcf-<id>; el avatar es el recorte de su cabeza */
 var CU=window.CUERPO||null;
@@ -3012,7 +3023,7 @@ function pcHead(blob){return new Promise(function(res,rej){var u=URL.createObjec
 function setPcBody(p,blob,sinAvatar){return imgPrep(blob,1400).then(function(r){return idbPut("pcf-"+p.id,r.blob).then(function(){delete picCache["pcf-"+p.id];p.body=Date.now();touch();return sinAvatar?null:pcHead(r.blob).then(function(h){return setPcPic(p,h)})})})}
 function setPcPic(p,blob){return imgPrep(blob,900).then(function(r){return idbPut("pc-"+p.id,r.blob).then(function(){delete picCache["pc-"+p.id];p.pic=Date.now();touch()})})}
 function setNpcPic(id,blob){return imgPrep(blob,900).then(function(r){return idbPut("npc-"+id,r.blob).then(function(){delete picCache["npc-"+id];stEdit(function(s){s.npcs.forEach(function(n){if(n.id===id)n.pic="propia"})})})})}
-$("#mon-gen-kie").onclick=function(){var i=genIdx;kieRun(this,$("#mon-msg"),$("#mon-gen-text").value,"1:1",function(b){return setMonPic(i,b)})};
+$("#mon-gen-kie").onclick=function(){var i=genIdx;monAmbas(this,$("#mon-msg"),i,$("#mon-gen-text").value,function(b){return setMonPic(i,b)})};
 ["mg","img"].forEach(function(P){$("#"+P+"-kie").onclick=function(){var tx=$("#"+P+"-text").value;if(!tx){$("#"+P+"-msg").textContent="Crea primero el prompt.";return}mapaDoble(this,$("#"+P+"-msg"),tx,function(b){return mgUpload(P,b)})}});
 $("#ch-cards").addEventListener("click",function(e){var b=e.target.closest("[data-pc-kie]"),p=b&&pc(b.dataset.pcKie);if(!p)return;
   var lk=$("#c-"+p.id+"-look");if(lk&&lk.value.trim()!==(p.look||"")){p.look=lk.value.trim();touch(false)}
@@ -3056,8 +3067,11 @@ $("#mon-find").onclick=function(){var btn=this,N=[],el=$("#mon-msg"),s0=story();
   askJSON("Lee esta historia de rol y haz la lista de las criaturas, monstruos y enemigos sin nombre propio contra los que el grupo puede luchar. No incluyas a los personajes con nombre propio ni a las que ya están en la lista. Responde solo con JSON, sin más texto, con esta forma: {\"criaturas\":[{\"nombre\":\"\",\"vd\":\"\",\"aspecto\":\"cómo es, en una frase\",\"manual\":\"de qué bestiario sale\"}]}. Como máximo "+CR.TOPE+". En «vd» pon el valor de desafío adecuado para el grupo. "+crCtx(expRaw(),true)+" "+(INV&&s0.franja?INV.dificultad(s0.franja,s0.lvl)+" ":"")+"Cuando encaje, usa tal cual uno de estos nombres del bestiario: "+BEST.map(function(m){return m[0]}).join(", ")+".\n\nYA ESTÁN EN LA LISTA: "+((s0.mons||[]).map(function(m){return m[0]}).join(", ")||"ninguna")+"\n\nHISTORIA: "+s0.title+"\n"+CR.texto(s0).slice(0,9000),el).then(function(j){btn.disabled=false;
     var s1=story(),M=[];if(j&&s1&&s1.id===s0.id)stEdit(function(s){M=monAuto(s,CR.leer(j.criaturas))});N=N.concat(M);if(N.length)logAct(N.length+" criaturas añadidas a "+s0.title);
     if(j||N.length)el.textContent=monFindMsg(N,!!j)},function(){btn.disabled=false})};
-$("#mon-all").onclick=function(){loteGo({btn:this,stop:$("#mon-stop"),el:$("#mon-lote"),nada:"Todas las criaturas de esta historia tienen ya imagen.",items:function(s){return(s.mons||[]).filter(function(m){return!m[9]&&!monPic(m[0])}).map(function(m){
-  return{label:m[0],prompt:GENSTYLE+(m[10]?m[0]+", "+m[10]:m[0]+", a fantasy monster"),aspect:"1:1",done:function(b){var s2=story(),i=-1;(s2&&s2.mons||[]).forEach(function(x,k){if(i<0&&x[0]===m[0])i=k});return i<0?null:setMonPic(i,b)}}})}})};
+$("#mon-all").onclick=function(){loteGo({btn:this,stop:$("#mon-stop"),el:$("#mon-lote"),nada:"Todas las criaturas de esta historia tienen ya retrato e imagen de cuerpo entero.",items:function(s){return(s.mons||[]).filter(function(m){return!m[9]&&!monPic(m[0])||CU&&!m[12]}).map(function(m){
+  var cara=!m[9]&&!monPic(m[0]);
+  if(!cara)return{label:m[0]+", cuerpo entero",n:1,prompt:CU.encargoCriatura(m[0],m[10]),aspect:"2:3",done:function(b){return setMonBody(m[0],b)}};
+  return{label:m[0],n:CU&&!m[12]?2:1,prompt:GENSTYLE+(m[10]?m[0]+", "+m[10]:m[0]+", a fantasy monster"),aspect:"1:1",done:function(b){var par=CU&&!m[12]?monBodyGen(m):null,s2=story(),i=-1;(s2&&s2.mons||[]).forEach(function(x,k){if(i<0&&x[0]===m[0])i=k});
+    return i<0?par:Promise.all([setMonPic(i,b),par])}}})}})};
 /* los mapas de la historia, en bloque: lo que hay guardado en este navegador de cada lugar (tablero, ambientación y plano), en un .zip */
 function zipLeer(Z,x){return idbGet(x.k).then(function(b){return b&&b.arrayBuffer?b.arrayBuffer().then(function(a){return{name:x.name+"."+Z.ext(b.type),data:new Uint8Array(a)}}):null},function(){return null})}
 function zipBajar(Z,s,F){var a=document.createElement("a"),u=URL.createObjectURL(new Blob([Z.armar(F)],{type:"application/zip"}));a.href=u;a.download="mapas-"+Z.nombre(s.title)+".zip";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},5000)}
@@ -3632,7 +3646,7 @@ $("#m-gen").onclick=function(){var i=mEnsure();if(i<0)return;var ds=$("#m-look")
 $("#m-gen-copy").onclick=function(){var tx=$("#m-gen-text"),el=$("#m-msg"),fb=function(){tx.focus();tx.select();el.textContent="Texto seleccionado: cópialo con Ctrl+C."};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx.value).then(function(){el.textContent="Prompt copiado."},fb);else fb()};
 $("#m-kie").onclick=function(){var i=mEnsure();if(i<0)return;var ds=$("#m-look").value.trim(),n=$("#m-name").value.trim();
-  kieRun(this,$("#m-msg"),GENSTYLE+(ds?n+", "+ds:n+", a fantasy monster"),"1:1",function(b){return setMonPic(i,b).then(function(){setTimeout(mPicDraw,300)})})};
+  monAmbas(this,$("#m-msg"),i,GENSTYLE+(ds?n+", "+ds:n+", a fantasy monster"),function(b){return setMonPic(i,b).then(function(){setTimeout(mPicDraw,300)})})};
 /* ---- importar la ficha completa de D&D Beyond ---- */
 var ABEN={fue:["str","strength"],des:["dex","dexterity"],con:["con","constitution"],int:["int","intelligence"],sab:["wis","wisdom"],car:["cha","charisma"]};
 var SKEN=["acrobatics","athletics","arcana","deception","history","performance","intimidation","investigation","sleightofhand","medicine","nature","perception","insight","persuasion","religion","stealth","survival","animalhandling"];
@@ -6290,12 +6304,12 @@ function lbSave(s,secs,ia,sint){var ids={};secs.forEach(function(x){x.maps.forEa
   var M=S.maps.filter(function(m){return ids[m.id]||(m.src&&storyMap(s,m.id))}),P=djParty(s),T=flat(secs.map(function(x){return x.t+" "+x.x}).join(" ")),
     N=s.npcs.filter(function(n){return lbHay(T,n.name)}).slice(0,24),K=(s.mons||[]).filter(function(m){return lbHay(T,m[0])}).slice(0,16);
   lbSay("Preparando los mapas y los retratos…");
-  return Promise.all([Promise.all(M.map(lbAmb)),Promise.all(N.map(lbNpcPic)),Promise.all(K.map(function(m){return m[9]?lbBlob("mon-"+m[9]):""})),Promise.all(P.map(function(p){return p.pic?lbBlob("pc-"+p.id):""})),Promise.all(M.map(lbPlan)),lbCover(s)]).then(function(I){var sinImg=M.filter(function(m,i){return m.src&&!I[0][i]&&!(m.cen&&!m.amb)}).length;
+  return Promise.all([Promise.all(M.map(lbAmb)),Promise.all(N.map(lbNpcPic)),Promise.all(K.map(function(m){var cara=function(){return m[9]?lbBlob("mon-"+m[9]).then(function(u){return{u:u}}):{u:""}};return m[12]?lbUrl("monf-"+m[12],700).then(function(u){return u?{u:u,c:true}:cara()}):cara()})),Promise.all(P.map(function(p){return p.pic?lbBlob("pc-"+p.id):""})),Promise.all(M.map(lbPlan)),lbCover(s)]).then(function(I){var sinImg=M.filter(function(m,i){return m.src&&!I[0][i]&&!(m.cen&&!m.amb)}).length;
     var b={id:uid(),sid:s.id,title:s.title,system:s.system||"D&D 5.5",nivel:lbLvl(P),d:today(),ia:!!ia,cover:I[5],resumen:sint&&sint.resumen||s.desc||"",ganchos:sint&&sint.ganchos&&sint.ganchos.length?sint.ganchos:(s.hooks||[]).filter(function(g){return typeof g==="string"}),
       hilo:s.chapters.filter(function(c){return c.st==="hecho"||c.st==="curso"}).map(function(c){return{t:c.title,st:c.st}}),secs:secs,
       maps:M.map(function(m,i){var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0];return{id:m.id,name:m.name,src:I[0][i],plan:I[4][i],ter:lbTer(m),marks:lbMarks(m),w:m.w,h:m.h,cell:m.cell,ox:m.ox,oy:m.oy,read:pl&&pl.read||""}}),
       pnj:N.map(function(n,i){return{name:n.name,role:n.role||"",where:n.where||"",wants:n.wants||"",secret:n.secret||"",src:I[1][i]}}),
-      mons:K.map(function(m,i){return{n:m[0],ca:m[1],pg:m[2],vd:m[4],atq:m[5],dmg:m[6],num:m[7],src:I[2][i]}})};
+      mons:K.map(function(m,i){return{n:m[0],ca:m[1],pg:m[2],vd:m[4],atq:m[5],dmg:m[6],num:m[7],src:I[2][i].u,cuerpo:!!I[2][i].c}})};
     function fin(t){lbJob=null;lbSay(t);lbDraw();docOpen(LB.html(b),b.title)}
     return idbPut("lb:"+b.id,b).then(function(){lbIdxSet([LB.ficha(b)].concat(lbIdx()));fin("Aventura guardada en la biblioteca."+(sinImg?" "+sinImg+(sinImg===1?" mapa ha salido sin ilustración: su imagen no está":" mapas han salido sin ilustración: sus imágenes no están")+" en este navegador.":""))},function(){fin("La aventura está abierta, pero no ha cabido en la biblioteca de este navegador: descárgala o imprímela ahora.")})})
     .catch(function(){lbJob=null;lbSay("No se ha podido montar la aventura.");lbDraw()})}
@@ -6900,8 +6914,8 @@ function fgKeep(buf,name,p){if(!FP||!FP.esGlb(buf))return Promise.reject(new Err
 function fgMonKey(n){return"n:"+String(n||"").replace(/\s*\d+\s*$/,"").trim().toLowerCase().slice(0,60)}
 window.FGB={id:fgId,vista:FG.vista,meshy:function(){return!!V3.meshy},mon:function(n){var f=S.fig3[fgMonKey(n)];return!!(f&&v3Model(f.m))}};
 /* criaturas: la figura va solo al tablero 3D, de un solo tono, así que se pide sin textura */
-$("#sd-mons").addEventListener("click",function(e){var b=e.target.closest("[data-mon-3d]"),s=story(),i,m,el=$("#mon-msg");if(!b||!s)return;i=int(b.getAttribute("data-mon-3d"),-1);m=s.mons[i];if(!m||!m[9])return;
-  idbGet("mon-"+m[9]).then(function(bl){if(!bl){el.textContent="No encuentro la imagen de esta criatura en este navegador. Vuelve a ponerla.";return}
+$("#sd-mons").addEventListener("click",function(e){var b=e.target.closest("[data-mon-3d]"),s=story(),i,m,el=$("#mon-msg");if(!b||!s)return;i=int(b.getAttribute("data-mon-3d"),-1);m=s.mons[i];if(!m||!m[9]&&!m[12])return;
+  (m[12]?idbGet("monf-"+m[12]).then(function(x){return x||(m[9]?idbGet("mon-"+m[9]):null)}):idbGet("mon-"+m[9])).then(function(bl){if(!bl){el.textContent="No encuentro la imagen de esta criatura en este navegador. Vuelve a ponerla.";return}
     var key=fgMonKey(m[0]),old=S.fig3[key];v3Meshy(new File([bl],m[0]+".jpg",{type:bl.type||"image/jpeg"}),key,el,{name:m[0],cfg:sjMesa(s)||fgMesa(),fin:function(){if(old&&old.m)fgDrop(old.m,true);draw()}})},function(){el.textContent="No se ha podido leer la imagen de la criatura."})});
 var drawCharsF=drawChars;drawChars=function(){drawCharsF();fgMount()};
 if(V3OK&&V3.meshy===undefined){V3.meshy=false;psApi("GET","ping").then(function(d){V3.meshy=!!(d&&d.meshy);if(V3.meshy)draw()},function(){})}

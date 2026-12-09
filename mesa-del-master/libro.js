@@ -5,7 +5,7 @@
    Las escenas las escribe el motor de IA tramo a tramo (prompt/leer) o se montan con lo que narró el máster (sinIA).
    Un libro: { id, sid, title, system, nivel, d, ia, resumen, ganchos:[texto], hilo:[{t,st}], secs:[{t,x,maps:[id]}],
                maps:[{id,name,src,w,h,cell,ox,oy,read}], pnj:[{name,role,where,wants,secret,src}],
-               mons:[{n,ca,pg,vd,atq,dmg,num,src}], pj:[{name,linea,src}] }.
+               mons:[{n,ca,pg,vd,atq,dmg,num,src,cuerpo}], pj:[{name,linea,src}] }.
    Funciones puras, sin tocar la página: script normal (window.LIBRO), probado con node --test. */
 (function (g) {
   "use strict";
@@ -292,7 +292,7 @@
         (n.wants ? "<p><b>Qué quiere.</b> " + esc(n.wants) + "</p>" : "") + (n.secret ? "<p><b>Secreto.</b> " + esc(n.secret) + "</p>" : "") + "</div>";
     }).join("") + "</div></section>");
     if (arr(b.mons).length) o.push('<section class="lb-per"><h2>Criaturas</h2><div class="lb-txt">' + arr(b.mons).map(function (m) {
-      return '<div class="lb-stat">' + retrato(m.src) + "<h3>" + esc(m.n) + "</h3><p><b>Clase de armadura</b> " + esc(m.ca) + "<br><b>Puntos de golpe</b> " + esc(m.pg) + (m.vd !== "" && m.vd != null ? "<br><b>Desafío</b> " + esc(m.vd) : "") + "</p>" +
+      return '<div class="lb-stat">' + (m.cuerpo && m.src ? '<img class="lb-pic lb-cuerpo" src="' + esc(m.src) + '" alt="' + esc(m.n) + '">' : retrato(m.src)) + "<h3>" + esc(m.n) + "</h3><p><b>Clase de armadura</b> " + esc(m.ca) + "<br><b>Puntos de golpe</b> " + esc(m.pg) + (m.vd !== "" && m.vd != null ? "<br><b>Desafío</b> " + esc(m.vd) : "") + "</p>" +
         (m.dmg ? "<h4>Acciones</h4><p><b>Ataque" + (num(m.num, 1) > 1 ? " (×" + num(m.num, 1) + ")" : "") + ".</b> " + sgn(m.atq) + " al ataque, " + esc(m.dmg) + " de daño.</p>" : "") + "</div>";
     }).join("") + "</div></section>");
     var resto = maps.filter(function (m) { return !vistos[m.id]; });

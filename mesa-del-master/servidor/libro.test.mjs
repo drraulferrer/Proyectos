@@ -209,3 +209,9 @@ test("portada y contraportada usan la imagen de la historia y la contraportada r
 test("la sinopsis de la contraportada no arrastra las marcas de negrita", () => {
   assert.equal(L.sinopsis("Llega **Brannoch** al muelle. Nadie lo espera.", 90), "Llega Brannoch al muelle. Nadie lo espera.");
 });
+
+test("la criatura con imagen de cuerpo entero sale entera en el apéndice", () => {
+  const h = L.html({ title: "T", secs: [], maps: [], mons: [{ n: "Huargo", ca: 13, pg: 26, vd: "1", atq: 5, dmg: "2d6+3", num: 1, src: "data:image/jpeg;base64,CUERPO", cuerpo: true }, { n: "Rata", ca: 10, pg: 2, vd: "0", atq: 2, dmg: "1", num: 1, src: "data:image/jpeg;base64,CARA" }] });
+  assert.match(h, /<img class="lb-pic lb-cuerpo" src="data:image\/jpeg;base64,CUERPO" alt="Huargo">/);
+  assert.match(h, /<img class="lb-pic" src="data:image\/jpeg;base64,CARA" alt="">/);
+});
