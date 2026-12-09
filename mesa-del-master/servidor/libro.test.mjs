@@ -215,3 +215,17 @@ test("la criatura con imagen de cuerpo entero sale entera en el apéndice", () =
   assert.match(h, /<img class="lb-pic lb-cuerpo" src="data:image\/jpeg;base64,CUERPO" alt="Huargo">/);
   assert.match(h, /<img class="lb-pic" src="data:image\/jpeg;base64,CARA" alt="">/);
 });
+
+test("los objetos de la historia salen en su apéndice con imagen, tipo, qué hacen y dónde están", () => {
+  const h = L.html({ title: "T", secs: [], maps: [], mons: [], objs: [
+    { n: "Tridente del abismo", linea: "Arma · rara · requiere sintonización · Guía del DM", q: "+1; respiras bajo el agua", d: "lo tiene el sumo sacerdote", src: "data:image/jpeg;base64,OBJ" },
+    { n: "Llave de <coral>", linea: "Llave o pieza de la trama · Propio", q: "", d: "", src: "" }] });
+  assert.match(h, /<h2>Objetos<\/h2>/);
+  assert.match(h, /<img class="lb-pic lb-obj" src="data:image\/jpeg;base64,OBJ" alt="Tridente del abismo">/);
+  assert.match(h, /<p class="lb-rol">Arma · rara · requiere sintonización · Guía del DM<\/p>/);
+  assert.match(h, /respiras bajo el agua/);
+  assert.match(h, /<b>Dónde está\.<\/b> lo tiene el sumo sacerdote/);
+  assert.match(h, /Llave de &lt;coral&gt;/);
+  assert.match(h, /2 objetos/);
+  assert.doesNotMatch(L.html({ title: "T", secs: [], maps: [] }), /<h2>Objetos<\/h2>/);
+});

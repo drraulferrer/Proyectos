@@ -1,11 +1,11 @@
 /* Crónicas D&D: el libro de una historia. Reúne lo narrado (archivo y registro vivo), el hilo de capítulos y los mapas,
    y lo convierte en un documento para imprimir con la forma de una aventura publicada: portada con resumen y ganchos,
    escenas escritas para quien la dirija (texto para leer, cajas, guía de tiradas), cada mapa en plano y dividido en
-   cuadrantes (A1, B2…) dentro de la escena en la que aparece, y apéndices de personajes y criaturas.
+   cuadrantes (A1, B2…) dentro de la escena en la que aparece, y apéndices de personajes, criaturas y objetos.
    Las escenas las escribe el motor de IA tramo a tramo (prompt/leer) o se montan con lo que narró el máster (sinIA).
    Un libro: { id, sid, title, system, nivel, d, ia, resumen, ganchos:[texto], hilo:[{t,st}], secs:[{t,x,maps:[id]}],
                maps:[{id,name,src,w,h,cell,ox,oy,read}], pnj:[{name,role,where,wants,secret,src}],
-               mons:[{n,ca,pg,vd,atq,dmg,num,src,cuerpo}], pj:[{name,linea,src}] }.
+               mons:[{n,ca,pg,vd,atq,dmg,num,src,cuerpo}], objs:[{n,linea,q,d,src}], pj:[{name,linea,src}] }.
    Funciones puras, sin tocar la página: script normal (window.LIBRO), probado con node --test. */
 (function (g) {
   "use strict";
@@ -295,10 +295,14 @@
       return '<div class="lb-stat">' + (m.cuerpo && m.src ? '<img class="lb-pic lb-cuerpo" src="' + esc(m.src) + '" alt="' + esc(m.n) + '">' : retrato(m.src)) + "<h3>" + esc(m.n) + "</h3><p><b>Clase de armadura</b> " + esc(m.ca) + "<br><b>Puntos de golpe</b> " + esc(m.pg) + (m.vd !== "" && m.vd != null ? "<br><b>Desafío</b> " + esc(m.vd) : "") + "</p>" +
         (m.dmg ? "<h4>Acciones</h4><p><b>Ataque" + (num(m.num, 1) > 1 ? " (×" + num(m.num, 1) + ")" : "") + ".</b> " + sgn(m.atq) + " al ataque, " + esc(m.dmg) + " de daño.</p>" : "") + "</div>";
     }).join("") + "</div></section>");
+    if (arr(b.objs).length) o.push('<section class="lb-per"><h2>Objetos</h2><div class="lb-txt">' + arr(b.objs).map(function (x) {
+      return '<div class="lb-pnj">' + (x.src ? '<img class="lb-pic lb-obj" src="' + esc(x.src) + '" alt="' + esc(x.n) + '">' : "") + "<h3>" + esc(x.n) + "</h3>" + (x.linea ? '<p class="lb-rol">' + esc(x.linea) + "</p>" : "") +
+        (x.q ? "<p>" + esc(x.q) + "</p>" : "") + (x.d ? "<p><b>Dónde está.</b> " + esc(x.d) + "</p>" : "") + "</div>";
+    }).join("") + "</div></section>");
     var resto = maps.filter(function (m) { return !vistos[m.id]; });
     if (resto.length) o.push('<section class="lb-atlas"><h2>Otros mapas</h2><div class="lb-txt">' + resto.map(figMapa).join("") + "</div></section>");
     var S = sinopsis(b.resumen, 90), hay = [arr(b.secs).length ? cuantos(arr(b.secs).length, "escena", "escenas") : "", maps.length ? cuantos(maps.length, "mapa con su plano", "mapas con su plano") : "",
-      arr(b.pnj).length ? cuantos(arr(b.pnj).length, "personaje", "personajes") : "", arr(b.mons).length ? cuantos(arr(b.mons).length, "criatura", "criaturas") : ""].filter(Boolean);
+      arr(b.pnj).length ? cuantos(arr(b.pnj).length, "personaje", "personajes") : "", arr(b.mons).length ? cuantos(arr(b.mons).length, "criatura", "criaturas") : "", arr(b.objs).length ? cuantos(arr(b.objs).length, "objeto", "objetos") : ""].filter(Boolean);
     o.push('<footer class="lb-contra' + (portada ? " lb-foto" : "") + '">' + (portada ? '<img class="lb-portada" src="' + esc(portada) + '" alt="">' : "") + '<div class="lb-tit"><h2>' + esc(b.title) + "</h2>" +
       (S ? '<p class="lb-sin">' + esc(S) + "</p>" : "") + (hay.length ? '<p class="lb-trae">' + hay.join(" · ") + "</p>" : "") + '<p class="lb-sub">' + sub + '</p></div><p class="lb-pie">Crónicas D&amp;D</p></footer>');
     o.push("</div>");
