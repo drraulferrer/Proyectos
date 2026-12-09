@@ -1,0 +1,15 @@
+/* Fuentes de Solbera, Ryrok y Ners (CC BY-SA 4.0). Créditos en fuentes/LEEME.md.
+   Mr Eaves y Nodesto solo tienen un peso: el rango 100-900 evita que el navegador invente la negrita. */
+@font-face{font-family:"Bookinsanity";src:url("bookinsanity.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Bookinsanity";src:url("bookinsanity-italic.otf") format("opentype");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Bookinsanity";src:url("bookinsanity-bold.otf") format("opentype");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Scaly Sans";src:url("scaly-sans.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Scaly Sans";src:url("scaly-sans-italic.otf") format("opentype");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Scaly Sans";src:url("scaly-sans-bold.otf") format("opentype");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Mr Eaves Small Caps";src:url("mr-eaves-small-caps.otf") format("opentype");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Nodesto Caps Condensed";src:url("nodesto-caps-condensed.otf") format("opentype");font-weight:100 900;font-style:normal;font-display:swap}
+/* Scaly Sans y Mr Eaves solo traen cifras de estilo antiguo, en las que el cero se confunde con la "o".
+   Estas dos familias cubren únicamente los dígitos y van delante en la pila: las cifras salen alineadas. */
+@font-face{font-family:"Cifras";src:url("bookinsanity.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+30-39}
+@font-face{font-family:"Cifras";src:url("bookinsanity-bold.otf") format("opentype");font-weight:700;font-style:normal;font-display:swap;unicode-range:U+30-39}
+@font-face{font-family:"Cifras Titulo";src:url("nodesto-caps-condensed.otf") format("opentype");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+30-39}
