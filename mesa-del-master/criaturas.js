@@ -116,5 +116,16 @@
     return L.join(" ");
   }
 
-  g.CRIATURAS = { bestiarios: bestiarios, contexto: contexto, TOPE: TOPE, clave: clave, enTexto: enTexto, texto: texto, leer: leer, nuevas: nuevas, sueltas: sueltas, leerIntegracion: leerIntegracion };
+  /* De dónde sale una criatura de la historia y si sus cifras son estimadas por su VD.
+     o = { enSrd: está en el bestiario del panel, enLista: está en tu listado cargado, libro: manual que dijo la IA o quien la creó } */
+  function fuente(o) {
+    o = o || {};
+    var libro = txt(o.libro).trim();
+    if (o.enSrd) return { t: "SRD 5.2.1", est: false };
+    if (o.enLista) return { t: libro || "Tu listado", est: false };
+    if (libro) return { t: clave(libro) === "propia" ? "Propia" : libro, est: true };
+    return { t: "Sin manual", est: false };
+  }
+
+  g.CRIATURAS = { fuente: fuente, bestiarios: bestiarios, contexto: contexto, TOPE: TOPE, clave: clave, enTexto: enTexto, texto: texto, leer: leer, nuevas: nuevas, sueltas: sueltas, leerIntegracion: leerIntegracion };
 })(typeof window !== "undefined" ? window : globalThis);

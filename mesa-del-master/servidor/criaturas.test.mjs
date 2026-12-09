@@ -93,3 +93,13 @@ test("leer guarda el manual del que sale cada criatura", () => {
   assert.equal(L[0].libro, "Monster Manual (2024)");
   assert.equal(L[1].libro, "");
 });
+
+test("fuente dice de dónde sale una criatura y si sus cifras son estimadas", () => {
+  const F = globalThis.CRIATURAS.fuente;
+  assert.deepEqual(F({ enSrd: true }), { t: "SRD 5.2.1", est: false });
+  assert.deepEqual(F({ enLista: true, libro: "Monster Manual (2024)" }), { t: "Monster Manual (2024)", est: false });
+  assert.deepEqual(F({ enLista: true }), { t: "Tu listado", est: false });
+  assert.deepEqual(F({ libro: "Monster Manual (2024)" }), { t: "Monster Manual (2024)", est: true });
+  assert.deepEqual(F({ libro: "Propia" }), { t: "Propia", est: true });
+  assert.deepEqual(F({}), { t: "Sin manual", est: false });
+});
