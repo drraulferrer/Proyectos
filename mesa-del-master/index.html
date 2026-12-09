@@ -1316,10 +1316,10 @@ label{display:flex;flex-direction:column;gap:3px}
       </details>
       <details id="kie" class="panel dm" hidden>
         <summary>Generador de imágenes: Kie.ai <b id="kie-now"></b></summary>
-        <p class="small muted">Con tu clave de Kie.ai, los botones «Generar con Kie.ai» crean la imagen y la colocan solos: retratos de criaturas, personajes y PNJ, y mapas. La clave se guarda solo en este navegador y cada imagen gasta créditos de tu cuenta.</p>
+        <p class="small muted">Con tu clave de Kie.ai, los botones «Generar con Kie.ai» crean la imagen y la colocan solos: retratos de criaturas, personajes y PNJ, y mapas. La clave se guarda solo en este navegador y cada imagen gasta créditos de tu cuenta. El modelo que elijas vale para retratos, PNJ e ilustraciones de ambientación; los tableros de mapa se hacen siempre con Seedream 5 Lite, que es el que mejor los dibuja. Cada modelo cobra distinto: mira el precio en Kie.ai antes de cambiar.</p>
         <div class="bar">
           <label style="flex:1 1 14em">Clave de API de Kie.ai<input id="kie-key" type="password" autocomplete="off" style="width:100%"></label>
-          <label>Modelo<select id="kie-model"><option value="seedream/4.5-text-to-image">Seedream 4.5</option><option value="seedream/5-lite-text-to-image">Seedream 5 Lite</option></select></label>
+          <label>Modelo para personajes y ambientación<select id="kie-model"><option value="seedream/4.5-text-to-image">Seedream 4.5</option><option value="seedream/5-lite-text-to-image">Seedream 5 Lite</option><option value="nano-banana-2">Nano Banana 2 (Google)</option><option value="gpt-image-2-text-to-image">GPT Image 2 (OpenAI)</option></select></label>
           <button type="button" id="kie-test">Probar la clave</button>
         </div>
         <p id="kie-msg" class="small muted" role="status"></p>
@@ -2903,12 +2903,12 @@ function kieSave(){kie.key=$("#kie-key").value.trim();kie.model=$("#kie-model").
 function kieApi(path,opt){opt=opt||{};opt.headers=Object.assign({Authorization:"Bearer "+kie.key},opt.headers||{});return fetch("https://api.kie.ai"+path,opt).then(function(r){return r.json().catch(function(){return{code:r.status,msg:"respuesta ilegible"}}).then(function(j){if(!r.ok||(j.code&&j.code!==200))throw{st:j.code||r.status,msg:j.msg||""};return j.data})})}
 function kieErr(e){var st=e&&e.st;return st===401?"Kie.ai ha rechazado la clave. Revísala en «Generador de imágenes».":st===402?"No quedan créditos en tu cuenta de Kie.ai.":st===429?"Kie.ai dice que vas demasiado rápido. Espera un momento.":e&&e.msg?"Kie.ai ha respondido: "+String(e.msg).slice(0,140):e&&e.t?"La imagen tarda demasiado. Mira en tu cuenta de Kie.ai si ha salido.":"No se puede conectar con Kie.ai."}
 function kieGen(prompt,aspect,say,model){if(kieBusy)return Promise.reject({msg:"ya hay una imagen generándose"});kieBusy=true;say("Enviando a Kie.ai…");
-  return kieApi("/api/v1/jobs/createTask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:model||kie.model,input:{prompt:String(prompt).slice(0,2900),aspect_ratio:aspect,quality:"basic"}})}).then(function(d){
-    var id=d&&d.taskId,t0=Date.now();if(!id)throw{msg:"no ha devuelto tarea"};
+  return kieApi("/api/v1/jobs/createTask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:model||kie.model,input:ES&&ES.kieInput?ES.kieInput(model||kie.model,prompt,aspect):{prompt:String(prompt).slice(0,2900),aspect_ratio:aspect,quality:"basic"}})}).then(function(d){
+    var id=d&&d.taskId,t0=Date.now(),lim=/^gpt-image/.test(model||kie.model)?300000:150000;if(!id)throw{msg:"no ha devuelto tarea"};
     return new Promise(function(res,rej){(function poll(){setTimeout(function(){kieApi("/api/v1/jobs/recordInfo?taskId="+encodeURIComponent(id)).then(function(x){
         if(x.state==="success"){var u=JSON.parse(x.resultJson||"{}").resultUrls;if(!u||!u[0])return rej({msg:"sin imagen en el resultado"});say("Descargando la imagen…");fetch(u[0]).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(res,function(){rej({msg:"no se pudo descargar la imagen"})})}
         else if(x.state==="fail")rej({msg:x.failMsg||"la generación ha fallado"});
-        else if(Date.now()-t0>150000)rej({t:1});
+        else if(Date.now()-t0>lim)rej({t:1});
         else{say("Generando con Kie.ai… "+Math.round((Date.now()-t0)/1000)+" s");poll()}},rej)},3000)})()})
   }).then(function(b){kieBusy=false;return b},function(e){kieBusy=false;throw e})}
 $("#kie-key").value=kie.key;$("#kie-model").value=kie.model;if($("#kie-model").selectedIndex<0)$("#kie-model").selectedIndex=0;

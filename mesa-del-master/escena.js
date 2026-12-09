@@ -55,5 +55,22 @@
 
   function mapaDe(t) { var q = /\[MAPA:\s*([^\]]+)\]/i.exec(txt(t)); return q ? q[1].trim() : ""; }
 
-  g.ESCENA = { MODELO_TABLERO: MODELO_TABLERO, TABLERO: TABLERO, AMBIENTE: AMBIENTE, descripcion: descripcion, encargos: encargos, estado: estado, claveAmb: claveAmb, ausentes: ausentes, mapaDe: mapaDe };
+  /* Modelos de imagen de Kie.ai que se ofrecen en Ajustes para personajes, PNJ y ambientación. Los tableros siguen
+     siempre con MODELO_TABLERO. Cada modelo admite parámetros distintos (docs.kie.ai, market): Seedream acepta quality,
+     Nano Banana 2 y GPT Image 2 piden resolution y no conocen quality. */
+  var MODELOS_IMAGEN = [
+    { id: "seedream/4.5-text-to-image", n: "Seedream 4.5" },
+    { id: MODELO_TABLERO, n: "Seedream 5 Lite" },
+    { id: "nano-banana-2", n: "Nano Banana 2 (Google)" },
+    { id: "gpt-image-2-text-to-image", n: "GPT Image 2 (OpenAI)" }
+  ];
+  function kieInput(model, prompt, aspect) {
+    var i = { prompt: String(prompt == null ? "" : prompt).slice(0, 2900), aspect_ratio: aspect };
+    if (/^seedream\//.test(model)) i.quality = "basic";
+    else if (model === "nano-banana-2") { i.resolution = "1K"; i.output_format = "jpg"; }
+    else if (/^gpt-image/.test(model)) i.resolution = "1K";
+    return i;
+  }
+
+  g.ESCENA = { MODELO_TABLERO: MODELO_TABLERO, MODELOS_IMAGEN: MODELOS_IMAGEN, kieInput: kieInput, TABLERO: TABLERO, AMBIENTE: AMBIENTE, descripcion: descripcion, encargos: encargos, estado: estado, claveAmb: claveAmb, ausentes: ausentes, mapaDe: mapaDe };
 })(typeof window !== "undefined" ? window : globalThis);
