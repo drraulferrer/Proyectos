@@ -1,0 +1,130 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import zlib from "node:zlib";
+
+globalThis.window = globalThis;
+await import("../ficha.js");
+await import("../progresion.js");
+await import("../expansiones.js");
+const X = window.EXPANSIONES;
+
+// Un .xlsx mínimo: ZIP con un libro, sus relaciones, cadenas compartidas y una hoja por pestaña.
+function zip(files, comprime) {
+  const loc = [], cen = []; let off = 0;
+  for (const [name, txt] of Object.entries(files)) {
+    const raw = Buffer.from(txt, "utf8"), data = comprime ? zlib.deflateRawSync(raw) : raw, nm = Buffer.from(name);
+    const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(comprime ? 8 : 0, 8);
+    h.writeUInt32LE(data.length, 18); h.writeUInt32LE(raw.length, 22); h.writeUInt16LE(nm.length, 26);
+    const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(comprime ? 8 : 0, 10);
+    c.writeUInt32LE(data.length, 20); c.writeUInt32LE(raw.length, 24); c.writeUInt16LE(nm.length, 28); c.writeUInt32LE(off, 42);
+    loc.push(h, nm, data); cen.push(c, nm); off += 30 + nm.length + data.length;
+  }
+  const cd = Buffer.concat(cen), e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0);
+  e.writeUInt16LE(Object.keys(files).length, 8); e.writeUInt16LE(Object.keys(files).length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(off, 16);
+  const b = Buffer.concat([...loc, cd, e]);
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
+}
+const col = (i) => String.fromCharCode(65 + i);
+function xlsx(hojas, comprime = true) {
+  const ss = [], idx = (s) => { let i = ss.indexOf(s); if (i < 0) { ss.push(s); i = ss.length - 1; } return i; };
+  const files = {}, nombres = Object.keys(hojas);
+  nombres.forEach((n, k) => {
+    const rows = hojas[n].map((r, i) => `<row r="${i + 1}">` + r.map((v, j) => v === null ? "" : typeof v === "number"
+      ? `<c r="${col(j)}${i + 1}"><v>${v}</v></c>` : `<c r="${col(j)}${i + 1}" t="s"><v>${idx(v)}</v></c>`).join("") + "</row>").join("");
+    files[`xl/worksheets/sheet${k + 1}.xml`] = `<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows}</sheetData></worksheet>`;
+  });
+  files["xl/workbook.xml"] = `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${nombres.map((n, k) => `<sheet name="${n}" sheetId="${k + 1}" r:id="rId${k + 1}"/>`).join("")}</sheets></workbook>`;
+  files["xl/_rels/workbook.xml.rels"] = `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${nombres.map((n, k) => `<Relationship Id="rId${k + 1}" Target="worksheets/sheet${k + 1}.xml"/>`).join("")}</Relationships>`;
+  files["xl/sharedStrings.xml"] = `<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${ss.map((s) => `<si><t>${s.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</t></si>`).join("")}</sst>`;
+  return zip(files, comprime);
+}
+
+const HOJAS = {
+  Libros: [
+    ["id_libro", "abreviatura", "titulo", "edicion", "linea_edicion", "mundo", "tipo", "ruta", "raul_lo_tiene"],
+    ["srd521-es", "SRD 5.2.1 ES", "Documento de referencia del sistema 5.2.1 (español)", 2024, "5.5 (2024)", "Genérico", "Texto de referencia", "/privado/srd.pdf", "Sí"],
+    ["tasha", "TCE", "Tashas Cauldron of Everything", 2014, "5e (2014)", "Genérico", "Suplemento", "Drive: id secreto", "Sí"],
+    ["xge", "XGE", "Xanathar's Guide to Everything", 2014, "5e (2014)", "Genérico", "Suplemento", "Drive: otro id", "Sí"],
+  ],
+  Subclases: [
+    ["id_subclase", "id_clase", "clase_es", "subclase_es", "libro", "nivel", "rasgo_es", "resumen", "estado"],
+    ["senda-berserker", "barbaro", "Bárbaro", "Senda del berserker", "SRD 5.2.1 ES", 3, "Frenesí", "Ya viene en el panel", "Completo (SRD)"],
+    ["senda-x", "barbaro", "Bárbaro", "Senda de prueba", "TCE", 3, "Rasgo uno", "Hace algo & más <script>", "Completo"],
+    ["senda-x", "barbaro", "Bárbaro", "Senda de prueba", "TCE", 6, "Rasgo dos", "Otra cosa", "Completo"],
+    ["resto", "mago", "Mago", "Resto de subclases de mago", null, null, null, null, "Pendiente: libro no disponible"],
+    ["mala", "nigromante", "Nigromante", "Clase inventada", "TCE", 3, "Nada", "", "Completo"],
+  ],
+  Dotes: [
+    ["dote_es", "categoria", "sube", "libro", "resumen"],
+    ["Dote de prueba", "general", "Constitución", "XGE", "Resumen de la dote"],
+  ],
+  Especies: [
+    ["especie_es", "tamano", "velocidad", "libro", "resumen"],
+    ["Especie de prueba", "Pequeño", 7.5, "XGE", "Resumen de la especie"],
+  ],
+  Trasfondos: [
+    ["trasfondo_es", "caracteristicas", "habilidades", "dote_origen", "herramienta", "libro", "resumen"],
+    ["Trasfondo de prueba", "Fuerza, Destreza, Sabiduría", "Atletismo, Supervivencia", "Alerta", "Herramientas de cartógrafo", "TCE", "Resumen"],
+  ],
+};
+
+test("lee un .xlsx con y sin compresión y devuelve cada hoja como filas con su cabecera", async () => {
+  for (const comp of [true, false]) {
+    const h = await X.leeXlsx(xlsx(HOJAS, comp));
+    assert.deepEqual(Object.keys(h), ["Libros", "Subclases", "Dotes", "Especies", "Trasfondos"]);
+    assert.equal(h.Libros[1].titulo, "Tashas Cauldron of Everything");
+    assert.equal(h.Libros[1].edicion, "2014");
+    assert.equal(h.Subclases[1].resumen, "Hace algo & más <script>");
+  }
+});
+
+test("un fichero que no es una hoja de cálculo da un error claro", async () => {
+  await assert.rejects(X.leeXlsx(new Uint8Array([1, 2, 3, 4]).buffer), /hoja de cálculo/);
+});
+
+test("de la planilla salen manuales sin datos privados y entradas validadas", async () => {
+  const r = X.dePlanilla(await X.leeXlsx(xlsx(HOJAS)));
+  assert.equal(r.libros.length, 2, "la SRD ya está en el panel y no entra como manual");
+  assert.deepEqual(Object.keys(r.libros[0]).sort(), ["ab", "ed", "id", "linea", "mundo", "t", "tipo"]);
+  assert.ok(!JSON.stringify(r).includes("Drive"), "rutas e identificadores de Drive fuera");
+  const sub = r.entradas.find((e) => e.tipo === "subclase");
+  assert.equal(sub.n, "Senda de prueba");
+  assert.equal(sub.clase, "Bárbaro");
+  assert.equal(sub.libro, "Tashas Cauldron of Everything");
+  assert.deepEqual(sub.rasgos, [[3, "Rasgo uno", "Hace algo & más script"], [6, "Rasgo dos", "Otra cosa"]]);
+  assert.equal(r.entradas.filter((e) => e.tipo === "subclase").length, 1);
+  const dote = r.entradas.find((e) => e.tipo === "dote");
+  assert.deepEqual([dote.cat, dote.ab, dote.libro], ["general", ["con"], "Xanathar's Guide to Everything"]);
+  const esp = r.entradas.find((e) => e.tipo === "especie");
+  assert.deepEqual([esp.t, esp.v], ["Pequeño", 7.5]);
+  const tf = r.entradas.find((e) => e.tipo === "trasfondo");
+  assert.deepEqual([tf.ab, tf.sk, tf.d], [["fue", "des", "sab"], ["Atletismo", "Supervivencia"], "Alerta"]);
+  assert.equal(r.omitidas.pendientes, 1);
+  assert.equal(r.omitidas.srd, 1);
+  assert.equal(r.omitidas.invalidas, 1);
+});
+
+test("los rasgos de una subclase importada salen en la progresión con su resumen", async () => {
+  const r = X.dePlanilla(await X.leeXlsx(xlsx(HOJAS)));
+  const R = window.PROGRESION.rasgos("Bárbaro", 6, "Senda de prueba", r.entradas);
+  assert.deepEqual(R.filter((x) => x.sub).map((x) => [x.lv, x.n, x.r]), [[3, "Rasgo uno", "Hace algo & más script"], [6, "Rasgo dos", "Otra cosa"]]);
+});
+
+test("solo cuentan las opciones de los manuales activos; sin manual, siempre", () => {
+  const E = [{ tipo: "dote", n: "A", libro: "Tasha" }, { tipo: "dote", n: "B", libro: "Xanathar" }, { tipo: "dote", n: "C", libro: "" }];
+  assert.deepEqual(X.activas(E, ["Tasha"]).map((e) => e.n), ["A", "C"]);
+  assert.deepEqual(X.activas(E, []).map((e) => e.n), ["C"]);
+  assert.deepEqual(X.activas(E, null).map((e) => e.n), ["A", "B", "C"], "sin selector guardado, todo vale");
+});
+
+test("fusionar una importación nueva sustituye las entradas del mismo manual y conserva las demás", () => {
+  const prev = [{ tipo: "dote", n: "Vieja", libro: "Tasha" }, { tipo: "dote", n: "Mía", libro: "" }, { tipo: "dote", n: "Otra", libro: "Xanathar" }];
+  const nuevas = [{ tipo: "dote", n: "Nueva", libro: "Tasha" }];
+  assert.deepEqual(X.fusiona(prev, nuevas).map((e) => e.n), ["Mía", "Otra", "Nueva"]);
+});
+
+test("limpiaManual sanea el catálogo guardado", () => {
+  assert.deepEqual(X.limpiaManual({ id: "tasha", t: "Tasha <b>", ed: "2014", linea: "5e (2014)", mundo: "Genérico", tipo: "Suplemento", ab: "TCE", ruta: "x" }),
+    { id: "tasha", t: "Tasha b", ed: "2014", linea: "5e (2014)", mundo: "Genérico", tipo: "Suplemento", ab: "TCE" });
+  assert.equal(X.limpiaManual({ id: "", t: "" }), null);
+});

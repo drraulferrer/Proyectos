@@ -1,0 +1,139 @@
+/* Expansiones: importa una hoja de cálculo (.xlsx) con opciones de otros manuales y decide cuáles cuentan en la mesa.
+   Formato de la hoja (las cabeceras se reconocen sin tildes ni mayúsculas; las columnas que sobren se ignoran):
+   - Libros: id_libro, abreviatura, titulo, edicion, linea_edicion, mundo, tipo
+   - Subclases: id_clase o clase_es, subclase_es, libro, nivel, rasgo_es, resumen, estado (una fila por rasgo)
+   - Dotes: dote_es, categoria (origen, general, estilo, epico), sube, libro, resumen
+   - Especies: especie_es, tamano, velocidad, libro, resumen
+   - Trasfondos: trasfondo_es, caracteristicas, habilidades, dote_origen, herramienta, libro, resumen
+   Las filas de la SRD ya vienen en el panel y las marcadas "Pendiente" se saltan. Nada de esto viaja al repositorio:
+   se guarda en el estado del panel de cada máster. */
+(function (g) {
+  "use strict";
+  var MAX_ZIP = 8 * 1024 * 1024, MAX_XML = 24 * 1024 * 1024;
+  var AB = { fuerza: "fue", destreza: "des", constitucion: "con", inteligencia: "int", sabiduria: "sab", carisma: "car", cualquiera: "*" };
+
+  function plano(s) { return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim(); }
+  function texto(v, max) { return String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max); }
+  function err(m) { return new Error("No parece una hoja de cálculo .xlsx válida (" + m + ")."); }
+
+  /* ---- ZIP mínimo: directorio central + inflado con DecompressionStream ---- */
+  async function inflar(data) {
+    if (typeof DecompressionStream === "undefined") throw err("este navegador no descomprime");
+    var st = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(st).arrayBuffer());
+  }
+  async function unzip(buf) {
+    var u = new Uint8Array(buf), v = new DataView(buf instanceof ArrayBuffer ? buf : u.buffer, u.byteOffset, u.byteLength);
+    if (u.length < 22 || u.length > MAX_ZIP) throw err(u.length > MAX_ZIP ? "pasa de 8 MB" : "demasiado pequeño");
+    var e = -1; for (var i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw err("no es un ZIP");
+    var n = v.getUint16(e + 10, true), p = v.getUint32(e + 16, true), out = {}, total = 0, dec = new TextDecoder();
+    for (var k = 0; k < n; k++) {
+      if (p + 46 > u.length || v.getUint32(p, true) !== 0x02014b50) throw err("directorio roto");
+      var met = v.getUint16(p + 10, true), csz = v.getUint32(p + 20, true), usz = v.getUint32(p + 24, true), nl = v.getUint16(p + 28, true),
+        xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true), name = dec.decode(u.subarray(p + 46, p + 46 + nl));
+      p += 46 + nl + xl + cl;
+      if (!/^xl\/(workbook\.xml|sharedStrings\.xml|_rels\/workbook\.xml\.rels|worksheets\/[^/]+\.xml)$/.test(name)) continue;
+      total += usz; if (total > MAX_XML) throw err("demasiado grande al descomprimir");
+      if (v.getUint32(lo, true) !== 0x04034b50) throw err("cabecera rota");
+      var ini = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true), d = u.subarray(ini, ini + csz);
+      if (met === 0) out[name] = dec.decode(d); else if (met === 8) out[name] = dec.decode(await inflar(d)); else throw err("compresión desconocida");
+    }
+    return out;
+  }
+
+  /* ---- XML de Excel, con expresiones regulares: solo lo que hace falta ---- */
+  function ent(s) { return s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, function (m, c) { return String.fromCharCode(+c); }).replace(/&amp;/g, "&"); }
+  function textos(xml) { var t = "", re = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g, m; while ((m = re.exec(xml))) t += ent(m[1]); return t; }
+  function atr(tag, a) { var m = tag.match(new RegExp("\\s" + a + '="([^"]*)"')); return m ? ent(m[1]) : ""; }
+  function colN(ref) { var c = (ref.match(/^[A-Z]+/) || [""])[0], n = 0; for (var i = 0; i < c.length; i++) n = n * 26 + c.charCodeAt(i) - 64; return n - 1; }
+  function hoja(xml, ss) {
+    var filas = [], re = /<row\b[^>]*>([\s\S]*?)<\/row>/g, m;
+    while ((m = re.exec(xml))) {
+      var fila = [], rc = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, c;
+      while ((c = rc.exec(m[1]))) {
+        var a = c[1], body = c[2] || "", t = atr(a, "t"), vm = body.match(/<v>([\s\S]*?)<\/v>/), val = "";
+        if (t === "s" && vm) val = ss[+vm[1]] || ""; else if (t === "inlineStr") val = textos(body); else if (vm) val = ent(vm[1]);
+        fila[colN(atr(a, "r"))] = val;
+      }
+      filas.push(fila);
+    }
+    if (!filas.length) return [];
+    var cab = filas[0].map(function (h) { return plano(h).replace(/ /g, "_"); });
+    return filas.slice(1).map(function (f) { var o = {}; cab.forEach(function (h, i) { if (h) o[h] = f[i] == null ? "" : String(f[i]).trim(); }); return o; })
+      .filter(function (o) { return Object.keys(o).some(function (k) { return o[k]; }); });
+  }
+  async function leeXlsx(buf) {
+    var Z = await unzip(buf), wb = Z["xl/workbook.xml"], rels = Z["xl/_rels/workbook.xml.rels"];
+    if (!wb || !rels) throw err("falta el libro");
+    var ss = [], rs = /<si>([\s\S]*?)<\/si>/g, m; while ((m = rs.exec(Z["xl/sharedStrings.xml"] || ""))) ss.push(textos(m[1]));
+    var R = {}, rr = /<Relationship\b[^>]*>/g; while ((m = rr.exec(rels))) R[atr(m[0], "Id")] = atr(m[0], "Target").replace(/^\/?(xl\/)?/, "xl/");
+    var out = {}, sh = /<sheet\b[^>]*>/g;
+    while ((m = sh.exec(wb))) { var name = atr(m[0], "name"), tg = R[atr(m[0], "r:id")]; if (name && Z[tg]) out[name] = hoja(Z[tg], ss); }
+    return out;
+  }
+
+  /* ---- De la planilla a manuales y entradas de "Tus libros" ---- */
+  function limpiaManual(x) {
+    if (!x || typeof x !== "object") return null;
+    var o = { id: texto(x.id, 60), t: texto(x.t, 90), ed: texto(x.ed, 30), linea: texto(x.linea, 40), mundo: texto(x.mundo, 60), tipo: texto(x.tipo, 60), ab: texto(x.ab, 20) };
+    return o.id && o.t ? o : null;
+  }
+  function esSrd(s) { return /^srd\b|referencia del sistema|system reference/i.test(plano(s)); }
+  function pendiente(s) { return /^pendiente/.test(plano(s)); }
+  function hojaDe(H, n) { var k = Object.keys(H).filter(function (x) { return plano(x) === n; })[0]; return k ? H[k] : []; }
+  function primero(o, L) { for (var i = 0; i < L.length; i++) if (o[L[i]]) return o[L[i]]; return ""; }
+  function abs(s) { return String(s || "").split(/[,;/]| y /).map(function (x) { return AB[plano(x)]; }).filter(Boolean); }
+
+  function dePlanilla(H) {
+    var P = g.PROGRESION, cls = {}, om = { srd: 0, pendientes: 0, invalidas: 0 }, libros = [], porNombre = {};
+    if (P) Object.keys(P.SUBCLASES).forEach(function (c) { cls[plano(c)] = c; });
+    hojaDe(H, "libros").forEach(function (r) {
+      var t = primero(r, ["titulo", "libro"]);
+      if (!t || esSrd(t) || esSrd(r.abreviatura) || esSrd(r.id_libro)) return;
+      if (/hoja de personaje|no aplica/.test(plano(r.tipo))) return;
+      var m = limpiaManual({ id: String(r.id_libro || plano(t).replace(/[^a-z0-9]+/g, "-")).replace(/^drive-/, ""), t: t, ed: r.edicion, linea: r.linea_edicion, mundo: r.mundo, tipo: r.tipo, ab: r.abreviatura });
+      if (!m) return; libros.push(m); [m.id, m.t, m.ab].forEach(function (k) { if (k) porNombre[plano(k)] = m.t; });
+    });
+    function libro(r) { var l = r.libro || ""; return porNombre[plano(l)] || texto(l, 60); }
+    function salta(r) { if (pendiente(r.estado)) { om.pendientes++; return true; } if (esSrd(r.libro)) { om.srd++; return true; } return false; }
+    var E = [], lim = function (e) { var x = P ? P.limpiaLibro(e) : null; if (x) E.push(x); else om.invalidas++; };
+    var subs = {}, orden = [];
+    hojaDe(H, "subclases").forEach(function (r) {
+      if (salta(r)) return;
+      var n = r.subclase_es || r.subclase, c = cls[plano(r.clase_es)] || cls[plano(r.id_clase)] || r.clase_es || r.id_clase, k = plano(n) + "|" + plano(c);
+      if (!n) { om.invalidas++; return; }
+      if (!subs[k]) { subs[k] = { tipo: "subclase", n: n, clase: c, libro: libro(r), rasgos: [], r: "" }; orden.push(k); }
+      if (r.rasgo_es) subs[k].rasgos.push([+r.nivel || 3, r.rasgo_es, r.resumen]);
+    });
+    orden.forEach(function (k) { var s = subs[k]; s.rasgos.sort(function (a, b) { return a[0] - b[0]; }); s.r = s.rasgos.map(function (x) { return x[1]; }).join(", "); lim(s); });
+    hojaDe(H, "dotes").forEach(function (r) {
+      if (salta(r)) return;
+      var cat = plano(r.categoria).replace(/^de /, "").replace(/ .*/, "");
+      lim({ tipo: "dote", n: r.dote_es || r.dote, cat: { epico: "epico", origen: "origen", estilo: "estilo" }[cat] || "general", ab: abs(r.sube), libro: libro(r), r: r.resumen });
+    });
+    hojaDe(H, "especies").forEach(function (r) {
+      if (salta(r)) return;
+      lim({ tipo: "especie", n: r.especie_es || r.especie, t: r.tamano, v: parseFloat(String(r.velocidad).replace(",", ".")), libro: libro(r), r: r.resumen });
+    });
+    hojaDe(H, "trasfondos").forEach(function (r) {
+      if (salta(r)) return;
+      lim({ tipo: "trasfondo", n: r.trasfondo_es || r.trasfondo, ab: abs(r.caracteristicas), sk: String(r.habilidades || "").split(/[,;]| y /).map(function (x) { return x.trim(); }).filter(Boolean),
+        d: r.dote_origen, h: r.herramienta, libro: libro(r), r: r.resumen });
+    });
+    return { libros: libros, entradas: E, omitidas: om };
+  }
+
+  /* Entradas que cuentan: las de manuales activos y las que no dicen manual. Sin selector guardado (null), todas. */
+  function activas(E, on) {
+    if (!Array.isArray(on)) return (E || []).slice();
+    return (E || []).filter(function (e) { return !e.libro || on.indexOf(e.libro) >= 0; });
+  }
+  /* Una importación nueva de un manual sustituye a la anterior de ese manual. */
+  function fusiona(prev, nuevas) {
+    var L = (nuevas || []).map(function (e) { return e.libro; }).filter(Boolean);
+    return (prev || []).filter(function (e) { return !e.libro || L.indexOf(e.libro) < 0; }).concat(nuevas || []);
+  }
+
+  g.EXPANSIONES = { leeXlsx: leeXlsx, dePlanilla: dePlanilla, activas: activas, fusiona: fusiona, limpiaManual: limpiaManual };
+})(typeof window !== "undefined" ? window : globalThis);
