@@ -490,6 +490,7 @@ body.doc-file{background:#fbf8f1;margin:0}
 .cc-log{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px}.cc-log li{padding:8px 12px;border-radius:12px;max-width:85%}.cc-log li.ia{background:var(--surface);border:1px solid var(--divider)}.cc-log li.yo{align-self:flex-end;background:rgba(201,164,92,.18)}
 .cc-q{margin:8px 0 4px}.cc-opts button{white-space:normal;text-align:left}
 .cc-form{margin-top:12px}#cc fieldset{border:1px solid var(--divider);border-radius:10px;padding:8px 12px;margin:10px 0;display:flex;flex-wrap:wrap;gap:4px 16px}#cc legend{padding:0 6px;font-weight:600}
+.cc-ras{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.cc-ras b{display:inline-block;min-width:1.6em;color:var(--brass)}
 .cc-spl{display:flex;flex-wrap:wrap;gap:4px 16px;width:100%}.cc-spl+.cc-spl{border-top:1px dashed var(--divider);padding-top:6px}
 .cc-prev{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--raised);font-size:.92rem;line-height:1.6}
 
@@ -1973,7 +1974,8 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="ritmo.js?v=5"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=2"></script>
-<script src="progresion.js?v=1"></script>
+<script src="progresion.js?v=2"></script>
+<script src="expansiones.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=3"></script>
@@ -1985,7 +1987,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 "use strict";
 var RT=window.RITMO||null;
 var INV=window.INVITACION||null;
-var HJ=window.HOJA||null,PG=window.PROGRESION||null;
+var HJ=window.HOJA||null,PG=window.PROGRESION||null,EX=window.EXPANSIONES||null,CCRS=null;
 var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function uid(){return Math.random().toString(36).slice(2,10)}
@@ -2002,7 +2004,7 @@ var CONDS=[["Agarrado","Velocidad 0. Desventaja al atacar a quien no sea su agar
 var CHECK=[["c1","Leer el capítulo «Cómo jugar» del Manual del Jugador. El resto se consulta."],["c2","Sesión cero: qué tono queréis, qué temas no, cada cuánto se juega."],["c3","Cada jugador tiene su hoja hecha y sabe su CA, PG y ataque principal."],["c4","Una aventura corta preparada: un gancho, tres escenas, un final."],["c5","Dos combates montados aquí, de dificultad baja o moderada."],["c6","Cinco nombres de PNJ apuntados para improvisar."],["c7","Figuras, dados y algo donde dibujar el mapa."]];
 
 /* ---- estado ---- */
-function blank(){return{rev:"",party:[],libros:[],combat:{round:0,turnId:null,list:[]},notes:"",checks:{},stories:[],storyId:null,activity:[],maps:[],mapId:null,models:[],fig3:{},ia:{mode:"copiloto",premise:"",summary:"",log:[],old:[]}}}
+function blank(){return{rev:"",party:[],libros:[],manuales:[],expOn:null,combat:{round:0,turnId:null,list:[]},notes:"",checks:{},stories:[],storyId:null,activity:[],maps:[],mapId:null,models:[],fig3:{},ia:{mode:"copiloto",premise:"",summary:"",log:[],old:[]}}}
 function mkStory(t,i){return{id:uid(),title:t,system:"D&D 5.5",status:"activa",desc:"",cover:["castillo","dragon","bosque","cripta","puerto","montana","desierto","pantano","taberna","ciudad","barco","volcan"][i%12],chapters:[],sessions:[],notes:[],npcs:[],quests:[],mons:[],places:[],next:{date:"",time:""}}}
 function norm(o){var b=blank(),SN=window.SANEO;if(!o||typeof o!=="object")return b;if(SN)o=SN.ids(o);
   b.maps=Array.isArray(o.maps)?(SN?o.maps.map(SN.mapa).filter(Boolean):o.maps.filter(function(m){return m&&m.id&&m.cell>0&&m.w>0&&m.h>0}).map(function(m){m.tokens=Array.isArray(m.tokens)?m.tokens:[];m.fx=Array.isArray(m.fx)?m.fx:[];return m})):[];b.mapId=o.mapId||null;
@@ -2010,8 +2012,9 @@ function norm(o){var b=blank(),SN=window.SANEO;if(!o||typeof o!=="object")return
   b.rev=o.rev||"";b.party=Array.isArray(o.party)?o.party:[];b.notes=typeof o.notes==="string"?o.notes:"";b.checks=o.checks&&typeof o.checks==="object"?o.checks:{};
   var c=o.combat||{};b.combat={round:int(c.round,0),turnId:c.turnId||null,list:Array.isArray(c.list)?c.list:[],auto:!!c.auto,log:Array.isArray(c.log)?c.log:[],over:c.over||null,byIA:!!c.byIA,simTxt:typeof c.simTxt==="string"?c.simTxt:"",sim:SN?SN.sim(c.sim):null,fx:Array.isArray(c.fx)?c.fx.slice(-12):[],fxn:int(c.fxn,0),goal:c.goal&&typeof c.goal==="object"?c.goal:null,lfx:Array.isArray(c.lfx)?c.lfx.slice(-30):[]};
   function arr(v){return Array.isArray(v)?v:[]}
-  b.stories=arr(o.stories).filter(function(x){return x&&x.id}).map(function(x){x.chapters=arr(x.chapters);x.sessions=arr(x.sessions);x.notes=arr(x.notes);x.npcs=arr(x.npcs);x.loot=arr(x.loot);x.places=arr(x.places).filter(function(p){return p&&p.id&&p.title});x.mons=arr(x.mons).filter(function(m){return Array.isArray(m)&&m.length>=9});x.quests=arr(x.quests);x.next=x.next||{date:"",time:""};return x});
-  b.libros=window.PROGRESION?arr(o.libros).map(window.PROGRESION.limpiaLibro).filter(Boolean).slice(0,200):arr(o.libros);
+  b.stories=arr(o.stories).filter(function(x){return x&&x.id}).map(function(x){if(x.expOn!=null)x.expOn=arr(x.expOn).filter(function(y){return typeof y==="string"}).map(function(y){return y.slice(0,90)}).slice(0,300);x.chapters=arr(x.chapters);x.sessions=arr(x.sessions);x.notes=arr(x.notes);x.npcs=arr(x.npcs);x.loot=arr(x.loot);x.places=arr(x.places).filter(function(p){return p&&p.id&&p.title});x.mons=arr(x.mons).filter(function(m){return Array.isArray(m)&&m.length>=9});x.quests=arr(x.quests);x.next=x.next||{date:"",time:""};return x});
+  b.libros=window.PROGRESION?arr(o.libros).map(window.PROGRESION.limpiaLibro).filter(Boolean).slice(0,600):arr(o.libros);
+  b.manuales=window.EXPANSIONES?arr(o.manuales).map(window.EXPANSIONES.limpiaManual).filter(Boolean).slice(0,300):[];b.expOn=Array.isArray(o.expOn)?o.expOn.filter(function(x){return typeof x==="string"}).map(function(x){return x.slice(0,90)}).slice(0,300):null;
   b.models=arr(o.models).filter(function(m){return m&&/^[A-Za-z0-9_-]{4,40}$/.test(m.id)}).slice(0,16).map(function(m){return{id:m.id,n:typeof m.n==="string"&&m.n?m.n.slice(0,60):"Figura",e:Math.abs(int(m.e,0))%3,tr:int(m.tr,0)}});
   if(o.fig3&&typeof o.fig3==="object")Object.keys(o.fig3).slice(0,400).forEach(function(k){var f=o.fig3[k];if(f&&typeof f.m==="string")b.fig3[k.slice(0,70)]={m:f.m,g:Math.abs(int(f.g,0))%4}});
   b.storyId=o.storyId||null;b.thumbs=o.thumbs&&typeof o.thumbs==="object"?o.thumbs:{};b.g18=o.g18&&typeof o.g18==="object"?{pos:arr(o.g18.pos).filter(function(x){return Array.isArray(x)&&x.length>=6}),pox:arr(o.g18.pox).filter(function(x){return Array.isArray(x)&&x.length>=3})}:{pos:[],pox:[]};b.show=o.show&&typeof o.show==="object"?o.show:null;b.spot=o.spot&&typeof o.spot==="object"&&o.spot.c?o.spot:{k:"",c:{}};b.activity=arr(o.activity);
@@ -4892,7 +4895,7 @@ var CC_CL={"Bárbaro":{hd:12,p:["fue","con","des","sab","car","int"],sv:["fue","
   "Pícaro":{hd:8,p:["des","con","int","sab","car","fue"],sv:["des","int"],n:4,sk:["Acrobacias","Atletismo","Engaño","Perspicacia","Intimidación","Investigación","Percepción","Persuasión","Juego de manos","Sigilo"],ca:function(a){return 11+ccM(a.des)},w:["Estoque","1d8","des"],r:"sigilo, trampas y golpes certeros"}};
 function ccM(v){return Math.floor((int(v,10)-10)/2)}
 var CC={sp:"Humano",cl:"Guerrero",bg:"Soldado",b2:"",b1:"",sk:[],ex:"",tr:[],cj:[],name:"",lv:1,bio:"",chat:[],q:null,busy:false,msg:""},CCSP=null,CCOR=null;
-function ccLoad(){if(!CCSP)fetch("data/srd-conjuros.json").then(function(r){return r.json()}).then(function(d){CCSP=d.c||[];ccDraw();if(chEdit&&!$("#tab-personajes").hidden)drawChars()},function(){});if(!CCOR)fetch("data/srd-origenes.json").then(function(r){return r.json()}).then(function(d){CCOR=d},function(){})}
+function ccLoad(){if(!CCSP)fetch("data/srd-conjuros.json").then(function(r){return r.json()}).then(function(d){CCSP=d.c||[];ccDraw();if(chEdit&&!$("#tab-personajes").hidden)drawChars()},function(){});if(!CCOR)fetch("data/srd-origenes.json").then(function(r){return r.json()}).then(function(d){CCOR=d},function(){});if(!CCRS)fetch("data/srd-rasgos.json").then(function(r){return r.json()}).then(function(d){CCRS=d;ccDraw()},function(){})}
 function ccAb(){var c=CC_CL[CC.cl],b=ccBGs()[CC.bg],A=ccBase();if(CC.b2==="tres"){b.ab.forEach(function(k){A[k]=Math.min(20,A[k]+1)});CC.b1="";return ccConMejoras(A)}
   var b2=b.ab.indexOf(CC.b2)>=0?CC.b2:b.ab.slice().sort(function(x,y){return c.p.indexOf(x)-c.p.indexOf(y)})[0],b1=b.ab.indexOf(CC.b1)>=0&&CC.b1!==b2?CC.b1:b.ab.filter(function(x){return x!==b2}).sort(function(x,y){return c.p.indexOf(x)-c.p.indexOf(y)})[0];
   CC.b2=b2;CC.b1=b1;A[b2]=Math.min(20,A[b2]+2);A[b1]=Math.min(20,A[b1]+1);return ccConMejoras(A)}
@@ -4924,7 +4927,15 @@ function ccHtml(){ccFix();var c=CC_CL[CC.cl],b=ccBGs()[CC.bg],sp=ccSPs()[CC.sp],
       (Object.keys(CC.abx||{}).length?'<div class="bar"><button type="button" class="ghost" id="cc-abr">Volver al reparto recomendado</button></div>':"")+'</div>'+
     '<div class="bar"><button type="button" class="pri" id="cc-make">Crear este personaje</button></div>'}
 /* ---- asistente completo: subida de nivel, dotes, maestría, linajes y tus libros (progresion.js) ---- */
-function libros(){return Array.isArray(S.libros)?S.libros:[]}
+function librosTodos(){return Array.isArray(S.libros)?S.libros:[]}
+/* manuales aceptados en la partida activa; sin partida, los del panel. Por defecto, solo la SRD */
+function expRaw(){var s=story();return s&&Array.isArray(s.expOn)?s.expOn:Array.isArray(S.expOn)?S.expOn:[]}
+function setExp(L){var s=story();if(s)s.expOn=L;else S.expOn=L}
+function libros(){return EX?EX.activas(librosTodos(),expRaw()):librosTodos()}
+/* manuales que conoce el panel: el catálogo importado y los que nombran tus entradas */
+function manuales(){var M=(Array.isArray(S.manuales)?S.manuales:[]).slice(),T=M.map(function(m){return m.t});librosTodos().forEach(function(x){if(x.libro&&T.indexOf(x.libro)<0){T.push(x.libro);M.push({id:"propio-"+T.length,t:x.libro,linea:"",mundo:"",tipo:""})}});return M}
+function conOpciones(t){return librosTodos().some(function(x){return x.libro===t})}
+function expOn(){return expRaw()}
 function ccSPs(){var o={};Object.keys(CC_SP).forEach(function(k){o[k]=CC_SP[k]});libros().forEach(function(x){if(x.tipo==="especie"&&!o[x.n])o[x.n]={t:x.t,v:x.v,r:x.r||"Rasgos de "+(x.libro||"tus libros"),propia:1}});return o}
 function ccBGs(){var o={};Object.keys(CC_BG).forEach(function(k){o[k]=CC_BG[k]});libros().forEach(function(x){if(x.tipo==="trasfondo"&&!o[x.n])o[x.n]={ab:x.ab,d:x.d||"",sk:x.sk,h:x.h||"",propia:1}});return o}
 function ccFix(){if(!ccSPs()[CC.sp])CC.sp="Humano";if(!ccBGs()[CC.bg])CC.bg="Soldado";if(!CC.met)CC.met="std";["mae","tr","cj"].forEach(function(k){if(!Array.isArray(CC[k]))CC[k]=[]});if(!CC.mej||typeof CC.mej!=="object")CC.mej={}}
@@ -4957,8 +4968,10 @@ function ccMasHtml(){if(!PG)return"";var lv=ccLv(),c=CC_CL[CC.cl],L=ccLin(),h=""
     h+='<fieldset class="cc-sk"><legend>Maestría con armas: elige '+nm+' ('+CC.mae.length+' de '+nm+'). La primera es el arma de la ficha.</legend>'+PG.armasDe(CC.cl).map(function(a){var on=CC.mae.indexOf(a.n)>=0;return'<label class="ck" title="'+esc(a.m+": "+PG.MAESTRIAS[a.m])+'"><input type="checkbox" data-ccmae="'+esc(a.n)+'"'+(on?" checked":"")+(!on&&CC.mae.length>=nm?" disabled":"")+'> '+esc(a.n)+' <span class="sub">'+esc(a.d+" · "+a.m)+'</span></label>'}).join("")+'</fieldset>'}
   var M=ccMejoras();if(M.length)h+='<fieldset class="cc-sk"><legend>Mejoras y dotes por nivel</legend>'+M.map(function(m){var DS=PG.dotesDisponibles({nivel:m.nivel,ab:A,clase:CC.cl},null,libros()).filter(function(d){return m.tipo==="epico"||d.cat!=="epico"}),d=PG.dote(m.d,libros());
     return'<div class="bar"><span>Nivel '+m.nivel+'</span>'+ccSel("",DS.map(function(x){return[x.n,x.n+(x.propia?" ("+(x.libro||"tus libros")+")":"")]}),m.d,' data-ccmej="'+m.nivel+'" aria-label="Dote del nivel '+m.nivel+'"')+ccAbSel(m.d,m,0)+(d&&d.dos?ccAbSel(m.d,m,1):"")+'</div>'+(d?'<p class="sub">'+esc(d.r)+'</p>':"")}).join("")+'</fieldset>';
-  var R=PG.rasgos(CC.cl,lv,CC.sub,libros());h+='<details class="cc-sk"><summary>Rasgos de '+esc(CC.cl.toLowerCase())+' hasta el nivel '+lv+' ('+R.length+')</summary><p class="sub">'+R.map(function(x){return'<b>'+x.lv+'</b> '+esc(x.n)}).join(" · ")+'</p></details>';
+  var R=PG.rasgos(CC.cl,lv,CC.sub,libros());h+='<details class="cc-sk"><summary>Rasgos de '+esc(CC.cl.toLowerCase())+' hasta el nivel '+lv+' ('+R.length+')</summary>'+ccRecHtml(lv)+'<ul class="cc-ras">'+R.map(function(x){var r=x.r||(CCRS&&(x.sub?(CCRS.sub[CC.sub]||{})[x.n]:(CCRS.rasgos[CC.cl]||{})[x.n]))||"";return'<li><b>'+x.lv+'</b> '+esc(x.n)+(r?' <span class="sub">'+esc(r)+'</span>':"")+'</li>'}).join("")+'</ul></details>';
+  var ON=expOn();h+='<p class="sub">Manuales'+(story()?' de «'+esc(story().title)+'»':'')+': SRD 5.2.1'+(ON.length?", "+esc(ON.join(", ")):"")+'. Se eligen en «Tus libros y expansiones».</p>';
   return h}
+function ccRecHtml(lv){var T=CCRS&&CCRS.recursos[CC.cl];if(!T)return"";var o=null;for(var l=1;l<=lv;l++)if(T[l])o=T[l];return o?'<p class="sub">'+Object.keys(o).map(function(k){return esc(k)+": "+esc(o[k])}).join(" · ")+'</p>':""}
 function ccSpHtml(){var c=CC_CL[CC.cl],n=ccSpN();if(!c.c||(!n.t&&!n.l))return"";var tr=ccSpellOpts(0),cj=ccSpellsUp(n.max);CC.tr=CC.tr.slice(0,n.t);CC.cj=CC.cj.filter(function(x){return cj.some(function(y){return y[1]===x})}).slice(0,n.l);if(!tr.length&&!cj.length)return"";
   return'<fieldset class="cc-sp"><legend>Conjuros: '+(n.t?n.t+' trucos y ':"")+n.l+' preparados'+(n.max>1?', hasta nivel '+n.max:' de nivel 1')+' ('+CC.tr.length+' y '+CC.cj.length+')</legend>'+
     (n.t?'<div class="cc-spl">'+tr.map(function(x){var on=CC.tr.indexOf(x)>=0;return'<label class="ck"><input type="checkbox" data-cctr="'+esc(x)+'"'+(on?" checked":"")+(!on&&CC.tr.length>=n.t?" disabled":"")+'> '+esc(x)+'</label>'}).join("")+'</div>':"")+
@@ -4988,8 +5001,14 @@ function lbForm(){var t=LB.tipo,o=function(L){return L.map(function(x){return'<o
   f+='</div>'+(t==="subclase"?'<label class="wide">Rasgos, uno por línea con su nivel<textarea id="lb-rasgos" rows="4" placeholder="3 Forma de la bestia&#10;6 Alma bestial&#10;10 Furia contagiosa&#10;14 Llamada de la caza"></textarea></label>':"")+
     '<label class="wide">Qué hace, con tus palabras<textarea id="lb-r" rows="3" maxlength="1200" placeholder="Un resumen para la mesa y para la IA"></textarea></label>';
   return f}
-function lbHtml(){if(!PG)return"";var L=libros();
-  return'<summary>Tus libros: opciones de otros manuales</summary><p class="sub">Añade subclases, dotes, especies y trasfondos de los manuales que tengas, como El caldero de Tasha para todo o la Guía de Xanathar. Aparecen en «Crear con ayuda» junto a los de la SRD, y la IA puede proponerlos. Se guardan solo en tu panel.</p>'+
+function lbExpHtml(){var M=manuales(),ON=expOn();if(!M.length)return"";var grupo=function(tit,L,abierto){return L.length?'<details class="cc-sk"'+(abierto?" open":"")+'><summary>'+tit+' ('+L.length+')</summary><div class="cc-spl">'+L.map(function(m){return'<label class="ck"><input type="checkbox" data-exp="'+esc(m.t)+'"'+(ON.indexOf(m.t)>=0?" checked":"")+'> '+esc(m.t)+(m.linea?' <span class="sub">'+esc(m.linea)+'</span>':"")+'</label>'}).join("")+'</div></details>':""};
+  var con=M.filter(function(m){return conOpciones(m.t)}),sin=M.filter(function(m){return!conOpciones(m.t)}),ln=function(re){return sin.filter(function(m){return re.test(m.linea||"")})};
+  return'<fieldset class="cc-sk"><legend>'+(story()?'Manuales que acepta «'+esc(story().title)+'»':'Manuales de esta mesa')+' ('+ON.length+(ON.length===1?' activo':' activos')+', además de la SRD)</legend><p class="sub">Cada partida acepta sus propios manuales: si marcas uno y no otro, solo salen las subclases, dotes, especies y trasfondos del marcado. Vale para «Crear con ayuda» y la revisión de reglas. Los que no tienen opciones apuntadas sirven para que la IA sepa qué libros usáis.</p>'+
+    grupo("Con opciones para personajes",con,true)+grupo("Línea 5.5 (2024)",ln(/2024/),false)+grupo("Línea 5e (2014)",ln(/2014/),false)+grupo("Sin edición confirmada",sin.filter(function(m){return!/2014|2024/.test(m.linea||"")}),false)+
+    '<div class="bar"><button type="button" class="ghost" data-exp-all="1">Marcar todos</button><button type="button" class="ghost" data-exp-all="0">Solo la SRD</button></div></fieldset>'}
+function lbHtml(){if(!PG)return"";var L=librosTodos();
+  return'<summary>Tus libros y expansiones</summary><p class="sub">Añade subclases, dotes, especies y trasfondos de los manuales que tengas, como El caldero de Tasha para todo o la Guía de Xanathar, una a una o importando tu hoja de cálculo. Aparecen en «Crear con ayuda» junto a los de la SRD, y la IA puede proponerlos. Se guardan solo en tu panel.</p>'+
+    (EX?'<label>Importar hoja de cálculo (.xlsx)<input type="file" id="lb-xlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>':"")+lbExpHtml()+
     (L.length?'<ul class="list">'+L.map(function(x,i){return'<li><span><b>'+esc(x.n)+'</b> <span class="sub">'+esc({subclase:"Subclase de "+(x.clase||"").toLowerCase(),dote:"Dote",especie:"Especie",trasfondo:"Trasfondo"}[x.tipo]+(x.libro?" · "+x.libro:""))+'</span></span><button type="button" class="ghost" data-lb-del="'+i+'" aria-label="Quitar '+esc(x.n)+'">Quitar</button></li>'}).join("")+'</ul>':'<p class="sub">Todavía no hay ninguna.</p>')+
     lbForm()+'<div class="bar"><button type="button" class="pri" id="lb-add">Añadir</button></div><p class="sub" role="status">'+esc(LB.msg)+'</p>'}
 function lbDraw(){var el=$("#lb");if(el)el.innerHTML=lbHtml()}
@@ -5007,12 +5026,20 @@ function ccDraw(){var el=$("#cc");if(!el)return;var open=el.open,f=document.acti
 (function(){var r=$("#rest-box")||$("#ch-msg");if(r)r.insertAdjacentHTML("beforebegin",'<details class="card dm" id="cc"></details><details class="card dm" id="lb"></details>');var a=$("#tab-personajes .acts");if(a)a.insertAdjacentHTML("beforeend",'<button type="button" id="cc-open">Crear con ayuda</button>')})();
 $("#cc-open").onclick=function(){var el=$("#cc");el.open=true;ccLoad();ccDraw();el.scrollIntoView({block:"start",behavior:"smooth"})};
 $("#lb").addEventListener("toggle",function(){if(this.open)lbDraw()});
-$("#lb").addEventListener("change",function(e){if(e.target.id==="lb-tipo"){LB.tipo=e.target.value;LB.msg="";lbDraw()}});
+$("#lb").addEventListener("change",function(e){var t=e.target;if(t.id==="lb-tipo"){LB.tipo=t.value;LB.msg="";lbDraw();return}
+  if(t.dataset.exp!=null){var ON=expOn().filter(function(x){return x!==t.dataset.exp});if(t.checked)ON.push(t.dataset.exp);setExp(ON);touch();lbDraw();ccDraw();return}
+  if(t.id==="lb-xlsx"&&t.files&&t.files[0]&&EX){var f=t.files[0];LB.msg="Leyendo "+f.name+"…";lbDraw();
+    f.arrayBuffer().then(EX.leeXlsx).then(function(H){var r=EX.dePlanilla(H),prev=Array.isArray(S.manuales)?S.manuales:[],ids=r.libros.map(function(m){return m.id}),nuevos=r.entradas.map(function(e){return e.libro}).filter(Boolean);
+      S.manuales=prev.filter(function(m){return ids.indexOf(m.id)<0}).concat(r.libros).slice(0,300);S.libros=EX.fusiona(librosTodos(),r.entradas).slice(0,600);
+      var o=r.omitidas,sal=[o.srd?o.srd+" filas de la SRD, que ya trae el panel":"",o.pendientes?o.pendientes+" pendientes":"",o.invalidas?o.invalidas+" que no se entienden (revisa clase, características y habilidades)":""].filter(Boolean);
+      LB.msg="Importados "+r.libros.length+" manuales y "+r.entradas.length+" opciones de personaje. Marca abajo los que acepta esta partida."+(sal.length?" Saltadas: "+sal.join(", ")+".":"");touch();lbDraw();ccDraw()})
+    .catch(function(err){LB.msg=err&&err.message?err.message:"No se pudo leer la hoja.";lbDraw()})}});
 $("#lb").addEventListener("click",function(e){var t=e.target,b=t.closest("[data-lb-del]");
-  if(b){var i=int(b.dataset.lbDel,-1),x=libros()[i];if(!x)return;S.libros=libros().filter(function(y,j){return j!==i});LB.msg="Quitado: "+x.n+".";touch();lbDraw();ccDraw();return}
+  var ea=t.closest("[data-exp-all]");if(ea){setExp(ea.dataset.expAll==="1"?manuales().map(function(m){return m.t}):[]);touch();lbDraw();ccDraw();return}
+  if(b){var i=int(b.dataset.lbDel,-1),x=librosTodos()[i];if(!x)return;S.libros=librosTodos().filter(function(y,j){return j!==i});LB.msg="Quitado: "+x.n+".";touch();lbDraw();ccDraw();return}
   if(!t.closest("#lb-add")||!PG)return;var raw=lbRead(),en=PG.limpiaLibro(raw);if(!en){LB.msg=lbErr(raw);lbDraw();return}
-  if(libros().some(function(y){return y.tipo===en.tipo&&flat(y.n)===flat(en.n)})){LB.msg="Ya tienes "+en.n+" en tus libros.";lbDraw();return}
-  S.libros=libros().concat([en]);LB.msg="Añadido: "+en.n+". Ya sale en «Crear con ayuda».";touch();lbDraw();ccDraw()});
+  if(librosTodos().some(function(y){return y.tipo===en.tipo&&flat(y.n)===flat(en.n)})){LB.msg="Ya tienes "+en.n+" en tus libros.";lbDraw();return}
+  S.libros=librosTodos().concat([en]);if(en.libro&&expRaw().indexOf(en.libro)<0)setExp(expRaw().concat([en.libro]));LB.msg="Añadido: "+en.n+". Ya sale en «Crear con ayuda».";touch();lbDraw();ccDraw()});
 lbDraw();
 $("#cc").addEventListener("toggle",function(){if(this.open){ccLoad();if(!this.innerHTML.trim()||!$("#cc-sp"))ccDraw()}});
 $("#cc").addEventListener("change",function(e){var t=e.target,id=t.id;if(ccChange(t)){ccDraw();return}
@@ -5027,7 +5054,7 @@ $("#cc").addEventListener("input",function(e){var id=e.target.id;if(id==="cc-nam
 function ccPrompt(){var R=CCOR||{};return"Eres un asesor que ayuda a crear un personaje de Dungeons & Dragons 5.5 (reglas de 2024, SRD 5.2.1 en español) a alguien que puede ser novato. Habla en español de España, con frases cortas y sin tecnicismos innecesarios.\n\n"+
   "SOLO puedes proponer estas opciones:\nESPECIES: "+Object.keys(ccSPs()).map(function(k){return k+" ("+ccSPs()[k].r+")"}).join("; ")+"\nCLASES: "+Object.keys(CC_CL).map(function(k){return k+" ("+CC_CL[k].r+"; característica principal "+ABL[CC_CL[k].p[0]]+")"}).join("; ")+
   "\nTRASFONDOS: "+Object.keys(ccBGs()).map(function(k){var b=ccBGs()[k];return k+" (aumenta "+b.ab.map(function(x){return ABL[x]}).join(", ")+"; dote "+b.d+"; habilidades "+b.sk.join(" y ")+")"}).join("; ")+
-  "\nHABILIDADES: "+ALLSK.join(", ")+(PG?"\nNIVEL DEL PERSONAJE: "+ccLv()+"\nSUBCLASES (desde nivel 3): "+Object.keys(CC_CL).map(function(k){return k+": "+PG.subclasesDe(k,libros()).join(" o ")}).join("; ")+"\nLINAJES DE ESPECIE: "+Object.keys(PG.LINAJES).map(function(k){return k+": "+PG.LINAJES[k].ops.map(function(o){return o.n}).join(", ")}).join("; ")+(libros().length?"\nOPCIONES DE OTROS MANUALES DEL MÁSTER (puedes proponerlas): "+libros().map(function(x){return x.tipo+" "+x.n+(x.clase?" de "+x.clase.toLowerCase():"")+(x.r?": "+x.r.slice(0,200):"")}).join("; "):""):"")+(CCSP?"\n\nCONJUROS POR CLASE (usa estos nombres exactos):\n"+Object.keys(CC_CL).filter(function(k){return CC_CL[k].c}).map(function(k){var kk=flat(k),f=function(l){return CCSP.filter(function(s){return s[1]===l&&s[3].some(function(x){return flat(x)===kk})}).map(function(s){return s[0]}).join(", ")};return k+": trucos: "+(f(0)||"ninguno")+". Nivel 1: "+f(1)+"."}).join("\n"):"")+(R.dotes_origen?"\n\nDOTES DE ORIGEN (texto de la SRD 5.2.1):\n"+R.dotes_origen.slice(0,1800):"")+
+  "\nHABILIDADES: "+ALLSK.join(", ")+(PG?"\nNIVEL DEL PERSONAJE: "+ccLv()+"\nSUBCLASES (desde nivel 3): "+Object.keys(CC_CL).map(function(k){return k+": "+PG.subclasesDe(k,libros()).join(" o ")}).join("; ")+"\nLINAJES DE ESPECIE: "+Object.keys(PG.LINAJES).map(function(k){return k+": "+PG.LINAJES[k].ops.map(function(o){return o.n}).join(", ")}).join("; ")+(expOn().length?"\nMANUALES QUE USA LA MESA, ADEMÁS DE LA SRD: "+expOn().join(", ")+". Puedes proponer opciones de ellos aunque no estén en la lista; dilo y el máster las apuntará.":"")+(libros().length?"\nOPCIONES DE OTROS MANUALES DEL MÁSTER (puedes proponerlas): "+libros().slice(0,80).map(function(x){return x.tipo+" "+x.n+(x.clase?" de "+x.clase.toLowerCase():"")+(x.r?": "+x.r.slice(0,200):"")}).join("; "):""):"")+(CCSP?"\n\nCONJUROS POR CLASE (usa estos nombres exactos):\n"+Object.keys(CC_CL).filter(function(k){return CC_CL[k].c}).map(function(k){var kk=flat(k),f=function(l){return CCSP.filter(function(s){return s[1]===l&&s[3].some(function(x){return flat(x)===kk})}).map(function(s){return s[0]}).join(", ")};return k+": trucos: "+(f(0)||"ninguno")+". Nivel 1: "+f(1)+"."}).join("\n"):"")+(R.dotes_origen?"\n\nDOTES DE ORIGEN (texto de la SRD 5.2.1):\n"+R.dotes_origen.slice(0,1800):"")+
   "\n\nCómo trabajar: haz UNA pregunta cada vez para entender qué personaje quiere (papel en el grupo, estilo de combate o magia, personalidad, de dónde viene). Da de 2 a 5 opciones cortas y concretas. Ten en cuenta las combinaciones que funcionan bien: que la característica que suba el trasfondo coincida con la principal de la clase, y que la especie aporte algo útil. Tras 3 a 6 preguntas, propón el personaje. Si después de tu propuesta el jugador pide un cambio, devuelve otra vez el personaje completo con ese cambio aplicado.\n"+
   "Responde SOLO con JSON, sin texto alrededor. Para preguntar: {\"pregunta\":\"...\",\"opciones\":[\"...\",\"...\"]}. Para proponer: {\"personaje\":{\"nombre\":\"...\",\"especie\":\"...\",\"clase\":\"...\",\"trasfondo\":\"...\",\"subclase\":\"solo desde nivel 3\",\"linaje\":\"si la especie tiene\",\"aumento2\":\"fue|des|con|int|sab|car\",\"aumento1\":\"fue|des|con|int|sab|car\",\"habilidades\":[\"...\"],\"trucos\":[\"...\"],\"conjuros\":[\"...\"],\"historia\":\"3 o 4 frases sobre quién es y qué quiere\",\"por_que\":\"1 o 2 frases explicando por qué esta combinación funciona\"}}"}
 function ccTurn(){if(CC.busy)return;CC.busy=true;CC.msg="";ccDraw();var tx=CC.chat.map(function(x){return(x.r==="ia"?"ASESOR: ":"JUGADOR: ")+x.t}).join("\n"),
@@ -5411,7 +5438,7 @@ function fiClick(e){var t=e.target.closest("[data-fi-ok],[data-fi-ai],[data-fi-a
     else{var d=FI.leer(j,fiR()),D=FI.cambios(p2,d.c);if(!D.length)fiMsg[id]="La IA no ha propuesto ningún cambio válido. Prueba otra vez o ajusta la ficha a mano.";
       else fiProp[id]={c:d.c,por:d.por,D:D,quedan:FI.revisar(FI.aplicar(p2,d.c),fiR()).I.filter(fiErr).length}}
     drawChars()});return true}
-function drawChars(){var camps={},n=0;S.party.forEach(function(p){if(p.story&&storyById(p.story)){if(!camps[p.story])n++;camps[p.story]=1}});
+function drawChars(){if(typeof lbDraw==="function"&&$("#lb")&&!$("#lb").contains(document.activeElement))lbDraw();var camps={},n=0;S.party.forEach(function(p){if(p.story&&storyById(p.story)){if(!camps[p.story])n++;camps[p.story]=1}});
   $("#ch-sub").textContent=S.party.length+(S.party.length===1?" personaje":" personajes")+(n?" en "+n+(n===1?" historia":" historias"):"");
   $("#ch-filters").innerHTML=S.stories.length?'<button type="button" class="fchip" data-chf="" aria-pressed="'+(chFilter==="")+'">Todas las historias</button>'+S.stories.map(function(s){return'<button type="button" class="fchip" data-chf="'+s.id+'" aria-pressed="'+(chFilter===s.id)+'">'+esc(s.title)+'</button>'}).join(""):"";
   var q=chQ.toLowerCase(),L=S.party.filter(function(p){return(!chFilter||p.story===chFilter)&&(!q||[p.name,p.race,p.cls,p.player].join(" ").toLowerCase().indexOf(q)>=0)});
