@@ -5086,8 +5086,15 @@ function lbGrupo(m,modo){if(modo==="mundo"){var w=String(m.mundo||"").trim();ret
 function lbHtml(){if(!PG)return"";var L=librosTodos();
   return'<summary>Tus libros y expansiones <b>'+manuales().length+' manuales, '+L.length+' opciones</b></summary><p class="sub">Tu biblioteca: subclases, dotes, especies y trasfondos de los manuales que tengas, una a una o importando tu hoja de cálculo. Se guardan solo en tu panel. Qué manuales vale en cada partida se elige en su historia, con «Cambiar» y «Aplicar»; cada personaje puede llevar los suyos.</p>'+
     (EX?'<label>Importar hoja de cálculo (.xlsx)<input type="file" id="lb-xlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>':"")+
-    (L.length?'<ul class="list">'+L.map(function(x,i){return'<li><span><b>'+esc(x.n)+'</b> <span class="sub">'+esc({subclase:"Subclase de "+(x.clase||"").toLowerCase(),dote:"Dote",especie:"Especie",trasfondo:"Trasfondo"}[x.tipo]+(x.libro?" · "+x.libro:""))+'</span></span><button type="button" class="ghost" data-lb-del="'+i+'" aria-label="Quitar '+esc(x.n)+'">Quitar</button></li>'}).join("")+'</ul>':'<p class="sub">Todavía no hay ninguna.</p>')+
-    lbForm()+'<div class="bar"><button type="button" class="pri" id="lb-add">Añadir</button></div><p class="sub" role="status">'+esc(LB.msg)+'</p>'}
+    (L.length?lbLista(L):'<p class="sub">Todavía no hay ninguna.</p>')+
+    '<details class="cc-sk" id="lb-mano"'+(LB.mano?" open":"")+'><summary>Añadir una opción a mano</summary>'+lbForm()+'<div class="bar"><button type="button" class="pri" id="lb-add">Añadir</button></div></details><p class="sub" role="status">'+esc(LB.msg)+'</p>'}
+/* la biblioteca, plegada por manual: cada uno muestra cuántas opciones trae y se abre si hace falta */
+function lbLista(L){var G={},orden=[],T={subclase:"subclases",dote:"dotes",especie:"especies",trasfondo:"trasfondos"};
+  L.forEach(function(x,i){var k=x.libro||"Sin manual";if(!G[k]){G[k]=[];orden.push(k)}G[k].push(i)});
+  return orden.map(function(k){var I=G[k],C={};I.forEach(function(i){var t=L[i].tipo;C[t]=(C[t]||0)+1});
+    return'<details class="cc-sk"><summary><b>'+esc(k)+'</b> <span class="sub">'+esc(Object.keys(C).map(function(t){return C[t]+" "+(C[t]===1?t:T[t])}).join(", "))+'</span></summary><ul class="list">'+
+      I.map(function(i){var x=L[i];return'<li><span><b>'+esc(x.n)+'</b> <span class="sub">'+esc({subclase:"Subclase de "+(x.clase||"").toLowerCase(),dote:"Dote",especie:"Especie",trasfondo:"Trasfondo"}[x.tipo])+'</span></span><button type="button" class="ghost" data-lb-del="'+i+'" aria-label="Quitar '+esc(x.n)+'">Quitar</button></li>'}).join("")+
+      '</ul><div class="bar"><button type="button" class="ghost" data-lb-delbook="'+esc(k)+'">Quitar las '+I.length+' de este manual</button></div></details>'}).join("")}
 function lbDraw(){var el=$("#lb");if(el)el.innerHTML=lbHtml()}
 function lbRead(){var v=function(id){var e=$("#"+id);return e?e.value:""},t=LB.tipo,e={tipo:t,n:v("lb-n"),libro:v("lb-libro"),r:v("lb-r")};
   if(t==="subclase"){e.clase=v("lb-clase");e.rasgos=v("lb-rasgos").split("\n").map(function(l){var m=l.trim().match(/^(\d{1,2})\s*[:.\-]?\s*(.+)$/);return m?[+m[1],m[2]]:null}).filter(Boolean)}
@@ -5102,7 +5109,7 @@ function lbErr(e){if(!String(e.n||"").trim())return"Falta el nombre.";if(e.tipo=
 function ccDraw(){var el=$("#cc");if(!el)return;var open=el.open,f=document.activeElement&&document.activeElement.id,v=f==="cc-free"?$("#cc-free").value:null;el.innerHTML=ccHtml();el.open=open;if(f&&$("#"+f)){var x=$("#"+f);x.focus();if(v!=null)x.value=v}}
 (function(){var r=$("#rest-box")||$("#ch-msg");if(r)r.insertAdjacentHTML("beforebegin",'<details class="card dm" id="cc"></details><details class="card dm" id="lb"></details>');var a=$("#tab-personajes .acts");if(a)a.insertAdjacentHTML("beforeend",'<button type="button" id="cc-open">Crear con ayuda</button>')})();
 $("#cc-open").onclick=function(){var el=$("#cc");el.open=true;ccLoad();ccDraw();el.scrollIntoView({block:"start",behavior:"smooth"})};
-$("#lb").addEventListener("toggle",function(){if(this.open)lbDraw()});
+$("#lb").addEventListener("toggle",function(e){if(e.target.id==="lb-mano"){LB.mano=e.target.open;return}if(e.target===this&&this.open)lbDraw()},true);
 $("#lb").addEventListener("change",function(e){var t=e.target;if(t.id==="lb-tipo"){LB.tipo=t.value;LB.msg="";lbDraw();return}
   if(t.id==="lb-xlsx"&&t.files&&t.files[0]&&EX){var f=t.files[0];LB.msg="Leyendo "+f.name+"…";lbDraw();
     f.arrayBuffer().then(EX.leeXlsx).then(function(H){var r=EX.dePlanilla(H),prev=Array.isArray(S.manuales)?S.manuales:[],ids=r.libros.map(function(m){return m.id}),nuevos=r.entradas.map(function(e){return e.libro}).filter(Boolean);
@@ -5111,6 +5118,7 @@ $("#lb").addEventListener("change",function(e){var t=e.target;if(t.id==="lb-tipo
       LB.msg="Importados "+r.libros.length+" manuales y "+r.entradas.length+" opciones de personaje. Elige en cada historia qué manuales acepta."+(sal.length?" Saltadas: "+sal.join(", ")+".":"");touch();lbDraw();ccDraw()})
     .catch(function(err){LB.msg=err&&err.message?err.message:"No se pudo leer la hoja.";lbDraw()})}});
 $("#lb").addEventListener("click",function(e){var t=e.target,b=t.closest("[data-lb-del]");
+  var bb=t.closest("[data-lb-delbook]");if(bb){var k=bb.dataset.lbDelbook,n0=librosTodos().length;S.libros=librosTodos().filter(function(y){return(y.libro||"Sin manual")!==k});LB.msg="Quitadas "+(n0-S.libros.length)+" opciones de «"+k+"».";touch();lbDraw();ccDraw();return}
   if(b){var i=int(b.dataset.lbDel,-1),x=librosTodos()[i];if(!x)return;S.libros=librosTodos().filter(function(y,j){return j!==i});LB.msg="Quitado: "+x.n+".";touch();lbDraw();ccDraw();return}
   if(!t.closest("#lb-add")||!PG)return;var raw=lbRead(),en=PG.limpiaLibro(raw);if(!en){LB.msg=lbErr(raw);lbDraw();return}
   if(librosTodos().some(function(y){return y.tipo===en.tipo&&flat(y.n)===flat(en.n)})){LB.msg="Ya tienes "+en.n+" en tus libros.";lbDraw();return}

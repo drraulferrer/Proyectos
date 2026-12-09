@@ -101,12 +101,15 @@
     var subs = {}, orden = [];
     hojaDe(H, "subclases").forEach(function (r) {
       if (salta(r)) return;
-      var n = r.subclase_es || r.subclase, c = cls[plano(r.clase_es)] || cls[plano(r.id_clase)] || r.clase_es || r.id_clase, k = plano(n) + "|" + plano(c);
+      var n = r.subclase_es || r.subclase, c = cls[plano(r.clase_es)] || cls[plano(r.id_clase)] || r.clase_es || r.id_clase, k = plano(n) + "|" + plano(c) + "|" + plano(libro(r));
       if (!n) { om.invalidas++; return; }
       if (!subs[k]) { subs[k] = { tipo: "subclase", n: n, clase: c, libro: libro(r), rasgos: [], r: "" }; orden.push(k); }
       if (r.rasgo_es) subs[k].rasgos.push([+r.nivel || 3, r.rasgo_es, r.resumen]);
     });
-    orden.forEach(function (k) { var s = subs[k]; s.rasgos.sort(function (a, b) { return a[0] - b[0]; }); s.r = s.rasgos.map(function (x) { return x[1]; }).join(", "); lim(s); });
+    var abDe = {}, vistos = {};
+    libros.forEach(function (m) { abDe[m.t] = m.ab || m.t; });
+    orden.forEach(function (k) { var s = subs[k], q = plano(s.n) + "|" + plano(s.clase);
+      if (vistos[q]) s.n = s.n + " (" + (abDe[s.libro] || s.libro || "otro manual") + ")"; vistos[q] = 1; s.rasgos.sort(function (a, b) { return a[0] - b[0]; }); s.r = s.rasgos.map(function (x) { return x[1]; }).join(", "); lim(s); });
     hojaDe(H, "dotes").forEach(function (r) {
       if (salta(r)) return;
       var cat = plano(r.categoria).replace(/^de /, "").replace(/ .*/, "");
