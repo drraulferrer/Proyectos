@@ -8,8 +8,10 @@
    SHA-256 para las aleatorias y PBKDF2 para la contraseña. */
 
 import "../../hoja.js";
+import "../../nube.js";
 
 const HOJA = globalThis.HOJA;
+const NUBE = globalThis.NUBE;
 
 export const LIM = {
   snap: 300000, // bytes de lo publicado
@@ -44,6 +46,8 @@ export const LIM = {
   modelo: 900000, // caracteres de una figura 3D ya reducida
   modelos: 16, // figuras por mesa
   ficha: 4000, // bytes del personaje que envía un jugador
+  imagen: NUBE.MAX, // bytes de una imagen guardada en la cuenta
+  imagenesCuenta: 300000000, // bytes de imágenes por cuenta: la base gratuita de D1 llega a 500 MB
 };
 
 const CORS = {
@@ -305,6 +309,7 @@ async function borrarCuenta(db, req) {
   const b = await cuerpo(req, 2000);
   const clave = typeof b.clave === "string" ? b.clave.slice(0, 200) : "";
   if (!(await comprobar(db, req, c.usuario, async (x) => igual(await derivar(clave, x.sal), x.clave)))) throw new Fallo(403, "La contraseña no es correcta.");
+  await conImagenes(db, () => db.prepare("DELETE FROM imagenes WHERE cuenta=?").bind(c.id).run());
   await db.batch([
     db.prepare("DELETE FROM paneles WHERE cuenta=?").bind(c.id),
     db.prepare("DELETE FROM sesiones WHERE cuenta=?").bind(c.id),
@@ -345,6 +350,62 @@ async function guardarPanel(db, req) {
     : await db.prepare("INSERT OR IGNORE INTO paneles(cuenta,datos,v,t) VALUES(?,?,?,?)").bind(c.id, s, v, t).run();
   if (r && r.meta && r.meta.changes === 0) throw new Fallo(409, "El panel se ha guardado desde otro dispositivo.");
   return bien({ v, t });
+}
+
+/* ---- imágenes de la cuenta del máster (nube.js) ----
+   Retratos, cuerpos enteros, objetos, mapas y ambientaciones que el navegador guarda en IndexedDB.
+   Aquí quedan a salvo de que se borre el navegador y llegan a cualquier dispositivo con la misma cuenta.
+   La tabla se crea sola la primera vez, como la de fichas. */
+const IMAGENES = "CREATE TABLE IF NOT EXISTS imagenes (cuenta TEXT NOT NULL, k TEXT NOT NULL, tipo TEXT NOT NULL, datos BLOB NOT NULL, n INTEGER NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (cuenta, k))";
+async function conImagenes(db, fn) {
+  try {
+    return await fn();
+  } catch (e) {
+    if (!/no such table: imagenes/i.test(String(e && e.message))) throw e;
+    await db.prepare(IMAGENES).run();
+    return await fn();
+  }
+}
+function claveImagen(k) {
+  let x = "";
+  try {
+    x = decodeURIComponent(k || "");
+  } catch (e) {
+    x = "";
+  }
+  const c = NUBE.clave(x);
+  if (!c) throw new Fallo(400, "El nombre de la imagen no es válido.");
+  return c;
+}
+async function listarImagenes(db, req) {
+  const c = await conSesion(db, req);
+  const r = await conImagenes(db, () => db.prepare("SELECT k,n,t FROM imagenes WHERE cuenta=? ORDER BY k").bind(c.id).all());
+  const lista = (r.results || []).map((x) => ({ k: x.k, n: x.n, t: x.t }));
+  return bien({ lista, total: lista.reduce((a, x) => a + x.n, 0), tope: LIM.imagenesCuenta });
+}
+async function subirImagen(db, req, k) {
+  const c = await conSesion(db, req);
+  if (Number(req.headers.get("content-length")) > LIM.imagen) throw new Fallo(413, "La imagen pasa de 1,9 MB.");
+  const datos = new Uint8Array(await req.arrayBuffer());
+  if (datos.length > LIM.imagen) throw new Fallo(413, "La imagen pasa de 1,9 MB.");
+  const tipo = NUBE.tipo(datos);
+  if (!tipo) throw new Fallo(415, "Solo se guardan imágenes JPEG, PNG, WebP o GIF.");
+  const uso = await conImagenes(db, () => db.prepare("SELECT COALESCE(SUM(n),0) AS total FROM imagenes WHERE cuenta=? AND k<>?").bind(c.id, k).first());
+  if ((uso ? uso.total : 0) + datos.length > LIM.imagenesCuenta) throw new Fallo(507, "Tu cuenta no tiene más espacio para imágenes.");
+  await db.prepare("INSERT OR REPLACE INTO imagenes(cuenta,k,tipo,datos,n,t) VALUES(?,?,?,?,?,?)").bind(c.id, k, tipo, datos, datos.length, Date.now()).run();
+  return bien({ k, n: datos.length });
+}
+async function verImagenCuenta(db, req, k) {
+  const c = await conSesion(db, req);
+  const f = await conImagenes(db, () => db.prepare("SELECT tipo,datos FROM imagenes WHERE cuenta=? AND k=?").bind(c.id, k).first());
+  if (!f) throw new Fallo(404, "Esa imagen no está en tu cuenta.");
+  // D1 devuelve los BLOB como lista de números; SQLite local, como Uint8Array
+  return new Response(new Uint8Array(f.datos), { status: 200, headers: { ...CORS, "content-type": f.tipo, "x-content-type-options": "nosniff", "cache-control": "no-store" } });
+}
+async function borrarImagen(db, req, k) {
+  const c = await conSesion(db, req);
+  await conImagenes(db, () => db.prepare("DELETE FROM imagenes WHERE cuenta=? AND k=?").bind(c.id, k).run());
+  return bien({});
 }
 
 async function crearMesa(db, env, req) {
@@ -852,6 +913,13 @@ export async function atender(req, env) {
     if (p[0] === "sesiones" && p.length === 1 && M === "DELETE") return await salir(db, req);
     if (p[0] === "panel" && p.length === 1 && M === "GET") return await leerPanel(db, req, url);
     if (p[0] === "panel" && p.length === 1 && M === "PUT") return await guardarPanel(db, req);
+    if (p[0] === "imagenes" && p.length === 1 && M === "GET") return await listarImagenes(db, req);
+    if (p[0] === "imagenes" && p.length === 2) {
+      const k = claveImagen(p[1]);
+      if (M === "GET") return await verImagenCuenta(db, req, k);
+      if (M === "PUT") return await subirImagen(db, req, k);
+      if (M === "DELETE") return await borrarImagen(db, req, k);
+    }
     if (p[0] !== "mesas") throw new Fallo(404, "No existe.");
     if (p.length === 1 && M === "POST") return await crearMesa(db, env, req);
     const mesa = await mesaDe(db, p[1]);
