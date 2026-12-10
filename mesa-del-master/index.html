@@ -2027,7 +2027,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="ficha.js?v=3"></script>
 <script src="progresion.js?v=2"></script>
 <script src="expansiones.js?v=4"></script>
-<script src="grupo.js?v=1"></script><script src="figpc.js?v=1"></script>
+<script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=2"></script>
 <script src="asesor.js?v=1"></script>
@@ -6859,11 +6859,16 @@ function nbListar(){if(!nbOn())return Promise.reject(new Error("Sin cuenta"));if
 function nbTurno(fn){return new Promise(function(res,rej){function fin(cb){return function(x){nbVivas--;var n=nbEspera.shift();if(n)n();cb(x)}}
   function go(){nbVivas++;fn().then(fin(res),fin(rej))}if(nbVivas<4)go();else nbEspera.push(go)})}
 /* Una fila de D1 admite 2 MB: lo que pase de 1,9 MB sube en JPEG más pequeño y aquí se queda el original. */
+/* la vuelta de la tarjeta se reduce entera y en WebP, para no perder la transparencia ni partir sus fotogramas */
+function nbVuelta(b){if(b.size<=NB.MAX)return Promise.resolve(b);if(!FP)return Promise.resolve(null);var K=FP.escalasVuelta(FGV.w,FGV.h);
+  return new Promise(function(ok){var u=URL.createObjectURL(b),im=new Image();im.onerror=function(){URL.revokeObjectURL(u);ok(null)};
+    im.onload=function(){URL.revokeObjectURL(u);(function prueba(i){if(i>=K.length){ok(null);return}var c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*K[i]);c.height=Math.round(im.naturalHeight*K[i]);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(function(r){if(r&&r.type==="image/webp"&&r.size<=NB.MAX)ok(r);else prueba(i+1)},"image/webp",.8)})(0)};im.src=u})}
 function nbAjusta(b){if(b.size<=NB.MAX)return Promise.resolve(b);return imgPrep(b,2400).then(function(r){return r.blob.size<=NB.MAX?r.blob:imgPrep(b,1600).then(function(r2){return r2.blob})})}
 function nbSube(k,b){var tk=cu.tk;
   if(typeof b==="string"){if(b.length>NB.MAX)return Promise.resolve(null);b=new Blob([b],{type:"text/plain"})}
   else if(NB.esFigura(k))return Promise.resolve(null);
-  return(b.type==="text/plain"?Promise.resolve(b):nbAjusta(b)).then(function(x){return fetch(nbUrl(k),{method:"PUT",headers:{authorization:"Bearer "+tk},body:x,cache:"no-store"})}).then(function(r){if(!r.ok)return nbFallo(r);return r.json().then(function(j){nbHay[k]=j&&j.data?j.data.n|0:b.size},function(){nbHay[k]=b.size})})}
+  return(b.type==="text/plain"?Promise.resolve(b):/^m3s:/.test(k)?nbVuelta(b):nbAjusta(b)).then(function(x){if(!x)return null;return fetch(nbUrl(k),{method:"PUT",headers:{authorization:"Bearer "+tk},body:x,cache:"no-store"})}).then(function(r){if(!r)return null;if(!r.ok)return nbFallo(r);return r.json().then(function(j){nbHay[k]=j&&j.data?j.data.n|0:b.size},function(){nbHay[k]=b.size})})}
 function nbPon(k){if(nbLleno||!nbOn())return;if(nbCola.indexOf(k)<0)nbCola.push(k);nbSigue()}
 function nbSigue(){if(nbVa||!nbCola.length)return;if(!nbOn()){nbCola=[];return}nbVa=true;var k=nbCola.shift();
   idbGetN(k).then(function(b){return NB.guardable(k,b)?nbSube(k,b):null}).then(function(){nbPaso()},function(e){
@@ -7068,7 +7073,7 @@ function fgImg(id){if(!FG.img[id])FG.img[id]=idbGet("m3s:"+id).then(function(b){
   FG.img[id].catch(function(){delete FG.img[id]});return FG.img[id]}
 function fgFrame(o,i){var cv=o.cv,w=cv.clientWidth,h=cv.clientHeight,q=Math.min(2,window.devicePixelRatio||1),W=Math.round(w*q),H=Math.round(h*q),c,s,dw,dh;if(!w||!h)return;
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}c=cv.getContext("2d");c.clearRect(0,0,W,H);s=Math.min(W/FGV.w,H/FGV.h);dw=FGV.w*s;dh=FGV.h*s;
-  c.drawImage(o.im,(i%FGV.cols)*FGV.w,Math.floor(i/FGV.cols)*FGV.h,FGV.w,FGV.h,(W-dw)/2,H-dh,dw,dh)}
+  var fq=FP.fotograma(o.im.naturalWidth,o.im.naturalHeight,FGV.cols,FGV.n);if(!fq)return;c.drawImage(o.im,(i%FGV.cols)*fq.w,Math.floor(i/FGV.cols)*fq.h,fq.w,fq.h,(W-dw)/2,H-dh,dw,dh)}
 function fgTick(t){FG.on=FG.on.filter(function(o){return o.cv.isConnected});if(!FG.on.length){FG.t=0;return}
   if(!document.hidden){var i=Math.floor(t/FGV.ms)%FGV.n;FG.on.forEach(function(o){if(o.i!==i){o.i=i;fgFrame(o,i)}})}requestAnimationFrame(fgTick)}
 function fgMount(){[].forEach.call(document.querySelectorAll("#ch-cards canvas[data-fg]"),function(cv){var id=cv.dataset.fg;

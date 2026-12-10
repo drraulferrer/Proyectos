@@ -24,5 +24,14 @@
     for (var i = 0; i < models.length; i++) if (models[i].id === f.m) return models[i].tx ? f.m : "";
     return "";
   }
-  g.FIGPC = { esGlb: esGlb, conTextura: conTextura, dePersonaje: dePersonaje };
+  /* la vuelta es una rejilla de fotogramas: su tamaño se saca de la imagen, que en otro navegador puede llegar reducida */
+  function fotograma(W, H, cols, n) {
+    if (!(W > 0 && H > 0 && cols > 0 && n > 0)) return null;
+    return { w: W / cols, h: H / Math.ceil(n / cols) };
+  }
+  /* escalas para que la vuelta quepa en la cuenta sin partir píxeles: de mayor a menor */
+  function escalasVuelta(w, h) {
+    return [3 / 4, 2 / 3, 1 / 2, 1 / 3, 1 / 4].filter(function (k) { return Number.isInteger(w * k) && Number.isInteger(h * k); });
+  }
+  g.FIGPC = { esGlb: esGlb, conTextura: conTextura, dePersonaje: dePersonaje, fotograma: fotograma, escalasVuelta: escalasVuelta };
 })(typeof window !== "undefined" ? window : globalThis);
