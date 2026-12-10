@@ -436,7 +436,7 @@ body.solo-cb #cb-stage .lfx,body.solo-cb #cb-stage .hang{width:min(100%,900px);m
 #doc-body .lb .lb-amb h2{position:absolute;left:48px;right:48px;top:204px;z-index:1;margin:0;font-size:1.75rem;text-shadow:0 0 10px #f3ead4,0 0 4px #f3ead4}.lb-amb figcaption{padding:0 48px;font-size:.8rem;font-style:italic;color:#4a3a22;text-align:right}
 .lb-ilu{margin:6px 0 12px;break-inside:avoid}.lb-ilu img{display:block;width:100%;height:auto;border:2px solid #6e1410}.lb-ilu figcaption{font-size:.82rem;font-style:italic;color:#4a3a22;margin-top:4px}.lb-clave{display:block;margin-top:4px}
 .lb-map{margin:6px 0 14px;break-inside:avoid}#doc-body .lb-map h3{font-weight:700;color:#6e1410;font-size:1rem;margin:0 0 4px}.lb-map svg{display:block;width:100%;height:auto;border:2px solid #6e1410}.lb-map figcaption{font-size:.82rem;color:#4a3a22;margin-top:6px;background:#dcd8cf;padding:6px 10px}
-.lb-pnj,.lb-stat{break-inside:avoid;overflow:hidden;margin:0 0 14px}.lb-pic{float:right;width:104px;height:130px;object-fit:cover;border-radius:3px;border:2px solid #7a1f12;box-shadow:0 1px 4px rgba(0,0,0,.3);margin:2px 0 8px 12px}.lb-rol{font-style:italic}.lb-pic.lb-cuerpo{width:38%;height:auto;aspect-ratio:2/3;object-fit:cover}
+.lb-pnj,.lb-stat{break-inside:avoid;overflow:hidden;margin:0 0 14px}.lb-pic{float:right;width:104px;height:130px;object-fit:cover;border-radius:3px;border:2px solid #7a1f12;box-shadow:0 1px 4px rgba(0,0,0,.3);margin:2px 0 8px 12px}.lb-rol{font-style:italic}.lb-pic.lb-obj{height:104px}.lb-pic.lb-cuerpo{width:38%;height:auto;aspect-ratio:2/3;object-fit:cover}
 .lb-stat{background:#e9e1cc;border-top:3px solid #7a1f12;border-bottom:3px solid #7a1f12;padding:10px 12px}#doc-body .lb-stat h3{font-weight:700;font-size:1.25rem;color:#221a10;margin-top:0}.lb-stat p{color:#6e1410}
 @media (min-width:760px),print{.lb-txt{columns:2;column-gap:2em}}
 @page libro{margin:17mm 16mm 18mm;background:#f3ead4}@page lbfull{margin:0}
@@ -2020,7 +2020,7 @@ body.mesa .mb-coach .coach-ph,body.mesa .mb-coach .coach-x{display:none}
 body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
 <script src="saneo.js?v=1"></script>
-<script src="libro.js?v=6"></script>
+<script src="libro.js?v=7"></script>
 <script src="escena.js?v=3"></script>
 <script src="ritmo.js?v=5"></script>
 <script src="pnj.js?v=3"></script>
@@ -6419,14 +6419,16 @@ function lbHay(txt,name){var n=flat(name||"").trim(),w=n.split(/\s+/)[0];return!
 function lbLvl(P){var L=P.map(function(p){return int(p.level,0)}).filter(function(x){return x>0});if(!L.length)return"";var a=Math.min.apply(null,L),b=Math.max.apply(null,L);return a===b?"nivel "+a:"niveles "+a+" a "+b}
 function lbSave(s,secs,ia,sint){var ids={};secs.forEach(function(x){x.maps.forEach(function(id){ids[id]=1})});
   var M=S.maps.filter(function(m){return ids[m.id]||(m.src&&storyMap(s,m.id))}),P=djParty(s),T=flat(secs.map(function(x){return x.t+" "+x.x}).join(" ")),
-    N=s.npcs.filter(function(n){return lbHay(T,n.name)}).slice(0,24),K=(s.mons||[]).filter(function(m){return lbHay(T,m[0])}).slice(0,16);
+    N=s.npcs.filter(function(n){return lbHay(T,n.name)}).slice(0,24),K=(s.mons||[]).filter(function(m){return lbHay(T,m[0])}).slice(0,16),
+    BL=flat((s.loot||[]).map(function(o){return o.x}).join(" ")),J=(s.items||[]).filter(function(o){return lbHay(T,o.n)||lbHay(BL,o.n)}).slice(0,16);
   lbSay("Preparando los mapas y los retratos…");
-  return Promise.all([Promise.all(M.map(lbAmb)),Promise.all(N.map(lbNpcPic)),Promise.all(K.map(function(m){var cara=function(){return m[9]?lbBlob("mon-"+m[9]).then(function(u){return{u:u}}):{u:""}};return m[12]?lbUrl("monf-"+m[12],700).then(function(u){return u?{u:u,c:true}:cara()}):cara()})),Promise.all(P.map(function(p){return p.pic?lbBlob("pc-"+p.id):""})),Promise.all(M.map(lbPlan)),lbCover(s)]).then(function(I){var sinImg=M.filter(function(m,i){return m.src&&!I[0][i]&&!(m.cen&&!m.amb)}).length;
+  return Promise.all([Promise.all(M.map(lbAmb)),Promise.all(N.map(lbNpcPic)),Promise.all(K.map(function(m){var cara=function(){return m[9]?lbBlob("mon-"+m[9]).then(function(u){return{u:u}}):{u:""}};return m[12]?lbUrl("monf-"+m[12],700).then(function(u){return u?{u:u,c:true}:cara()}):cara()})),Promise.all(P.map(function(p){return p.pic?lbBlob("pc-"+p.id):""})),Promise.all(M.map(lbPlan)),lbCover(s),Promise.all(J.map(function(o){return o.pic?lbBlob("obj-"+o.pic):""}))]).then(function(I){var sinImg=M.filter(function(m,i){return m.src&&!I[0][i]&&!(m.cen&&!m.amb)}).length;
     var b={id:uid(),sid:s.id,title:s.title,system:s.system||"D&D 5.5",nivel:lbLvl(P),d:today(),ia:!!ia,cover:I[5],resumen:sint&&sint.resumen||s.desc||"",ganchos:sint&&sint.ganchos&&sint.ganchos.length?sint.ganchos:(s.hooks||[]).filter(function(g){return typeof g==="string"}),
       hilo:s.chapters.filter(function(c){return c.st==="hecho"||c.st==="curso"}).map(function(c){return{t:c.title,st:c.st}}),secs:secs,
       maps:M.map(function(m,i){var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0];return{id:m.id,name:m.name,src:I[0][i],plan:I[4][i],ter:lbTer(m),marks:lbMarks(m),w:m.w,h:m.h,cell:m.cell,ox:m.ox,oy:m.oy,read:pl&&pl.read||""}}),
       pnj:N.map(function(n,i){return{name:n.name,role:n.role||"",where:n.where||"",wants:n.wants||"",secret:n.secret||"",src:I[1][i]}}),
-      mons:K.map(function(m,i){return{n:m[0],ca:m[1],pg:m[2],vd:m[4],atq:m[5],dmg:m[6],num:m[7],src:I[2][i].u,cuerpo:!!I[2][i].c}})};
+      mons:K.map(function(m,i){return{n:m[0],ca:m[1],pg:m[2],vd:m[4],atq:m[5],dmg:m[6],num:m[7],src:I[2][i].u,cuerpo:!!I[2][i].c}}),
+      objs:J.map(function(o,i){return{n:o.n,linea:OB?OB.linea(o):"",q:o.q||"",d:o.d||"",src:I[6][i]}})};
     function fin(t){lbJob=null;lbSay(t);lbDraw();docOpen(LB.html(b),b.title)}
     return idbPut("lb:"+b.id,b).then(function(){lbIdxSet([LB.ficha(b)].concat(lbIdx()));fin("Aventura guardada en la biblioteca."+(sinImg?" "+sinImg+(sinImg===1?" mapa ha salido sin ilustración: su imagen no está":" mapas han salido sin ilustración: sus imágenes no están")+" en este navegador.":""))},function(){fin("La aventura está abierta, pero no ha cabido en la biblioteca de este navegador: descárgala o imprímela ahora.")})})
     .catch(function(){lbJob=null;lbSay("No se ha podido montar la aventura.");lbDraw()})}
