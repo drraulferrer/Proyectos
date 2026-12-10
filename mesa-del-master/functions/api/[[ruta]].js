@@ -388,8 +388,8 @@ async function subirImagen(db, req, k) {
   if (Number(req.headers.get("content-length")) > LIM.imagen) throw new Fallo(413, "La imagen pasa de 1,9 MB.");
   const datos = new Uint8Array(await req.arrayBuffer());
   if (datos.length > LIM.imagen) throw new Fallo(413, "La imagen pasa de 1,9 MB.");
-  const tipo = NUBE.tipo(datos);
-  if (!tipo) throw new Fallo(415, "Solo se guardan imágenes JPEG, PNG, WebP o GIF.");
+  const tipo = NUBE.tipo(datos, k);
+  if (!tipo) throw new Fallo(415, NUBE.esFigura(k) ? "Eso no es una figura 3D de la app." : "Solo se guardan imágenes JPEG, PNG, WebP o GIF.");
   const uso = await conImagenes(db, () => db.prepare("SELECT COALESCE(SUM(n),0) AS total FROM imagenes WHERE cuenta=? AND k<>?").bind(c.id, k).first());
   if ((uso ? uso.total : 0) + datos.length > LIM.imagenesCuenta) throw new Fallo(507, "Tu cuenta no tiene más espacio para imágenes.");
   await db.prepare("INSERT OR REPLACE INTO imagenes(cuenta,k,tipo,datos,n,t) VALUES(?,?,?,?,?,?)").bind(c.id, k, tipo, datos, datos.length, Date.now()).run();

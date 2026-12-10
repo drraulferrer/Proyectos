@@ -39,3 +39,36 @@ test("faltan: las claves válidas de aquí que el servidor no tiene, sin repetir
   assert.deepEqual(N.faltan([], []), []);
   assert.deepEqual(N.faltan(["a"], null), ["a"]);
 });
+
+test("las figuras 3D (m3:) y sus texturas (m3s:) también tienen clave", () => {
+  assert.equal(N.clave("m3:fq8bwyrdx"), "m3:fq8bwyrdx");
+  assert.equal(N.clave("m3s:fq8bwyrdx"), "m3s:fq8bwyrdx");
+  for (const k of ["m3:", "m3:../x", "lb:abc", "m4:abc", "x:m3:abc", "m3:a b"]) assert.equal(N.clave(k), "");
+  assert.equal(N.esFigura("m3:abc"), true);
+  assert.equal(N.esFigura("m3s:abc"), false);
+  assert.equal(N.esFigura("mon-abc"), false);
+});
+
+test("una figura es texto base64 y solo entra con clave de figura", () => {
+  const txt = (s) => new TextEncoder().encode(s);
+  const fig = "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo0NTY3ODkrLw==";
+  assert.equal(N.tipo(txt(fig), "m3:abc"), "text/x-figura");
+  assert.equal(N.tipo(txt("<script>alert(1)</script>xxxxxxxx"), "m3:abc"), "");
+  assert.equal(N.tipo(txt("QUJD"), "m3:abc"), "");
+  assert.equal(N.tipo(txt(fig), "mon-abc"), "");
+  const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.equal(N.tipo(jpg, "m3:abc"), "");
+  assert.equal(N.tipo(jpg, "m3s:abc"), "image/jpeg");
+  assert.equal(N.tipo(jpg), "image/jpeg");
+});
+
+test("guardable: imágenes con cualquier clave válida, texto solo en figuras", () => {
+  const img = { size: 10, type: "image/png" };
+  assert.equal(N.guardable("mon-a", img), true);
+  assert.equal(N.guardable("m3s:a", img), true);
+  assert.equal(N.guardable("m3:a", img), false);
+  assert.equal(N.guardable("m3:a", "QUJDREVGR0hJSktMTU5PUA=="), true);
+  assert.equal(N.guardable("m3:a", "corto"), false);
+  assert.equal(N.guardable("lists", { glos: [] }), false);
+  assert.equal(N.guardable("lb:x", img), false);
+});
