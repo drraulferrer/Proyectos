@@ -35,3 +35,18 @@ test("qué figura enseña la tarjeta de un personaje", () => {
   assert.equal(F.dePersonaje({}, models, "a"), "");
   assert.equal(F.dePersonaje({ "p:a": { m: "f9" } }, models, "a"), "");
 });
+
+test("el fotograma de la vuelta se mide sobre la imagen, también si llega reducida", () => {
+  assert.deepEqual(F.fotograma(2700, 3600, 9, 72), { w: 300, h: 450 });
+  assert.deepEqual(F.fotograma(1350, 1800, 9, 72), { w: 150, h: 225 });
+  assert.deepEqual(F.fotograma(1800, 2400, 9, 72), { w: 200, h: 300 });
+  assert.equal(F.fotograma(0, 3600, 9, 72), null);
+  assert.equal(F.fotograma(2700, 3600, 0, 72), null);
+});
+
+test("las escalas para que la vuelta quepa en la cuenta dejan fotogramas de píxeles enteros", () => {
+  const k = F.escalasVuelta(300, 450);
+  assert.ok(k.length >= 2);
+  k.forEach((x) => { assert.ok(x > 0 && x < 1); assert.ok(Number.isInteger(300 * x) && Number.isInteger(450 * x)); });
+  assert.deepEqual(k, [...k].sort((a, b) => b - a));
+});
