@@ -781,3 +781,94 @@ test("una tirada lleva su motivo y un jugador tira con ventaja en el servidor", 
   assert.equal(+d[3], Math.min(+d[1], +d[2]));
   assert.equal(M.length, 3);
 });
+
+/* ---- imágenes de la cuenta del máster ---- */
+const JPG = (n) => {
+  const b = new Uint8Array(n);
+  b.set([0xff, 0xd8, 0xff, 0xe0]);
+  for (let i = 4; i < n; i++) b[i] = i % 251;
+  return b;
+};
+function binario(env) {
+  return (metodo, ruta, datos, token, tipo) => {
+    const h = {};
+    if (token) h.authorization = "Bearer " + token;
+    if (datos) h["content-type"] = tipo || "image/jpeg";
+    return atender(new Request("https://mesa.test/api/" + ruta, { method: metodo, headers: h, body: datos }), env);
+  };
+}
+
+test("las imágenes se suben, se listan y se descargan solo con su cuenta", async () => {
+  const { env, api, token } = await conCuenta();
+  const bin = binario(env);
+  const img = JPG(5000);
+  assert.equal((await bin("PUT", "imagenes/monf-ab12", img)).status, 401);
+  assert.equal((await api("GET", "imagenes")).estado, 401);
+  const s = await bin("PUT", "imagenes/monf-ab12", img, token);
+  assert.equal(s.status, 200);
+  assert.deepEqual((await s.json()).data, { k: "monf-ab12", n: 5000 });
+  const l = await api("GET", "imagenes", undefined, token);
+  assert.equal(l.data.lista.length, 1);
+  assert.equal(l.data.lista[0].k, "monf-ab12");
+  assert.equal(l.data.lista[0].n, 5000);
+  assert.equal(l.data.total, 5000);
+  const g = await bin("GET", "imagenes/monf-ab12", undefined, token);
+  assert.equal(g.status, 200);
+  assert.equal(g.headers.get("content-type"), "image/jpeg");
+  assert.equal(g.headers.get("x-content-type-options"), "nosniff");
+  assert.deepEqual(new Uint8Array(await g.arrayBuffer()), img);
+  assert.equal((await bin("GET", "imagenes/monf-ab12")).status, 401);
+  const otra = await api("POST", "cuentas", { usuario: "otra", clave: CLAVE, alta: "dragón" });
+  assert.equal((await bin("GET", "imagenes/monf-ab12", undefined, otra.data.token)).status, 404);
+  assert.deepEqual((await api("GET", "imagenes", undefined, otra.data.token)).data.lista, []);
+});
+
+test("solo entran imágenes de verdad, con nombre válido y de tamaño razonable", async () => {
+  const { env, token } = await conCuenta();
+  const bin = binario(env);
+  const svg = new TextEncoder().encode("<svg xmlns='http://www.w3.org/2000/svg' onload='alert(1)'/>");
+  assert.equal((await bin("PUT", "imagenes/mon-a", svg, token, "image/jpeg")).status, 415);
+  assert.equal((await bin("PUT", "imagenes/a%20b", JPG(100), token)).status, 400);
+  assert.equal((await bin("PUT", "imagenes/" + "a".repeat(101), JPG(100), token)).status, 400);
+  assert.equal((await bin("PUT", "imagenes/mon-a", JPG(LIM.imagen + 1), token)).status, 413);
+  assert.equal((await bin("GET", "imagenes/no-existe", undefined, token)).status, 404);
+});
+
+test("cada cuenta tiene un tope de espacio y reemplazar una imagen no cuenta dos veces", async () => {
+  const { env, api, token } = await conCuenta();
+  const bin = binario(env);
+  const tope = LIM.imagenesCuenta;
+  LIM.imagenesCuenta = 2500;
+  try {
+    assert.equal((await bin("PUT", "imagenes/a", JPG(1000), token)).status, 200);
+    assert.equal((await bin("PUT", "imagenes/b", JPG(1000), token)).status, 200);
+    assert.equal((await bin("PUT", "imagenes/a", JPG(1400), token)).status, 200);
+    const r = await bin("PUT", "imagenes/c", JPG(1000), token);
+    assert.equal(r.status, 507);
+    assert.match((await r.json()).error, /espacio/);
+    assert.equal((await api("GET", "imagenes", undefined, token)).data.total, 2400);
+  } finally {
+    LIM.imagenesCuenta = tope;
+  }
+});
+
+test("borrar una imagen y borrar la cuenta se llevan sus imágenes", async () => {
+  const { env, api, token } = await conCuenta();
+  const bin = binario(env);
+  await bin("PUT", "imagenes/a", JPG(300), token);
+  await bin("PUT", "imagenes/b", JPG(300), token);
+  assert.equal((await bin("DELETE", "imagenes/a", undefined, token)).status, 200);
+  assert.deepEqual((await api("GET", "imagenes", undefined, token)).data.lista.map((x) => x.k), ["b"]);
+  assert.equal((await api("DELETE", "cuentas", { clave: CLAVE }, token)).estado, 200);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM imagenes").get().n, 0);
+});
+
+test("una base anterior sin tabla de imágenes la crea sola", async () => {
+  const { env, api, token } = await conCuenta();
+  env.DB.raw.exec("DROP TABLE IF EXISTS imagenes");
+  assert.deepEqual((await api("GET", "imagenes", undefined, token)).data.lista, []);
+  env.DB.raw.exec("DROP TABLE IF EXISTS imagenes");
+  assert.equal((await binario(env)("PUT", "imagenes/a", JPG(300), token)).status, 200);
+  env.DB.raw.exec("DROP TABLE IF EXISTS imagenes");
+  assert.equal((await api("DELETE", "cuentas", { clave: CLAVE }, token)).estado, 200);
+});

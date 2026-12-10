@@ -95,3 +95,15 @@ CREATE TABLE IF NOT EXISTS fichas (
   datos TEXT NOT NULL,           -- la ficha ya limpia, en JSON
   t INTEGER NOT NULL
 );
+
+-- Imágenes de la cuenta del máster (retratos, objetos, mapas…), con la clave que tienen en el navegador.
+-- El servidor también la crea solo si falta.
+CREATE TABLE IF NOT EXISTS imagenes (
+  cuenta TEXT NOT NULL,
+  k TEXT NOT NULL,
+  tipo TEXT NOT NULL,            -- sacado de los primeros bytes, no de lo que diga quien sube
+  datos BLOB NOT NULL,
+  n INTEGER NOT NULL,            -- bytes
+  t INTEGER NOT NULL,
+  PRIMARY KEY (cuenta, k)
+);
