@@ -2029,7 +2029,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="expansiones.js?v=4"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
-<script src="objetos.js?v=2"></script><script src="nube.js?v=1"></script>
+<script src="objetos.js?v=2"></script><script src="nube.js?v=2"></script>
 <script src="asesor.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
@@ -6847,7 +6847,8 @@ function cuDraw(){cfDraw();var c=$("#cu-card"),tab=c&&c.closest(".tab");if(!c||!
 /* ---- imágenes en la cuenta (nube.js) ----
    IndexedDB solo vive en este navegador: cada imagen que entra en él sube también a la cuenta, y la que falta
    aquí se baja de allí con la misma clave. Al conectar la cuenta se suben las que este navegador tenía y el
-   servidor no, que es como llegan a la cuenta las imágenes hechas antes de que existiera esto. */
+   servidor no, que es como llegan a la cuenta las imágenes hechas antes de que existiera esto. Las figuras 3D
+   (m3:, texto de figura3d.js) y sus texturas (m3s:) viajan igual. */
 var NB=window.NUBE||null,nbLista=null,nbHay={},nbCola=[],nbVa=false,nbPide={},nbVivas=0,nbEspera=[],nbRep=0,nbTot=0,nbHechas=0,nbLleno=false,nbListT=0;
 function nbOn(){return!!(NB&&cu&&cu.tk&&!inArtifact)}
 function nbUrl(k){return psRoot()+"api/imagenes/"+encodeURIComponent(k)}
@@ -6859,36 +6860,39 @@ function nbTurno(fn){return new Promise(function(res,rej){function fin(cb){retur
   function go(){nbVivas++;fn().then(fin(res),fin(rej))}if(nbVivas<4)go();else nbEspera.push(go)})}
 /* Una fila de D1 admite 2 MB: lo que pase de 1,9 MB sube en JPEG más pequeño y aquí se queda el original. */
 function nbAjusta(b){if(b.size<=NB.MAX)return Promise.resolve(b);return imgPrep(b,2400).then(function(r){return r.blob.size<=NB.MAX?r.blob:imgPrep(b,1600).then(function(r2){return r2.blob})})}
-function nbSube(k,b){var tk=cu.tk;return nbAjusta(b).then(function(x){return fetch(nbUrl(k),{method:"PUT",headers:{authorization:"Bearer "+tk},body:x,cache:"no-store"})}).then(function(r){if(!r.ok)return nbFallo(r);return r.json().then(function(j){nbHay[k]=j&&j.data?j.data.n|0:b.size},function(){nbHay[k]=b.size})})}
+function nbSube(k,b){var tk=cu.tk;
+  if(typeof b==="string"){if(b.length>NB.MAX)return Promise.resolve(null);b=new Blob([b],{type:"text/plain"})}
+  else if(NB.esFigura(k))return Promise.resolve(null);
+  return(b.type==="text/plain"?Promise.resolve(b):nbAjusta(b)).then(function(x){return fetch(nbUrl(k),{method:"PUT",headers:{authorization:"Bearer "+tk},body:x,cache:"no-store"})}).then(function(r){if(!r.ok)return nbFallo(r);return r.json().then(function(j){nbHay[k]=j&&j.data?j.data.n|0:b.size},function(){nbHay[k]=b.size})})}
 function nbPon(k){if(nbLleno||!nbOn())return;if(nbCola.indexOf(k)<0)nbCola.push(k);nbSigue()}
 function nbSigue(){if(nbVa||!nbCola.length)return;if(!nbOn()){nbCola=[];return}nbVa=true;var k=nbCola.shift();
-  idbGetN(k).then(function(b){return NB.esImagen(b)?nbSube(k,b):null}).then(function(){nbPaso()},function(e){
+  idbGetN(k).then(function(b){return NB.guardable(k,b)?nbSube(k,b):null}).then(function(){nbPaso()},function(e){
     if(e&&e.status===507){nbLleno=true;nbCola=[];nbTot=0;status("Tu cuenta no tiene más espacio para imágenes: las nuevas se quedan solo en este navegador")}
     else if(e&&e.status===401)nbCola=[];
     nbPaso()})}
 function nbPaso(){nbVa=false;if(nbTot){nbHechas++;
-    if(nbHechas>=nbTot){status("Imágenes guardadas en tu cuenta");msg("Se han subido a tu cuenta "+nbTot+(nbTot===1?" imagen que solo estaba":" imágenes que solo estaban")+" en este navegador.");nbTot=0;cuDraw()}
-    else status("Subiendo a tu cuenta las imágenes de este navegador: "+nbHechas+" de "+nbTot)}
+    if(nbHechas>=nbTot){status("Imágenes y figuras guardadas en tu cuenta");msg("Se han subido a tu cuenta "+nbTot+(nbTot===1?" imagen o figura que solo estaba":" imágenes y figuras que solo estaban")+" en este navegador.");nbTot=0;cuDraw()}
+    else status("Subiendo a tu cuenta las imágenes y figuras de este navegador: "+nbHechas+" de "+nbTot)}
   nbSigue()}
 /* Repasa este navegador contra la cuenta. Una vez al abrir y luego cada diez minutos como mucho. */
 function nbRepasa(){if(!nbOn()||nbTot||Date.now()-nbRep<600000)return;nbRep=Date.now();nbLista=null;
   nbListar().then(function(){return idbKeys()}).then(function(K){var F=NB.faltan(K,Object.keys(nbHay).map(function(k){return{k:k}}));
-    return Promise.all(F.map(function(k){return idbGetN(k).then(function(v){return NB.esImagen(v)?k:null},function(){return null})}))}).then(function(F){
+    return Promise.all(F.map(function(k){return idbGetN(k).then(function(v){return NB.guardable(k,v)?k:null},function(){return null})}))}).then(function(F){
     F=F.filter(Boolean).filter(function(k){return nbCola.indexOf(k)<0});cuDraw();if(!F.length||!nbOn())return;
-    nbTot=F.length;nbHechas=0;status("Subiendo a tu cuenta las imágenes de este navegador: 0 de "+nbTot);F.forEach(function(k){nbCola.push(k)});nbSigue()},function(){nbRep=0})}
+    nbTot=F.length;nbHechas=0;status("Subiendo a tu cuenta las imágenes y figuras de este navegador: 0 de "+nbTot);F.forEach(function(k){nbCola.push(k)});nbSigue()},function(){nbRep=0})}
 /* La imagen que no está aquí se busca en la cuenta y se guarda aquí, sin volver a subirla. */
 function nbBaja(k){if(nbPide[k])return nbPide[k];var tk=cu.tk;
   /* si no sale en la lista y la lista tiene más de medio minuto, puede que la haya subido otro dispositivo */
   nbPide[k]=nbListar().then(function(){if(!(k in nbHay)&&Date.now()-nbListT>30000){nbLista=null;return nbListar()}}).then(function(){if(!(k in nbHay))return null;
-    return nbTurno(function(){return fetch(nbUrl(k),{headers:{authorization:"Bearer "+tk},cache:"no-store"}).then(function(r){return r.ok?r.blob():null})})})
-  .then(function(b){if(!NB.esImagen(b))return null;return idbPutN(k,b).then(function(){return b},function(){return b})})
+    return nbTurno(function(){return fetch(nbUrl(k),{headers:{authorization:"Bearer "+tk},cache:"no-store"}).then(function(r){return r.ok?(NB.esFigura(k)?r.text():r.blob()):null})})})
+  .then(function(b){if(!NB.guardable(k,b))return null;return idbPutN(k,b).then(function(){return b},function(){return b})})
   .then(function(b){delete nbPide[k];return b},function(e){delete nbPide[k];throw e});return nbPide[k]}
 var idbGetN=idbGet;idbGet=function(k){return idbGetN(k).then(function(v){if(v!==undefined||!nbOn()||!NB.clave(k))return v;return nbBaja(k).then(function(b){return b||v},function(){return v})})};
-var idbPutN=idbPut;idbPut=function(k,v){var pr=idbPutN(k,v);if(nbOn()&&NB.clave(k)&&NB.esImagen(v))pr.then(function(){nbPon(k)},function(){});return pr};
+var idbPutN=idbPut;idbPut=function(k,v){var pr=idbPutN(k,v);if(nbOn()&&NB.guardable(k,v))pr.then(function(){nbPon(k)},function(){});return pr};
 var idbDelN=idbDel;idbDel=function(k){idbDelN(k);if(!nbOn()||!NB.clave(k)||(nbLista&&!(k in nbHay)))return;delete nbHay[k];
   fetch(nbUrl(k),{method:"DELETE",headers:{authorization:"Bearer "+cu.tk},cache:"no-store"}).catch(function(){})};
-function nbTexto(){var n=Object.keys(nbHay).length,mb=Object.keys(nbHay).reduce(function(a,k){return a+(nbHay[k]|0)},0)/1048576;
-  if(!nbLista)return"";return nbLleno?" Tu cuenta no tiene más espacio para imágenes.":n?" Tu cuenta guarda "+n+(n===1?" imagen":" imágenes")+" ("+(mb<0.1?"menos de 0,1":mb<10?mb.toFixed(1).replace(".",","):Math.round(mb))+" MB).":""}
+function nbTexto(){var K=Object.keys(nbHay),f=K.filter(function(k){return NB.esFigura(k)}).length,n=K.length-K.filter(function(k){return/^m3/.test(k)}).length,mb=Object.keys(nbHay).reduce(function(a,k){return a+(nbHay[k]|0)},0)/1048576;
+  if(!nbLista)return"";return nbLleno?" Tu cuenta no tiene más espacio para imágenes.":n||f?" Tu cuenta guarda "+n+(n===1?" imagen":" imágenes")+(f?" y "+f+(f===1?" figura 3D":" figuras 3D"):"")+" ("+(mb<0.1?"menos de 0,1":mb<10?mb.toFixed(1).replace(".",","):Math.round(mb))+" MB).":""}
 var cuAttachN=cuAttach;cuAttach=function(push){cuAttachN(push);nbRepasa()};
 var cuDropN=cuDrop;cuDrop=function(t){nbLista=null;nbHay={};nbCola=[];nbTot=0;nbRep=0;nbLleno=false;cuDropN(t)};
 var cuDrawN=cuDraw;cuDraw=function(){cuDrawN();var w=$("#cu-who");if(w&&cu&&w.textContent.indexOf("Has entrado")===0&&w.textContent.indexOf(" Tu cuenta guarda")<0)w.textContent+=nbTexto()};

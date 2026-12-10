@@ -872,3 +872,19 @@ test("una base anterior sin tabla de imágenes la crea sola", async () => {
   env.DB.raw.exec("DROP TABLE IF EXISTS imagenes");
   assert.equal((await api("DELETE", "cuentas", { clave: CLAVE }, token)).estado, 200);
 });
+
+test("las figuras 3D se guardan en la cuenta como texto y vuelven igual", async () => {
+  const { env, token } = await conCuenta();
+  const bin = binario(env);
+  const fig = "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo0NTY3ODkrLwAB".repeat(50) + "==";
+  const s = await bin("PUT", "imagenes/m3%3Afq8bwyrdx", new TextEncoder().encode(fig), token, "text/plain");
+  assert.equal(s.status, 200);
+  const g = await bin("GET", "imagenes/m3%3Afq8bwyrdx", undefined, token);
+  assert.equal(g.status, 200);
+  assert.equal(g.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(await g.text(), fig);
+  assert.equal((await bin("PUT", "imagenes/m3%3Afq8bwyrdx", new TextEncoder().encode("<b>no</b> es una figura"), token, "text/plain")).status, 415);
+  assert.equal((await bin("PUT", "imagenes/m3%3Afq8bwyrdx", JPG(500), token)).status, 415);
+  assert.equal((await bin("PUT", "imagenes/m3s%3Afq8bwyrdx", JPG(500), token)).status, 200);
+  assert.equal((await bin("PUT", "imagenes/lb%3Aabc", JPG(500), token)).status, 400);
+});
