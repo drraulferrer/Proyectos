@@ -711,6 +711,17 @@ body.solo-cb #cb-stage{display:block;grid-column:1/-1;margin-bottom:12px}
 .solo-only{display:none}
 body.solo .solo-only{display:inline-flex}
 body.solo .side,body.solo .dicebox,body.solo #tab-mapa > :not(#board){display:none!important}
+body.tv .side,body.tv .dicebox,body.tv #tab-mapa > :not(#board),body.tv .mesa-bar,body.tv #zoom,body.tv .solo-only,body.tv #map-dice{display:none!important}
+body.tv .app{display:block}body.tv .content{padding:0}body.tv .content > main{max-width:none;padding:0}body.tv{overflow:hidden}
+body.tv #board{height:100dvh;min-height:0;border:0;border-radius:0}
+#tv-hud .tv-rot{position:fixed;top:12px;left:16px;z-index:40;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:10px;background:rgba(11,11,13,.72);color:#f4efe6;font-size:.95rem;max-width:40vw}
+#tv-hud .tv-rot span{font-size:.82rem;opacity:.8}
+#tv-hud .tv-idle{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b0b0d;color:#f4efe6;text-align:center;padding:24px}
+#tv-hud .tv-idle h1{font-size:clamp(2rem,6vw,4.5rem);margin:0}#tv-hud .tv-idle p{font-size:clamp(1rem,2.4vw,1.6rem);opacity:.8}
+#tv-hud .tv-turnos{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:40;display:flex;gap:8px;margin:0;padding:8px;list-style:none;border-radius:12px;background:rgba(11,11,13,.78);max-width:96vw;overflow-x:auto}
+#tv-hud .tv-turnos li{display:flex;flex-direction:column;padding:6px 12px;border-radius:8px;color:#f4efe6;font-size:1.05rem;white-space:nowrap;border:1px solid rgba(255,255,255,.14)}
+#tv-hud .tv-turnos li span{font-size:.78rem;opacity:.75}#tv-hud .tv-turnos li.ahora{background:#c9a24a;color:#14110b;border-color:#c9a24a}#tv-hud .tv-turnos li.caido{opacity:.45;text-decoration:line-through}
+#tv-hud .tv-fs{position:fixed;top:12px;right:16px;z-index:41}
 body.solo .app{display:block}
 body.solo .content{padding:0}
 body.solo .content > main{max-width:none;padding:0}
@@ -932,7 +943,7 @@ label{display:flex;flex-direction:column;gap:3px}
   <button type="button" class="tool" id="gs-btn" title="Busca en tus historias y en las reglas"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.500" cy="8.500" r="5.500"/><path d="M13 13l4.500 4.500"/></svg>Buscar<kbd>/</kbd></button>
   <button type="button" class="tool" id="btn-dice" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3"/><circle cx="7" cy="7" r=".9" fill="currentColor"/><circle cx="13" cy="13" r=".9" fill="currentColor"/><circle cx="10" cy="10" r=".9" fill="currentColor"/></svg>Dados</button>
   <button type="button" class="tool" id="btn-help" aria-pressed="true" title="Explica las reglas y las opciones de los personajes"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M7.800 8a2.300 2.300 0 1 1 3.400 2c-.8.500-1.200 1-1.200 1.800M10 14.300v.2"/></svg>Explicaciones</button>
-  <button type="button" class="tool" id="btn-players" aria-pressed="false" title="Oculta los PG de los monstruos y tus notas para enseñar la pantalla a la mesa"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="16" height="10" rx="1.500"/><path d="M7 17h6"/></svg>Pantalla de jugadores</button>
+  <button type="button" class="tool" id="btn-players" aria-pressed="false" title="Para la tele o la videollamada: el mapa, los turnos y lo que enseñes"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="16" height="10" rx="1.500"/><path d="M7 17h6"/></svg>Pantalla de jugadores</button>
   <div class="amb"><label>Ambiente<select id="amb-sel"></select></label><input id="amb-vol" type="range" min="0" max="1" step="0.05" aria-label="Volumen del ambiente"></div>
   <div class="grow"></div>
   <span id="status" role="status">Cargando…</span>
@@ -2030,7 +2041,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=2"></script>
-<script src="asesor.js?v=1"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=3"></script>
@@ -2078,8 +2089,8 @@ function norm(o){var b=blank(),SN=window.SANEO;if(!o||typeof o!=="object")return
     if(b.notes)st.notes.push({id:uid(),title:"Notas de la partida",text:b.notes,t:Date.now()});
     b.party.forEach(function(p){if(!p.story)p.story=st.id});b.stories=[st];b.storyId=st.id}
   b.notes="";return b}
-var S=blank(), LS="mesa-master-v1", players=false, mode="norm";
-try{var raw=localStorage.getItem(LS);if(raw)S=norm(JSON.parse(raw));players=localStorage.getItem(LS+"-players")==="1"&&!!(window.claude&&window.claude.use);try{if(location.hash==="#jugadores"){sessionStorage.setItem(LS+"-jug","1");location.hash=S.storyId?"historia":"panel"}if(sessionStorage.getItem(LS+"-jug")==="1")players=true}catch(e){}}catch(e){}
+var S=blank(), LS="mesa-master-v1", players=false, tv=false, mode="norm";
+try{var raw=localStorage.getItem(LS);if(raw)S=norm(JSON.parse(raw));players=localStorage.getItem(LS+"-players")==="1"&&!!(window.claude&&window.claude.use);try{if(location.hash==="#jugadores"){sessionStorage.setItem(LS+"-jug","1");location.hash="mapa-completo"}if(sessionStorage.getItem(LS+"-jug")==="1"){players=true;tv=window.MESATV?MESATV.esMesa({marca:"1",artefacto:!!(window.claude&&window.claude.use)}):false}}catch(e){}}catch(e){}
 
 /* ---- guardado ---- */
 var ref=null, dirty=false, saving=false, timer=null, readOnly=false, pendingDraw=false;
@@ -4027,7 +4038,8 @@ function playersBtn(){var tab=false;try{tab=sessionStorage.getItem(LS+"-jug")===
   if(players&&tab){try{sessionStorage.removeItem(LS+"-jug")}catch(e){}players=false;draw();route();return}
   if(inArtifact){players=!players;try{localStorage.setItem(LS+"-players",players?"1":"0")}catch(e){}draw();route();return}
   if(players){players=false;try{localStorage.setItem(LS+"-players","0")}catch(e){}draw();route();return}
-  var w=window.open(location.pathname+"#jugadores","_blank");if(!w){players=true;draw();route()}}
+  var w=window.open(location.pathname+"#jugadores","cronicas-mesa");if(w){try{w.focus()}catch(e){}undoShowMsg("Pantalla de mesa abierta. Llévala a la tele o compártela en la videollamada.")}
+  else undoShowMsg("El navegador ha bloqueado la ventana. Permite las ventanas emergentes de este sitio y vuelve a pulsar.")}
 
 /* ---- máster IA: aviso de motor, grupos de botones y ayuda al final ---- */
 (function(){var bar=document.querySelector("#ia-bar");if(!bar)return;bar.classList.add("ia-groups");
@@ -4144,10 +4156,10 @@ var hoSeen="",hoUrl={};
   var v=document.createElement("div");v.id="ho-view";v.hidden=true;v.setAttribute("role","dialog");v.setAttribute("aria-label","Objeto del máster");document.body.appendChild(v)})();
 function hoLabel(h){return h.title||(h.k==="npc"?"Retrato":h.k==="mon"?"Criatura":h.k==="img"?"Imagen":"Nota")}
 function hoShow(h){var s=story();h.id=uid();h.t=Date.now();S.show=h;if(s){s.hand=(s.hand||[]).filter(function(x){return!(x.k===h.k&&x.ref===h.ref&&x.title===h.title&&x.text===h.text)}).concat([h]).slice(-30)}
-  logAct("Enseñado a los jugadores: "+hoLabel(h));touch();var m=$("#ho-msg");if(m)m.textContent="Enviado a la pantalla de jugadores."+(players?"":" Si no la tienes abierta, ábrela con «Pantalla de jugadores».");}
+  logAct("Enseñado a los jugadores: "+hoLabel(h));touch();var m=$("#ho-msg");if(m)m.textContent="Enviado a la pantalla de mesa."+(players?"":" Si no la tienes abierta, ábrela con «Abrir la pantalla de mesa».");}
 function hoPic(h,cb){if(h.k==="npc"){var n=npcById(h.ref);return n?npcPic(n):""}if(h.k==="mon")return monPic(h.ref);if(h.k==="img"){if(hoUrl[h.ref])return hoUrl[h.ref];if(hoUrl[h.ref]===undefined){hoUrl[h.ref]=null;idbGet("ho-"+h.ref).then(function(b){if(b){hoUrl[h.ref]=URL.createObjectURL(b);if(cb)cb()}},function(){})}return""}return""}
-function hoDraw(){var v=$("#ho-view"),h=S.show;if(!players||!h||h.id===hoSeen){v.hidden=true;return}var u=hoPic(h,hoDraw),n=h.k==="npc"?npcById(h.ref):null;
-  v.innerHTML='<div class="ho-card'+(u?" pic":" paper")+'">'+(u?'<img src="'+esc(u)+'" alt="">':"")+'<div class="ho-tx"><h2>'+esc(h.title||(n?n.name:h.ref)||"")+'</h2>'+(n&&n.role?'<p class="sub">'+esc(n.role)+'</p>':"")+(h.text&&!(n&&h.text===n.role)?'<p class="ho-body">'+esc(h.text)+'</p>':"")+'</div><button type="button" data-ho="seen">Cerrar</button></div>';v.hidden=false}
+function hoDraw(){var v=$("#ho-view"),h=S.show;if(!players||!h||(!tv&&h.id===hoSeen)){v.hidden=true;return}var u=hoPic(h,hoDraw),n=h.k==="npc"?npcById(h.ref):null;
+  v.innerHTML='<div class="ho-card'+(u?" pic":" paper")+'">'+(u?'<img src="'+esc(u)+'" alt="">':"")+'<div class="ho-tx"><h2>'+esc(h.title||(n?n.name:h.ref)||"")+'</h2>'+(n&&n.role?'<p class="sub">'+esc(n.role)+'</p>':"")+(h.text&&!(n&&h.text===n.role)?'<p class="ho-body">'+esc(h.text)+'</p>':"")+'</div>'+(tv?"":'<button type="button" data-ho="seen">Cerrar</button>')+'</div>';v.hidden=false}
 function hoList(){var s=story(),L=s?(s.hand||[]).slice().reverse():[],n=$("#ho-now");if(!$("#ho-list"))return;
   n.innerHTML=S.show?'<div class="ho-cur"><span>Ahora en la pantalla de jugadores: <b>'+esc(hoLabel(S.show))+'</b></span><button type="button" data-ho="clear">Retirar</button></div>':"";
   $("#ho-list").innerHTML=L.length?L.map(function(h){return'<li><span class="t">'+esc(hoLabel(h))+'<time>'+ago(h.t)+'</time></span><button type="button" data-ho-again="'+h.id+'" style="min-height:28px;padding:0 10px">Volver a enseñar</button></li>'}).join(""):'<li><span class="t sub">Todavía nada.</span></li>'}
@@ -4170,6 +4182,18 @@ function undoShowMsg(t){var u=$("#undo");u.querySelector("span").textContent=t;u
 var npcCtlH=npcCtl;npcCtl=function(n){var h=npcCtlH(n),i=h.lastIndexOf("</span>");return h.slice(0,i)+'<button type="button" class="ghost" data-ho-npc="'+n.id+'" style="min-height:28px;padding:0 8px;font-size:.8rem">Enseñar a los jugadores</button>'+h.slice(i)};
 var drawMonsH=drawMons;drawMons=function(){drawMonsH();[].forEach.call(document.querySelectorAll("#sd-mons [data-mon-gen]"),function(g){var b=document.createElement("button");b.type="button";b.className="ghost dm";b.dataset.hoMon=g.dataset.monGen;b.textContent="Enseñar";b.style.cssText="min-height:24px;padding:0 6px";g.parentNode.insertBefore(b,g)})};
 var drawLootH=drawLoot;drawLoot=function(){drawLootH();[].forEach.call(document.querySelectorAll("#sd-loot [data-loot-rm]"),function(r){var b=document.createElement("button");b.type="button";b.className="ghost dm";b.dataset.hoLoot=r.dataset.lootRm;b.textContent="Enseñar";b.style.cssText="min-height:24px;padding:0 8px";r.parentNode.insertBefore(b,r)})};
+
+/* ---- pantalla de mesa (mesa-tv.js): la ventana que ve el grupo ---- */
+function tvDraw(){var el=$("#tv-hud");if(!tv){if(el)el.hidden=true;return}
+  if(!el){el=document.createElement("div");el.id="tv-hud";document.body.appendChild(el);
+    el.addEventListener("click",function(e){if(e.target.closest("[data-tv-fs]")){var d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(function(){})}})}
+  el.hidden=false;var s=story(),r=MESATV.rotulo(s),C=S.combat,T=MESATV.turnos(C.list.map(function(c){var v=view(c);return{id:c.id,name:v.name,pc:v.pc,ally:!!c.ally,hp:v.hp,max:v.max,init:c.init,fled:!!c.fled}}),C.turnId,C.round),fs=!!document.fullscreenElement;
+  var hay=tvHayMapa();el.innerHTML=(r.titulo&&hay?'<div class="tv-rot"><b>'+esc(r.titulo)+'</b>'+(r.capitulo?'<span>'+esc(r.capitulo)+'</span>':"")+'</div>':"")+
+    (hay?"":'<div class="tv-idle"><h1>'+esc(r.titulo||"Crónicas")+'</h1>'+(r.capitulo?'<p>'+esc(r.capitulo)+'</p>':"")+'</div>')+
+    (T?'<ol class="tv-turnos" aria-label="Orden de iniciativa">'+T.map(function(x){return'<li class="'+(x.ahora?"ahora ":"")+(x.estado==="Caído"?"caido":"")+'"><b>'+esc(x.n)+'</b><span>'+esc(x.tipo)+(x.estado?" · "+esc(x.estado):"")+'</span></li>'}).join("")+'</ol>':"")+
+    (fs?"":'<button type="button" class="tv-fs" data-tv-fs>Pantalla completa</button>')}
+document.addEventListener("fullscreenchange",function(){if(tv)tvDraw()});
+function tvHayMapa(){var m=null;S.maps.forEach(function(x){if(x.id===S.mapId)m=x});return!!(m&&(m.src||(m.tokens||[]).length))}
 
 /* ---- protagonismo por escena ---- */
 function spot(){var k=S.mapId||"";if(!S.spot||S.spot.k!==k)S.spot={k:k,c:{}};return S.spot}
@@ -4984,7 +5008,7 @@ function dashWorld(s){var m=curMap(),n=function(v,l,h){return'<a class="dmini" h
   return'<div class="dminis">'+n(s.npcs.length,"PNJ","#historia")+n((s.places||[]).length,"lugares","#historia")+n(s.mons.length,"criaturas","#historia")+n((s.loot||[]).length,"objetos de botín","#historia")+n((s.facts||[]).length,"hechos","#historia")+n(s.notes.length,"notas","#historia")+'</div>'+
     '<div class="rowb sm"><span>Mapa en uso</span><b>'+esc(m&&m.name||"Sin mapa")+'</b></div><span class="sub">'+(m&&m.tokens?m.tokens.length:0)+' figuras en el mapa</span>'}
 function dashShort(){var L=[["#mesa","Mesa de juego"],["#ia","Máster IA"],["#combate","Combate"],["#mapa","Mapa"],["#personajes","Personajes"],["#chuleta","Reglas"]];
-  return'<div class="dshort">'+L.map(function(x){return'<a class="btn" href="'+x[0]+'">'+x[1]+'</a>'}).join("")+'<button type="button" data-dash="players">Pantalla de jugadores</button><button type="button" data-dash="dice">Dados</button>'+(story()?'<button type="button" data-doc="story">Documentación</button>':"")+'</div>'}
+  return'<div class="dshort">'+L.map(function(x){return'<a class="btn" href="'+x[0]+'">'+x[1]+'</a>'}).join("")+'<button type="button" data-dash="players">Abrir la pantalla de mesa</button><button type="button" data-dash="dice">Dados</button>'+(story()?'<button type="button" data-doc="story">Documentación</button>':"")+'</div>'}
 function dashDraw(){var el=$("#dash");if(!el)return;var s=story(),R=roster();if(!s){el.innerHTML="";return}
   el.innerHTML=((s.quests||[]).length?'<div class="dgrid">'+dCard("d-quests","Misiones",dashQuests(s),["#historia","Ver todas"])+dCard("d-alerts","Pendiente",dashAlerts(s,R))+'</div>':dCard("d-alerts","Pendiente",dashAlerts(s,R)))+
     dCard("d-party","El grupo",dashParty(R),["#personajes","Fichas"])+
@@ -6251,15 +6275,15 @@ function mapCtx(){var m=curMap(),L=[];if(!m.src&&!m.tokens.length&&!m.desc&&S.ma
 /* ---- pestañas y modo jugadores ---- */
 var TABS=["panel","historias","historia","personajes","combate","mapa","ia","chuleta"],diceOn=false;
 try{var dv=localStorage.getItem(LS+"-dados");diceOn=dv==="1"}catch(e){}
-function route(){var h=location.hash.replace("#","");solo=h==="mapa-completo";if(solo)h="mapa";soloCb=h==="combate-completo";if(soloCb)h="combate";document.body.classList.toggle("solo",solo);document.body.classList.toggle("solo-cb",soloCb);V.fit=false;if(TABS.indexOf(h)<0)h="panel";
+function route(){if(tv&&location.hash!=="#mapa-completo"){location.hash="mapa-completo";return}var h=location.hash.replace("#","");solo=h==="mapa-completo";if(solo)h="mapa";soloCb=h==="combate-completo";if(soloCb)h="combate";document.body.classList.toggle("solo",solo);document.body.classList.toggle("solo-cb",soloCb);V.fit=false;if(TABS.indexOf(h)<0)h="panel";
   TABS.forEach(function(t){$("#tab-"+t).hidden=t!==h});if(h==="mapa")drawMapUI();
   [].forEach.call(document.querySelectorAll(".side nav a"),function(a){if(a.getAttribute("href")==="#"+h||a.dataset.also===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
 window.addEventListener("hashchange",function(){route();draw();window.scrollTo(0,0)});
 $("#btn-players").onclick=playersBtn;
 $("#btn-dice").onclick=function(){diceOn=!diceOn;try{localStorage.setItem(LS+"-dados",diceOn?"1":"0")}catch(e){}V.fit=false;draw()};
-function draw(){iaBind();document.body.classList.toggle("help-on",helpOn);$("#btn-help").setAttribute("aria-pressed",helpOn);document.body.classList.toggle("players",players);$("#btn-players").setAttribute("aria-pressed",players);
+function draw(){iaBind();document.body.classList.toggle("help-on",helpOn);$("#btn-help").setAttribute("aria-pressed",helpOn);document.body.classList.toggle("players",players);document.body.classList.toggle("tv",tv);$("#btn-players").setAttribute("aria-pressed",players);$("#btn-players").lastChild.textContent=inArtifact?"Pantalla de jugadores":"Abrir la pantalla de mesa";
   $("#app").classList.toggle("dice-on",diceOn);if(window.dicePut)window.dicePut();$("#btn-dice").setAttribute("aria-pressed",diceOn);
-  drawPanel();drawStories();drawStory();drawChars();drawPick();drawDiff();drawOrder();drawFoes();drawDuels();drawAuto();drawNotes();drawIA();if(!$("#tab-mapa").hidden)drawMapUI()}
+  drawPanel();drawStories();drawStory();drawChars();drawPick();drawDiff();drawOrder();drawFoes();drawDuels();drawAuto();drawNotes();drawIA();if(!$("#tab-mapa").hidden)drawMapUI();tvDraw()}
 /* ---- ampliación: buscador global, textos para leer en voz alta y diario de campaña ---- */
 try{(function(){
 TABS.push("diario");
