@@ -85,3 +85,40 @@ test("sim rehace el pronóstico con números y una etiqueta de texto", () => {
   assert.equal(S.sim({ w: '"><b>' }), null);
   assert.equal(S.sim(null), null);
 });
+
+test("un personaje de una copia trae sus medidas en número y sus espacios de conjuro como números", () => {
+  const p = S.pj({ id: "p1", name: MALO, level: "3", ac: MALO, hp: "12", max: 20, pp: null, init: "2", slots: ["4", MALO, 2], notas: "texto" });
+  assert.equal(p.name, MALO); // el texto libre se escapa al pintarlo, no aquí
+  assert.equal(p.level, 3);
+  assert.equal(p.ac, 0);
+  assert.equal(p.hp, 12);
+  assert.equal(p.pp, null); // lo vacío se queda vacío: la app ya pone su valor por defecto
+  assert.equal(p.init, 2);
+  assert.deepEqual(p.slots, [4, 0, 2]);
+  assert.equal(p.notas, "texto");
+  assert.equal("tmp" in p, false); // no se inventan campos
+  assert.equal(S.pj(MALO), null);
+  assert.equal(S.pj({ id: "p2", slots: MALO }).slots, undefined);
+  assert.equal(S.pj({ id: "p3", slots: new Array(40).fill(1) }).slots.length, 9);
+});
+
+test("un capítulo solo puede estar hecho, en curso o pendiente", () => {
+  assert.equal(S.capitulo({ title: "Uno", st: "hecho" }).st, "hecho");
+  assert.equal(S.capitulo({ title: "Dos", st: "curso" }).st, "curso");
+  assert.equal(S.capitulo({ title: "Tres", st: MALO }).st, "pend");
+  assert.equal(S.capitulo({ title: "Cuatro" }).st, "pend");
+  assert.equal(S.capitulo({ title: "Cinco", st: "constructor" }).st, "pend");
+  assert.equal(S.capitulo(null), null);
+});
+
+test("quien está en el combate trae sus puntos de golpe en número y sus estados como texto", () => {
+  const x = S.luchador({ id: "c1", name: "Goblin", hp: MALO, max: "7", ac: "15", init: "12", conds: ["Envenenado", { a: 1 }, MALO.repeat(5)] });
+  assert.equal(x.hp, 0);
+  assert.equal(x.max, 7);
+  assert.equal(x.ac, 15);
+  assert.equal(x.init, 12);
+  assert.equal(x.conds.length, 2);
+  assert.ok(x.conds.every((c) => typeof c === "string" && c.length <= 60));
+  assert.equal(S.luchador({ id: "c2", conds: MALO }).conds, undefined);
+  assert.equal(S.luchador(7), null);
+});

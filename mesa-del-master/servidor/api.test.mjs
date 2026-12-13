@@ -93,7 +93,7 @@ test("entrar devuelve una clave propia y la lista no la enseña", async () => {
   const j = await api("POST", "mesas/" + id + "/jugadores", { nombre: " Ana\u0007 ", pj: "Lía" });
   assert.match(j.data.token, /^j_[0-9a-f]{48}$/);
   const v = await api("GET", "mesas/" + id);
-  assert.deepEqual(v.data.jugadores, [{ id: j.data.id, nombre: "Ana", pj: "Lía", rsvp: "" }]);
+  assert.deepEqual(v.data.jugadores, [{ id: j.data.id, nombre: "Ana", pj: "Lía", pide: "", rsvp: "" }]);
   assert.equal(JSON.stringify(v).includes(j.data.token), false);
 });
 
@@ -115,7 +115,7 @@ test("cada jugador cambia solo lo suyo y la respuesta se valida", async () => {
   assert.equal((await api("PATCH", "mesas/" + id + "/yo", { rsvp: "tal vez" }, a.token)).estado, 400);
   assert.equal((await api("PATCH", "mesas/" + id + "/yo", { rsvp: "si", pj: "Lía" }, a.token)).estado, 200);
   const L = (await api("GET", "mesas/" + id)).data.jugadores;
-  assert.deepEqual(L.find((x) => x.id === a.id), { id: a.id, nombre: "Ana", pj: "Lía", rsvp: "si" });
+  assert.deepEqual(L.find((x) => x.id === a.id), { id: a.id, nombre: "Ana", pj: "", pide: "Lía", rsvp: "si" });
   assert.equal(L.find((x) => x.id === b.id).rsvp, "");
 });
 
@@ -629,9 +629,10 @@ test("Meshy: sin clave no hay servicio, hay tope diario y no se descarga antes d
   assert.equal((await sin.api("POST", "mesas/" + sin.id + "/meshy", { img: PNG }, sin.clave)).estado, 503);
   const f = meshyFalso("IN_PROGRESS");
   const { api, id, clave } = await montar({ CLAVE_MESHY: "k", FETCH: f.FETCH });
+  assert.equal((await api("POST", "mesas/" + id + "/meshy", { img: PNG }, clave)).estado, 200);
   assert.equal((await api("GET", "mesas/" + id + "/meshy/tarea-0001-abcd/archivo", undefined, clave)).estado, 409);
   let ultimo = 200;
-  for (let i = 0; i < 21; i++) ultimo = (await api("POST", "mesas/" + id + "/meshy", { img: PNG }, clave)).estado;
+  for (let i = 0; i < 20; i++) ultimo = (await api("POST", "mesas/" + id + "/meshy", { img: PNG }, clave)).estado;
   assert.equal(ultimo, 429);
 });
 
@@ -887,4 +888,84 @@ test("las figuras 3D se guardan en la cuenta como texto y vuelven igual", async 
   assert.equal((await bin("PUT", "imagenes/m3%3Afq8bwyrdx", JPG(500), token)).status, 415);
   assert.equal((await bin("PUT", "imagenes/m3s%3Afq8bwyrdx", JPG(500), token)).status, 200);
   assert.equal((await bin("PUT", "imagenes/lb%3Aabc", JPG(500), token)).status, 400);
+});
+
+test("cambiarse a un personaje queda pendiente hasta que el máster lo aprueba", async () => {
+  const { api, id, clave, jtk, jid } = await conJugador();
+  await api("PUT", "mesas/" + id + "/tablero", { estado: { ...TAB, tk: [...TAB.tk, { i: "t3", x: 5, y: 5, n: "Brom", pj: true }] } }, clave);
+  const b = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Blas", pj: "Otro" })).data;
+  const r = await api("PATCH", "mesas/" + id + "/yo", { pj: "Brom" }, b.token);
+  assert.equal(r.estado, 200);
+  assert.equal(r.data.pj, "Otro");
+  assert.equal(r.data.pide, "Brom");
+  // mientras tanto no puede mover la ficha de Brom
+  assert.equal((await api("POST", "mesas/" + id + "/tablero/jugadas", { tipo: "mover", tok: "t3", x: 2, y: 2 }, b.token)).estado, 403);
+  const quien = (await api("GET", "mesas/" + id)).data.jugadores.find((x) => x.id === b.id);
+  assert.equal(quien.pj, "Otro");
+  assert.equal(quien.pide, "Brom");
+  // solo el máster aprueba
+  const ruta = "mesas/" + id + "/jugadores/" + b.id + "/pj";
+  assert.equal((await api("POST", ruta, { ok: true }, b.token)).estado, 403);
+  assert.equal((await api("POST", ruta, { ok: true }, jtk)).estado, 403);
+  assert.equal((await api("POST", ruta, { ok: true }, clave)).estado, 200);
+  const ya = (await api("GET", "mesas/" + id)).data.jugadores.find((x) => x.id === b.id);
+  assert.equal(ya.pj, "Brom");
+  assert.equal(ya.pide, "");
+  assert.equal((await api("POST", "mesas/" + id + "/tablero/jugadas", { tipo: "mover", tok: "t3", x: 2, y: 2 }, b.token)).estado, 200);
+  // no hay nada que aprobar dos veces
+  assert.equal((await api("POST", ruta, { ok: true }, clave)).estado, 404);
+  // el jugador con su personaje de siempre sigue igual
+  assert.equal((await api("PATCH", "mesas/" + id + "/yo", { rsvp: "si" }, jtk)).estado, 200);
+  assert.equal((await api("GET", "mesas/" + id)).data.jugadores.find((x) => x.id === jid).pj, "Lía");
+});
+
+test("el máster puede rechazar el cambio de personaje y dejarlo sin personaje no pide permiso", async () => {
+  const { api, id, clave } = await montar();
+  const b = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Blas", pj: "Otro" })).data;
+  await api("PATCH", "mesas/" + id + "/yo", { pj: "Brom" }, b.token);
+  assert.equal((await api("POST", "mesas/" + id + "/jugadores/" + b.id + "/pj", { ok: false }, clave)).estado, 200);
+  let yo = (await api("GET", "mesas/" + id)).data.jugadores.find((x) => x.id === b.id);
+  assert.deepEqual([yo.pj, yo.pide], ["Otro", ""]);
+  assert.equal((await api("PATCH", "mesas/" + id + "/yo", { pj: "" }, b.token)).estado, 200);
+  yo = (await api("GET", "mesas/" + id)).data.jugadores.find((x) => x.id === b.id);
+  assert.deepEqual([yo.pj, yo.pide], ["", ""]);
+  // si otro jugador se queda antes ese personaje, la aprobación ya no vale
+  await api("PATCH", "mesas/" + id + "/yo", { pj: "Brom" }, b.token);
+  const c = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Cris", pj: "Brom" })).data;
+  assert.ok(c.token);
+  assert.equal((await api("POST", "mesas/" + id + "/jugadores/" + b.id + "/pj", { ok: true }, clave)).estado, 409);
+  // sacar al jugador borra también su petición
+  await api("PATCH", "mesas/" + id + "/yo", { pj: "Dara" }, b.token);
+  await api("DELETE", "mesas/" + id + "/jugadores/" + b.id, undefined, clave);
+  assert.equal((await api("POST", "mesas/" + id + "/jugadores/" + b.id + "/pj", { ok: true }, clave)).estado, 404);
+});
+
+test("Meshy: cada mesa solo consulta y descarga las figuras que ha pedido ella", async () => {
+  const f = meshyFalso();
+  const env = { DB: d1(), CLAVE_MESHY: "k", FETCH: f.FETCH };
+  const api = cliente(env);
+  const a = (await api("POST", "mesas", {})).data;
+  const b = (await api("POST", "mesas", {})).data;
+  assert.equal((await api("POST", "mesas/" + a.id + "/meshy", { img: PNG }, a.clave)).estado, 200);
+  assert.equal((await api("GET", "mesas/" + a.id + "/meshy/tarea-0001-abcd", undefined, a.clave)).estado, 200);
+  assert.equal((await api("GET", "mesas/" + b.id + "/meshy/tarea-0001-abcd", undefined, b.clave)).estado, 404);
+  assert.equal((await api("GET", "mesas/" + b.id + "/meshy/tarea-0001-abcd/archivo", undefined, b.clave)).estado, 404);
+  assert.equal((await api("GET", "mesas/" + a.id + "/meshy/tarea-9999-zzzz", undefined, a.clave)).estado, 404);
+  const pedidas = f.visto.filter((x) => /tarea-9999|tarea-0001-abcd$/.test(x.url) && !(x.o && x.o.method));
+  assert.equal(pedidas.length, 1); // las ajenas ni siquiera llegan a Meshy
+  await api("DELETE", "mesas/" + a.id, undefined, a.clave);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM tareas_meshy").get().n, 0);
+});
+
+test("Meshy: no se descarga de nombres internos aunque vengan con un punto al final", async () => {
+  for (const malo of ["https://localhost./x.glb", "https://foo.localhost/x.glb", "https://LOCALHOST/x.glb", "https://127.0.0.1/x.glb", "https://[::1]/x.glb", "https://algo.internal./x.glb", "https://nas.local./x.glb", "https://2130706433/x.glb", "http://assets.meshy.ai/x.glb"]) {
+    const FETCH = async (url, o) => {
+      if (o && o.method === "POST") return Response.json({ result: "tarea-0001-abcd" });
+      if (/tarea-0001-abcd$/.test(url)) return Response.json({ status: "SUCCEEDED", progress: 100, model_urls: { glb: malo } });
+      return new Response(new Uint8Array([1]), { headers: { "content-length": "1" } });
+    };
+    const { api, id, clave } = await montar({ CLAVE_MESHY: "k", FETCH });
+    await api("POST", "mesas/" + id + "/meshy", { img: PNG }, clave);
+    assert.equal((await api("GET", "mesas/" + id + "/meshy/tarea-0001-abcd/archivo", undefined, clave)).estado, 502, malo);
+  }
 });
