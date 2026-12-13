@@ -105,6 +105,7 @@ No cambia en estos pasos: su ficha, Tirar, Dados sueltos, el chat, Quién viene,
 - **Paso 2, Dirigir:** hecho dentro de `#mesa`, todavía sin dirección propia `/jugar`. Menú de juego con "Volver a preparar", "En la mesa" con grupo, PNJ del capítulo, misiones y notas, y la edición de mapas en "Mapas".
 - **Paso 3, Crear:** hecho en parte. El menú empieza por "Jugar" e "Inicio", y la historia se reparte en Resumen, Escenas, Fichas y Diario, con el menú fijo arriba. Ajustes ya reunía la cuenta, la IA, la voz, la copia y el modo +18.
 - **Escenas:** hecho. Cada capítulo muestra sus PNJ (los asignados y los que nombra su texto), sus criaturas y sus objetos (los que nombra su texto, o cuyo sitio nombra el capítulo), con "Enseñar" en PNJ y criaturas. Se deduce del texto: no hay campos nuevos.
+- **Tablero:** el mapa va encajado y fijo; "Mover el mapa" lo suelta para acercar, alejar o desplazar. En "Ajustes de este mapa" cada mapa elige cuadrados o hexágonos y el grosor de la cuadrícula (`cuadricula.js`). La vista 3D solo trabaja con cuadrados.
 - **Pendiente:** un solo botón «Añadir» en cada lista de Fichas, juntar cada capítulo con su lugar y su mapa en Escenas, llevar "Explicaciones" a Ajustes, sacar "Resumir la historia antigua" y "Borrar la historia" del Máster IA y dar a Dirigir su dirección `/jugar`.
 
 ## Lo que queda abierto

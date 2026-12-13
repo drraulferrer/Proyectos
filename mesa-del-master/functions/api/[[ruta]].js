@@ -786,13 +786,16 @@ async function jugar(db, mesa, q, req) {
   const h = Number(e.h) || 0;
   const c = Number(e.c) || 1;
   let datos;
+  // Con hexágonos las filas van más juntas: la misma cuenta que filas() en cuadricula.js.
+  const r = c / Math.sqrt(3);
+  const filas = Math.max(1, Math.ceil(e.hx === true ? (h - r / 2) / (1.5 * r) - 1e-6 : h / c));
   if (b.tipo === "mover") {
     if (e.mv !== true) throw new Fallo(403, "El máster no ha dado permiso para mover fichas.");
     const tk = (Array.isArray(e.tk) ? e.tk : []).find((x) => x && x.i === b.tok);
     if (!tk || tk.pj !== true || !q.j.pj || tk.n !== q.j.pj) throw new Fallo(403, "Solo puedes mover la ficha de tu personaje.");
     const x = Number(b.x);
     const y = Number(b.y);
-    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= Math.ceil(w / c) || y >= Math.ceil(h / c)) throw new Fallo(400, "Esa casilla queda fuera del mapa.");
+    if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0 || x >= Math.ceil(w / c) || y >= filas) throw new Fallo(400, "Esa casilla queda fuera del mapa.");
     datos = { tok: String(b.tok).slice(0, 40), x, y };
   } else if (b.tipo === "trazo") {
     if (e.dr !== true) throw new Fallo(403, "El máster no ha dado permiso para dibujar.");

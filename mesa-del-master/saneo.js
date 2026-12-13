@@ -41,7 +41,8 @@
     if (!esObj(m) || !idOk(m.id)) return null;
     var cell = num(m.cell, 0), w = num(m.w, 0), h = num(m.h, 0);
     if (!(cell > 0 && w > 0 && h > 0)) return null;
-    return copia(m, { cell: cell, w: w, h: h, ox: num(m.ox, 0), oy: num(m.oy, 0),
+    var rej = {}; if ("gw" in m) rej.gw = Math.max(0, Math.min(8, num(m.gw, 3))); if ("hex" in m) rej.hex = m.hex === true;
+    return copia(copia(m, rej), { cell: cell, w: w, h: h, ox: num(m.ox, 0), oy: num(m.oy, 0),
       tokens: (Array.isArray(m.tokens) ? m.tokens : []).filter(function (t) { return esObj(t) && idOk(t.id); }).map(ficha),
       fx: (Array.isArray(m.fx) ? m.fx : []).filter(esObj) });
   }
