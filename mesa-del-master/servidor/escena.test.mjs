@@ -56,14 +56,6 @@ test("un mapa antiguo al que se le ha generado la ambientación sigue necesitand
   assert.equal(E.claveAmb({ id: "m1", amb: "3", src: { t: "idb", v: "1" } }), "amb-m1");
 });
 
-test("ausentes lista los mapas cuya ambientación no está guardada en este navegador", () => {
-  const M = [{ id: "a", src: { t: "idb", v: "1" } }, { id: "b", src: { t: "idb", v: "1" }, amb: "2" }, { id: "c", src: { t: "idb", v: "1" }, cen: 1 }, { id: "d", src: null }];
-  assert.deepEqual(E.ausentes(M, ["a", "b"]).map((m) => m.id), ["b"]);
-  assert.deepEqual(E.ausentes(M, ["amb-b"]).map((m) => m.id), ["a"]);
-  assert.deepEqual(E.ausentes(M, null).map((m) => m.id), ["a", "b"]);
-  assert.deepEqual(E.ausentes(null, []), []);
-});
-
 test("cada modelo de Kie recibe solo los parámetros que admite", () => {
   assert.deepEqual(E.kieInput("seedream/4.5-text-to-image", "p", "16:9"), { prompt: "p", aspect_ratio: "16:9", quality: "basic" });
   assert.deepEqual(E.kieInput("seedream/5-lite-text-to-image", "p", "1:1"), { prompt: "p", aspect_ratio: "1:1", quality: "basic" });
@@ -76,4 +68,34 @@ test("los modelos que se ofrecen para personajes y ambientación incluyen GPT y 
   const ids = E.MODELOS_IMAGEN.map((m) => m.id);
   assert.ok(ids.includes("nano-banana-2") && ids.includes("gpt-image-2-text-to-image") && ids.includes(E.MODELO_TABLERO));
   E.MODELOS_IMAGEN.forEach((m) => assert.ok(m.n, m.id));
+});
+
+const idb = { t: "idb", v: "1" };
+const falta = (m, claves) => E.faltas([m], claves).map(({ id, ...r }) => r)[0] || null;
+
+test("faltas ve el plano que se dibujó en otro navegador aunque la ilustración sí esté", () => {
+  const m = { id: "a", src: idb, plan: "2:9" };
+  assert.deepEqual(falta(m, ["a"]), { tablero: false, ambiente: false, plano: true });
+  assert.equal(falta(m, ["a", "plan-a"]), null);
+});
+
+test("un plano con una versión antigua del encargo, o que nunca se dibujó, no cuenta como perdido", () => {
+  assert.equal(falta({ id: "a", src: idb, plan: "1" }, ["a"]), null);
+  assert.equal(falta({ id: "a", src: idb }, ["a"]), null);
+});
+
+test("en un mapa cenital el tablero hace de plano: si está, no falta nada; si no, se pide el tablero", () => {
+  const m = { id: "a", src: idb, cen: 1, amb: "3", plan: "2:9" };
+  assert.equal(falta(m, ["a", "amb-a"]), null);
+  assert.deepEqual(falta(m, ["amb-a"]), { tablero: true, ambiente: false, plano: false });
+});
+
+test("de un mapa antiguo sin ninguna imagen aquí se piden el tablero y la ilustración, y el tablero ya vale de plano", () => {
+  assert.deepEqual(falta({ id: "a", src: idb, plan: "2:9" }, []), { tablero: true, ambiente: true, plano: false });
+});
+
+test("un mapa enlazado por dirección solo puede perder su plano, y sin datos no se rompe", () => {
+  assert.deepEqual(falta({ id: "a", src: { t: "url", v: "https://x" }, plan: "2:9" }, []), { tablero: false, ambiente: false, plano: true });
+  assert.deepEqual(E.faltas(null, null), []);
+  assert.deepEqual(E.faltas([null, { id: "z", src: null }], []), []);
 });

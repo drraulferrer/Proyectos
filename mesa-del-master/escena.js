@@ -39,11 +39,17 @@
     return { tablero: antiguo, ambiente: !antiguo && !m.amb, antiguo: antiguo };
   }
 
-  /* Qué imágenes de una lista de mapas no están guardadas en este navegador (claves: las de IndexedDB). El estado de
-     la partida viaja con la cuenta, pero las imágenes se quedan en el navegador donde se crearon. */
-  function ausentes(maps, claves) {
+  /* Todo lo que se generó para un mapa y no está entre esas claves: su tablero, su ilustración y su plano de tinta.
+     Que el mapa lleve la marca de un plano no basta: la marca viaja con la historia y la imagen puede no haber llegado.
+     Un tablero cenital hace de plano en el libro, así que con él no hace falta pedir otro. V_PLANO: el de libro.js. */
+  var V_PLANO = "2:";
+  function faltas(maps, claves) {
     var K = {}; (Array.isArray(claves) ? claves : []).forEach(function (k) { K[String(k)] = 1; });
-    return (Array.isArray(maps) ? maps : []).filter(function (m) { var k = claveAmb(m); return !!k && !K[k]; });
+    return (Array.isArray(maps) ? maps : []).filter(function (m) { return m && m.id && m.src; }).map(function (m) {
+      var tablero = m.src.t === "idb" && !K[m.id], a = claveAmb(m);
+      return { id: m.id, tablero: tablero, ambiente: !!a && !K[a],
+        plano: !m.cen && !tablero && txt(m.plan).indexOf(V_PLANO) === 0 && !K["plan-" + m.id] };
+    }).filter(function (x) { return x.tablero || x.ambiente || x.plano; });
   }
 
   /* La clave de IndexedDB de la imagen de ambientación de un mapa; "" si no tiene. */
@@ -72,5 +78,5 @@
     return i;
   }
 
-  g.ESCENA = { MODELO_TABLERO: MODELO_TABLERO, MODELOS_IMAGEN: MODELOS_IMAGEN, kieInput: kieInput, TABLERO: TABLERO, AMBIENTE: AMBIENTE, descripcion: descripcion, encargos: encargos, estado: estado, claveAmb: claveAmb, ausentes: ausentes, mapaDe: mapaDe };
+  g.ESCENA = { MODELO_TABLERO: MODELO_TABLERO, MODELOS_IMAGEN: MODELOS_IMAGEN, kieInput: kieInput, TABLERO: TABLERO, AMBIENTE: AMBIENTE, descripcion: descripcion, encargos: encargos, estado: estado, claveAmb: claveAmb, faltas: faltas, mapaDe: mapaDe };
 })(typeof window !== "undefined" ? window : globalThis);
