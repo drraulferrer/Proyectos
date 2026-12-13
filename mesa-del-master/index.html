@@ -244,7 +244,6 @@ body.more-open #dice-fab{display:none}
 .mb-coach{flex:1 1 100%;min-width:0}
 .mb-steps{display:none!important}
 .mb-spot{flex:1 1 100%;min-width:0}
-.ho-on{display:inline-flex;align-items:center;gap:6px}
 /* protagonismo */
 .spot{display:flex;flex-direction:column;gap:6px}
 .spot-c{display:flex;flex-wrap:wrap;gap:6px}
@@ -259,6 +258,10 @@ body.more-open #dice-fab{display:none}
 .ho-cur{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:var(--r);background:rgba(240,168,28,.1);border:1px solid rgba(240,168,28,.35)}
 #ho-view{position:fixed;inset:0;z-index:91;background:rgba(5,4,9,.88);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));animation:ho-in .5s ease-out}
 #ho-view[hidden]{display:none}
+#ho-chip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:38;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;border:1px solid var(--brass);border-radius:999px;background:var(--surface);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:calc(100vw - 180px)}
+#ho-chip[hidden],#undo:not([hidden])~#ho-chip{display:none}
+#ho-chip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ho-chip button{flex:none;min-height:40px;border-radius:999px}
+@media (max-width:820px){#ho-chip{left:12px;right:82px;transform:none;max-width:none;bottom:calc(84px + env(safe-area-inset-bottom,0px));justify-content:space-between}}
 .ho-card{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:min(900px,100%);max-height:100%;text-align:center}
 .ho-card img{max-height:70dvh;max-width:100%;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.7);border:3px solid var(--brass)}
 .ho-card h2{font-family:var(--display);font-size:clamp(1.6rem,4vw,3rem);margin:0;color:#f3e6c4}
@@ -713,6 +716,7 @@ body.solo .solo-only{display:inline-flex}
 body.solo .side,body.solo .dicebox,body.solo #tab-mapa > :not(#board){display:none!important}
 body.tv .side,body.tv .dicebox,body.tv #tab-mapa > :not(#board),body.tv .mesa-bar,body.tv #zoom,body.tv .solo-only,body.tv #map-dice{display:none!important}
 body.tv .app{display:block}body.tv .content{padding:0}body.tv .content > main{max-width:none;padding:0}body.tv{overflow:hidden}
+body.tv #ho-view [data-ho="seen"]{position:fixed;right:16px;bottom:16px;z-index:1}
 body.tv #board{height:100dvh;min-height:0;border:0;border-radius:0}
 #tv-hud .tv-rot{position:fixed;top:12px;left:16px;z-index:40;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:10px;background:rgba(11,11,13,.72);color:#f4efe6;font-size:.95rem;max-width:40vw}
 #tv-hud .tv-rot span{font-size:.82rem;opacity:.8}
@@ -2063,7 +2067,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=2"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=1"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=1"></script><script src="banderas.js?v=1"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=1"></script><script src="banderas.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=3"></script>
@@ -4223,7 +4227,16 @@ document.addEventListener("change",function(e){if(e.target.id==="mesa-scene"&&e.
 setInterval(function(){if(mesa&&document.activeElement&&document.activeElement.id!=="mesa-scene")mesaDraw()},30000);
 window.addEventListener("hashchange",function(){var sh=$("#more-sheet");if(sh)sh.hidden=true;document.querySelectorAll(".more-btn").forEach(function(m){m.classList.remove("on")})});
 /* ---- objetos para los jugadores ---- */
-var hoSeen="",hoUrl={};
+var hoSeen="",hoUrl={},HO_RET=LS+"-retirado";try{hoSeen=localStorage.getItem(HO_RET)||""}catch(e){}
+function hoOn(){return MESATV.enPantalla(S.show,hoSeen,(story()||{}).id)}
+/* Retirar vale desde las dos ventanas. La de mesa no escribe la partida: solo avisa de qué se ha retirado. */
+function hoQuita(){if(!S.show)return;hoSeen=S.show.id;$("#ho-view").hidden=true;if(players&&!tv)return;
+  try{localStorage.setItem(HO_RET,hoSeen)}catch(e){}
+  if(!tv){S.show=null;touch();hoList()}}
+window.addEventListener("storage",function(e){if(e.key!==HO_RET||!e.newValue)return;hoSeen=e.newValue;
+  if(players)hoDraw();else if(S.show&&S.show.id===hoSeen){S.show=null;touch(!typing());hoChip();hoList()}});
+function hoChip(){var c=$("#ho-chip");if(!c){c=document.createElement("div");c.id="ho-chip";c.setAttribute("role","status");document.body.appendChild(c)}
+  var on=!players&&hoOn();c.hidden=!on;c.innerHTML=on?'<span>En la pantalla de mesa: <b>'+esc(hoLabel(S.show))+'</b></span><button type="button" data-ho="clear">Retirar</button>':""}
 (function(){var d=document.createElement("div");d.id="ho-dlg";d.className="dlg";d.hidden=true;d.setAttribute("role","dialog");d.setAttribute("aria-label","Enseñar a los jugadores");
   d.innerHTML='<div class="dlg-in"><div class="rowb"><h2>Enseñar a los jugadores</h2><button type="button" class="ghost" data-ho="close" aria-label="Cerrar">✕</button></div>'+
     '<p class="sub">Lo que envíes aparece a pantalla completa en la pestaña de jugadores, encima de lo que estén viendo. Sirve para una carta, un mapa del tesoro, el retrato de un PNJ o un objeto.</p>'+
@@ -4234,13 +4247,13 @@ var hoSeen="",hoUrl={};
     '<h3>Ya enseñado en esta historia</h3><ul class="list" id="ho-list"></ul></div>';document.body.appendChild(d);
   var v=document.createElement("div");v.id="ho-view";v.hidden=true;v.setAttribute("role","dialog");v.setAttribute("aria-label","Objeto del máster");document.body.appendChild(v)})();
 function hoLabel(h){return h.title||(h.k==="npc"?"Retrato":h.k==="mon"?"Criatura":h.k==="img"?"Imagen":"Nota")}
-function hoShow(h){var s=story();h.id=uid();h.t=Date.now();S.show=h;if(s){s.hand=(s.hand||[]).filter(function(x){return!(x.k===h.k&&x.ref===h.ref&&x.title===h.title&&x.text===h.text)}).concat([h]).slice(-30)}
+function hoShow(h){var s=story();h.id=uid();h.t=Date.now();if(s)h.st=s.id;S.show=h;if(s){s.hand=(s.hand||[]).filter(function(x){return!(x.k===h.k&&x.ref===h.ref&&x.title===h.title&&x.text===h.text)}).concat([h]).slice(-30)}
   logAct("Enseñado a los jugadores: "+hoLabel(h));touch();var m=$("#ho-msg");if(m)m.textContent="Enviado a la pantalla de mesa."+(players?"":" Si no la tienes abierta, ábrela con «Abrir la pantalla de mesa».");}
 function hoPic(h,cb){if(h.k==="npc"){var n=npcById(h.ref);return n?npcPic(n):""}if(h.k==="mon")return monPic(h.ref);if(h.k==="img"){if(hoUrl[h.ref])return hoUrl[h.ref];if(hoUrl[h.ref]===undefined){hoUrl[h.ref]=null;idbGet("ho-"+h.ref).then(function(b){if(b){hoUrl[h.ref]=URL.createObjectURL(b);if(cb)cb()}},function(){})}return""}return""}
-function hoDraw(){var v=$("#ho-view"),h=S.show;if(!players||!h||(!tv&&h.id===hoSeen)){v.hidden=true;return}var u=hoPic(h,hoDraw),n=h.k==="npc"?npcById(h.ref):null;
-  v.innerHTML='<div class="ho-card'+(u?" pic":" paper")+'">'+(u?'<img src="'+esc(u)+'" alt="">':"")+'<div class="ho-tx"><h2>'+esc(h.title||(n?n.name:h.ref)||"")+'</h2>'+(n&&n.role?'<p class="sub">'+esc(n.role)+'</p>':"")+(h.text&&!(n&&h.text===n.role)?'<p class="ho-body">'+esc(h.text)+'</p>':"")+'</div>'+(tv?"":'<button type="button" data-ho="seen">Cerrar</button>')+'</div>';v.hidden=false}
+function hoDraw(){var v=$("#ho-view"),h=S.show;if(!players||!hoOn()){v.hidden=true;return}var u=hoPic(h,hoDraw),n=h.k==="npc"?npcById(h.ref):null;
+  v.innerHTML='<div class="ho-card'+(u?" pic":" paper")+'">'+(u?'<img src="'+esc(u)+'" alt="">':"")+'<div class="ho-tx"><h2>'+esc(h.title||(n?n.name:h.ref)||"")+'</h2>'+(n&&n.role?'<p class="sub">'+esc(n.role)+'</p>':"")+(h.text&&!(n&&h.text===n.role)?'<p class="ho-body">'+esc(h.text)+'</p>':"")+'</div>'+'<button type="button" data-ho="seen">'+(tv?"Retirar":"Cerrar")+'</button>'+'</div>';v.hidden=false}
 function hoList(){var s=story(),L=s?(s.hand||[]).slice().reverse():[],n=$("#ho-now");if(!$("#ho-list"))return;
-  n.innerHTML=S.show?'<div class="ho-cur"><span>Ahora en la pantalla de jugadores: <b>'+esc(hoLabel(S.show))+'</b></span><button type="button" data-ho="clear">Retirar</button></div>':"";
+  n.innerHTML=hoOn()?'<div class="ho-cur"><span>Ahora en la pantalla de jugadores: <b>'+esc(hoLabel(S.show))+'</b></span><button type="button" data-ho="clear">Retirar</button></div>':"";
   $("#ho-list").innerHTML=L.length?L.map(function(h){return'<li><span class="t">'+esc(hoLabel(h))+'<time>'+ago(h.t)+'</time></span><button type="button" data-ho-again="'+h.id+'" style="min-height:28px;padding:0 10px">Volver a enseñar</button></li>'}).join(""):'<li><span class="t sub">Todavía nada.</span></li>'}
 function hoOpen(){$("#ho-dlg").hidden=false;hoList();$("#ho-title").focus()}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-ho],[data-ho-again],[data-ho-npc],[data-ho-mon],[data-ho-loot],[data-ho-open]");if(!b)return;var s=story();
@@ -4251,12 +4264,12 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-ho],
   if(b.dataset.hoAgain){var h=null;(s?s.hand||[]:[]).forEach(function(x){if(x.id===b.dataset.hoAgain)h=x});if(h)hoShow({k:h.k,ref:h.ref,title:h.title,text:h.text});hoList();return}
   var k=b.dataset.ho;
   if(k==="close")$("#ho-dlg").hidden=true;
-  else if(k==="seen"){hoSeen=S.show?S.show.id:"";$("#ho-view").hidden=true}
-  else if(k==="clear"){S.show=null;touch();hoList()}
+  else if(k==="seen")hoQuita();
+  else if(k==="clear")hoQuita();
   else if(k==="send"){var t=$("#ho-title").value.trim(),x=$("#ho-text").value.trim(),f=$("#ho-file").files[0];if(!t&&!x&&!f){$("#ho-msg").textContent="Escribe un título, un texto o elige una imagen.";return}
     if(f){var id=uid();imgPrep(f,1600).then(function(r){return idbPut("ho-"+id,r.blob)}).then(function(){hoShow({k:"img",ref:id,title:t,text:x});$("#ho-file").value="";hoList()},function(){$("#ho-msg").textContent="No se ha podido guardar la imagen en este navegador."})}
     else{hoShow({k:"text",ref:"",title:t,text:x});hoList()}$("#ho-title").value="";$("#ho-text").value=""}});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!$("#ho-dlg").hidden)$("#ho-dlg").hidden=true;else if(!$("#ho-view").hidden){hoSeen=S.show?S.show.id:"";$("#ho-view").hidden=true}}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!$("#ho-dlg").hidden)$("#ho-dlg").hidden=true;else if(!$("#ho-view").hidden)hoQuita()}});
 function undoShowMsg(t){var u=$("#undo");u.querySelector("span").textContent=t;u.querySelector("button").hidden=true;u.hidden=false;clearTimeout(undoT);undoT=setTimeout(function(){u.hidden=true;u.querySelector("button").hidden=false},3500)}
 var npcCtlH=npcCtl;npcCtl=function(n){var h=npcCtlH(n),i=h.lastIndexOf("</span>");return h.slice(0,i)+'<button type="button" class="ghost" data-ho-npc="'+n.id+'" style="min-height:28px;padding:0 8px;font-size:.8rem">Enseñar a los jugadores</button>'+h.slice(i)};
 var drawMonsH=drawMons;drawMons=function(){drawMonsH();[].forEach.call(document.querySelectorAll("#sd-mons [data-mon-gen]"),function(g){var b=document.createElement("button");b.type="button";b.className="ghost dm";b.dataset.hoMon=g.dataset.monGen;b.textContent="Enseñar";b.style.cssText="min-height:24px;padding:0 6px";g.parentNode.insertBefore(b,g)})};
@@ -4337,8 +4350,8 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-coac
 (function(){var k=document.createElement("div");k.id="coach-panel";$("#kpis").parentNode.insertBefore(k,$("#kpis"));var i=document.createElement("div");i.id="coach-ia";$("#ia-modes").parentNode.insertBefore(i,$("#ia-modes"))})();
 function coachDraw(){if(players){$("#coach-panel").innerHTML="";$("#coach-ia").innerHTML="";return}$("#coach-panel").innerHTML=coachHtml(false);$("#coach-ia").innerHTML="";var sp=$("#spot-ia");if(sp)sp.innerHTML=mesa?"":spotHtml()}
 (function(){var w=$("#ia-whobar");if(w){var d=document.createElement("div");d.id="spot-ia";d.style.flex="1 1 100%";w.appendChild(d)}})();
-var mesaHtmlW=mesaHtml;mesaHtml=function(){var s=story();return mesaHtmlW()+(s?'<button type="button" data-ho-open>Enseñar a los jugadores</button>'+(S.show?'<span class="sub ho-on">En pantalla: '+esc(hoLabel(S.show))+' <button type="button" class="ghost" data-ho="clear" style="min-height:26px;padding:0 6px">Retirar</button></span>':""):"")+'<div class="mb-coach">'+coachHtml(true)+'</div>'+(s&&s.live?'<div class="mb-spot">'+spotHtml()+'</div>':"")};
-var drawW=draw;draw=function(){drawW();coachDraw();hoDraw();if(!$("#ho-dlg").hidden)hoList()};
+var mesaHtmlW=mesaHtml;mesaHtml=function(){var s=story();return mesaHtmlW()+(s?'<button type="button" data-ho-open>Enseñar a los jugadores</button>':"")+'<div class="mb-coach">'+coachHtml(true)+'</div>'+(s&&s.live?'<div class="mb-spot">'+spotHtml()+'</div>':"")};
+var drawW=draw;draw=function(){drawW();coachDraw();hoDraw();hoChip();if(!$("#ho-dlg").hidden)hoList()};
 var drawIAC=drawIA;drawIA=function(){drawIAC();coachDraw();if(mesa)mesaDraw()};
 var drawRollsC=drawRolls;drawRolls=function(){drawRollsC();coachDraw();if(mesa)mesaDraw()};
 /* ---- misiones como objetivos del juego ---- */

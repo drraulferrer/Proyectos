@@ -38,5 +38,11 @@
   /* La ventana que abre «Abrir la pantalla de mesa» lleva una marca en sessionStorage. */
   function esMesa(o) { return !!(o && o.marca === "1" && !o.artefacto); }
 
-  g.MESATV = { turnos: turnos, rotulo: rotulo, esMesa: esMesa };
+  /* ¿Sigue en pantalla lo último enseñado? No, si se retiró (retirado = su id) o si es de otra historia. */
+  function enPantalla(h, retirado, historia) {
+    if (!h || h.id === retirado) return false;
+    return !h.st || h.st === historia;
+  }
+
+  g.MESATV = { turnos: turnos, rotulo: rotulo, esMesa: esMesa, enPantalla: enPantalla };
 })(typeof window !== "undefined" ? window : globalThis);

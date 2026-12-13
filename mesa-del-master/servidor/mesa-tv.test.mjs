@@ -60,3 +60,16 @@ test("la ventana de mesa se reconoce por su marca y nunca dentro de un artefacto
   assert.equal(M.esMesa({ marca: "1", artefacto: true }), false);
   assert.equal(M.esMesa({ marca: null, artefacto: false }), false);
 });
+
+test("lo enseñado se ve hasta que alguien lo retira", () => {
+  const h = { id: "h1", st: "s1" };
+  assert.equal(M.enPantalla(h, "", "s1"), true);
+  assert.equal(M.enPantalla(h, "h1", "s1"), false, "retirado");
+  assert.equal(M.enPantalla({ id: "h2", st: "s1" }, "h1", "s1"), true, "lo siguiente que se enseña sí sale");
+  assert.equal(M.enPantalla(null, "", "s1"), false);
+});
+
+test("lo enseñado en una historia no se queda al abrir otra", () => {
+  assert.equal(M.enPantalla({ id: "h1", st: "s1" }, "", "s2"), false);
+  assert.equal(M.enPantalla({ id: "h1" }, "", "s2"), true, "lo guardado antes de este cambio no lleva historia");
+});
