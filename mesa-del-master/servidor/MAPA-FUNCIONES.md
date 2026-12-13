@@ -69,17 +69,18 @@ Hoy, "Mesa de juego" (`#mesa`) ya junta el mapa, la narración o el combate y un
 | **Sitio de jugadores** | crear el sitio de la historia, enlaces de invitación, mensaje, Publicar cambios, cerrar el sitio | Sitio de jugadores, sin la cuenta |
 | **Ajustes** | Cuenta (usuario, contraseña, recuperación, claves en la cuenta, borrar), Motor de IA, Kie.ai, Voz de lectura, Explicaciones, Modo +18, Copia de seguridad | Sitio de jugadores, Máster IA, Panel y barra lateral |
 
-**Historia, ordenada para preparar** (paso 3; hasta entonces conserva sus pestañas actuales):
+**Historia, ordenada para preparar.** Arriba hay un menú fijo con cuatro entradas, que no cambia de sitio. Las entradas y lo que lleva cada una están en `historia-nav.js`.
 
-| Apartado | Qué contiene |
+| Entrada | Qué contiene |
 |---|---|
-| De qué va | Editar historia (título, sistema, nivel, portada, próxima sesión, descripción), Crear capítulos, PNJ y misiones desde un texto |
-| Sesión 0 | introducción (Escribirla con la IA, Editar, Leer en voz alta), Qué puede ocultar el máster, Límites de la mesa, banderas de quien juega |
-| Escenas | cada capítulo con su lugar y su mapa (Crear el prompt, Generar con Kie.ai, Subir el mapa), los PNJ, las criaturas y los objetos de esa escena, Ideas con las banderas |
-| Reparto | PNJ, Criaturas (índice, a mano, desde un manual, desde una foto), Objetos y catálogo, Botín, Misiones, con "Generar las imágenes que faltan" en cada lista |
-| Revisión | Coherencia de la historia, Revisar qué mapas hacen falta, Generar los mapas que faltan, Pasar los mapas antiguos a tablero cenital, Descargar los mapas en un .zip |
-| Diario y libro | Sesiones registradas, Registrar sesión, Diario de campaña, Aventura para imprimir (con la IA o sin ella, planos e ilustraciones) |
-| Notas del DM | notas |
+| Resumen | Libros, Personajes, Nivel, Sesión 0, De qué va y Próxima sesión, cada uno con su botón; Lo que falta, con los primeros avisos de la revisión; Progreso |
+| Resumen, Datos de la historia | Editar historia (título, sistema, nivel, portada, próxima sesión, descripción), Crear capítulos, PNJ y misiones desde un texto |
+| Resumen, Sesión 0 | introducción (Escribirla con la IA, Editar, Leer en voz alta), Qué puede ocultar el máster, Límites de la mesa, banderas de quien juega |
+| Resumen, Revisión | Coherencia de la historia, Revisión con IA, criaturas en la historia, Libro de hechos |
+| Escenas | cada capítulo con sus PNJ, criaturas y objetos, Ideas con las banderas; Lugares y mapas |
+| Fichas | una lista cada vez: PNJ, Criaturas, Objetos (con catálogo y botín) o Misiones |
+| Diario | Sesiones registradas, Registrar sesión, Notas del DM |
+| Más | Documentación de la historia, Eliminar historia |
 
 ## Jugador (móvil)
 
@@ -91,13 +92,20 @@ No cambia en estos pasos: su ficha, Tirar, Dados sueltos, el chat, Quién viene,
 2. **Dirigir.** `#mesa` se convierte en la pantalla de juego, con la barra, los dos paneles y lo que se queda según las tablas; el menú de Crear deja de mostrar Combate, Mapa, Máster IA y Reglas como secciones. `/jugar` como dirección propia llega cuando lo anterior funcione.
 3. **Crear.** Menú nuevo, Ajustes con todo lo de configuración, Inicio sin la copia y la Historia en los apartados de la tabla.
 
+**Misma barra en toda la web.** Cada sección lleva arriba una barra fija con el título, un solo botón principal y, debajo, su menú en texto subrayado. Los paneles plegados que se amontonaban sobre el contenido son ahora páginas de ese menú. Qué páginas tiene cada sección está en `secciones.js`:
+
+- Historias: Historias, Mundo. "Nueva historia" pregunta si en blanco o con IA.
+- Personajes: Personajes, Descansos, Repartir entre historias. "Añadir personaje" pregunta si a mano, con ayuda o desde D&D Beyond.
+- Sitio de jugadores: Enlaces, Invitación, Jugadores, Tablero, Chat, Clave y cierre.
+- Ajustes: Cuenta, IA y voz, Libros, Copia de seguridad, Contenido.
+
 ## Estado
 
 - **Paso 1, Mesa:** hecho. Ventana limpia con mapa, rótulo, franja de turnos, portada y lo enseñado.
 - **Paso 2, Dirigir:** hecho dentro de `#mesa`, todavía sin dirección propia `/jugar`. Menú de juego con "Volver a preparar", "En la mesa" con grupo, PNJ del capítulo, misiones y notas, y la edición de mapas en "Mapas".
-- **Paso 3, Crear:** hecho en parte. El menú empieza por "Jugar" e "Inicio", y la historia se reparte en De qué va, Sesión 0, Escenas, Reparto, Revisión y Diario y notas. Ajustes ya reunía la cuenta, la IA, la voz, la copia y el modo +18.
+- **Paso 3, Crear:** hecho en parte. El menú empieza por "Jugar" e "Inicio", y la historia se reparte en Resumen, Escenas, Fichas y Diario, con el menú fijo arriba. Ajustes ya reunía la cuenta, la IA, la voz, la copia y el modo +18.
 - **Escenas:** hecho. Cada capítulo muestra sus PNJ (los asignados y los que nombra su texto), sus criaturas y sus objetos (los que nombra su texto, o cuyo sitio nombra el capítulo), con "Enseñar" en PNJ y criaturas. Se deduce del texto: no hay campos nuevos.
-- **Pendiente:** llevar "Explicaciones" a Ajustes, sacar "Resumir la historia antigua" y "Borrar la historia" del Máster IA y dar a Dirigir su dirección `/jugar`.
+- **Pendiente:** un solo botón «Añadir» en cada lista de Fichas, juntar cada capítulo con su lugar y su mapa en Escenas, llevar "Explicaciones" a Ajustes, sacar "Resumir la historia antigua" y "Borrar la historia" del Máster IA y dar a Dirigir su dirección `/jugar`.
 
 ## Lo que queda abierto
 
