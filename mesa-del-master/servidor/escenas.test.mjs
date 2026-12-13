@@ -43,8 +43,8 @@ test("los objetos salen por su nombre en el texto o porque su sitio nombra el ca
 });
 
 test("sin datos no se rompe", () => {
-  assert.deepEqual(E.deCapitulo(null, null), { pnj: [], criaturas: [], objetos: [] });
-  assert.deepEqual(E.deCapitulo({ id: "x", title: "" }, {}), { pnj: [], criaturas: [], objetos: [] });
+  assert.deepEqual(E.deCapitulo(null, null), { pnj: [], criaturas: [], objetos: [], lugares: [], misiones: [] });
+  assert.deepEqual(E.deCapitulo({ id: "x", title: "" }, {}), { pnj: [], criaturas: [], objetos: [], lugares: [], misiones: [] });
 });
 
 test("las mayúsculas y las tildes no importan, pero sí los límites de palabra", () => {
@@ -53,4 +53,24 @@ test("las mayúsculas y las tildes no importan, pero sí los límites de palabra
   const r = E.deCapitulo(c, s);
   assert.deepEqual(r.pnj, ["b"]);
   assert.deepEqual(r.criaturas, ["Orco"]);
+});
+
+test("la escena reúne sus lugares: el que comparte mapa, el que lleva su nombre y los que nombra el texto", () => {
+  const s = historia();
+  s.chapters[1].map = "m2";
+  s.places = [{ id: "l1", title: "El pozo del culto" }, { id: "l2", title: "Galería inundada", map: "m2" }, { id: "l3", title: "Posada del Ciervo" }, { id: "l4", title: "Torre", map: null }];
+  assert.deepEqual(E.deCapitulo(s.chapters[1], s).lugares, ["l1", "l2"]);
+  assert.deepEqual(E.deCapitulo(s.chapters[0], s).lugares, ["l3"]);
+});
+
+test("la escena reúne las misiones que nombra y las que encarga su gente, si siguen abiertas", () => {
+  const s = historia();
+  s.quests = [{ id: "q1", title: "Cerrar el pozo", giver: "Mara", st: "abierta" }, { id: "q2", title: "Otra", giver: "Mara", st: "hecha" }, { id: "q3", title: "Pide ayuda", giver: "", st: "abierta" }, { id: "q4", title: "Lejos", giver: "Nadie", st: "abierta" }];
+  assert.deepEqual(E.deCapitulo(s.chapters[0], s).misiones, ["q1", "q3"]);
+});
+
+test("una historia sin lugares ni misiones no falla", () => {
+  const s = historia();
+  assert.deepEqual(E.deCapitulo(s.chapters[0], s).lugares, []);
+  assert.deepEqual(E.deCapitulo(null, s).misiones, []);
 });

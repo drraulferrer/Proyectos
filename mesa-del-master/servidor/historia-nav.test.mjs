@@ -10,6 +10,14 @@ test("el menú de la historia tiene cuatro entradas y las fichas, cuatro listas"
   assert.deepEqual(N.FICHAS.map((x) => x[1]), ["PNJ", "Criaturas", "Objetos", "Misiones"]);
 });
 
+test("Escenas se abre por capítulos y guarda aparte todos los lugares", () => {
+  assert.deepEqual(N.sub("esc").map((x) => x[1]), ["Capítulos", "Lugares y mapas"]);
+  assert.deepEqual(N.sub("fic"), N.FICHAS);
+  assert.deepEqual(N.sub("res"), []);
+  assert.equal(N.menu("lug"), "esc");
+  assert.equal(N.alPulsar("esc", "lug"), "esc");
+});
+
 test("cada página sabe bajo qué entrada del menú está", () => {
   assert.equal(N.menu("res"), "res");
   assert.equal(N.menu("s0"), "res");
