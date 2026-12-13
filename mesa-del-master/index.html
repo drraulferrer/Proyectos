@@ -731,6 +731,7 @@ body.mesa #mesa-lado{grid-column:2;grid-row:2;position:sticky;top:10px;max-heigh
 #mesa-lado h2{font-size:1rem;margin:0 0 6px}#mesa-lado .ml-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 #mesa-lado .ml-list li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}#mesa-lado .ml-list .t{display:flex;flex-direction:column;flex:1 1 10em;min-width:0}
 #mesa-lado .bar2{flex:1 1 100%}#mesa-lado textarea{width:100%;box-sizing:border-box}
+.side nav .nav-jugar{display:none!important}.side nav #side-jugar{display:flex;justify-content:center;align-items:center;margin:0 0 10px;min-height:40px;border-radius:10px;background:var(--brass);color:#14110b;font-weight:700;text-decoration:none}.side nav #side-jugar:hover{filter:brightness(1.08)}body.jugar #side-jugar{display:none!important}
 body.solo .app{display:block}
 body.solo .content{padding:0}
 body.solo .content > main{max-width:none;padding:0}
@@ -3072,7 +3073,7 @@ function drawZero(){var s=story(),el=$("#sd-zero");if(!s||zeroOpen!==s.id){el.hi
   $("#z-area").hidden=!zeroEdit;if(zeroEdit&&document.activeElement!==$("#z-area"))$("#z-area").value=s.zero||"";
   hideSel($("#z-hide"),s);$("#z-pact").textContent=TR?TR.pacto(s.hide):"";
   $("#z-edit").textContent=zeroEdit?"Guardar":"Editar";$("#z-gen").textContent=has?"Escribirla de nuevo con la IA":"Escribirla con la IA";$("#z-start").textContent=started(s)?"Continuar la historia":"Empezar a jugar";ttsMark()}
-function openZero(s,go){zeroOpen=s.id;zeroEdit=false;zeroGo=!!go;if(location.hash!=="#historia")location.hash="historia";route();draw();$("#sd-zero").scrollIntoView({block:"start"});if(!(s.zero&&s.zero.trim())&&canAsk()&&!busy)zeroGen()}
+function openZero(s,go){zeroOpen=s.id;zeroEdit=false;zeroGo=!!go;if(typeof sdTab!=="undefined"&&sdTab!=="all"){sdTab="s0";try{localStorage.setItem(LS+"-sdt",sdTab)}catch(e){}if(window.sdApply)sdApply()}if(location.hash!=="#historia")location.hash="historia";route();draw();$("#sd-zero").scrollIntoView({block:"start"});if(!(s.zero&&s.zero.trim())&&canAsk()&&!busy)zeroGen()}
 function zeroGen(){var s=story(),el=$("#z-msg");if(!s)return;if(busy){el.textContent="La IA está ocupada.";return}
   if(!canAsk()){el.textContent=inArtifact?"Claude no está disponible en esta vista. Escríbela tú con «Editar».":"Configura el motor de IA en «Máster IA», o escríbela tú con «Editar».";return}
   el.textContent="Escribiendo la introducción…";zeroEdit=false;drawZero();
@@ -4061,12 +4062,13 @@ function playersBtn(){var tab=false;try{tab=sessionStorage.getItem(LS+"-jug")===
 var drawIA0=drawIA;drawIA=function(){drawIA0();var w=$("#ia-setup");if(w)w.hidden=inArtifact||canAsk()||players};
 
 /* ---- detalle de historia en pestañas ---- */
-var SDT=[["cap","Capítulos y lugares",["sd-chaps","sd-places"]],["pnj","PNJ",["sd-npcs"]],["mis","Misiones y botín",["sd-quests","sd-loot","sd-items","cat"]],["cri","Criaturas",["sd-mons"]],["not","Notas y sesiones",["sd-notes","sd-ses","sd-edit","sd-imp","sd-reg"]],["coh","Coherencia",["sd-coh"]],["all","Todo",[]]],sdTab="cap";
-try{sdTab=localStorage.getItem(LS+"-sdt")||"cap"}catch(e){}
+var SDT=[["que","De qué va",["sd-edit","sd-imp","sd-sum","sd-man"]],["s0","Sesión 0",["sd-zero"]],["esc","Escenas",["sd-chaps","sd-places"]],["rep","Reparto",["sd-npcs","sd-mons","sd-items","cat","sd-loot","sd-quests"]],["rev","Revisión",["sd-coh"]],["dia","Diario y notas",["sd-ses","sd-reg","sd-notes"]],["all","Todo",[]]],sdTab="esc";
+var SDT_OLD={cap:"esc",pnj:"rep",mis:"rep",cri:"rep",not:"dia",coh:"rev"};
+try{sdTab=localStorage.getItem(LS+"-sdt")||"esc";sdTab=SDT_OLD[sdTab]||sdTab;if(!SDT.some(function(t){return t[0]===sdTab}))sdTab="esc"}catch(e){}
 (function(){var g=document.querySelector("#tab-historia .grid2");if(!g)return;var reg=[].filter.call(document.querySelectorAll("#tab-historia .card.dm"),function(c){return!c.querySelector("[id^=sd-]")&&!c.id})[0];if(reg)reg.id="sd-reg";
   SDT.forEach(function(t){t[2].forEach(function(id){var e=document.getElementById(id);if(!e)return;var c=e.closest(".card,details.panel,details.card")||e;if(id==="cat")c=e;c.dataset.sdt=t[0]})});
   var bar=document.createElement("div");bar.className="sdtabs";bar.setAttribute("role","tablist");bar.innerHTML=SDT.map(function(t){return'<button type="button" role="tab" data-sdtab="'+t[0]+'">'+t[1]+'</button>'}).join("");g.parentNode.insertBefore(bar,g);
-  bar.addEventListener("click",function(e){var b=e.target.closest("[data-sdtab]");if(!b)return;sdTab=b.dataset.sdtab;try{localStorage.setItem(LS+"-sdt",sdTab)}catch(x){}sdApply()})})();
+  bar.addEventListener("click",function(e){var b=e.target.closest("[data-sdtab]");if(!b)return;sdTab=b.dataset.sdtab;try{localStorage.setItem(LS+"-sdt",sdTab)}catch(x){}var st=story();if(st&&(sdTab==="s0"||sdTab==="all")){zeroOpen=st.id;zeroEdit=false;drawZero()}sdApply()})})();
 function sdApply(){[].forEach.call(document.querySelectorAll("#tab-historia [data-sdt]"),function(c){c.classList.toggle("sdt-off",sdTab!=="all"&&c.dataset.sdt!==sdTab)});
   [].forEach.call(document.querySelectorAll("[data-sdtab]"),function(b){b.setAttribute("aria-selected",String(b.dataset.sdtab===sdTab))})}
 sdApply();
@@ -7552,6 +7554,14 @@ var routeDir=route;route=function(){routeDir();if(!DIR)return;var h=location.has
   var ma=$('.side nav a[href="#mapas"]');if(ma){if(h==="#mapas")ma.setAttribute("aria-current","page");else ma.removeAttribute("aria-current")}
   var ml=$("#mesa-lado");if(ml&&h!=="#mesa")ml.hidden=true;
   if(h==="#mapas"){var mv=$("#mesa-views");if(mv)mv.hidden=true}};
+
+/* ---- Crear: Inicio y un botón para jugar ---- */
+(function(){var nav=$(".side nav");if(!nav)return;
+  var pa=nav.querySelector('a[href="#panel"]');if(pa){var tn=[].filter.call(pa.childNodes,function(n){return n.nodeType===3&&n.textContent.trim()})[0];if(tn)tn.textContent="Inicio";else{var lb=pa.querySelector(".lbl");if(lb)lb.textContent="Inicio"}}
+  var me=nav.querySelector('a[href="#mesa"]');if(me)me.classList.add("nav-jugar");
+  var j=document.createElement("a");j.href="#mesa";j.id="side-jugar";j.className="btn pri";j.textContent="Jugar";nav.insertBefore(j,nav.firstChild);
+  [].forEach.call(nav.querySelectorAll(".sep"),function(x){if(/^jugar$/i.test(x.textContent.trim()))x.classList.add("nav-jugar")})})();
+window.sdApply=sdApply;
 
 /* ---- coherencia: las criaturas entran en la lista después de escribir la historia y hay que darles sitio en ella ---- */
 var CRI=window.CRIATURAS||null,criRev=null,criMsg="",criSid="";

@@ -91,6 +91,13 @@ No cambia en estos pasos: su ficha, Tirar, Dados sueltos, el chat, Quién viene,
 2. **Dirigir.** `#mesa` se convierte en la pantalla de juego, con la barra, los dos paneles y lo que se queda según las tablas; el menú de Crear deja de mostrar Combate, Mapa, Máster IA y Reglas como secciones. `/jugar` como dirección propia llega cuando lo anterior funcione.
 3. **Crear.** Menú nuevo, Ajustes con todo lo de configuración, Inicio sin la copia y la Historia en los apartados de la tabla.
 
+## Estado
+
+- **Paso 1, Mesa:** hecho. Ventana limpia con mapa, rótulo, franja de turnos, portada y lo enseñado.
+- **Paso 2, Dirigir:** hecho dentro de `#mesa`, todavía sin dirección propia `/jugar`. Menú de juego con "Volver a preparar", "En la mesa" con grupo, PNJ del capítulo, misiones y notas, y la edición de mapas en "Mapas".
+- **Paso 3, Crear:** hecho en parte. El menú empieza por "Jugar" e "Inicio", y la historia se reparte en De qué va, Sesión 0, Escenas, Reparto, Revisión y Diario y notas. Ajustes ya reunía la cuenta, la IA, la voz, la copia y el modo +18.
+- **Pendiente:** que cada escena muestre sus propios PNJ, criaturas y objetos (hoy Escenas solo junta capítulos y lugares), llevar "Explicaciones" a Ajustes y sacar "Resumir la historia antigua" y "Borrar la historia" del Máster IA.
+
 ## Lo que queda abierto
 
 - La ventana Mesa se sincroniza a través del navegador, así que tiene que abrirse en el mismo ordenador que Dirigir. Cubre la tele y la videollamada; no cubre que cada jugador la vea en su propio navegador.
