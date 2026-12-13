@@ -155,9 +155,25 @@ async function mesaDe(db, id) {
   return m;
 }
 async function lista(db, id) {
-  const r = await db.prepare("SELECT id,nombre,pj,rsvp FROM jugadores WHERE mesa=? ORDER BY t").bind(id).all();
+  const r = await conPedidos(db, () =>
+    db.prepare("SELECT j.id,j.nombre,j.pj,COALESCE(p.pj,'') AS pide,j.rsvp FROM jugadores j LEFT JOIN pedidos_pj p ON p.jugador=j.id AND p.mesa=j.mesa WHERE j.mesa=? ORDER BY j.t").bind(id).all()
+  );
   return r.results || [];
 }
+/* Tablas que se crean la primera vez que hacen falta, para no obligar a migrar la base de datos a mano. */
+async function conTabla(db, nombre, sql, fn) {
+  try {
+    return await fn();
+  } catch (e) {
+    if (!new RegExp("no such table: " + nombre, "i").test(String(e && e.message))) throw e;
+    await db.prepare(sql).run();
+    return await fn();
+  }
+}
+const PEDIDOS = "CREATE TABLE IF NOT EXISTS pedidos_pj (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, pj TEXT NOT NULL, t INTEGER NOT NULL)";
+const conPedidos = (db, fn) => conTabla(db, "pedidos_pj", PEDIDOS, fn);
+const TAREAS = "CREATE TABLE IF NOT EXISTS tareas_meshy (id TEXT PRIMARY KEY, mesa TEXT NOT NULL, t INTEGER NOT NULL)";
+const conTareas = (db, fn) => conTabla(db, "tareas_meshy", TAREAS, fn);
 function soloDm(q) {
   if (!q || !q.dm) throw new Fallo(403, "Solo el máster puede hacer esto.");
 }
@@ -450,6 +466,8 @@ async function verMesa(db, mesa) {
 
 async function borrarMesa(db, mesa) {
   await conFichas(db, () => db.prepare("DELETE FROM fichas WHERE mesa=?").bind(mesa.id).run());
+  await conPedidos(db, () => db.prepare("DELETE FROM pedidos_pj WHERE mesa=?").bind(mesa.id).run());
+  await conTareas(db, () => db.prepare("DELETE FROM tareas_meshy WHERE mesa=?").bind(mesa.id).run());
   await db.batch([
     db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id),
@@ -498,9 +516,33 @@ async function cambiarYo(db, mesa, q, req) {
   if (!nombre) throw new Fallo(400, "Escribe tu nombre.");
   nombreLibre(nombre);
   if (RSVP.indexOf(rsvp) < 0) throw new Fallo(400, "Respuesta no válida.");
-  if (pj !== q.j.pj) await pjLibre(db, mesa, pj, q.j.id);
-  await db.prepare("UPDATE jugadores SET nombre=?,pj=?,rsvp=? WHERE id=? AND mesa=?").bind(nombre, pj, rsvp, q.j.id, mesa.id).run();
-  return bien({ id: q.j.id, nombre, pj, rsvp });
+  // dejar el personaje no pide permiso; quedarse con otro sí, porque da derecho a mover su ficha
+  let queda = q.j.pj, pide = "";
+  if (pj !== q.j.pj && !pj) queda = "";
+  else if (pj !== q.j.pj) {
+    await pjLibre(db, mesa, pj, q.j.id);
+    pide = pj;
+  }
+  await db.prepare("UPDATE jugadores SET nombre=?,pj=?,rsvp=? WHERE id=? AND mesa=?").bind(nombre, queda, rsvp, q.j.id, mesa.id).run();
+  if (pide) {
+    await conPedidos(db, () => db.prepare("INSERT OR REPLACE INTO pedidos_pj(jugador,mesa,pj,t) VALUES(?,?,?,?)").bind(q.j.id, mesa.id, pide, Date.now()).run());
+  } else if (b.pj !== undefined) {
+    await conPedidos(db, () => db.prepare("DELETE FROM pedidos_pj WHERE jugador=? AND mesa=?").bind(q.j.id, mesa.id).run());
+  }
+  return bien({ id: q.j.id, nombre, pj: queda, pide, rsvp });
+}
+
+/* El máster aprueba o rechaza el personaje que ha pedido un jugador. */
+async function decidirPj(db, mesa, jid, req) {
+  const b = await cuerpo(req, 200);
+  const p = await conPedidos(db, () => db.prepare("SELECT pj FROM pedidos_pj WHERE jugador=? AND mesa=?").bind(jid, mesa.id).first());
+  if (!p) throw new Fallo(404, "Ese jugador no ha pedido ningún personaje.");
+  if (b.ok === true) {
+    await pjLibre(db, mesa, p.pj, jid);
+    await db.prepare("UPDATE jugadores SET pj=? WHERE id=? AND mesa=?").bind(p.pj, jid, mesa.id).run();
+  }
+  await db.prepare("DELETE FROM pedidos_pj WHERE jugador=? AND mesa=?").bind(jid, mesa.id).run();
+  return bien({ pj: b.ok === true ? p.pj : null });
 }
 
 async function leerChat(db, mesa, q, url) {
@@ -839,7 +881,26 @@ async function meshyCrear(db, env, mesa, req) {
   if (!r.ok || !d || typeof d.result !== "string") {
     throw new Fallo(502, r.status === 401 ? "Meshy no acepta la clave configurada." : r.status === 402 ? "La cuenta de Meshy se ha quedado sin créditos." : "Meshy no ha aceptado la imagen.");
   }
+  const ahora2 = Date.now();
+  await conTareas(db, () =>
+    db.batch([
+      db.prepare("DELETE FROM tareas_meshy WHERE t<?").bind(ahora2 - 30 * 86400000),
+      db.prepare("INSERT OR REPLACE INTO tareas_meshy(id,mesa,t) VALUES(?,?,?)").bind(d.result, mesa.id, ahora2),
+    ])
+  );
   return bien({ tarea: d.result });
+}
+/* Una mesa solo pregunta por las figuras que ha pedido ella: el id de tarea no basta. */
+async function tareaDe(db, mesa, v) {
+  const tid = idTarea(v);
+  const r = await conTareas(db, () => db.prepare("SELECT id FROM tareas_meshy WHERE id=? AND mesa=?").bind(tid, mesa.id).first());
+  if (!r) throw new Fallo(404, "Esa tarea no existe.");
+  return tid;
+}
+/* La dirección la da Meshy: aun así, nunca una IP ni un nombre de red interna, con o sin punto final. */
+export function hostInterno(host) {
+  const h = String(host || "").toLowerCase().replace(/\.+$/, "");
+  return !h || h.indexOf(".") < 0 || /^[\d.]+$/.test(h) || h[0] === "[" || /(^|\.)(localhost|local|internal|localdomain|home|lan)$/.test(h);
 }
 function idTarea(v) {
   if (!/^[A-Za-z0-9_-]{8,80}$/.test(v || "")) throw new Fallo(404, "Esa tarea no existe.");
@@ -881,7 +942,7 @@ async function meshyArchivo(env, tid, quiere) {
     throw new Fallo(502, "Meshy ha devuelto una dirección que no vale.");
   }
   // la dirección la da Meshy: aun así, solo https y nunca una IP ni un nombre interno
-  if (u.protocol !== "https:" || /^[\d.]+$|^\[|^localhost$|\.local$|\.internal$/i.test(u.hostname)) throw new Fallo(502, "Meshy ha devuelto una dirección que no vale.");
+  if (u.protocol !== "https:" || hostInterno(u.hostname)) throw new Fallo(502, "Meshy ha devuelto una dirección que no vale.");
   const r = await m.pedir(u.href);
   if (!r.ok) throw new Fallo(502, "No se ha podido descargar la figura de Meshy.");
   if ((Number(r.headers.get("content-length")) || 0) > LIM.meshyArchivo) throw new Fallo(413, "La figura que ha creado Meshy pesa demasiado.");
@@ -936,8 +997,8 @@ export async function atender(req, env) {
     if (p[2] === "meshy") {
       soloDm(q);
       if (p.length === 3 && M === "POST") return await meshyCrear(db, env, mesa, req);
-      if (p.length === 4 && M === "GET") return await meshyVer(env, idTarea(p[3]));
-      if (p.length === 5 && p[4] === "archivo" && M === "GET") return await meshyArchivo(env, idTarea(p[3]), url.searchParams.get("formato"));
+      if (p.length === 4 && M === "GET") return conMeshy(env), await meshyVer(env, await tareaDe(db, mesa, p[3]));
+      if (p.length === 5 && p[4] === "archivo" && M === "GET") return conMeshy(env), await meshyArchivo(env, await tareaDe(db, mesa, p[3]), url.searchParams.get("formato"));
     }
     if (p[2] === "modelos") {
       if (p.length === 3 && M === "GET") return miembro(q), await listarModelos(db, mesa);
@@ -970,8 +1031,10 @@ export async function atender(req, env) {
       await db.prepare("DELETE FROM mensajes WHERE mesa=? AND id=?").bind(mesa.id, parseInt(p[3], 10) || 0).run();
       return bien({});
     }
+    if (p.length === 5 && p[2] === "jugadores" && p[4] === "pj" && M === "POST") return soloDm(q), await decidirPj(db, mesa, String(p[3]).slice(0, 20), req);
     if (p.length === 4 && p[2] === "jugadores" && M === "DELETE") {
       soloDm(q);
+      await conPedidos(db, () => db.prepare("DELETE FROM pedidos_pj WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conFichas(db, () => db.prepare("DELETE FROM fichas WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await db.prepare("DELETE FROM jugadores WHERE mesa=? AND id=?").bind(mesa.id, String(p[3]).slice(0, 20)).run();
       return bien({});
