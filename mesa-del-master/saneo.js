@@ -53,27 +53,5 @@
       k: Math.max(0, Math.min(3, Math.round(num(o.k, 0)))), lab: typeof o.lab === "string" ? o.lab.slice(0, 40) : "" };
   }
 
-  /* Personajes, capítulos y combatientes: las medidas se pintan sin comillas o dentro de atributos, así que se
-     fuerzan a número; solo se tocan los campos que ya vienen, para no inventar datos. */
-  var NUM_PJ = ["level", "ac", "hp", "max", "pp", "init", "tmp", "xp", "speed"], NUM_LUCHA = ["hp", "max", "ac", "init", "tmp"];
-  function numeros(o, campos) { var c = {}; campos.forEach(function (k) { if (k in o && o[k] != null) c[k] = num(o[k], k === "speed" ? 9 : 0); }); return c; }
-  function pj(p) {
-    if (!esObj(p)) return null;
-    var c = numeros(p, NUM_PJ);
-    if ("slots" in p) c.slots = Array.isArray(p.slots) ? p.slots.slice(0, 9).map(function (v) { return num(v, 0); }) : undefined;
-    return copia(p, c);
-  }
-  var ESTADOS = ["hecho", "curso", "pend"];
-  function capitulo(c) {
-    if (!esObj(c)) return null;
-    return copia(c, { st: ESTADOS.indexOf(c.st) >= 0 ? c.st : "pend" });
-  }
-  function luchador(x) {
-    if (!esObj(x)) return null;
-    var c = numeros(x, NUM_LUCHA);
-    if ("conds" in x) c.conds = Array.isArray(x.conds) ? x.conds.filter(function (v) { return typeof v === "string"; }).map(function (v) { return v.slice(0, 60); }) : undefined;
-    return copia(x, c);
-  }
-
-  g.SANEO = { idOk: idOk, num: num, ids: ids, mapa: mapa, sim: sim, pj: pj, capitulo: capitulo, luchador: luchador };
+  g.SANEO = { idOk: idOk, num: num, ids: ids, mapa: mapa, sim: sim };
 })(typeof window !== "undefined" ? window : globalThis);
