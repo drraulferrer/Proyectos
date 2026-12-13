@@ -107,9 +107,3 @@ CREATE TABLE IF NOT EXISTS imagenes (
   t INTEGER NOT NULL,
   PRIMARY KEY (cuenta, k)
 );
-
--- Personaje que un jugador ha pedido llevar y que el máster todavía no ha aprobado.
--- El servidor la crea sola la primera vez; está aquí para tener el esquema entero a la vista.
-CREATE TABLE IF NOT EXISTS pedidos_pj (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, pj TEXT NOT NULL, t INTEGER NOT NULL);
--- Qué mesa pidió cada figura a Meshy: ninguna consulta las de otra.
-CREATE TABLE IF NOT EXISTS tareas_meshy (id TEXT PRIMARY KEY, mesa TEXT NOT NULL, t INTEGER NOT NULL);
