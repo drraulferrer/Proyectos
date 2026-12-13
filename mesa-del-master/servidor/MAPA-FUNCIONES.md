@@ -96,7 +96,8 @@ No cambia en estos pasos: su ficha, Tirar, Dados sueltos, el chat, Quién viene,
 - **Paso 1, Mesa:** hecho. Ventana limpia con mapa, rótulo, franja de turnos, portada y lo enseñado.
 - **Paso 2, Dirigir:** hecho dentro de `#mesa`, todavía sin dirección propia `/jugar`. Menú de juego con "Volver a preparar", "En la mesa" con grupo, PNJ del capítulo, misiones y notas, y la edición de mapas en "Mapas".
 - **Paso 3, Crear:** hecho en parte. El menú empieza por "Jugar" e "Inicio", y la historia se reparte en De qué va, Sesión 0, Escenas, Reparto, Revisión y Diario y notas. Ajustes ya reunía la cuenta, la IA, la voz, la copia y el modo +18.
-- **Pendiente:** que cada escena muestre sus propios PNJ, criaturas y objetos (hoy Escenas solo junta capítulos y lugares), llevar "Explicaciones" a Ajustes y sacar "Resumir la historia antigua" y "Borrar la historia" del Máster IA.
+- **Escenas:** hecho. Cada capítulo muestra sus PNJ (los asignados y los que nombra su texto), sus criaturas y sus objetos (los que nombra su texto, o cuyo sitio nombra el capítulo), con "Enseñar" en PNJ y criaturas. Se deduce del texto: no hay campos nuevos.
+- **Pendiente:** llevar "Explicaciones" a Ajustes, sacar "Resumir la historia antigua" y "Borrar la historia" del Máster IA y dar a Dirigir su dirección `/jugar`.
 
 ## Lo que queda abierto
 
