@@ -459,6 +459,17 @@ test("la imagen se conserva mientras sea la misma y se rechaza si no es una imag
   assert.equal((await api("PUT", "mesas/" + id + "/tablero", { estado: { x: "a".repeat(LIM.tablero) } }, clave)).estado, 413);
 });
 
+test("con hexágonos caben más filas: el servidor cuenta las mismas que el tablero", async () => {
+  await import("../cuadricula.js");
+  const { api, id, clave, jtk } = await conJugador();
+  const ruta = "mesas/" + id + "/tablero/jugadas", estado = { ...TAB, hx: true };
+  const filas = globalThis.CUADRICULA.filas(estado);
+  assert.ok(filas > Math.ceil(TAB.h / TAB.c));
+  await api("PUT", "mesas/" + id + "/tablero", { estado }, clave);
+  assert.equal((await api("POST", ruta, { tipo: "mover", tok: "t1", x: 2, y: filas - 1 }, jtk)).estado, 200);
+  assert.equal((await api("POST", ruta, { tipo: "mover", tok: "t1", x: 2, y: filas }, jtk)).estado, 400);
+});
+
 test("un jugador mueve solo la ficha de su personaje, dentro del mapa y con permiso", async () => {
   const { api, id, clave, jtk } = await conJugador();
   const ruta = "mesas/" + id + "/tablero/jugadas";
