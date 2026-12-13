@@ -500,7 +500,7 @@ body.doc-file{background:#fbf8f1;margin:0}
 
 
 /* historia personal del personaje */
-.pc-bio{margin:8px 0 0;font-size:.9rem}.pc-bio summary{cursor:pointer;color:var(--muted)}.pc-bio p{white-space:pre-line;margin:6px 0 0}
+.pc-band{margin:10px 0 0;font-size:.9rem}.pc-band summary{cursor:pointer;font-weight:600}.pc-band h4{margin:10px 0 4px;font-size:.9rem}.bf-row{display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap}.bf-row input{flex:1 1 14em;min-width:0}.bf-st{font-size:.8rem;color:var(--muted)}.bf-st.ok{color:var(--ink)}.pc-bio{margin:8px 0 0;font-size:.9rem}.pc-bio summary{cursor:pointer;color:var(--muted)}.pc-bio p{white-space:pre-line;margin:6px 0 0}
 .pc-foot{flex-wrap:wrap;gap:6px}.dbio{white-space:pre-line}
 
 /* deshacer */
@@ -996,6 +996,9 @@ label{display:flex;flex-direction:column;gap:3px}
         <p class="sub" id="z-who" style="color:var(--ink)"></p>
         <p class="sub" style="color:var(--ink)"><b>Cómo se juega:</b> quien dirige describe la escena; vosotros decís qué hacen vuestros personajes; si el resultado es incierto se tira un dado de veinte caras y se suma un número de la hoja.</p>
         <p class="sub" style="color:var(--ink)"><b>Tiradas:</b> <span id="z-pact"></span></p>
+        <p class="sub" id="z-lim-v" style="color:var(--ink)" hidden></p>
+        <label class="wide dm">Límites de la mesa<textarea id="z-lim" rows="3" placeholder="Por ejemplo: nada de tortura explícita; las arañas, solo mencionadas"></textarea></label>
+        <div id="z-band" class="dm"></div>
         <div class="bar dm"><label>Qué puede ocultar el máster<select id="z-hide"></select></label></div>
         <p id="z-text" class="out" style="font-size:1.05rem"></p>
         <textarea id="z-area" class="dm" style="min-height:14em" hidden aria-label="Introducción de la sesión 0"></textarea>
@@ -1005,6 +1008,7 @@ label{display:flex;flex-direction:column;gap:3px}
       <div class="grid2">
         <div class="stack">
           <div class="card"><h2>Capítulos</h2><div id="sd-chaps"></div>
+            <div id="bf-box" class="stack dm" style="gap:8px;border-top:1px solid var(--divider);padding-top:12px" hidden><div class="bar"><button type="button" id="bf-go">Ideas con las banderas</button></div><p id="bf-msg" class="sub" role="status"></p><div id="bf-out" class="out" style="white-space:pre-line" hidden></div><div class="bar" id="bf-acts" hidden><button type="button" id="bf-copy">Copiar</button><button type="button" class="ghost" id="bf-del">Descartar</button></div></div>
             <div id="map-gen" class="stack dm" style="gap:8px;border-top:1px solid var(--divider);padding-top:12px" hidden>
               <span class="eyebrow">Mapa para «<span id="mg-name"></span>»</span>
               <label class="wide">Qué debe verse en el mapa<input id="mg-desc" placeholder="Cripta inundada con columnas rotas, un altar al norte y dos entradas"></label>
@@ -2030,7 +2034,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=2"></script>
-<script src="asesor.js?v=1"></script>
+<script src="asesor.js?v=1"></script><script src="banderas.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=3"></script>
@@ -2073,7 +2077,7 @@ function norm(o){var b=blank(),SN=window.SANEO;if(!o||typeof o!=="object")return
   b.models=arr(o.models).filter(function(m){return m&&/^[A-Za-z0-9_-]{4,40}$/.test(m.id)}).slice(0,16).map(function(m){return{id:m.id,n:typeof m.n==="string"&&m.n?m.n.slice(0,60):"Figura",e:Math.abs(int(m.e,0))%3,tr:int(m.tr,0),tx:m.tx?1:0}});
   if(o.fig3&&typeof o.fig3==="object")Object.keys(o.fig3).slice(0,400).forEach(function(k){var f=o.fig3[k];if(f&&typeof f.m==="string")b.fig3[k.slice(0,70)]={m:f.m,g:Math.abs(int(f.g,0))%4}});
   b.storyId=o.storyId||null;b.thumbs=o.thumbs&&typeof o.thumbs==="object"?o.thumbs:{};b.g18=o.g18&&typeof o.g18==="object"?{pos:arr(o.g18.pos).filter(function(x){return Array.isArray(x)&&x.length>=6}),pox:arr(o.g18.pox).filter(function(x){return Array.isArray(x)&&x.length>=3})}:{pos:[],pox:[]};b.show=o.show&&typeof o.show==="object"?o.show:null;b.spot=o.spot&&typeof o.spot==="object"&&o.spot.c?o.spot:{k:"",c:{}};b.activity=arr(o.activity);
-  b.party.forEach(function(p){if(!p.status)p.status="activo"});if(!o.grupoV){if(b.stories.length)b.party.forEach(function(p){if(!p.story)p.libre=true});}b.grupoV=1;
+  b.party.forEach(function(p){if(!p.status)p.status="activo";if("banderas" in p){var bq=window.BANDERAS?BANDERAS.limpiar(p.banderas):null;if(bq)p.banderas=bq;else delete p.banderas}});b.stories.forEach(function(x){if(typeof x.limites==="string")x.limites=x.limites.slice(0,1500);else delete x.limites;if(typeof x.bfIdeas==="string")x.bfIdeas=x.bfIdeas.slice(0,8000);else delete x.bfIdeas});if(!o.grupoV){if(b.stories.length)b.party.forEach(function(p){if(!p.story)p.libre=true});}b.grupoV=1;
   if(!b.stories.length&&(b.party.length||b.notes||b.ia.premise)){var st=mkStory("Mi historia",0);st.desc=b.ia.premise;
     if(b.notes)st.notes.push({id:uid(),title:"Notas de la partida",text:b.notes,t:Date.now()});
     b.party.forEach(function(p){if(!p.story)p.story=st.id});b.stories=[st];b.storyId=st.id}
@@ -2258,7 +2262,7 @@ $("#st-filters").addEventListener("click",function(e){var b=e.target.closest("[d
 
 function drawStory(){var s=story();$("#sd-none").hidden=!!s;$("#sd").hidden=!s;if(!s)return;
   $("#sd-banner").innerHTML='<img src="'+coverOf(s,1)+'" alt=""><a class="back" href="#historias">← Volver</a><div>'+badge(s.status)+'</div><h1>'+esc(s.title)+'</h1><p class="sub" style="color:var(--ink)">'+meta(s)+(roster().length?" | Nivel medio "+Math.round(roster().reduce(function(a,p){return a+int(p.level,1)},0)/roster().length):"")+'</p><div class="bar">'+startBtn(s)+'<button type="button" data-zero="1">Sesión 0</button></div>';
-  drawZero();
+  drawZero();bfIdeasDraw();
   msDraw("sd");
   $("#sd-chaps").innerHTML=advHtml(s)+(s.chapters.length?s.chapters.map(function(c,i){var b=CST[c.st]||CST.pend;return'<div class="chap '+(CST[c.st]?c.st:"pend")+'"><span class="n">'+(c.st==="hecho"?"✓":i+1)+'</span><span class="t"><b>'+(i+1)+". "+esc(c.title)+'</b>'+(c.note?'<small>'+esc(c.note)+'</small>':"")+chapHtml(c)+'</span>'+
     '<button type="button" class="badge '+b[1]+'" data-chap="'+c.id+'" title="Cambiar estado">'+b[0]+'</button><button type="button" class="ghost dm" data-chap-rm="'+c.id+'" aria-label="Quitar capítulo">✕</button></div>'}).join(""):'<p class="sub">Divide la historia en capítulos para ver el progreso. Pulsa el estado de cada uno para avanzarlo.</p>');
@@ -3050,7 +3054,7 @@ function drawZero(){var s=story(),el=$("#sd-zero");if(!s||zeroOpen!==s.id){el.hi
   $("#z-who").innerHTML=R.length?"<b>Quién juega:</b> "+R.map(function(p){return esc(p.name||"sin nombre")+" ("+esc([p.race,p.cls].filter(Boolean).join(" ")||"sin clase")+")"}).join("; ")+".":"<b>Quién juega:</b> todavía no hay personajes asignados a esta historia.";
   $("#z-text").hidden=zeroEdit;$("#z-text").textContent=has?s.zero:"Aún no hay introducción. Pulsa «Escribirla con la IA» o «Editar» para redactarla tú.";
   $("#z-area").hidden=!zeroEdit;if(zeroEdit&&document.activeElement!==$("#z-area"))$("#z-area").value=s.zero||"";
-  hideSel($("#z-hide"),s);$("#z-pact").textContent=TR?TR.pacto(s.hide):"";
+  hideSel($("#z-hide"),s);$("#z-pact").textContent=TR?TR.pacto(s.hide):"";bfZero(s);
   $("#z-edit").textContent=zeroEdit?"Guardar":"Editar";$("#z-gen").textContent=has?"Escribirla de nuevo con la IA":"Escribirla con la IA";$("#z-start").textContent=started(s)?"Continuar la historia":"Empezar a jugar";ttsMark()}
 function openZero(s,go){zeroOpen=s.id;zeroEdit=false;zeroGo=!!go;if(location.hash!=="#historia")location.hash="historia";route();draw();$("#sd-zero").scrollIntoView({block:"start"});if(!(s.zero&&s.zero.trim())&&canAsk()&&!busy)zeroGen()}
 function zeroGen(){var s=story(),el=$("#z-msg");if(!s)return;if(busy){el.textContent="La IA está ocupada.";return}
@@ -3064,6 +3068,55 @@ $("#z-read").onclick=function(){var s=story();if(s&&s.zero)speak(s.zero,this)};
 $("#z-x").onclick=function(){zeroOpen=null;drawZero()};
 $("#z-start").onclick=function(){var s=story();if(!s)return;if(zeroEdit){s.zero=$("#z-area").value.trim();zeroEdit=false}s.zeroDone=true;zeroOpen=null;stopSpeak();logAct("Sesión 0 de "+s.title);touch(false);startStory(s.id)};
 document.addEventListener("click",function(e){if(e.target.closest("[data-zero]")){var s=story();if(s)openZero(s,false)}});
+
+/* ---- banderas de los personajes (banderas.js): opcionales, las confirma el máster ---- */
+var BF=window.BANDERAS||null,bfOpen={};
+var BFT=[["luce","Lucimiento","Dónde quiere que su personaje tenga ocasión de destacar"],["conflicto","Conflicto","Qué vínculo, dilema o parte de su pasado quiere explorar"]];
+var BFDE={ficha:"sale de la ficha",historia:"sale de su historia",ia:"la propone la IA","máster":"escrita por el máster",jugador:"la ha dicho su jugador"};
+function bfOf(p){return p.banderas||{luce:[],conflicto:[]}}
+function bfExtra(p){if(!p.full)return{};sheet(p);return{hab:SKL.map(function(x,i){return p.sk.indexOf(x[0])>=0?[x[0],skillBonus(p,i)]:null}).filter(Boolean),rasgos:featList(p).map(function(f){return f.n}),conjuros:p.spells||[]}}
+function bfHtml(p){if(!BF||players)return"";var b=bfOf(p),rev=BF.necesitaRevision(p),n=b.luce.length+b.conflicto.length;
+  return'<details class="pc-band"'+(bfOpen[p.id]||rev?" open":"")+' data-bf-det="'+p.id+'"><summary>Banderas (opcional)'+(n?" · "+n:"")+'</summary>'+
+    '<p class="sub">Lo que el jugador quiere que su personaje tenga ocasión de lucir y el conflicto de su historia que quiere explorar. Una propuesta es una suposición: confírmala con su jugador o cámbiala. Solo las confirmadas llegan a la IA.</p>'+
+    (rev?'<p class="sub" style="color:var(--ink)">Han cambiado su nivel o su historia desde la última revisión. <button type="button" class="ghost" data-bf-rev="'+p.id+'">Siguen valiendo</button></p>':"")+
+    BFT.map(function(k){return'<h4>'+k[1]+'</h4>'+b[k[0]].map(function(x,i){var id=p.id+"|"+k[0]+"|"+i;
+      return'<div class="bf-row"><input aria-label="'+k[1]+" "+(i+1)+'" data-bf-t="'+id+'" maxlength="'+BF.LIM.t+'" value="'+esc(x.t)+'"><span class="bf-st'+(x.ok?" ok":"")+'">'+(x.ok?"Confirmada":"Propuesta, "+esc(x.por?"sale de: "+x.por:BFDE[x.de]||""))+'</span>'+(x.ok?"":'<button type="button" data-bf-ok="'+id+'">Confirmar</button>')+'<button type="button" class="ghost" data-bf-rm="'+id+'">Quitar</button></div>'}).join("")+
+      (b[k[0]].length<BF.LIM.n?'<div class="bf-row"><input aria-label="Nueva bandera de '+k[1].toLowerCase()+'" data-bf-new="'+p.id+"|"+k[0]+'" maxlength="'+BF.LIM.t+'" placeholder="'+esc(k[2])+'"><button type="button" data-bf-add="'+p.id+"|"+k[0]+'">Añadir</button></div>':"")}).join("")+
+    '<div class="bar"><button type="button" data-bf-ficha="'+p.id+'">Proponer desde la ficha</button>'+(canAsk()?'<button type="button" data-bf-ia="'+p.id+'">Proponer con la IA</button>':"")+'</div><p class="sub" role="status" id="bf-m-'+p.id+'"></p></details>'}
+function bfSet(p,b,revisa){var l=BF.limpiar(b);if(!l){delete p.banderas}else{p.banderas=l;if(revisa)p.banderas=BF.revisadas(p)}touch()}
+function bfRef(v){var a=String(v||"").split("|"),p=pc(a[0]);return p?{p:p,k:a[1]==="conflicto"?"conflicto":"luce",i:int(a[2],0)}:null}
+function bfCopy(p){var b=bfOf(p);return{luce:b.luce.map(function(x){return Object.assign({},x)}),conflicto:b.conflicto.map(function(x){return Object.assign({},x)}),rev:b.rev||null}}
+$("#ch-cards").addEventListener("toggle",function(e){var d=e.target;if(d.dataset&&d.dataset.bfDet)bfOpen[d.dataset.bfDet]=d.open},true);
+$("#ch-cards").addEventListener("change",function(e){var t=e.target,r=t.dataset&&t.dataset.bfT&&bfRef(t.dataset.bfT);if(!r||!BF)return;var b=bfCopy(r.p),x=b[r.k][r.i];if(!x)return;var v=t.value.trim();
+  if(!v){b[r.k].splice(r.i,1)}else if(v!==x.t){x.t=v;x.de="máster";delete x.por}bfSet(r.p,b,x.ok)});
+$("#ch-cards").addEventListener("click",function(e){if(!BF)return;var t=e.target.closest("[data-bf-ok],[data-bf-rm],[data-bf-add],[data-bf-rev],[data-bf-ficha],[data-bf-ia]");if(!t)return;var d=t.dataset,r,b,p;
+  if(d.bfOk||d.bfRm){r=bfRef(d.bfOk||d.bfRm);if(!r)return;b=bfCopy(r.p);if(!b[r.k][r.i])return;if(d.bfOk)b[r.k][r.i].ok=true;else b[r.k].splice(r.i,1);bfSet(r.p,b,!!d.bfOk);return}
+  if(d.bfAdd){r=bfRef(d.bfAdd);var inp=document.querySelector('[data-bf-new="'+d.bfAdd+'"]'),v=inp?inp.value.trim():"";if(!r||!v)return;b=bfCopy(r.p);b[r.k].push({t:v,de:"máster",ok:false});bfSet(r.p,b,false);return}
+  if(d.bfRev){p=pc(d.bfRev);if(p&&p.banderas){p.banderas=BF.revisadas(p);touch()}return}
+  if(d.bfFicha){p=pc(d.bfFicha);if(!p)return;var nu=BF.desdeFicha(p,bfExtra(p)),m=$("#bf-m-"+p.id);bfOpen[p.id]=true;
+    if(!nu.luce.length&&!nu.conflicto.length){if(m)m.textContent=p.full?"La ficha no da para proponer nada: escribe la historia con líneas como «Vínculo: …» o añádelas a mano.":"Completa la ficha o escribe su historia para poder proponer algo.";return}
+    bfSet(p,BF.mezclar(p.banderas,nu),false);return}
+  if(d.bfIa){p=pc(d.bfIa);if(!p)return;bfIa(p)}});
+function bfIa(p){var m=$("#bf-m-"+p.id),s=storyById(p.story);if(busy){if(m)m.textContent="La IA está ocupada.";return}if(m)m.textContent="Pensando propuestas…";
+  run(BF.pedido(p,pcCtx0(p),s&&s.limites)).then(function(r){drawIA();var j=r&&r.text&&!r.err?parseJSON(r.text):null,nu=j?BF.lee(j):null;bfOpen[p.id]=true;
+    if(!nu||(!nu.luce.length&&!nu.conflicto.length)){var mm=$("#bf-m-"+p.id);if(mm)mm.textContent="La IA no ha devuelto propuestas que se puedan leer. Prueba otra vez o escríbelas a mano.";return}
+    bfSet(p,BF.mezclar(p.banderas,nu),false)})}
+/* en la sesión 0: los límites de la mesa y las banderas de quien juega */
+function bfZero(s){if(!BF)return;var lim=s.limites||"",v=$("#z-lim-v");v.hidden=!lim.trim()||!players;v.innerHTML=lim.trim()?"<b>Límites de la mesa:</b> "+esc(lim):"";
+  if(document.activeElement!==$("#z-lim"))$("#z-lim").value=lim;
+  var R=roster();$("#z-band").innerHTML=R.length?'<p class="sub" style="color:var(--ink)"><b>Banderas:</b> repasad con cada jugador qué quiere lucir y qué conflicto quiere explorar. Se editan en la ficha de cada personaje.</p><ul class="sub">'+R.map(function(p){var b=bfOf(p),f=function(k){return b[k].map(function(x){return esc(x.t)+(x.ok?"":" (sin confirmar)")}).join("; ")};
+    return"<li><b>"+esc(p.name||"Sin nombre")+"</b>: "+(b.luce.length||b.conflicto.length?(b.luce.length?"lucimiento: "+f("luce"):"")+(b.luce.length&&b.conflicto.length?". ":"")+(b.conflicto.length?"conflicto: "+f("conflicto"):""):"sin banderas")+"</li>"}).join("")+"</ul>":""}
+$("#z-lim").addEventListener("input",function(){var s=story();if(!s)return;var v=this.value.slice(0,1500);if(v.trim())s.limites=v;else delete s.limites;touch(false);var w=$("#z-lim-v");w.hidden=!v.trim()||!players;w.innerHTML=v.trim()?"<b>Límites de la mesa:</b> "+esc(v):""});
+/* ideas para preparar un capítulo con las banderas confirmadas; nunca toca lo escrito */
+function bfIdeasDraw(){var s=story(),box=$("#bf-box");if(!BF||!s||players){box.hidden=true;return}var R=roster().filter(BF.hayConfirmadas);box.hidden=!R.length&&!s.bfIdeas;if(box.hidden)return;
+  $("#bf-go").disabled=!R.length;$("#bf-out").hidden=!s.bfIdeas;$("#bf-acts").hidden=!s.bfIdeas;if(s.bfIdeas)$("#bf-out").textContent=s.bfIdeas}
+$("#bf-go").onclick=function(){var s=story(),el=$("#bf-msg");if(!s||!BF)return;if(busy){el.textContent="La IA está ocupada.";return}
+  if(!canAsk()){el.textContent="Configura el motor de IA en «Máster IA» para pedir ideas.";return}
+  var i=curChap(s),c=i>=0?s.chapters[i]:null,txt=BF.ideas(roster(),s.limites,c?c.title:"");if(!txt){el.textContent="Ningún personaje de esta historia tiene banderas confirmadas.";return}
+  el.textContent="Buscando ideas para "+(c?"«"+c.title+"»":"la próxima sesión")+"…";
+  run(BASE+"\n\n"+txt+"\n\nESTADO DE LA MESA\n\n"+iaCtx()).then(function(r){drawIA();if(r&&r.text&&!r.err){s.bfIdeas=r.text.trim().slice(0,8000);touch(false);el.textContent="Son ideas: copia las que te sirvan a tus notas. No se ha cambiado nada de la historia."}else el.textContent=$("#ia-note").textContent||"No se han podido pedir las ideas.";bfIdeasDraw()})};
+$("#bf-copy").onclick=function(){var s=story();if(s&&s.bfIdeas&&navigator.clipboard)navigator.clipboard.writeText(s.bfIdeas).then(function(){$("#bf-msg").textContent="Copiadas."},function(){$("#bf-msg").textContent="No se han podido copiar: selecciónalas a mano."})};
+$("#bf-del").onclick=function(){var s=story();if(!s)return;delete s.bfIdeas;touch(false);$("#bf-msg").textContent="";bfIdeasDraw()};
 
 /* ---- generación de imágenes con Kie.ai ---- */
 var kie={key:"",model:"seedream/4.5-text-to-image"},kieBusy=false;
@@ -5717,12 +5770,12 @@ function drawChars(){if(typeof lbDraw==="function"&&$("#lb")&&!$("#lb").contains
     return'<article class="pcard"><div class="pc-hero">'+pcBodyTag(p)+'<div class="pc-main"><div class="pc-top">'+pcAva(p)+'<span class="t"><b>'+esc(p.name||"Sin nombre")+'</b><span class="sub">'+esc(pcSub(p))+'</span></span>'+(p.status==="pausa"?'<span class="badge pause">En pausa</span>':'<span class="badge ok">Activo</span>')+fiBadge(p,true)+manBadge(p)+'</div>'+
     '<div class="tiles"><div><span>CA</span><b>'+esc(p.ac)+'</b></div><div><span>PG máx</span><b>'+esc(p.max)+'</b></div><div><span>Nivel</span><b>'+esc(p.level)+'</b></div><div><span>Velocidad</span><b>'+fmt(p.speed==null?9:p.speed)+' m</b></div><div><span>Iniciativa</span><b>'+sgn(int(p.init,0))+'</b></div><div><span>Percepción</span><b>'+esc(p.pp)+'</b></div></div>'+
     '<div><div class="rowb"><span>Puntos de golpe</span><b>'+esc(p.hp)+"/"+esc(p.max)+'</b></div><div class="bar2 hp"><i class="'+(r<=.25?"low":r<=.6?"half":"")+'" style="width:'+Math.round(r*100)+'%"></i></div></div>'+
-    pcAbs(p)+'</div></div>'+pcSkills(p)+featLine(p)+xpHtml(p)+(p.bio&&!ed?'<details class="pc-bio"><summary>Historia personal</summary><p>'+esc(p.bio)+'</p></details>':"")+'<div class="pc-foot"><span>'+esc([p.player,s?s.title:"Sin historia"].filter(Boolean).join(" | "))+'</span><button type="button" class="ghost dm" data-ch-edit="'+p.id+'">'+(ed?"Listo":"Editar")+'</button>'+(ed?"":'<button type="button" class="ghost dm" data-pc-body="'+p.id+'">'+(p.body?"Nueva imagen con Kie.ai":"Imagen con Kie.ai"))+'</button>'+(window.FGB&&FGB.meshy()&&p.body&&!ed?'<button type="button" class="ghost dm" data-fg-meshy="'+p.id+'">'+(FGB.id(p)?"Nueva figura 3D":"Generar figura 3D")+'</button>':"")+'</div>'+
+    pcAbs(p)+'</div></div>'+pcSkills(p)+featLine(p)+xpHtml(p)+(p.bio&&!ed?'<details class="pc-bio"><summary>Historia personal</summary><p>'+esc(p.bio)+'</p></details>':"")+(!ed&&!players&&window.BANDERAS&&BANDERAS.necesitaRevision(p)?'<p class="small muted dm">Sus banderas son de antes de su último cambio de nivel o de historia. Revísalas en «Editar».</p>':"")+'<div class="pc-foot"><span>'+esc([p.player,s?s.title:"Sin historia"].filter(Boolean).join(" | "))+'</span><button type="button" class="ghost dm" data-ch-edit="'+p.id+'">'+(ed?"Listo":"Editar")+'</button>'+(ed?"":'<button type="button" class="ghost dm" data-pc-body="'+p.id+'">'+(p.body?"Nueva imagen con Kie.ai":"Imagen con Kie.ai"))+'</button>'+(window.FGB&&FGB.meshy()&&p.body&&!ed?'<button type="button" class="ghost dm" data-fg-meshy="'+p.id+'">'+(FGB.id(p)?"Nueva figura 3D":"Generar figura 3D")+'</button>':"")+'</div>'+
     (ed?'<div class="fgrid">'+PF.map(function(c){return'<label>'+c[1]+'<input id="c-'+p.id+'-'+c[0]+'" data-pc="'+p.id+'" data-f="'+c[0]+'" '+(c[2]==="n"?'type="number"':"")+' value="'+esc(p[c[0]]==null?"":p[c[0]])+'"></label>'}).join("")+
       '<label>Campaña en la que juega<select id="c-'+p.id+'-story" data-pc="'+p.id+'" data-f="story"><option value="">Sin historia</option>'+S.stories.map(function(x){return'<option value="'+x.id+'"'+(p.story===x.id?" selected":"")+'>'+esc(x.title)+'</option>'}).join("")+'</select></label>'+
       '<label>Estado<select id="c-'+p.id+'-status" data-pc="'+p.id+'" data-f="status"><option value="activo">Activo</option><option value="pausa"'+(p.status==="pausa"?" selected":"")+'>En pausa</option></select></label></div>'+
       '<label class="wide">Cómo es, para generar su retrato<input id="c-'+p.id+'-look" data-pc="'+p.id+'" data-f="look" value="'+esc(p.look||"")+'" placeholder="Pelirroja, cicatriz en la ceja, armadura de placas abollada, mirada desafiante"></label>'+
-       '<label class="wide">Historia personal y trasfondo<textarea id="c-'+p.id+'-bio" data-pc="'+p.id+'" data-f="bio" rows="5" placeholder="De dónde viene, qué quiere, qué teme, a quién debe algo y qué secreto guarda">'+esc(p.bio||"")+'</textarea></label>'+
+       '<label class="wide">Historia personal y trasfondo<textarea id="c-'+p.id+'-bio" data-pc="'+p.id+'" data-f="bio" rows="5" placeholder="De dónde viene, qué quiere, qué teme, a quién debe algo y qué secreto guarda">'+esc(p.bio||"")+'</textarea></label>'+bfHtml(p)+
       '<div class="bar"><button type="button" data-pc-pic="'+p.id+'">'+(p.pic?"Cambiar retrato":"Subir retrato")+'</button><button type="button" data-pc-bodyup="'+p.id+'">'+(p.body?"Cambiar cuerpo entero":"Subir cuerpo entero")+'</button><button type="button" data-pc-gen="'+p.id+'">Crear el prompt</button><button type="button" data-pc-body="'+p.id+'">Cuerpo entero y avatar con Kie.ai</button><button type="button" data-pc-kie="'+p.id+'">Solo el retrato con Kie.ai</button><button type="button" data-fg-up="'+p.id+'">Importar figura .glb</button></div>'+
       (pcGenId===p.id?'<label class="wide">Prompt para el generador de imágenes<textarea id="pcg-text" style="min-height:7em">'+esc(pcGenText)+'</textarea></label><div class="bar"><button type="button" class="pri" data-pc-copy="1">Copiar el prompt</button></div><p class="sub">Pégalo en tu generador de imágenes, pide formato cuadrado, descarga el resultado y súbelo con «Subir retrato».</p>':"")+
       sheetHtml(p)+fiHtml(p)+'<div class="bar"><button type="button" class="ghost hurt" data-rmpc="'+p.id+'">Eliminar personaje</button></div>':"")+'</article>'}).join("")+'</div>'
@@ -5848,6 +5901,7 @@ function iaCtx(){var L=[],mw=muCtx(3000);if(mw)L.push(mw);
     var ls=hs.sessions[hs.sessions.length-1];if(ls&&ls.x)L.push("ÚLTIMA SESIÓN JUGADA:\n"+ls.x.slice(0,800))}
   if(S.ia.summary)L.push("RESUMEN DE LO OCURRIDO HASTA AHORA:\n"+S.ia.summary);
   if(roster().length)L.push("PERSONAJES:\n"+roster().map(pcCtx).join("\n"));
+  var bfc=window.BANDERAS?BANDERAS.ctx(roster(),hs&&hs.limites):"";if(bfc)L.push(bfc);
   if(S.combat.list.length)L.push("COMBATE EN MARCHA, ronda "+(S.combat.round||0)+(turnName()?", turno de "+turnName():"")+":\n"+S.combat.list.map(function(c){var v=view(c);
     return"- "+v.name+(v.pc?" (personaje)":c.ally?" (aliado al que hay que proteger)":" (monstruo, VD "+c.cr+")")+", iniciativa "+(c.init==null?"sin tirar":c.init)+", CA "+v.ac+", PG "+v.hp+"/"+v.max+((c.conds||[]).length?", estados: "+c.conds.join(", "):"")}).join("\n"));
   if(S.combat.goal&&S.combat.goal.k!=="all"&&S.combat.round)L.push("OBJETIVO DEL COMBATE: "+goalTxt(S.combat.goal)+".");
