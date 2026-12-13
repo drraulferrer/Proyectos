@@ -722,6 +722,15 @@ body.tv #board{height:100dvh;min-height:0;border:0;border-radius:0}
 #tv-hud .tv-turnos li{display:flex;flex-direction:column;padding:6px 12px;border-radius:8px;color:#f4efe6;font-size:1.05rem;white-space:nowrap;border:1px solid rgba(255,255,255,.14)}
 #tv-hud .tv-turnos li span{font-size:.78rem;opacity:.75}#tv-hud .tv-turnos li.ahora{background:#c9a24a;color:#14110b;border-color:#c9a24a}#tv-hud .tv-turnos li.caido{opacity:.45;text-decoration:line-through}
 #tv-hud .tv-fs{position:fixed;top:12px;right:16px;z-index:41}
+body.jugar .side nav>a:not(#side-prep),body.jugar .side nav>.sep{display:none!important}
+#side-prep{display:none!important}body.jugar #side-prep{display:flex!important}
+body:not(.jugar) #btn-dice,body:not(.jugar) .side .amb{display:none!important}
+body.jugar #map-cfg,body.jugar #drv,body.jugar #map-new,body.jugar #v3-ed{display:none!important}
+body.mesa #mesa-lado{grid-column:2;grid-row:2;position:sticky;top:10px;max-height:calc(100dvh - 20px);overflow-y:auto;padding:16px;border:1px solid var(--line);border-radius:var(--rc);background:var(--surface);display:flex;flex-direction:column;gap:14px}
+#mesa-lado[hidden]{display:none!important}
+#mesa-lado h2{font-size:1rem;margin:0 0 6px}#mesa-lado .ml-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#mesa-lado .ml-list li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}#mesa-lado .ml-list .t{display:flex;flex-direction:column;flex:1 1 10em;min-width:0}
+#mesa-lado .bar2{flex:1 1 100%}#mesa-lado textarea{width:100%;box-sizing:border-box}
 body.solo .app{display:block}
 body.solo .content{padding:0}
 body.solo .content > main{max-width:none;padding:0}
@@ -2041,7 +2050,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=2"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=1"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=1"></script><script src="dirigir.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=3"></script>
@@ -2084,7 +2093,7 @@ function norm(o){var b=blank(),SN=window.SANEO;if(!o||typeof o!=="object")return
   b.models=arr(o.models).filter(function(m){return m&&/^[A-Za-z0-9_-]{4,40}$/.test(m.id)}).slice(0,16).map(function(m){return{id:m.id,n:typeof m.n==="string"&&m.n?m.n.slice(0,60):"Figura",e:Math.abs(int(m.e,0))%3,tr:int(m.tr,0),tx:m.tx?1:0}});
   if(o.fig3&&typeof o.fig3==="object")Object.keys(o.fig3).slice(0,400).forEach(function(k){var f=o.fig3[k];if(f&&typeof f.m==="string")b.fig3[k.slice(0,70)]={m:f.m,g:Math.abs(int(f.g,0))%4}});
   b.storyId=o.storyId||null;b.thumbs=o.thumbs&&typeof o.thumbs==="object"?o.thumbs:{};b.g18=o.g18&&typeof o.g18==="object"?{pos:arr(o.g18.pos).filter(function(x){return Array.isArray(x)&&x.length>=6}),pox:arr(o.g18.pox).filter(function(x){return Array.isArray(x)&&x.length>=3})}:{pos:[],pox:[]};b.show=o.show&&typeof o.show==="object"?o.show:null;b.spot=o.spot&&typeof o.spot==="object"&&o.spot.c?o.spot:{k:"",c:{}};b.activity=arr(o.activity);
-  b.party.forEach(function(p){if(!p.status)p.status="activo"});if(!o.grupoV){if(b.stories.length)b.party.forEach(function(p){if(!p.story)p.libre=true});}b.grupoV=1;
+  b.party.forEach(function(p){if(!p.status)p.status="activo"});b.stories.forEach(function(x){if(typeof x.quick==="string")x.quick=x.quick.slice(0,4000);else delete x.quick});if(!o.grupoV){if(b.stories.length)b.party.forEach(function(p){if(!p.story)p.libre=true});}b.grupoV=1;
   if(!b.stories.length&&(b.party.length||b.notes||b.ia.premise)){var st=mkStory("Mi historia",0);st.desc=b.ia.premise;
     if(b.notes)st.notes.push({id:uid(),title:"Notas de la partida",text:b.notes,t:Date.now()});
     b.party.forEach(function(p){if(!p.story)p.story=st.id});b.stories=[st];b.storyId=st.id}
@@ -4121,11 +4130,11 @@ function mesaHtml(){var s=story();if(!s)return'<div class="mb-t"><b>No hay histo
   if(!live)acts.push('<button type="button" class="'+(zero?"":"pri")+'" data-mesa="start">'+(started(s)?"Seguir jugando":"Empezar a jugar")+'</button>');
   if((s.places||[]).length)acts.push('<label class="mb-scene">Cambiar de escena<select id="mesa-scene"><option value="">Elige un lugar…</option>'+s.places.map(function(p){return'<option value="'+p.id+'">'+esc(p.title)+(p.map&&mapName(p.map)?"":" · sin mapa")+'</option>'}).join("")+'</select></label>');
   if(live)acts.push('<button type="button" data-mesa="end">Terminar la sesión</button>');
-  var left=mesaCombat()||mesaSide()==="combate"?'<div class="seg mb-left" role="group" aria-label="Panel izquierdo"><button type="button" data-mesa-left="ia" aria-pressed="'+(mesaSide()==="ia")+'">Narración</button><button type="button" data-mesa-left="combate" aria-pressed="'+(mesaSide()==="combate")+'">Combate</button></div>':"";
+  var left='<div class="seg mb-left" role="group" aria-label="Panel lateral"><button type="button" data-mesa-left="ia" aria-pressed="'+(mesaSide()==="ia")+'">Narración</button><button type="button" data-mesa-left="combate" aria-pressed="'+(mesaSide()==="combate")+'">Combate</button><button type="button" data-mesa-left="lado" aria-pressed="'+(mesaSide()==="lado")+'">En la mesa</button></div>';
   return'<div class="mb-t"><b>'+esc(s.title)+'</b><span class="sub">'+(ch?"Capítulo "+(i+1)+": "+esc(ch.title):"Sin capítulo en curso")+(live?" · en juego desde hace "+(mins<60?mins+" min":Math.floor(mins/60)+" h "+(mins%60)+" min"):"")+'</span></div><ol class="mb-steps">'+steps+'</ol><div class="mb-acts">'+acts.join("")+left+'</div>'}
 function mesaSide(){return mesaLeft==="auto"?(mesaCombat()?"combate":"ia"):mesaLeft}
 function mesaDraw(){var b=$("#mesa-bar");if(!b)return;b.hidden=!mesa;if(!mesa)return;var enC=!!mesaCombat();if(mesaWas&&!enC)mesaLeft="auto";mesaWas=enC; /* al acabar el combate vuelve la narración */var f=document.activeElement&&document.activeElement.id==="mesa-scene";if(!f)b.innerHTML=mesaHtml();
-  var side=mesaSide();$("#tab-ia").hidden=side!=="ia";$("#tab-combate").hidden=side!=="combate"}
+  var side=mesaSide();$("#tab-ia").hidden=side!=="ia";$("#tab-combate").hidden=side!=="combate";var ml=$("#mesa-lado");if(ml){ml.hidden=side!=="lado";if(!ml.hidden&&window.ladoDraw)window.ladoDraw()}}
 var route0=route;route=function(){mesa=location.hash==="#mesa";document.body.classList.toggle("mesa",mesa);
   if(!mesa){route0();return}solo=false;soloCb=false;document.body.classList.remove("solo","solo-cb");V.fit=false;TABS.forEach(function(t){$("#tab-"+t).hidden=t!=="mapa"});mesaDraw();drawMapUI();
   [].forEach.call(document.querySelectorAll(".side nav a"),function(a){if(a.getAttribute("href")==="#mesa")a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})};
@@ -6275,7 +6284,7 @@ function mapCtx(){var m=curMap(),L=[];if(!m.src&&!m.tokens.length&&!m.desc&&S.ma
 /* ---- pestañas y modo jugadores ---- */
 var TABS=["panel","historias","historia","personajes","combate","mapa","ia","chuleta"],diceOn=false;
 try{var dv=localStorage.getItem(LS+"-dados");diceOn=dv==="1"}catch(e){}
-function route(){if(tv&&location.hash!=="#mapa-completo"){location.hash="mapa-completo";return}var h=location.hash.replace("#","");solo=h==="mapa-completo";if(solo)h="mapa";soloCb=h==="combate-completo";if(soloCb)h="combate";document.body.classList.toggle("solo",solo);document.body.classList.toggle("solo-cb",soloCb);V.fit=false;if(TABS.indexOf(h)<0)h="panel";
+function route(){if(tv&&location.hash!=="#mapa-completo"){location.hash="mapa-completo";return}var h=location.hash.replace("#","");if(h==="mapas")h="mapa";solo=h==="mapa-completo";if(solo)h="mapa";soloCb=h==="combate-completo";if(soloCb)h="combate";document.body.classList.toggle("solo",solo);document.body.classList.toggle("solo-cb",soloCb);V.fit=false;if(TABS.indexOf(h)<0)h="panel";
   TABS.forEach(function(t){$("#tab-"+t).hidden=t!==h});if(h==="mapa")drawMapUI();
   [].forEach.call(document.querySelectorAll(".side nav a"),function(a){if(a.getAttribute("href")==="#"+h||a.dataset.also===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
 window.addEventListener("hashchange",function(){route();draw();window.scrollTo(0,0)});
@@ -7516,6 +7525,33 @@ var sideOff=false;try{sideOff=localStorage.getItem(LS+"-lateral")==="0"}catch(e)
   function set(off){sideOff=off;try{localStorage.setItem(LS+"-lateral",off?"0":"1")}catch(e){}document.body.classList.toggle("side-off",off);V.fit=false;draw();(off?s:h).focus()}
   h.onclick=function(){set(true)};s.onclick=function(){set(false)};document.body.classList.toggle("side-off",sideOff)})();
 var mesaDrawOrd=mesaDraw;mesaDraw=function(){mesaDrawOrd();var b=$("#mesa-bar"),s=story();if(b)b.style.setProperty("--cov",s?'url("'+String(coverOf(s,1)).replace(/["\\\n]/g,"")+'")':"none")};
+
+/* ---- Dirigir (dirigir.js): mientras se juega, el menú solo lleva lo de la partida ---- */
+var DIR=window.DIRIGIR||null;
+(function(){var nav=$(".side nav");if(!nav||!DIR)return;
+  var ma=document.createElement("a");ma.href="#mapas";ma.className="dm";
+  ma.innerHTML='<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2z"/><path d="M7 3v12M13 5v12"/></svg>Mapas';
+  var pe=nav.querySelector('a[href="#personajes"]');if(pe&&pe.nextSibling)nav.insertBefore(ma,pe.nextSibling);else nav.appendChild(ma);
+  var vp=document.createElement("a");vp.id="side-prep";vp.href="#historia";
+  vp.innerHTML='<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg>Volver a preparar';
+  nav.insertBefore(vp,nav.firstChild);
+  var lado=document.createElement("section");lado.id="mesa-lado";lado.hidden=true;lado.setAttribute("aria-label","En la mesa");document.querySelector("main").appendChild(lado);
+  lado.addEventListener("click",function(e){var r=e.target.closest("[data-lado-rest]");if(r){var b=$(r.dataset.ladoRest==="largo"?"#btn-rest":"#btn-srest");if(b)b.click();ladoDraw()}});
+  lado.addEventListener("input",function(e){if(e.target.id!=="ml-notas")return;var st=story();if(!st)return;var v=e.target.value.slice(0,4000);if(v.trim())st.quick=v;else delete st.quick;touch(false)})})();
+function ladoDraw(){var el=$("#mesa-lado"),s=story();if(!el||!DIR)return;if(!s){el.innerHTML='<p class="sub">Elige una historia para jugar.</p>';return}
+  var G=DIR.grupo(roster(),S.combat.list),N=chapNpcs(s),Q=DIR.misiones(s.quests),foco=document.activeElement&&document.activeElement.id==="ml-notas";
+  var html='<div class="ml-sec"><h2>Grupo</h2>'+(G.length?'<ul class="ml-list">'+G.map(function(p){var r=DIR.pct(p);return'<li><span class="t"><b>'+esc(p.n)+'</b><span class="sub">'+p.hp+' / '+p.max+' PG</span></span><div class="bar2 hp"><i class="'+(r<=25?"low":r<=60?"half":"")+'" style="width:'+r+'%"></i></div>'+(p.estados.length?'<span class="chips">'+p.estados.map(function(k){return'<span class="chip">'+esc(k)+'</span>'}).join("")+'</span>':"")+'</li>'}).join("")+'</ul>':'<p class="sub">No hay personajes en esta historia.</p>')+
+    '<div class="bar"><button type="button" data-lado-rest="corto">Descanso corto</button><button type="button" data-lado-rest="largo">Descanso largo</button></div></div>'+
+    '<div class="ml-sec"><h2>PNJ del capítulo</h2>'+(N.length?'<ul class="ml-list">'+N.map(function(n){return'<li><span class="t"><b>'+esc(n.name||"Sin nombre")+'</b>'+(n.role?'<span class="sub">'+esc(n.role)+'</span>':"")+'</span><button type="button" class="ghost" data-ho-npc="'+esc(n.id)+'">Enseñar</button></li>'}).join("")+'</ul>':'<p class="sub">Ningún PNJ está asignado al capítulo en curso.</p>')+'</div>'+
+    '<div class="ml-sec"><h2>Misiones abiertas</h2>'+(Q.length?'<ul class="ml-list">'+Q.map(function(q){return'<li><span class="t"><b>'+esc(q.t)+'</b>'+(q.de?'<span class="sub">Encargo de '+esc(q.de)+'</span>':"")+'</span></li>'}).join("")+'</ul>':'<p class="sub">No hay misiones abiertas.</p>')+'</div>'+
+    '<div class="ml-sec"><h2><label for="ml-notas">Notas de la sesión</label></h2><textarea id="ml-notas" rows="5" placeholder="Nombres improvisados, deudas, lo que prometieron"></textarea></div>';
+  if(foco)return;el.innerHTML=html;$("#ml-notas").value=s.quick||""}
+window.ladoDraw=ladoDraw;
+var routeDir=route;route=function(){routeDir();if(!DIR)return;var h=location.hash;document.body.classList.toggle("jugar",DIR.esJuego(h));document.body.classList.toggle("taller",DIR.ruta(h).taller);
+  var vp=$("#side-prep");if(vp)vp.href=story()?"#historia":"#historias";
+  var ma=$('.side nav a[href="#mapas"]');if(ma){if(h==="#mapas")ma.setAttribute("aria-current","page");else ma.removeAttribute("aria-current")}
+  var ml=$("#mesa-lado");if(ml&&h!=="#mesa")ml.hidden=true;
+  if(h==="#mapas"){var mv=$("#mesa-views");if(mv)mv.hidden=true}};
 
 /* ---- coherencia: las criaturas entran en la lista después de escribir la historia y hay que darles sitio en ella ---- */
 var CRI=window.CRIATURAS||null,criRev=null,criMsg="",criSid="";
