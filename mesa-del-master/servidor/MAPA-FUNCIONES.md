@@ -77,8 +77,8 @@ Hoy, "Mesa de juego" (`#mesa`) ya junta el mapa, la narración o el combate y un
 | Resumen, Datos de la historia | Editar historia (título, sistema, nivel, portada, próxima sesión, descripción), Crear capítulos, PNJ y misiones desde un texto |
 | Resumen, Sesión 0 | introducción (Escribirla con la IA, Editar, Leer en voz alta), Qué puede ocultar el máster, Límites de la mesa, banderas de quien juega |
 | Resumen, Revisión | Coherencia de la historia, Revisión con IA, criaturas en la historia, Libro de hechos |
-| Escenas | cada capítulo con sus PNJ, criaturas y objetos, Ideas con las banderas; Lugares y mapas |
-| Fichas | una lista cada vez: PNJ, Criaturas, Objetos (con catálogo y botín) o Misiones |
+| Escenas | Capítulos: uno abierto cada vez, con su texto, su mapa, sus lugares, PNJ, criaturas, objetos y misiones, e Ideas con las banderas. Lugares y mapas: la lista completa |
+| Fichas | una lista cada vez: PNJ, Criaturas, Objetos (con catálogo y botín) o Misiones. Un solo botón "Añadir" por lista y las opciones de imagen y borrado plegadas en "Más opciones" |
 | Diario | Sesiones registradas, Registrar sesión, Notas del DM |
 | Más | Documentación de la historia, Eliminar historia |
 
@@ -104,9 +104,9 @@ No cambia en estos pasos: su ficha, Tirar, Dados sueltos, el chat, Quién viene,
 - **Paso 1, Mesa:** hecho. Ventana limpia con mapa, rótulo, franja de turnos, portada y lo enseñado.
 - **Paso 2, Dirigir:** hecho dentro de `#mesa`, todavía sin dirección propia `/jugar`. Menú de juego con "Volver a preparar", "En la mesa" con grupo, PNJ del capítulo, misiones y notas, y la edición de mapas en "Mapas".
 - **Paso 3, Crear:** hecho en parte. El menú empieza por "Jugar" e "Inicio", y la historia se reparte en Resumen, Escenas, Fichas y Diario, con el menú fijo arriba. Ajustes ya reunía la cuenta, la IA, la voz, la copia y el modo +18.
-- **Escenas:** hecho. Cada capítulo muestra sus PNJ (los asignados y los que nombra su texto), sus criaturas y sus objetos (los que nombra su texto, o cuyo sitio nombra el capítulo), con "Enseñar" en PNJ y criaturas. Se deduce del texto: no hay campos nuevos.
+- **Escenas:** hecho. Cada capítulo muestra sus PNJ (los asignados y los que nombra su texto), sus criaturas y sus objetos (los que nombra su texto, o cuyo sitio nombra el capítulo), sus lugares (los que nombra o comparten su mapa) y sus misiones abiertas (las que nombra o encarga su gente), con "Enseñar" en PNJ y criaturas. Se deduce del texto: no hay campos nuevos.
 - **Tablero:** el mapa va encajado y fijo; "Mover el mapa" lo suelta para acercar, alejar o desplazar. En "Ajustes de este mapa" cada mapa elige cuadrados o hexágonos y el grosor de la cuadrícula (`cuadricula.js`). La vista 3D solo trabaja con cuadrados.
-- **Pendiente:** un solo botón «Añadir» en cada lista de Fichas, juntar cada capítulo con su lugar y su mapa en Escenas, llevar "Explicaciones" a Ajustes, sacar "Resumir la historia antigua" y "Borrar la historia" del Máster IA y dar a Dirigir su dirección `/jugar`.
+- **Pendiente:** llevar "Explicaciones" a Ajustes, sacar "Resumir la historia antigua" y "Borrar la historia" del Máster IA y dar a Dirigir su dirección `/jugar`.
 
 ## Lo que queda abierto
 

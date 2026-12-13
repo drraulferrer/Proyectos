@@ -3,14 +3,16 @@
   "use strict";
   var MENU = [["res", "Resumen"], ["esc", "Escenas"], ["fic", "Fichas"], ["dia", "Diario"]];
   var FICHAS = [["npc", "PNJ"], ["mon", "Criaturas"], ["obj", "Objetos"], ["mis", "Misiones"]];
-  var PADRE = { res: "res", s0: "res", edit: "res", rev: "res", esc: "esc", npc: "fic", mon: "fic", obj: "fic", mis: "fic", dia: "dia" };
+  var ESCENAS = [["esc", "Capítulos"], ["lug", "Lugares y mapas"]];
+  var PADRE = { res: "res", s0: "res", edit: "res", rev: "res", esc: "esc", lug: "esc", npc: "fic", mon: "fic", obj: "fic", mis: "fic", dia: "dia" };
   var TITULO = { s0: "Sesión 0", edit: "Datos de la historia", rev: "Revisión" };
   var BLOQUES = {
     res: ["sd-res", "sd-falta", "sd-sum"],
     s0: ["sd-zero"],
     edit: ["sd-edit", "sd-imp"],
     rev: ["sd-coh"],
-    esc: ["sd-chaps", "sd-places"],
+    esc: ["sd-chaps"],
+    lug: ["sd-places"],
     npc: ["sd-npcs"],
     mon: ["sd-mons"],
     obj: ["sd-items", "cat", "sd-loot"],
@@ -27,6 +29,7 @@
     return tiene(PADRE, k) ? k : "res";
   }
   function menu(id) { return PADRE[pagina(id)]; }
+  function sub(entrada) { return entrada === "fic" ? FICHAS : entrada === "esc" ? ESCENAS : []; }
   function alPulsar(entrada, ultimaFicha) {
     if (entrada !== "fic") return pagina(entrada);
     return menu(ultimaFicha) === "fic" ? pagina(ultimaFicha) : "npc";
@@ -37,5 +40,5 @@
     return { lista: lista, total: L.length };
   }
 
-  g.HISTNAV = { MENU: MENU, FICHAS: FICHAS, TITULO: TITULO, BLOQUES: BLOQUES, pagina: pagina, menu: menu, alPulsar: alPulsar, faltan: faltan };
+  g.HISTNAV = { MENU: MENU, FICHAS: FICHAS, TITULO: TITULO, BLOQUES: BLOQUES, pagina: pagina, menu: menu, sub: sub, alPulsar: alPulsar, faltan: faltan };
 })(typeof window !== "undefined" ? window : globalThis);

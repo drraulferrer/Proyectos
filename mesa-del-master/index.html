@@ -518,6 +518,12 @@ body.solo #dice-fab,body.solo-cb #dice-fab{display:none}
 .dice-back{min-height:28px;padding:0 8px;font-size:.8rem;align-self:flex-start}
 .app.dice-on{grid-template-columns:236px minmax(0,1fr)!important}
 .app.dice-on .dicebox{position:fixed;top:auto;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(82px + env(safe-area-inset-bottom,0px));width:min(300px,calc(100vw - 32px));z-index:43;padding:0;max-height:calc(100dvh - 120px);overflow:auto;border-radius:var(--rc);box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.lst-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}.lst-h h2{flex:1;margin:0}
+.add-off{display:none!important}#tab-historia .card p:empty,#tab-historia .card>.bar:not(:has(>:not([hidden]))){display:none}.add-pan{scroll-margin-top:150px;border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:6px 0 14px;background:var(--sunk)}
+.ops>summary{cursor:pointer;color:var(--muted);font-size:.85rem;padding:4px 0;width:max-content}.ops>.bar{padding:6px 0}
+.chap{flex-wrap:wrap}.chap-t{flex:1;min-width:0;text-align:left;justify-content:flex-start;background:none;border:0;padding:6px 0;font-weight:700;color:inherit;overflow-wrap:anywhere;white-space:normal}.chap.pend:not(.ab) .chap-t{color:var(--muted)}
+.chap-b{flex:1 0 100%;padding:4px 0 6px 44px}.chap-x{margin:4px 0 12px;white-space:pre-line;max-width:70ch}.chap-b select{max-width:100%}
+@media (max-width:640px){.chap-b{padding-left:0}}
 /* menú fijo: arriba del todo, siempre a la misma altura */
 .menu-fijo{position:sticky;top:0;z-index:30;margin-top:-26px;padding-top:max(10px,env(safe-area-inset-top,0px));background:var(--bg);border-bottom:1px solid var(--line)}
 .mf-tit{display:flex;align-items:center;gap:14px;min-height:44px}#ch-msg:empty{display:none}
@@ -927,9 +933,7 @@ dt{color:var(--ink)} dd{color:var(--muted)}
 .adv-n.curso .adv-ck{display:none}
 @media (prefers-reduced-motion:no-preference){.adv-n.curso .adv-o{animation:advPul 2.4s ease-in-out infinite}}
 @keyframes advPul{50%{box-shadow:0 0 0 7px rgba(233,166,91,.18),0 0 30px rgba(233,166,91,.85)}}
-.adv-det{display:flex;gap:14px;align-items:flex-start;padding:12px 0 4px}.adv-det img{width:180px;max-width:42%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--rc);border:1px solid var(--line);cursor:zoom-in}
-.adv-det .t{flex:1;min-width:0}.adv-det h3{margin:0 0 4px;font-size:1rem}.adv-det p{margin:0 0 8px;color:var(--muted);font-size:.88rem}
-@media (max-width:620px){.adv-map{height:230px}.adv-det{flex-direction:column}.adv-det img{width:100%;max-width:none}}
+@media (max-width:620px){.adv-map{height:230px}}
 .chap:last-child{border-bottom:0} .chap .t{flex:1;min-width:0;overflow-wrap:anywhere} .chap .t small{display:block;color:var(--faint);font-size:.8rem}
 .chap .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.82rem;font-weight:700;border:1.5px solid var(--line);color:var(--faint)}
 .chap.hecho .n{border-color:transparent;background:var(--ok-soft);color:var(--heal)} .chap.curso .n{border-color:var(--brass);color:var(--brass)} .chap.pend .t b{color:var(--muted)}
@@ -2101,7 +2105,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=2"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=1"></script><script src="historia-nav.js?v=1"></script><script src="secciones.js?v=1"></script><script src="banderas.js?v=1"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=2"></script><script src="historia-nav.js?v=2"></script><script src="secciones.js?v=1"></script><script src="banderas.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=3"></script>
@@ -2331,8 +2335,9 @@ function drawStory(){var s=story();$("#sd-none").hidden=!!s;$("#sd").hidden=!s;i
   $("#sd-banner").innerHTML='<img src="'+coverOf(s,1)+'" alt=""><div>'+badge(s.status)+'</div><h1>'+esc(s.title)+'</h1><p class="sub" style="color:var(--ink)">'+meta(s)+(roster().length?" | Nivel medio "+Math.round(roster().reduce(function(a,p){return a+int(p.level,1)},0)/roster().length):"")+'</p><div class="bar">'+startBtn(s)+'</div>';
   drawZero();bfIdeasDraw();
   msDraw("sd");
-  $("#sd-chaps").innerHTML=advHtml(s)+(s.chapters.length?s.chapters.map(function(c,i){var b=CST[c.st]||CST.pend;return'<div class="chap '+(CST[c.st]?c.st:"pend")+'"><span class="n">'+(c.st==="hecho"?"✓":i+1)+'</span><span class="t"><b>'+(i+1)+". "+esc(c.title)+'</b>'+(c.note?'<small>'+esc(c.note)+'</small>':"")+chapHtml(c)+'</span>'+
-    '<button type="button" class="badge '+b[1]+'" data-chap="'+c.id+'" title="Cambiar estado">'+b[0]+'</button><button type="button" class="ghost dm" data-chap-rm="'+c.id+'" aria-label="Quitar capítulo">✕</button></div>'}).join(""):'<p class="sub">Divide la historia en capítulos para ver el progreso. Pulsa el estado de cada uno para avanzarlo.</p>');
+  var ab=capAbierto(s);
+  $("#sd-chaps").innerHTML=advHtml(s)+(s.chapters.length?s.chapters.map(function(c,i){var b=CST[c.st]||CST.pend,on=c.id===ab;return'<div class="chap '+(CST[c.st]?c.st:"pend")+(on?" ab":"")+'"><span class="n">'+(c.st==="hecho"?"✓":i+1)+'</span><button type="button" class="chap-t" data-cap-ab="'+c.id+'" aria-expanded="'+on+'">'+(i+1)+". "+esc(c.title)+'</button>'+
+    '<button type="button" class="badge '+b[1]+'" data-chap="'+c.id+'" title="Cambiar estado">'+b[0]+'</button>'+(on?'<div class="chap-b">'+chapHtml(c)+'</div>':"")+'</div>'}).join(""):'<p class="sub">Divide la historia en capítulos. Al abrir uno verás juntos su texto, su mapa y todo lo que aparece en él.</p>');
   ambFill($("#sd-chaps"));advFill(s);
   $("#sd-ses").innerHTML=s.sessions.length?s.sessions.slice().reverse().map(function(x,i){return'<li><span class="n ava sm adm">'+(s.sessions.length-i)+'</span><span class="t"><b>'+esc(fdate(x.d))+'</b> · '+fmt(+x.h||0)+' h<small>'+esc(x.x||"Sin resumen")+'</small></span><button type="button" class="ghost dm" data-ses-rm="'+x.id+'" aria-label="Quitar sesión">✕</button></li>'}).join(""):'<li><span class="t sub">Aún no hay sesiones registradas.</span></li>';
   var done=s.chapters.filter(function(c){return c.st==="hecho"}).length;
@@ -2649,26 +2654,34 @@ function advHtml(s){var C=s.chapters;if(!AV||C.length<2)return"";var P=AV.trazad
     C.map(function(c,i){var e=E[i],st=(CST[e.st]||CST.pend)[0];
       return'<button type="button" class="adv-n '+e.st+(e.sig?" sig":"")+'" style="left:'+P[i].x+'%;top:'+P[i].y+'%" data-adv="'+c.id+'" aria-pressed="'+(c.id===sel)+'" aria-label="Capítulo '+(i+1)+': '+esc(c.title)+'. '+st+(e.sig?", el siguiente":"")+'">'+
         '<span class="adv-o">'+(advAmb(c)?'<img data-adv-amb="'+esc(c.map)+'" alt="" hidden>':"")+'<b>'+(i+1)+'</b></span>'+(e.st==="hecho"?'<i class="adv-ck" aria-hidden="true">✓</i>':"")+'<span>'+esc(c.title)+'</span></button>'}).join("")+
-    '</div></div>'+advDet(s,sel)+'</div>'}
-function advDet(s,id){var i=-1;s.chapters.forEach(function(c,k){if(c.id===id)i=k});var c=s.chapters[i];if(!c)return"";var b=CST[c.st]||CST.pend,m=advAmb(c);
-  return'<div class="adv-det">'+(m?'<img data-adv-amb="'+esc(m.id)+'" data-cap="'+esc(c.title)+'" alt="Ambientación de '+esc(c.title)+'. Pulsa para ampliar" hidden>':"")+
-    '<div class="t"><h3>'+(i+1)+'. '+esc(c.title)+'</h3>'+(c.note?'<p>'+esc(c.note)+'</p>':"")+(c.map&&mapName(c.map)?'<p>Mapa: '+esc(mapName(c.map))+'</p>':"")+
-    '<button type="button" class="badge '+b[1]+'" data-chap="'+c.id+'" title="Cambiar estado">'+b[0]+'</button></div></div>'}
+    '</div></div></div>'}
 function advFill(s){var root=$("#sd-chaps");if(!root)return;root.querySelectorAll("img[data-adv-amb]").forEach(function(im){var m=mapById(im.dataset.advAmb);if(!m)return;
     ambSrc(m,function(u){if(!u)return;im.src=u;im.hidden=false;var o=im.closest(".adv-o");if(o){var n=o.querySelector("b");if(n)n.remove()}else{im.setAttribute("data-full",u)}})});
   var sc=root.querySelector(".adv-sc"),cur=root.querySelector(".adv-n.curso,.adv-n.sig");if(sc&&cur&&sc.scrollWidth>sc.clientWidth&&!sc.dataset.ok){sc.dataset.ok=1;sc.scrollLeft=Math.max(0,cur.offsetLeft-sc.clientWidth/2)}}
 $("#sd-chaps").addEventListener("click",function(e){var b=e.target.closest("[data-adv]"),s=story();if(!b||!s)return;advSel[s.id]=b.dataset.adv;
   var sc=$("#sd-chaps .adv-sc"),x=sc?sc.scrollLeft:0;drawStory();var sc2=$("#sd-chaps .adv-sc");if(sc2){sc2.dataset.ok=1;sc2.scrollLeft=x}});
-function chapHtml(c){var o=ambMini(c.map,c.title)+chapRitmo(c);if(c.mapHint&&!mapName(c.map))o+='<small>Mapa que conviene: '+esc(c.mapHint)+'</small>';
-  o+='<button type="button" class="ghost dm" data-chap-gen="'+c.id+'" style="min-height:28px;padding:0 8px;font-size:.8rem;margin-top:4px">Generar mapa</button> ';
-  if(S.maps.length)o+='<select class="dm" data-chap-map="'+c.id+'" id="cm-'+c.id+'" aria-label="Mapa del capítulo" style="min-height:28px;padding:0 6px;font-size:.8rem;margin-top:4px;max-width:16em"><option value="">Sin mapa asignado</option>'+S.maps.map(function(m){return'<option value="'+m.id+'"'+(c.map===m.id?" selected":"")+'>Mapa: '+esc(m.name)+'</option>'}).join("")+'</select>';return o+escHtml(c)}
-/* lo que pertenece a la escena (escenas.js): se deduce del texto del capítulo y de los PNJ asignados */
-function escHtml(c){var s=story(),E=window.ESCENAS;if(!s||!E)return"";var r=E.deCapitulo(c,s),P=[],bt='style="min-height:24px;padding:0 6px;font-size:.75rem"';
-  var pn=r.pnj.map(function(id){var n=npcById(id);return n?esc(n.name)+' <button type="button" class="ghost dm" data-ho-npc="'+esc(n.id)+'" '+bt+'>Enseñar</button>':""}).filter(Boolean);
-  var cr=r.criaturas.map(function(nm){var i=-1;s.mons.forEach(function(m,k){if(i<0&&m[0]===nm)i=k});return esc(nm)+(i>=0?' <button type="button" class="ghost dm" data-ho-mon="'+i+'" '+bt+'>Enseñar</button>':"")});
-  var ob=r.objetos.map(function(id){var o=null;(s.items||[]).forEach(function(x){if(x.id===id)o=x});return o?esc(o.n):""}).filter(Boolean);
-  if(pn.length)P.push("<b>PNJ:</b> "+pn.join(", "));if(cr.length)P.push("<b>Criaturas:</b> "+cr.join(", "));if(ob.length)P.push("<b>Objetos:</b> "+ob.join(", "));
-  return P.length?'<div class="esc-de small">'+P.map(function(x){return"<div>"+x+"</div>"}).join("")+'</div>':""}
+function capAbierto(s){var v=advSel[s.id];if(v==="")return"";if(s.chapters.some(function(c){return c.id===v}))return v;var i=curChap(s);return s.chapters.length?s.chapters[Math.max(0,i)].id:""}
+/* una escena abierta: texto, mapa, lugares y todo lo que aparece en ella */
+function chapHtml(c){var bt='style="min-height:28px;padding:0 8px;font-size:.8rem"',sel=S.maps.length?'<select class="dm" data-chap-map="'+c.id+'" id="cm-'+c.id+'" aria-label="Mapa del capítulo"><option value="">Sin mapa asignado</option>'+S.maps.map(function(m){return'<option value="'+m.id+'"'+(c.map===m.id?" selected":"")+'>'+esc(m.name)+'</option>'}).join("")+'</select>':"Sin mapa";
+  return(c.note?'<p class="chap-x">'+esc(c.note)+'</p>':"")+ambMini(c.map,c.title)+
+    (c.leer?'<div class="dm"><b class="sub">Para leer en voz alta</b><p class="chap-x">'+esc(c.leer)+'</p></div>':"")+
+    resFila("Mapa",sel+(c.mapHint&&!mapName(c.map)?'<small class="sub" style="display:block">Conviene: '+esc(c.mapHint)+'</small>':""),'<button type="button" class="dm" data-chap-gen="'+c.id+'" '+bt+'>Generar mapa</button>')+
+    escHtml(c)+
+    '<details class="dm ops" data-ops="cap-'+c.id+'"><summary>Editar este capítulo</summary><div class="stack" style="gap:10px;padding-top:8px">'+
+    [["title","Título",120],["note","Qué pasa",2000],["leer","Para leer en voz alta",2000],["foes","Enemigos",600]].map(function(f){return'<label class="wide">'+f[1]+(f[0]==="title"?'<input data-chap-f="title" data-id="'+c.id+'" maxlength="'+f[2]+'" value="'+esc(c.title)+'">':'<textarea data-chap-f="'+f[0]+'" data-id="'+c.id+'" maxlength="'+f[2]+'" rows="3">'+esc(c[f[0]]||"")+'</textarea>')+'</label>'}).join("")+
+    '<div>'+chapRitmo(c)+'</div><div class="bar"><button type="button" class="ghost hurt" data-chap-rm="'+c.id+'">Quitar este capítulo</button></div></div></details>'}
+$("#sd-chaps").addEventListener("change",function(e){var d=e.target.dataset;if(!d.chapF)return;var v=e.target.value.trim();if(d.chapF==="title"&&!v){drawStory();return}
+  stEdit(function(s){s.chapters=s.chapters.map(function(c){if(c.id!==d.id)return c;var o=Object.assign({},c);o[d.chapF]=v;return o})})});
+$("#sd-chaps").addEventListener("click",function(e){var b=e.target.closest("[data-cap-ab]"),s=story();if(!b||!s)return;var id=b.dataset.capAb;advSel[s.id]=capAbierto(s)===id?"":id;drawStory();var n=$('[data-cap-ab="'+id+'"]');if(n)n.focus({preventScroll:true})});
+/* lo que pertenece a la escena (escenas.js): se deduce de su texto, de su mapa y de los PNJ asignados */
+function escHtml(c){var s=story(),E=window.ESCENAS;if(!s||!E)return"";var r=E.deCapitulo(c,s),bt='style="min-height:24px;padding:0 6px;font-size:.75rem"';
+  function de(L,id){return(L||[]).filter(function(x){return x.id===id})[0]}
+  function fila(t,L,pag,vacio){return resFila(t,L.length?L.join(", "):'<span class="sub">'+vacio+'</span>','<button type="button" class="dm ghost" data-sdir="'+pag+'" '+bt+'>Ver fichas</button>')}
+  var pn=r.pnj.map(function(id){var n=npcById(id);return n?esc(n.name)+' <button type="button" class="ghost dm" data-ho-npc="'+esc(n.id)+'" '+bt+'>Enseñar</button>':""}).filter(Boolean),
+    cr=r.criaturas.map(function(nm){var i=-1;s.mons.forEach(function(m,k){if(i<0&&m[0]===nm)i=k});return esc(nm)+(i>=0?' <button type="button" class="ghost dm" data-ho-mon="'+i+'" '+bt+'>Enseñar</button>':"")}),
+    ob=r.objetos.map(function(id){return esc(de(s.items,id).n)}),mi=r.misiones.map(function(id){return esc(de(s.quests,id).title)}),
+    lu=r.lugares.map(function(id){var p=de(s.places,id),ok=p.map&&mapHasImg(p.map);return esc(p.title)+' <span class="badge '+(ok?"ok":"pause")+'">'+(ok?"Con mapa":"Falta el mapa")+'</span>'});
+  return fila("Lugares",lu,"lug","Ninguno en su texto")+fila("PNJ",pn,"npc","Ninguno en su texto")+fila("Criaturas",cr,"mon","Ninguna en su texto")+fila("Objetos",ob,"obj","Ninguno en su texto")+fila("Misiones",mi,"mis","Ninguna ligada")}
 $("#sd-chaps").addEventListener("change",function(e){var d=e.target.dataset,rid=d.chapK||d.chapTen;if(!rid||!RT)return;var v=e.target.value;stEdit(function(s){s.chapters.forEach(function(c){if(c.id!==rid)return;if(d.chapK){if(v){c.k=v;if(!c.ten)c.ten=RT.TRAMOS[v][1]}else{delete c.k;delete c.ten}}else c.ten=Math.max(1,Math.min(5,parseInt(v,10)||1))})})});
 $("#sd-chaps").addEventListener("click",function(e){var b=e.target.closest("[data-chap-rest]");if(!b)return;var s=story(),c=s&&s.chapters.filter(function(x){return x.id===b.dataset.chapRest})[0];if(!c)return;var v=prompt("Interludio de este capítulo: dónde descansa el grupo y qué puede hablar o preparar. Déjalo vacío para quitarlo.",c.rest||"");if(v===null)return;v=str(v,240);stEdit(function(s){s.chapters.forEach(function(x){if(x.id!==c.id)return;if(v)x.rest=v;else delete x.rest})})});
 $("#sd-chaps").addEventListener("change",function(e){var id=e.target.dataset.chapMap;if(!id)return;var v=e.target.value;stEdit(function(s){s.chapters.forEach(function(c){if(c.id===id)c.map=v||null});chapterMap(s)},false)});
@@ -3022,7 +3035,7 @@ function mapHasImg(id){for(var i=0;i<S.maps.length;i++)if(S.maps[i].id===id)retu
 function placeFind(s,name){var n=String(name||"").trim().toLowerCase(),hit=null;if(!n)return null;(s.places||[]).forEach(function(p){var k=p.title.toLowerCase();if(!hit&&(k===n||k.indexOf(n)>=0||n.indexOf(k)>=0))hit=p});return hit}
 function mgC(P){var s=story(),c=null,id=mgT[P];if(s){s.chapters.forEach(function(x){if(x.id===id)c=x});(s.places||[]).forEach(function(x){if(x.id===id)c=x})}return c}
 function mgBox(P){return P==="mg"?$("#map-gen"):$("#ia-map")}
-function mgOpen(P,id){mgT[P]=id;var c=mgC(P);if(!c)return;mgBox(P).hidden=false;$("#"+P+"-name").textContent=c.title;$("#"+P+"-desc").value=c.mapHint||"";$("#"+P+"-text").value="";mgMake(P);mgBox(P).scrollIntoView({block:"nearest"})}
+function mgOpen(P,id){mgT[P]=id;var c=mgC(P);if(!c)return;if(P==="mg")$(sdTab==="lug"?"#sd-places":"#sd-chaps").insertAdjacentElement("afterend",mgBox(P));mgBox(P).hidden=false;$("#"+P+"-name").textContent=c.title;$("#"+P+"-desc").value=c.mapHint||"";$("#"+P+"-text").value="";mgMake(P);mgBox(P).scrollIntoView({block:"nearest"})}
 function mgMake(P){var s=story(),c=mgC(P),el=$("#"+P+"-msg"),tx=$("#"+P+"-text");if(!s||!c)return;var ds=$("#"+P+"-desc").value.trim();if(ds!==(c.mapHint||"")){c.mapHint=ds;touch(false)}
   tx.value=MAPSTYLE+(ds||c.title+(c.note?". "+c.note:""));
   if(!canAsk()||busy){el.textContent=ds?"Prompt listo. Con un motor de IA configurado saldría más detallado y en inglés.":"Escribe qué debe verse para que el prompt sea útil.";return}
@@ -3284,7 +3297,7 @@ function placeItems(s,antiguos){var L=[];(s.places||[]).forEach(function(p){var 
     if(ES&&(st.ambiente||(st.tablero&&!st.antiguo)))L.push({label:p.title+" (ambientación)",prompt:e.ambiente.prompt,aspect:"16:9",done:function(b){var s2=story(),c=null;(s2.places||[]).forEach(function(x){if(x.id===p.id)c=x});return c&&c.map?ambSet(c.map,b):null}})});return L}
 /* un mapa anterior a los tableros cenitales: su imagen pasa a ser la ambientación y el tablero nuevo ocupa su sitio, con las figuras y la cuadrícula como estaban */
 function mapaViejo(id,b){var m0=mapById(id);return(m0&&m0.amb?Promise.resolve(null):idbGet(id).then(function(old){return old?idbPut("amb-"+id,old):null})).then(function(){return idbPut(id,b)}).then(function(){var m=mapById(id);if(!m)return;if(imgCache[id]){URL.revokeObjectURL(imgCache[id]);delete imgCache[id]}m.amb=String(Date.now());m.src={t:"idb",v:String(Date.now())};touch(false);if(!$("#tab-mapa").hidden)drawMapUI()})}
-$("#place-all").onclick=function(){loteGo({btn:this,stop:$("#place-stop"),el:$("#place-lote"),nada:"Todos los lugares de esta historia tienen ya su tablero y su imagen de ambientación. Si falta alguno, añádelo o pulsa «Revisar qué mapas hacen falta».",items:function(s){return placeItems(s,false)}})};
+$("#place-all").onclick=function(){loteGo({btn:this,stop:$("#place-stop"),el:$("#place-lote"),nada:"Todos los lugares de esta historia tienen ya su tablero y su imagen de ambientación. Si falta alguno, pulsa «Añadir lugar».",items:function(s){return placeItems(s,false)}})};
 $("#place-cen").onclick=function(){loteGo({btn:this,stop:$("#place-stop"),el:$("#place-lote"),nada:"No queda ningún mapa antiguo: todos los lugares se juegan ya sobre un tablero cenital.",items:function(s){return placeItems(s,true)}})};
 $("#npc-stop").onclick=$("#place-stop").onclick=$("#mon-stop").onclick=loteStop;
 /* las criaturas que pide la historia: se buscan en el bestiario y en el listado cargado; la que no está en ninguno entra con cifras estimadas por su VD */
@@ -4188,7 +4201,7 @@ function sdIr(id,quieto){sdTab=HN.pagina(id);if(HN.menu(sdTab)==="fic")sdFicha=s
 function sdApply(){var me=HN.menu(sdTab),sub=$("#sd-sub");
   [].forEach.call(document.querySelectorAll("#tab-historia [data-sdt]"),function(c){c.classList.toggle("sdt-off",c.dataset.sdt!==sdTab)});
   [].forEach.call(document.querySelectorAll("#sd-menu [data-sdtab]"),function(b){if(b.dataset.sdtab===me)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
-  if(me==="fic")sub.innerHTML=HN.FICHAS.map(function(x){return'<button type="button" data-sdtab="'+x[0]+'"'+(x[0]===sdTab?' aria-current="page"':"")+'>'+x[1]+'</button>'}).join("");
+  if(HN.sub(me).length)sub.innerHTML=HN.sub(me).map(function(x){return'<button type="button" data-sdtab="'+x[0]+'"'+(x[0]===sdTab?' aria-current="page"':"")+'>'+x[1]+'</button>'}).join("");
   else sub.innerHTML=HN.TITULO[sdTab]?'<button type="button" data-sdtab="res">← Resumen</button><b>'+HN.TITULO[sdTab]+'</b>':"";
   sub.hidden=!sub.innerHTML;
   var g=document.querySelector("#tab-historia .grid2");if(g){var C=[].map.call(g.children,function(st){var v=[].some.call(st.children,function(c){return!c.classList.contains("sdt-off")});st.classList.toggle("sdt-off",!v);return v});g.classList.toggle("una",C.filter(Boolean).length<2)}}
@@ -4490,17 +4503,17 @@ function storyCheck(s){var I=[],add=function(l,t,f){I.push({l:l,t:t,f:f||[]})},R
   if(RT)RT.revisar(s.chapters,s.quests.filter(function(q){return q.st==="abierta"})).forEach(function(w){add(w.l,w.t,[["tab:cap","Ver los capítulos"]])});
   if(OB&&(s.items||[]).length)OB.revisar(s.items,{libros:expRaw(),pnj:s.npcs,botin:(s.loot||[]).map(function(o){return o.x}),
     texto:[s.desc,s.zero].concat(s.chapters.map(function(c){return c.title+" "+(c.note||"")}),s.quests.map(function(q){return q.title+" "+qSteps(q).map(function(x){return x.x}).join(" ")}),(s.places||[]).map(function(p){return p.title+" "+(p.note||"")}),(s.facts||[]).map(function(f){return f.x})).join(" ")
-  }).forEach(function(w){add(w.l,w.t,[["tab:mis","Ver los objetos"]])});
+  }).forEach(function(w){add(w.l,w.t,[["tab:obj","Ver los objetos"]])});
   var corpus=nmz([s.desc,s.zero].concat(s.chapters.map(function(c){return c.title+" "+(c.note||"")}),s.quests.map(function(q){return q.title+" "+(q.giver||"")}),(s.places||[]).map(function(p){return p.title+" "+(p.note||"")})).join(" "));
   s.npcs.forEach(function(n){var w=nmz(n.name).split(" ").filter(function(x){return x.length>=4});if(n.st!=="muerto"&&!n.chap&&!w.some(function(x){return corpus.indexOf(x)>=0}))add("info","«"+n.name+"» no aparece en ningún capítulo ni misión.",[["tab:pnj","Asignarle un capítulo"]])});
   var TIT=/^(hermano|hermana|maese|alcalde|alcaldesa|senor|senora|padre|madre|capitan|capitana|sir|lady|don|dona|viuda|viejo|vieja|fray|sor|tio|tia|lord|dama|el|la|de|del)$/,nw=function(x){return nmz(x).split(" ").filter(function(w){return w.length>=4&&!TIT.test(w)})};
   for(var i=0;i<s.npcs.length;i++)for(var j=i+1;j<s.npcs.length;j++){var a=nmz(s.npcs[i].name),b=nmz(s.npcs[j].name),A=nw(a),B=nw(b),sim=A.filter(function(w){return B.some(function(v){return lev(w,v)<=1})}).length;if(a&&b&&(a===b||lev(a,b)<=2||(sim&&sim>=Math.min(A.length,B.length))))add("warn","«"+s.npcs[i].name+"» y «"+s.npcs[j].name+"» se llaman casi igual: ¿son la misma persona?",[["tab:pnj","Revisar los PNJ"]])}
   if(R.length){var hard=0;R.forEach(function(p){hard+=BUD[Math.max(1,Math.min(20,int(p.level,1)))-1][2]});(s.mons||[]).forEach(function(m){if((XP[m[4]]||0)>hard)add("warn","«"+m[0]+"» (VD "+m[4]+") es más fuerte que un combate difícil para este grupo. Úsala como amenaza o guárdala para más adelante.",[])})}
   (s.facts||[]).forEach(function(f){if(!/muer|murió|asesinad|fallec|cadáver/i.test(f.x))return;s.npcs.forEach(function(n){if(n.st!=="muerto"&&sameName(f.x,n.name)&&new RegExp(nmz(n.name).split(" ").filter(function(w){return w.length>=4})[0]||"#","i").test(nmz(f.x)))add("warn","Según los hechos, «"+n.name+"» ha muerto, pero sigue marcado como vivo.",[["npcdead:"+n.id,"Marcarlo como muerto"]])})});
-  if(!(s.places||[]).length)add("info","La historia no tiene lugares: el máster no sabe qué mapas cargar.",[["tab:cap","Añadir lugares"]]);
+  if(!(s.places||[]).length)add("info","La historia no tiene lugares: el máster no sabe qué mapas cargar.",[["tab:lug","Añadir lugares"]]);
   return I}
 function cohFix(k){var s=story();if(!s)return;var P=k.split(":"),a=P[0];
-  if(a==="tab"){sdIr(P[1]||"mis");if(P[1]==="cap"){var t=$("#sd-places");if(t)t.scrollIntoView({block:"center"})}return}
+  if(a==="tab"){sdIr(P[1]||"mis");return}
   if(a==="hitos"){sdIr("mis");qHitosIA(P[1]);return}
   stEdit(function(s){if(a==="main")s.quests.forEach(function(q){q.main=q.id===P[1]});
     else if(a==="npcadd")s.npcs.push({id:uid(),name:k.slice(7),role:"",where:"",wants:"",secret:"",st:"neutral"});
@@ -7733,6 +7746,42 @@ secTodas();
 var drawSec=draw;draw=function(){drawSec();secTodas()};
 var routeSec=route;route=function(){routeSec();secTodas()};
 (function(){var on=$("#sj-on"),cu=$("#cu-card");if(!window.MutationObserver)return;var ob=new MutationObserver(secTodas);[on,cu].forEach(function(e){if(e)ob.observe(e,{attributes:true,attributeFilter:["hidden"]})})})();
+/* ---- fichas: un solo botón «Añadir» por lista, y las opciones de cada ficha plegadas ---- */
+var ADD={npc:{l:"sd-npcs",b:"Añadir PNJ",n:"npcs",v:[["npc-form","Crear a mano"],["#npc-ai","Proponer uno con la IA"]],h:["npc-all","npc-stop"],m:["npc-lote","npc-msg"]},
+  mon:{l:"sd-mons",b:"Añadir criatura",n:"mons",v:[["#mon-find","Las que pide la historia"],["mon-form","Crear a mano"],["srd","Elegir del bestiario"],["mi","Buscar en mi índice"],["mon-go","Sacarlas de un manual"],["#mon-photo-btn","Desde una foto del manual"]],h:["mon-all","mon-stop"],m:["mon-lote","mon-msg","mon-out","mon-add"]},
+  obj:{l:"sd-items",b:"Añadir objeto",n:"items",v:[["#it-find","Los que pide la historia"],["it-add","Crear a mano"],["cat","Elegir del catálogo"]],h:["it-all","it-stop"],m:["it-lote","it-msg"]},
+  mis:{l:"sd-quests",b:"Añadir misión",n:"quests",v:[["quest-form",""]],h:[],m:["q-msg"]},
+  esc:{l:"sd-chaps",b:"Añadir capítulo",n:"chapters",v:[["chap-form",""]],h:[],m:[]},
+  lug:{l:"sd-places",b:"Añadir lugar",n:"places",v:[["place-form","Crear a mano"],["#place-review","Los que pide la historia"]],h:["place-all","place-stop"],m:["place-lote","place-msg"]}};
+function addPan(id){var e=document.getElementById(id);return e?(id==="cat"?e:e.closest("details.dm,details.panel")||e):null}
+function addAbre(k,id){ADD[k].v.forEach(function(v){if(v[0].charAt(0)==="#")return;var p=addPan(v[0]),on=v[0]===id;if(!p)return;p.classList.toggle("add-off",!on);if(on&&p.tagName==="DETAILS")p.open=true});
+  if(id){var p=addPan(id),c=p.querySelector("input:not([type=file]):not([hidden]),textarea");p.scrollIntoView({block:"start"});if(c)c.focus({preventScroll:true})}}
+window.addAbre=addAbre;
+Object.keys(ADD).forEach(function(k){var A=ADD[k],li=$("#"+A.l),card=li&&li.closest(".card"),h=card&&card.querySelector("h2");if(!h)return;
+  var top=document.createElement("div");top.className="lst-h";card.insertBefore(top,h);top.appendChild(h);
+  A.h.forEach(function(id){var b=$("#"+id);if(b){b.classList.add("ghost","dm");top.appendChild(b)}});
+  if(A.v.length===1){var u=document.createElement("button");u.type="button";u.className="pri dm";u.textContent=A.b;u.dataset.addV=A.v[0][0];u.dataset.addK=k;top.appendChild(u)}
+  else{var d=document.createElement("details");d.className="mf-mas mf-add dm";d.innerHTML="<summary>"+A.b+"</summary><div></div>";top.appendChild(d);
+    A.v.forEach(function(v){var b=v[0].charAt(0)==="#"?$(v[0]):document.createElement("button");if(!b)return;b.type="button";b.className="ghost";b.textContent=v[1];if(v[0].charAt(0)!=="#"){b.dataset.addV=v[0];b.dataset.addK=k}d.lastChild.appendChild(b)});
+    d.addEventListener("toggle",function(){all("[data-add-v]",d).forEach(function(b){var p=addPan(b.dataset.addV);b.hidden=!p||p.hidden})})}
+  var tras=top;A.m.forEach(function(id){var p=$("#"+id);if(p&&p.tagName==="BUTTON")p=p.parentNode;if(p){tras.insertAdjacentElement("afterend",p);tras=p}});
+  A.v.forEach(function(v){if(v[0].charAt(0)==="#")return;var p=addPan(v[0]);if(!p)return;p.classList.add("add-pan","add-off");if(p.tagName==="DETAILS")p.classList.add("pag");p.style.removeProperty("border-top");tras.insertAdjacentElement("afterend",p);tras=p;
+    p.insertAdjacentHTML("beforeend",'<div class="bar"><button type="button" class="ghost" data-add-x="'+k+'">Cerrar</button></div>');
+    p.addEventListener("submit",function(){var s=story(),n=s?(s[A.n]||[]).length:0;setTimeout(function(){var t=story();if(t&&(t[A.n]||[]).length>n)addAbre(k,"")},0)},true)})});
+all("#tab-historia .card .bar").forEach(function(b){if(!b.children.length)b.remove()});
+$("#tab-historia").addEventListener("click",function(e){var v=e.target.closest("[data-add-v]"),x=e.target.closest("[data-add-x]");if(v)addAbre(v.dataset.addK,v.dataset.addV);else if(x){if(x.dataset.addX==="npc")$("#npc-cancel").click();addAbre(x.dataset.addX,"")}
+  else if(e.target.closest("#npc-ai"))addAbre("npc","npc-form")});
+$("#sd-npcs").addEventListener("click",function(e){if(e.target.closest("[data-npc-ed]"))addAbre("npc","npc-form")},true);
+$("#npc-form").addEventListener("submit",function(){if($("#npc-save").textContent==="Guardar cambios")addAbre("npc","")},true);
+var opsAb={};
+function opsFold(root,sel){if(!root)return;all(".note",root).forEach(function(n,i){var B=all(sel,n).filter(function(b){return!b.closest(".ops")});if(!B.length)return;
+  var d=document.createElement("details"),k=root.id+i;d.className="ops dm";d.dataset.ops=k;d.open=!!opsAb[k];d.innerHTML='<summary>Más opciones</summary><div class="bar"></div>';B.forEach(function(b){d.lastChild.appendChild(b)});n.appendChild(d)})}
+$("#tab-historia").addEventListener("toggle",function(e){var d=e.target;if(d.dataset&&d.dataset.ops)opsAb[d.dataset.ops]=d.open},true);
+function opsCap(){all('#sd-chaps details.ops').forEach(function(d){if(opsAb[d.dataset.ops])d.open=true})}
+var drawMonsOps=drawMons;drawMons=function(){drawMonsOps();opsFold($("#sd-mons"),"[data-mon-pic],[data-mon-gen],[data-mon-3d],[data-mon-rm]")};
+var drawItemsOps=drawItems;drawItems=function(){drawItemsOps();opsFold($("#sd-items"),"[data-it-gen],[data-it-rm]")};
+var drawPlacesOps=drawPlaces;drawPlaces=function(){drawPlacesOps();opsFold($("#sd-places"),"[data-place-rm]")};
+var drawStoryOps=drawStory;drawStory=function(){drawStoryOps();opsFold($("#sd-npcs"),"[data-npc-pic],[data-npc-foto],[data-npc-kie],[data-npc-rm]");opsCap()};
 window.sdApply=sdApply;
 var drawStoryRes=drawStory;drawStory=function(){drawStoryRes();var s=story();if(!s)return;$("#sd-top-t").textContent=s.title;resDraw()};
 (function(){var sh=$("#more-sheet");if(!sh)return;var l=document.createElement("a");l.href="#mapas";l.className="tool sheet-link dm";l.textContent="Mapas";sh.insertBefore(l,sh.firstChild)})();

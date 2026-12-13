@@ -25,7 +25,7 @@
   }
 
   function deCapitulo(c, s) {
-    var r = { pnj: [], criaturas: [], objetos: [] };
+    var r = { pnj: [], criaturas: [], objetos: [], lugares: [], misiones: [] };
     if (!c || !s) return r;
     var texto = CAMPOS.map(function (k) { return txt(c[k]); }).join("\n");
     var N = arr(s.npcs).filter(function (n) { return n && n.st !== "muerto"; });
@@ -36,6 +36,11 @@
     M.forEach(function (n, i) { if (hM[i] && r.criaturas.indexOf(n) < 0) r.criaturas.push(n); });
     var O = arr(s.items).filter(Boolean), hO = nombrados(texto, O.map(function (o) { return o.n; })), tit = clave(c.title);
     O.forEach(function (o, i) { if (hO[i] || (tit.length >= 4 && clave(o.d).indexOf(tit) >= 0)) r.objetos.push(o.id); });
+    var P = arr(s.places).filter(Boolean), hP = nombrados(texto, P.map(function (p) { return p.title; }));
+    P.forEach(function (p, i) { if (hP[i] || (c.map && p.map === c.map)) r.lugares.push(p.id); });
+    var gente = N.filter(function (n) { return r.pnj.indexOf(n.id) >= 0; }).map(function (n) { return clave(n.name); });
+    var Q = arr(s.quests).filter(function (q) { return q && q.st === "abierta"; }), hQ = nombrados(texto, Q.map(function (q) { return q.title; }));
+    Q.forEach(function (q, i) { if (hQ[i] || (q.giver && gente.indexOf(clave(q.giver)) >= 0)) r.misiones.push(q.id); });
     return r;
   }
 
