@@ -1693,7 +1693,7 @@ label{display:flex;flex-direction:column;gap:3px}
         <p class="sub" id="lb-info"></p>
         <div class="bar"><button type="button" class="pri" id="lb-ia">Escribir con la IA</button><button type="button" id="lb-raw">Montar sin IA</button><button type="button" class="ghost" id="lb-stop" hidden>Parar y guardar lo escrito</button><button type="button" id="lb-planos" class="kie-only">Dibujar los planos que faltan</button><button type="button" class="ghost" id="lb-planos-stop" hidden>Parar</button><a class="btn ghost" href="modelo-aventura.md" download>Descargar el modelo (.md)</a></div>
         <p class="sub" id="lb-aviso" role="status" hidden></p>
-        <div class="bar"><button type="button" id="lb-amb" class="kie-only" hidden>Generar las ilustraciones que faltan</button></div>
+        <div class="bar"><button type="button" id="lb-amb" class="kie-only" hidden>Generar las imágenes que faltan</button></div>
         <details id="lb-pbox" class="kie-only"><summary>Revisar los planos uno a uno</summary><p class="sub">Si algún plano ha salido en perspectiva, vuelve a pedirlo aquí. Cada uno es una imagen de Kie.ai.</p><div id="lb-plist"></div></details>
         <p class="sub" id="lb-lote" role="status"></p>
         <p class="sub" id="lb-msg" role="status"></p>
@@ -2096,7 +2096,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
 <script src="saneo.js?v=3"></script><script src="cuadricula.js?v=1"></script>
 <script src="libro.js?v=7"></script>
-<script src="escena.js?v=3"></script>
+<script src="escena.js?v=4"></script>
 <script src="ritmo.js?v=5"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=3"></script>
@@ -3024,7 +3024,7 @@ var ES=window.ESCENA||null,MAPSTYLE=ES?ES.TABLERO:"Top-down battle map, floor pl
 function mapById(id){for(var i=0;i<S.maps.length;i++)if(S.maps[i].id===id)return S.maps[i];return null}
 function ambSet(id,blob){var m=mapById(id);if(!m||!blob)return Promise.resolve();return idbPut("amb-"+id,blob).then(function(){var o=mapById(id);if(!o)return;if(ambCache[id]){URL.revokeObjectURL(ambCache[id]);delete ambCache[id]}o.amb=String(Date.now());touch(false);if(S.ia.mode!=="copiloto"&&!busy)drawLog()})}
 function ambSrc(m,cb){var k=ES?ES.claveAmb(m):"";if(!k){cb(null);return}var ck=m.id+"|"+k+"|"+(m.amb||"");if(ambCache[ck]){cb(ambCache[ck]);return}idbGet(k).then(function(b){if(b){ambCache[ck]=ambCache[ck]||URL.createObjectURL(b);cb(ambCache[ck])}else cb(null)},function(){cb(null)})}
-function mapCen(id){var m=mapById(id);if(m){m.cen=1;touch(false)}}
+function mapCen(id){var m=mapById(id);if(m){m.cen=1;delete m.plan;touch(false)}}
 /* el mapa de un lugar son dos imágenes: primero el tablero cenital y después su ambientación; si la segunda falla, el tablero se queda */
 function mapaDoble(btn,el,tx,poner){if(!ES){kieRun(btn,el,tx,"16:9",poner);return}var e=ES.encargos(tx);
   kieRun(btn,el,e.tablero.prompt,"16:9",function(b){var id=poner(b);if(!id)return;mapCen(id);el.textContent="Tablero colocado. Generando la imagen de ambientación…";
@@ -3237,7 +3237,7 @@ function kieRun(btn,el,prompt,aspect,done,model,ok){if(!kieOn())return;if(!promp
 var KIE_COSTE=6.5,lote=null;
 function loteSay(L,t){L.K.el.textContent=t}
 function loteEnd(L,why){lote=null;L.K.btn.disabled=false;L.K.stop.hidden=true;var f=L.fail.length;
-  loteSay(L,(why?why+" ":"")+"Hechas "+L.ok+" de "+L.items.length+"."+(f?" Han fallado: "+L.fail.slice(0,6).join(", ")+(f>6?" y "+(f-6)+" más":"")+". Vuelve a pulsar el botón para reintentarlas.":""));drawStory()}
+  loteSay(L,(why?why+" ":"")+"Hechas "+L.ok+" de "+L.items.length+"."+(f?" Han fallado: "+L.fail.slice(0,6).join(", ")+(f>6?" y "+(f-6)+" más":"")+". Vuelve a pulsar el botón para reintentarlas.":""));drawStory();lbAusK="";if(!$("#tab-diario").hidden)lbDraw()}
 function loteNext(L){if(lote!==L)return;if(L.halt){loteEnd(L,"Parado.");return}var it=L.items[L.i];if(!it){loteEnd(L,"");return}
   var pre="Imagen "+(L.i+1)+" de "+L.items.length+", «"+it.label+"». ",s=story();
   if(!s||s.id!==L.sid){loteEnd(L,"Has cambiado de historia y la cola se ha detenido.");return}
@@ -6609,7 +6609,7 @@ function lbAmb(m){return m.amb?lbUrl("amb-"+m.id,1600).then(function(d){return d
 function lbImg(m){if(!m.src)return Promise.resolve("");if(m.src.t==="url")return lbData(m.src.v,1600,true);
   return lbUrl(m.id,1600).then(function(d){return d||new Promise(function(res){mapSrc(m,function(u){lbData(u,1600,false).then(res)})})})}
 function lbCover(s){if(s.cover==="propia")return lbUrl("cover-"+s.id,1600).then(function(d){return d||lbData("img/castillo.jpg",1600,false)});return lbData(coverOf(s,false),1600,false)}
-function lbPlan(m){return LB.planoVale(m.plan)?lbUrl("plan-"+m.id,1600):m.cen?lbImg(m):Promise.resolve("")}
+function lbPlan(m){return(LB.planoVale(m.plan)?lbUrl("plan-"+m.id,1600):Promise.resolve("")).then(function(d){return d||(m.cen?lbImg(m):"")})}
 function lbMarks(m){return(m.tokens||[]).filter(function(t){var k=tokKind(t);return k==="chest"||(k==="oth"&&tokName(t)!=="Figura")}).map(function(t){return{t:tokName(t),x:t.x,y:t.y}})}
 function lbTer(m){var o={};Object.keys(m.ter||{}).slice(0,4000).forEach(function(k){if(/^-?\d+,-?\d+$/.test(k))o[k]=m.ter[k]});return o}
 function lbBlob(k){return lbUrl(k,420)}
@@ -6621,7 +6621,7 @@ function lbSave(s,secs,ia,sint){var ids={};secs.forEach(function(x){x.maps.forEa
     N=s.npcs.filter(function(n){return lbHay(T,n.name)}).slice(0,24),K=(s.mons||[]).filter(function(m){return lbHay(T,m[0])}).slice(0,16),
     BL=flat((s.loot||[]).map(function(o){return o.x}).join(" ")),J=(s.items||[]).filter(function(o){return lbHay(T,o.n)||lbHay(BL,o.n)}).slice(0,16);
   lbSay("Preparando los mapas y los retratos…");
-  return Promise.all([Promise.all(M.map(lbAmb)),Promise.all(N.map(lbNpcPic)),Promise.all(K.map(function(m){var cara=function(){return m[9]?lbBlob("mon-"+m[9]).then(function(u){return{u:u}}):{u:""}};return m[12]?lbUrl("monf-"+m[12],700).then(function(u){return u?{u:u,c:true}:cara()}):cara()})),Promise.all(P.map(function(p){return p.pic?lbBlob("pc-"+p.id):""})),Promise.all(M.map(lbPlan)),lbCover(s),Promise.all(J.map(function(o){return o.pic?lbBlob("obj-"+o.pic):""}))]).then(function(I){var sinImg=M.filter(function(m,i){return m.src&&!I[0][i]&&!(m.cen&&!m.amb)}).length;
+  return Promise.all([Promise.all(M.map(lbAmb)),Promise.all(N.map(lbNpcPic)),Promise.all(K.map(function(m){var cara=function(){return m[9]?lbBlob("mon-"+m[9]).then(function(u){return{u:u}}):{u:""}};return m[12]?lbUrl("monf-"+m[12],700).then(function(u){return u?{u:u,c:true}:cara()}):cara()})),Promise.all(P.map(function(p){return p.pic?lbBlob("pc-"+p.id):""})),Promise.all(M.map(lbPlan)),lbCover(s),Promise.all(J.map(function(o){return o.pic?lbBlob("obj-"+o.pic):""}))]).then(function(I){var sinImg=M.filter(function(m,i){return m.src&&!I[0][i]&&!(m.cen&&!m.amb)}).length,sinPl=M.filter(function(m,i){return(m.cen||LB.planoVale(m.plan))&&!I[4][i]}).length;
     var b={id:uid(),sid:s.id,title:s.title,system:s.system||"D&D 5.5",nivel:lbLvl(P),d:today(),ia:!!ia,cover:I[5],resumen:sint&&sint.resumen||s.desc||"",ganchos:sint&&sint.ganchos&&sint.ganchos.length?sint.ganchos:(s.hooks||[]).filter(function(g){return typeof g==="string"}),
       hilo:s.chapters.filter(function(c){return c.st==="hecho"||c.st==="curso"}).map(function(c){return{t:c.title,st:c.st}}),secs:secs,
       maps:M.map(function(m,i){var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0];return{id:m.id,name:m.name,src:I[0][i],plan:I[4][i],ter:lbTer(CQ.convertir(m,false)),marks:lbMarks(CQ.convertir(m,false)),w:m.w,h:m.h,cell:m.cell,ox:m.ox,oy:m.oy,read:pl&&pl.read||""}}),
@@ -6629,7 +6629,7 @@ function lbSave(s,secs,ia,sint){var ids={};secs.forEach(function(x){x.maps.forEa
       mons:K.map(function(m,i){return{n:m[0],ca:m[1],pg:m[2],vd:m[4],atq:m[5],dmg:m[6],num:m[7],src:I[2][i].u,cuerpo:!!I[2][i].c}}),
       objs:J.map(function(o,i){return{n:o.n,linea:OB?OB.linea(o):"",q:o.q||"",d:o.d||"",src:I[6][i]}})};
     function fin(t){lbJob=null;lbSay(t);lbDraw();docOpen(LB.html(b),b.title)}
-    return idbPut("lb:"+b.id,b).then(function(){lbIdxSet([LB.ficha(b)].concat(lbIdx()));fin("Aventura guardada en la biblioteca."+(sinImg?" "+sinImg+(sinImg===1?" mapa ha salido sin ilustración: su imagen no está":" mapas han salido sin ilustración: sus imágenes no están")+" en este navegador.":""))},function(){fin("La aventura está abierta, pero no ha cabido en la biblioteca de este navegador: descárgala o imprímela ahora.")})})
+    return idbPut("lb:"+b.id,b).then(function(){lbIdxSet([LB.ficha(b)].concat(lbIdx()));fin("Aventura guardada en la biblioteca."+(sinImg?" "+sinImg+(sinImg===1?" mapa ha salido sin ilustración: su imagen no está":" mapas han salido sin ilustración: sus imágenes no están")+" en este navegador.":"")+(sinPl?" "+sinPl+(sinPl===1?" plano ha salido en blanco":" planos han salido en blanco")+" porque su imagen no está aquí: genera las imágenes que faltan y vuelve a montar la aventura.":""))},function(){fin("La aventura está abierta, pero no ha cabido en la biblioteca de este navegador: descárgala o imprímela ahora.")})})
     .catch(function(){lbJob=null;lbSay("No se ha podido montar la aventura.");lbDraw()})}
 function lbAsk(p){return(useSample()?sample:other)(p,{cache:false,onText:function(){}})}
 function lbSint(J,s){lbSay("Escribiendo el resumen y los ganchos…");lbDraw();
@@ -6645,20 +6645,30 @@ function lbRun(ia){var s=story();if(!s||!LB)return;if(lbJob){if(ia&&lbJob.err&&l
   if(!canAsk()){lbSay("Antes hay que configurar el motor de IA en «Máster IA».");return}
   if(!confirm("Se harán "+(T.length+1)+" llamadas al motor de IA: una por tramo de la historia y otra para el resumen. ¿Seguir?"))return;
   lbJob={s:s.id,T:T,secs:[],stop:false,err:false};lbStep()}
-function lbSinPlano(s){return S.maps.filter(function(m){return m.src&&!m.cen&&!LB.planoVale(m.plan)&&storyMap(s,m.id)})}
-$("#lb-planos").onclick=function(){if(!LB)return;loteGo({btn:this,stop:$("#lb-planos-stop"),el:$("#lb-lote"),nada:"Todos los mapas con imagen de esta historia tienen ya su plano en planta.",items:function(s){return lbSinPlano(s).map(function(m){
-  var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0];
-  return{label:m.name,prompt:LB.ESTILO_PLANO+(pl&&pl.mapHint||m.desc||(pl?pl.title+(pl.note?". "+pl.note:""):m.name)),aspect:"16:9",model:LB.MODELO_PLANO,done:function(b){return idbPut("plan-"+m.id,b).then(function(){S.maps.forEach(function(o){if(o.id===m.id)o.plan=LB.V_PLANO+Date.now()});touch(false)})}}})}})};
+function lbFaltaDe(id){return lbAus.filter(function(x){return x.id===id})[0]||{}}
+function lbSinPlano(s){return S.maps.filter(function(m){var f=lbFaltaDe(m.id);return m.src&&!m.cen&&!f.tablero&&(f.plano||!LB.planoVale(m.plan))&&storyMap(s,m.id)})}
+function lbPlanItem(s,m){return{label:m.name+" (plano)",prompt:lbPlanPrompt(s,m),aspect:"16:9",model:LB.MODELO_PLANO,done:function(b){return lbPlanPut(m.id,b)}}}
+$("#lb-planos").onclick=function(){var btn=this;if(!LB)return;lbMira(story(),$("#lb-lote"),function(){loteGo({btn:btn,stop:$("#lb-planos-stop"),el:$("#lb-lote"),nada:"Todos los mapas con imagen de esta historia tienen ya su plano en planta.",items:function(s){return lbSinPlano(s).map(function(m){return lbPlanItem(s,m)})}})})};
 $("#lb-planos-stop").onclick=loteStop;
 function lbPlanPrompt(s,m){var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0];return LB.ESTILO_PLANO+(pl&&pl.mapHint||m.desc||(pl?pl.title+(pl.note?". "+pl.note:""):m.name))}
-function lbPlanPut(id,b){return idbPut("plan-"+id,b).then(function(){var o=mapById(id);if(o)o.plan=LB.V_PLANO+Date.now();touch(false)})}
-/* las imágenes viven en el navegador donde se crearon: aquí se avisa de las que faltan en este y se pueden volver a generar */
+function lbPlanPut(id,b){return idbPut("plan-"+id,b).then(function(){var o=mapById(id);if(o)o.plan=LB.V_PLANO+Date.now();lbAusK="";touch(false)})}
+/* las imágenes se hacen en un navegador y llegan a los demás por la cuenta: aquí se avisa de las que no están ni en este
+   navegador ni en la cuenta, y se pueden volver a generar (tablero, ilustración y plano) */
 var lbAus=[],lbAusK="";
-function lbCheck(s){if(!ES)return;var M=S.maps.filter(function(m){return storyMap(s,m.id)&&ES.claveAmb(m)}),k=s.id+"|"+M.map(function(m){return m.id+(m.amb||"")+(m.cen||"")}).join(",");if(k===lbAusK)return;lbAusK=k;
-  idbKeys().then(function(K){if(k!==lbAusK)return;lbAus=ES.ausentes(M,K).map(function(m){return m.id});var n=lbAus.length,el=$("#lb-aviso");el.hidden=!n;$("#lb-amb").hidden=!n;
-    if(n)el.textContent=(n===1?"Falta la imagen de 1 de los "+M.length+" lugares":"Faltan las imágenes de "+n+" de los "+M.length+" lugares")+" en este navegador: se crearon en otro, y las imágenes no viajan con la cuenta. La aventura saldría sin esas ilustraciones. Puedes montarla en el navegador donde las creaste o volver a generarlas aquí."},function(){})}
-$("#lb-amb").onclick=function(){if(!ES)return;loteGo({btn:this,stop:$("#lb-planos-stop"),el:$("#lb-lote"),nada:"No falta ninguna ilustración en este navegador.",items:function(s){return lbAus.map(mapById).filter(Boolean).map(function(m){var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0];
-  return{label:m.name,prompt:ES.encargos(placeDesc(s,pl,m)).ambiente.prompt,aspect:"16:9",done:function(b){lbAusK="";return ambSet(m.id,b)}}})}})};
+function lbMapas(s){return S.maps.filter(function(m){return m.src&&storyMap(s,m.id)})}
+function lbBusca(s){return Promise.all([idbKeys(),nbClaves()]).then(function(R){lbAus=ES.faltas(lbMapas(s),R[0].concat(R[1]));return lbAus})}
+/* antes de gastar créditos se vuelve a mirar qué falta de verdad */
+function lbMira(s,el,fn){if(!s||!ES)return;lbBusca(s).then(function(){var t=story();if(t&&t.id===s.id)fn()},function(){el.textContent="No se ha podido comprobar qué imágenes hay en tu cuenta. Prueba otra vez dentro de un momento: así no se vuelven a pagar las que ya están."})}
+function lbCheck(s){if(!ES)return;var M=lbMapas(s),k=s.id+"|"+nbOn()+"|"+M.map(function(m){return m.id+(m.amb||"")+(m.cen||"")+(m.plan||"")+(m.src.v||"").slice(0,20)}).join(",");if(k===lbAusK)return;lbAusK=k;
+  lbBusca(s).then(function(A){if(k!==lbAusK)return;var n=A.length,el=$("#lb-aviso"),c=function(p,uno,varios){var q=A.filter(function(x){return x[p]}).length;return q?q+" "+(q===1?uno:varios):""};el.hidden=!n;$("#lb-amb").hidden=!n;
+    if(n)el.textContent="Faltan imágenes de "+n+" de los "+M.length+" lugares: "+[c("tablero","tablero","tableros"),c("ambiente","ilustración","ilustraciones"),c("plano","plano","planos")].filter(Boolean).join(", ")+". No están en este navegador"+(nbOn()?" ni en tu cuenta. Abre la web con tu cuenta en el navegador donde las creaste y se subirán solas":". Entra en tu cuenta para traer las que estén guardadas en ella")+", o vuelve a generarlas aquí."},function(){if(k===lbAusK)lbAusK=""})}
+function lbAusItems(s){var L=[];lbAus.forEach(function(f){var m=mapById(f.id);if(!m)return;var pl=(s.places||[]).filter(function(p){return p.map===m.id})[0],e=ES.encargos(placeDesc(s,pl,m));
+  if(f.ambiente)L.push({label:m.name+" (ilustración)",prompt:e.ambiente.prompt,aspect:"16:9",done:function(b){lbAusK="";return ambSet(m.id,b)}});
+  if(f.tablero)L.push({label:m.name+" (tablero)",prompt:e.tablero.prompt,model:e.tablero.model,aspect:"16:9",done:function(b){lbAusK="";return lbTableroPut(m.id,b)}});
+  if(f.plano)L.push(lbPlanItem(s,m))});return L}
+/* el tablero perdido vuelve a su mapa: figuras, muros y cuadrícula se quedan como estaban */
+function lbTableroPut(id,b){return idbPut(id,b).then(function(){var m=mapById(id);if(!m)return;if(imgCache[id]){URL.revokeObjectURL(imgCache[id]);delete imgCache[id]}m.src={t:"idb",v:String(Date.now())};mapCen(id);if(!$("#tab-mapa").hidden)drawMapUI()})}
+$("#lb-amb").onclick=function(){var btn=this;if(!ES)return;lbMira(story(),$("#lb-lote"),function(){loteGo({btn:btn,stop:$("#lb-planos-stop"),el:$("#lb-lote"),nada:"No falta ninguna imagen: las que no estaban en este navegador se cargan desde tu cuenta.",items:lbAusItems})})};
 function lbPlist(){var s=story(),el=$("#lb-plist");if(!s||!el)return;var M=S.maps.filter(function(m){return storyMap(s,m.id)&&LB.planoVale(m.plan)});
   el.innerHTML=M.length?M.map(function(m){return'<div class="lb-row"><span style="display:flex;gap:10px;align-items:center;min-width:0"><img data-lb-th="'+esc(m.id)+'" alt="" style="width:120px;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--line);border-radius:4px;background:var(--raised)"><b style="overflow-wrap:anywhere">'+esc(m.name)+'</b></span><button type="button" data-lb-redo="'+esc(m.id)+'">Rehacer este plano</button></div>'}).join(""):'<p class="sub">Todavía no hay ningún plano dibujado.</p>';
   M.forEach(function(m){lbUrl("plan-"+m.id,360).then(function(d){var im=el.querySelector('[data-lb-th="'+m.id+'"]');if(im&&d)im.src=d})})}
@@ -7056,6 +7066,8 @@ function nbUrl(k){return psRoot()+"api/imagenes/"+encodeURIComponent(k)}
 function nbFallo(r){return r.json().then(function(j){var e=new Error(j&&typeof j.error==="string"?j.error:"El servidor ha respondido con un error.");e.status=r.status;throw e},function(){var e=new Error("El servidor ha respondido con un error.");e.status=r.status;throw e})}
 function nbListar(){if(!nbOn())return Promise.reject(new Error("Sin cuenta"));if(nbLista)return nbLista;
   nbListT=Date.now();nbLista=psApi("GET","imagenes",undefined,cu.tk).then(function(d){nbHay={};(d&&d.lista||[]).forEach(function(x){if(x&&typeof x.k==="string")nbHay[x.k]=x.n|0});return d},function(e){nbLista=null;throw e});return nbLista}
+/* Las claves que guarda la cuenta, con la lista al día; sin cuenta, ninguna. Si la cuenta no responde, falla: no saber no es que falten. */
+function nbClaves(){if(!nbOn())return Promise.resolve([]);if(Date.now()-nbListT>30000)nbLista=null;return nbListar().then(function(){return Object.keys(nbHay)})}
 /* Como mucho cuatro descargas a la vez: una historia pide muchas imágenes de golpe. */
 function nbTurno(fn){return new Promise(function(res,rej){function fin(cb){return function(x){nbVivas--;var n=nbEspera.shift();if(n)n();cb(x)}}
   function go(){nbVivas++;fn().then(fin(res),fin(rej))}if(nbVivas<4)go();else nbEspera.push(go)})}
