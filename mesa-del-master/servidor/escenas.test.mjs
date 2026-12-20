@@ -74,3 +74,80 @@ test("una historia sin lugares ni misiones no falla", () => {
   assert.deepEqual(E.deCapitulo(s.chapters[0], s).lugares, []);
   assert.deepEqual(E.deCapitulo(null, s).misiones, []);
 });
+
+/* ---- qué mapa toca ahora y cuál viene después ---- */
+const aventura = () => ({
+  chapters: [
+    { id: "c1", title: "La llegada", note: "Se conocen en la Posada del Ciervo y bajan al Molino viejo.", st: "curso", map: "mp" },
+    { id: "c2", title: "El pozo", note: "Bajan al Pozo del culto.", st: "pend" },
+    { id: "c3", title: "El final", note: "La huida.", st: "pend", mapHint: "un puente" },
+  ],
+  places: [
+    { id: "p1", title: "Molino viejo", map: "mm" },
+    { id: "p2", title: "Posada del Ciervo", map: "mp" },
+    { id: "p3", title: "Pozo del culto", map: null },
+  ],
+});
+const MAPAS = [{ id: "mp", name: "Posada" }, { id: "mm", name: "Molino" }, { id: "mx", name: "Bosque" }];
+const toca = (s, cap = 0, x = {}) => E.mapas(s, { maps: MAPAS, cap, ...x });
+
+test("sin nada narrado toca el mapa del capítulo y después el otro lugar de su texto", () => {
+  const r = toca(aventura());
+  assert.deepEqual([r.ahora.map, r.ahora.n, r.ahora.cap], ["mp", "Posada", "c1"]);
+  assert.deepEqual([r.sig.map, r.sig.n, r.sig.cap], ["mm", "Molino", "c1"]);
+});
+
+test("cuando la historia llega al último lugar del capítulo, el siguiente es del capítulo que viene", () => {
+  const s = { ...aventura(), esc: { m: "mm", c: "c1", v: ["mp", "mm"] } }, r = toca(s);
+  assert.equal(r.ahora.map, "mm");
+  assert.deepEqual([r.sig.map, r.sig.n, r.sig.cap, r.sig.id], [null, "Pozo del culto", "c2", "p3"]);
+});
+
+test("un desvío no previsto no pierde el hilo: el siguiente es lo que falta por visitar", () => {
+  const s = { ...aventura(), esc: { m: "mx", c: "c1", v: ["mp", "mx"] } }, r = toca(s);
+  assert.deepEqual([r.ahora.map, r.ahora.n], ["mx", "Bosque"]);
+  assert.equal(r.sig.map, "mm");
+});
+
+test("si la narración se adelanta a otro capítulo, se sigue desde allí", () => {
+  const s = aventura(); s.places[2].map = "mx"; s.esc = { m: "mx", c: "c1", v: ["mp", "mx"] };
+  const r = toca(s);
+  assert.deepEqual([r.ahora.map, r.ahora.cap], ["mx", "c2"]);
+  assert.deepEqual([r.sig.id, r.sig.cap, r.sig.tipo], ["c3", "c3", "c"]);
+});
+
+test("al cambiar de capítulo manda su mapa, y al final no queda siguiente", () => {
+  const s = { ...aventura(), esc: { m: "mm", c: "c1", v: ["mm"] } };
+  assert.equal(toca(s, 1).ahora.id, "p3");
+  const f = toca(s, 2);
+  assert.deepEqual([f.ahora.id, f.sig], ["c3", null]);
+});
+
+test("un mapa borrado no se ofrece y una historia vacía no falla", () => {
+  const s = aventura(); s.chapters[0].map = "roto"; s.places[1].map = "roto";
+  assert.equal(toca(s).ahora.map, null);
+  assert.deepEqual(E.mapas({}, {}), { ahora: null, sig: null });
+  assert.deepEqual(E.mapas(null), { ahora: null, sig: null });
+  assert.equal(toca({ chapters: [], esc: { m: "mx", c: "" } }, -1).ahora.map, "mx");
+});
+
+test("un capítulo ya hecho no vuelve como siguiente", () => {
+  const s = aventura(); s.chapters[1].st = "hecho"; s.esc = { m: "mm", c: "c1", v: ["mp", "mm"] };
+  assert.equal(toca(s).sig.id, "c3");
+});
+
+test("narrado: el lugar al que se llega, no el que solo se menciona", () => {
+  const P = aventura().places, id = (t) => (E.narrado(t, P) || {}).id;
+  assert.equal(id("Tras una hora llegáis al molino viejo. Cruje."), "p1");
+  assert.equal(id("Entráis en la Posada del Ciervo."), "p2");
+  assert.equal(id("Salís de la Posada del Ciervo y llegáis al Molino viejo."), "p1");
+  assert.equal(id("El posadero habla del Molino viejo."), undefined);
+  assert.equal(id("Si llegáis al Molino viejo de noche, cuidado. ¿Entráis en la Posada del Ciervo?"), undefined);
+  assert.equal(id(null), undefined);
+});
+
+test("visitar apunta el mapa y empieza de cero al cambiar de capítulo", () => {
+  assert.deepEqual(E.visitar(null, "mp", "c1"), { m: "mp", c: "c1", v: ["mp"] });
+  assert.deepEqual(E.visitar({ m: "mp", c: "c1", v: ["mp"] }, "mm", "c1"), { m: "mm", c: "c1", v: ["mp", "mm"] });
+  assert.deepEqual(E.visitar({ m: "mm", c: "c1", v: ["mp", "mm"] }, "mx", "c2"), { m: "mx", c: "c2", v: ["mx"] });
+});

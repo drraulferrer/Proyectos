@@ -133,6 +133,9 @@ label.ck{flex-direction:row;align-items:center;gap:6px;text-transform:none;lette
 .rollc{border-top:1px solid var(--divider);padding-top:10px;margin-top:10px} .rollc p{margin:0 0 6px}
 .terd{fill:#b7791f;fill-opacity:.3;stroke:#b7791f;stroke-opacity:.8;stroke-dasharray:4 3;vector-effect:non-scaling-stroke;pointer-events:none}
 .terc{fill:#4a90d9;fill-opacity:.28;stroke:#4a90d9;stroke-opacity:.9;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none}
+#ia-mapas{border:1px solid var(--line);border-radius:var(--rc);padding:4px 16px}
+.em-f{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 0}.em-f+.em-f{border-top:1px solid var(--line)}
+.em-f>span{flex:1 1 13em;min-width:0;overflow-wrap:anywhere}.em-f small{display:block;color:var(--muted)}
 .rumbo path{fill:var(--brass);stroke:#000;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
 .terw{fill:#111;fill-opacity:.55;stroke:#e5484d;stroke-opacity:.9;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none}
 .goal{border-left:3px solid var(--fx);padding:4px 10px;margin:0}
@@ -1507,6 +1510,7 @@ label{display:flex;flex-direction:column;gap:3px}
         </div>
         <div id="ia-rolls" class="card" hidden></div>
         <div id="ia-hid" class="card" hidden></div>
+        <div id="ia-mapas" class="dm" role="group" aria-label="Mapas de la historia" hidden></div>
         <p id="ia-note" class="small muted" role="status"></p>
         <div id="ia-whobar" class="bar" hidden><label>Quién actúa<select id="ia-who"></select></label>
           <label class="ck"><input type="checkbox" id="ia-turns"> Por turnos, de uno en uno</label>
@@ -2120,7 +2124,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=2"></script><script src="historia-nav.js?v=3"></script><script src="secciones.js?v=2"></script><script src="banderas.js?v=1"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=3"></script><script src="secciones.js?v=2"></script><script src="banderas.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
@@ -3096,7 +3100,8 @@ function mapHasImg(id){for(var i=0;i<S.maps.length;i++)if(S.maps[i].id===id)retu
 function placeFind(s,name){var n=String(name||"").trim().toLowerCase(),hit=null;if(!n)return null;(s.places||[]).forEach(function(p){var k=p.title.toLowerCase();if(!hit&&(k===n||k.indexOf(n)>=0||n.indexOf(k)>=0))hit=p});return hit}
 function mgC(P){var s=story(),c=null,id=mgT[P];if(s){s.chapters.forEach(function(x){if(x.id===id)c=x});(s.places||[]).forEach(function(x){if(x.id===id)c=x})}return c}
 function mgBox(P){return P==="mg"?$("#map-gen"):$("#ia-map")}
-function mgOpen(P,id){mgT[P]=id;var c=mgC(P);if(!c)return;if(P==="mg")$(sdTab==="lug"?"#sd-places":"#sd-chaps").insertAdjacentElement("afterend",mgBox(P));mgBox(P).hidden=false;$("#"+P+"-name").textContent=c.title;$("#"+P+"-desc").value=c.mapHint||"";$("#"+P+"-text").value="";mgMake(P);mgBox(P).scrollIntoView({block:"nearest"})}
+var mgSig=false;
+function mgOpen(P,id){mgSig=false;mgT[P]=id;var c=mgC(P);if(!c)return;if(P==="mg")$(sdTab==="lug"?"#sd-places":"#sd-chaps").insertAdjacentElement("afterend",mgBox(P));mgBox(P).hidden=false;$("#"+P+"-name").textContent=c.title;$("#"+P+"-desc").value=c.mapHint||"";$("#"+P+"-text").value="";mgMake(P);mgBox(P).scrollIntoView({block:"nearest"})}
 function mgMake(P){var s=story(),c=mgC(P),el=$("#"+P+"-msg"),tx=$("#"+P+"-text");if(!s||!c)return;var ds=$("#"+P+"-desc").value.trim();if(ds!==(c.mapHint||"")){c.mapHint=ds;touch(false)}
   tx.value=MAPSTYLE+(ds||c.title+(c.note?". "+c.note:""));
   if(!canAsk()||busy){el.textContent=ds?"Prompt listo. Con un motor de IA configurado saldría más detallado y en inglés.":"Escribe qué debe verse para que el prompt sea útil.";return}
@@ -3107,8 +3112,8 @@ function mgUpload(P,f){var s=story(),c=mgC(P),el=$("#"+P+"-msg");if(!f||!s||!c)r
   if(!m){m=newMap(c.title.slice(0,60));S.maps.push(m);c.map=m.id}m.story=s.id;if(!m.desc)m.desc=(c.mapHint||c.note||"").slice(0,400);
   if(imgCache[m.id])URL.revokeObjectURL(imgCache[m.id]);imgCache[m.id]=URL.createObjectURL(f);
   idbPut(m.id,f).then(function(){el.textContent="Mapa «"+m.name+"» listo. Ajusta su cuadrícula en «Mapa»."},function(){el.textContent="Mapa cargado solo para esta sesión: este navegador no deja guardarlo."});
-  var ci=curChap(s);if(P==="img"||(ci>=0&&s.chapters[ci]===c)){S.mapId=m.id;selTok=null}
-  m.src={t:"idb",v:String(Date.now())};V.fit=false;touch(false);drawStory();if(!$("#tab-mapa").hidden)drawMapUI();return m.id}
+  var ci=curChap(s);if((P==="img"&&!mgSig)||(ci>=0&&s.chapters[ci]===c)){S.mapId=m.id;selTok=null}
+  m.src={t:"idb",v:String(Date.now())};V.fit=false;touch(false);drawStory();if(!$("#tab-mapa").hidden)drawMapUI();escDraw();return m.id}
 ["mg","img"].forEach(function(P){$("#"+P+"-go").onclick=function(){mgMake(P)};$("#"+P+"-x").onclick=function(){mgBox(P).hidden=true;mgT[P]=null};
   $("#"+P+"-up").onclick=function(){$("#"+P+"-file").click()};$("#"+P+"-file").onchange=function(){var f=this.files&&this.files[0];this.value="";mgUpload(P,f)};
   $("#"+P+"-copy").onclick=function(){var tx=$("#"+P+"-text"),el=$("#"+P+"-msg");if(!tx.value)return;function fb(){tx.focus();tx.select();el.textContent="Texto seleccionado: cópialo con Ctrl+C."}
@@ -3121,11 +3126,34 @@ function needMap(name){var s=story();if(!s)return false;var pl=placeFind(s,name)
   var ya=S.mapId===pl.map;S.mapId=pl.map;selTok=null;V.fit=false;if(!ya)mapClear();placeParty();placeNpcs(s,true);
   if(!mapHasImg(pl.map)){mgOpen("img",pl.id);$("#img-why").textContent="El máster os lleva a «"+pl.title+"». Todavía no hay imagen de ese lugar, así que he puesto un tablero en blanco con vuestras figuras para que podáis seguir jugando. Crea aquí su mapa cuando quieras."}
   else note("El máster ha cargado el mapa «"+pl.title+"». Está en la pestaña «Mapa».");return true}
-function mapFromText(t){mapaAntes=S.mapId;var g=/\[MAPA:\s*([^\]]+)\]/i.exec(t||"");if(!g)return;var s=story(),name=g[1].trim(),pl=s?placeFind(s,name):null,hit=pl&&pl.map&&mapName(pl.map)?{id:pl.map,name:mapName(pl.map)}:mapByName(name);
+function mapFromText(t){mapaAntes=S.mapId;var g=/\[MAPA:\s*([^\]]+)\]/i.exec(t||""),s=story();
+  if(!g){var ln=s&&window.ESCENAS?ESCENAS.narrado(clean(t),s.places):null;if(ln&&ln.map)escVisita(ln.map);return}var name=g[1].trim(),pl=s?placeFind(s,name):null,hit=pl&&pl.map&&mapName(pl.map)?{id:pl.map,name:mapName(pl.map)}:mapByName(name);
   if(hit&&!(pl&&!pl.map)){if(hit.id!==S.mapId){S.mapId=hit.id;selTok=null;V.fit=false;mapClear();placeParty();if(s)placeNpcs(s,true)}
     if(s&&!mapHasImg(hit.id)){if(!pl){pl={id:uid(),title:hit.name,note:"",mapHint:"",map:hit.id};s.places=(s.places||[]).concat([pl])}mgOpen("img",pl.id);$("#img-why").textContent="El máster os lleva a «"+hit.name+"», que todavía no tiene imagen. Podéis jugar sobre el tablero en blanco y crear aquí su mapa."}
     else note("El máster ha cargado el mapa «"+hit.name+"». Está en la pestaña «Mapa».")}
-  else needMap(name)}
+  else needMap(name);
+  if(s)escVisita(S.mapId)}
+/* ---- el mapa que corresponde a lo que se narra y el siguiente previsto (escenas.js, mapas), en la pestaña del Máster IA ----
+   s.esc lo apunta la marca [MAPA], la llegada a un lugar que cuenta la narración o el botón «Cargar»; mirar otro mapa a mano no lo cambia. */
+function escVisita(id){var s=story(),E=window.ESCENAS,i=s?curChap(s):-1;if(!s||!E||!mapName(id))return;s.esc=E.visitar(s.esc,id,i>=0?s.chapters[i].id:"");touch(false);escDraw()}
+function escMapas(){var s=story(),E=window.ESCENAS;return s&&E?E.mapas(s,{maps:S.maps,cap:curChap(s)}):{ahora:null,sig:null}}
+function escFila(t,x,s,sig){var ya=x.map&&x.map===S.mapId,img=x.map&&mapHasImg(x.map),k=s.chapters.map(function(c){return c.id}).indexOf(x.cap),c=s.chapters[k],
+    sub=[c&&(sig||c.title!==x.n)?"Capítulo "+(k+1)+": "+c.title:"",img?"":"Sin imagen todavía"].filter(Boolean).join(". ");
+  return'<div class="em-f"><span>'+t+': <b>'+esc(x.n)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':"")+'</span>'+
+    (ya?'<span class="badge ok" style="flex:none">En pantalla</span>':"")+
+    (img?"":'<button type="button" data-em-crea="'+(sig?"sig":"ahora")+'">Crear su mapa</button>')+
+    (x.map&&!ya?'<button type="button" data-em-carga="'+(sig?"sig":"ahora")+'"'+(sig?"":' class="pri"')+' aria-label="Cargar el mapa '+esc(x.n)+'">Cargar</button>':"")+'</div>'}
+function escDraw(){var el=$("#ia-mapas"),s=story(),M=escMapas();if(!el)return;el.hidden=!s||!M.ahora;if(el.hidden){el.innerHTML="";return}
+  el.innerHTML=escFila("Mapa de la escena",M.ahora,s,false)+(M.sig?escFila("Siguiente previsto",M.sig,s,true):'<div class="em-f"><span class="muted">No queda ningún mapa previsto después de este.</span></div>')}
+function escCarga(x){var s=story();if(!s||!x||!x.map||!mapName(x.map))return;if(x.map!==S.mapId){S.mapId=x.map;selTok=null;V.fit=false;mapClear();var m=curMap();if(m.rum&&!m.rum.f)m.rum=null;placeParty();placeNpcs(s,true)}
+  escVisita(x.map);note("Mapa «"+x.n+"» cargado. Está en la pestaña «Mapa».");draw()}
+/* Crear el mapa de una parada: si no tiene lugar propio se usa su capítulo. El del siguiente no salta a la pantalla al terminar. */
+function escCrea(x,sig){var s=story(),pl=null;if(!s||!x)return;
+  if(x.id)pl=s.chapters.concat(s.places||[]).filter(function(p){return p.id===x.id})[0];
+  if(!pl){pl={id:uid(),title:x.n,note:"",mapHint:"",map:x.map};s.places=(s.places||[]).concat([pl]);touch(false)}
+  mgOpen("img",pl.id);mgSig=sig;$("#img-why").textContent=sig?"Es el siguiente mapa previsto. Puedes dejarlo hecho ahora: la escena seguirá en el mapa actual hasta que lo cargues.":"Es el mapa de la escena que se está narrando."}
+$("#ia-mapas").addEventListener("click",function(e){var b=e.target.closest("[data-em-carga],[data-em-crea]"),M=escMapas();if(!b)return;
+  if(b.dataset.emCarga)escCarga(M[b.dataset.emCarga]);else escCrea(M[b.dataset.emCrea],b.dataset.emCrea==="sig")});
 /* La historia lleva la escena a otro mapa: fuera las figuras que dejó allí una escena anterior (piloto.js, despejar). */
 function mapClear(){if(!PL||!PL.despejar)return;var m=curMap();m.tokens=PL.despejar(m.tokens,{auto:S.ia.mode==="auto",cofre:isChest,vivo:function(r){return!!(pc(r)||find(r))}})}
 function placesCtx(s){var L=s.places||[];return L.length?"LUGARES DE LA HISTORIA: "+L.map(function(p){return p.title+(p.map&&mapHasImg(p.map)?" (con mapa)":" (sin imagen todavía)")}).join("; ")+".":""}
@@ -6175,6 +6203,7 @@ function lead(m){var t=BASE+"\n\n"+MODES[m].rules;
   if(m==="auto"){var p=[];for(var i=0;i<8;i++)p.push(d(20));t+="\n\nPara las tiradas de d20 de monstruos y PNJ usa, en este orden, estos resultados que ya se han tirado con dados reales: "+p.join(", ")+"."}
   if(m!=="copiloto"){t+="\n\nCuando estalle un combate no lo resuelvas tú: termina tu respuesta con una línea exactamente así: [COMBATE: nombre de la criatura x cantidad], o con varios tipos separados por comas, [COMBATE: criatura x cantidad, otra criatura x cantidad], usando solo criaturas de esta lista: "+BL().map(function(x){return x[0]}).join(", ")+". El panel tirará los dados y después te contará cómo acabó. Si el combate no va de matar a todos, añade antes otra línea con el objetivo, exactamente con una de estas formas: [OBJETIVO: aguantar 4 rondas], [OBJETIVO: proteger a nombre], [OBJETIVO: jefe] o [OBJETIVO: tarea que hay que completar].";
     t+="\n\nCuando la escena cambie de lugar, carga el mapa que encaje con una línea exactamente así: [MAPA: nombre del mapa], usando el nombre de uno de los lugares de la historia o de los mapas disponibles. Hazlo en tu primera respuesta y cada vez que la escena cambie de sitio. Prefiere los lugares que ya tienen mapa; si la escena exige un lugar nuevo, usa igualmente la marca con su nombre y el panel preparará un tablero en blanco y pedirá su imagen."+(story()&&placesCtx(story())?" "+placesCtx(story()):"")+" Al empezar una escena nueva o un combate añade una línea que empiece por «Colocación:» explicando a quien dirige en qué zona del mapa poner a los personajes, a las criaturas y los objetos importantes, y después una marca exactamente así: [COLOCAR: Nombre=columna,fila; Nombre=columna,fila], con casillas dentro del tamaño del mapa.";
+    var em=escMapas();if(em.sig)t+="\n\nMAPA SIGUIENTE, si la historia sigue lo previsto: "+em.sig.n+". Cuando la narración llegue allí, y no antes, cárgalo con [MAPA: "+em.sig.n+"]. No fuerces a los jugadores a ir ni les adelantes que es el siguiente.";
     t+="\n\nTIRADAS DE LOS PERSONAJES: conoces la ficha de cada uno, más abajo. Cuando una acción sea incierta, decide qué personaje concreto la hace según lo que haya dicho y no la resuelvas ni pidas cifras: termina con una línea exactamente así por cada personaje implicado: [TIRADA: nombre del personaje | habilidad, característica o salvación | CD]. El panel tira el d20, suma el modificador exacto de su ficha y te escribe el resultado; entonces narra la consecuencia sin cambiarlo. Si actúa todo el grupo, pide una tirada por personaje. Ten en cuenta su velocidad, sus conjuros y los espacios que le quedan: no le dejes lanzar un conjuro que no tiene o para el que no le quedan espacios.";
     if(TR)t+=" "+TR.encargo(hideLv());
     if(tAct)t+="\n\nEl último mensaje es de "+tAct+": resuelve su acción con sus estadísticas, no con las de otro."+(tNext?" RONDA POR TURNOS: los jugadores hablan de uno en uno. Responde en 80 palabras como máximo y termina preguntando por su nombre a "+tNext+" qué hace.":"");
@@ -6210,7 +6239,7 @@ function drawIA(){var m=S.ia.mode,chat=m!=="copiloto",hide=players&&m!=="auto";
   if(m!=="narrador")$("#ia-draft").hidden=true;
   $("#ia-send").textContent=m==="narrador"?"Pedir propuesta":"Enviar";
   hideSel($("#ia-hide"),hs);drawHid();
-  if(chat&&!busy)drawLog();iaButtons();drawWho();pdDraw();apDraw()}
+  if(chat&&!busy)drawLog();iaButtons();drawWho();pdDraw();apDraw();escDraw()}
 function propose(){var box=$("#ia-draft"),ta=$("#ia-draft-text");box.hidden=false;ta.value="";ta.readOnly=true;
   run(turns("narrador"),function(t){ta.value=t}).then(function(r){ta.readOnly=false;if(!r.text){box.hidden=true}else ta.value=r.text;drawIA()})}
 function autoReply(){var li=document.createElement("li");li.className="a";$("#ia-log").appendChild(li);$("#ia-empty").hidden=true;
@@ -6470,7 +6499,7 @@ function drawMapUI(){var m=curMap(),img=$("#map-img");
   var key=m.id+"|"+(m.src?m.src.t+"|"+(m.src.v||""):"");
   if(img.dataset.k!==key){img.dataset.k=key;img.hidden=true;img.removeAttribute("src");V.fit=false;
     if(m.src)mapSrc(m,function(u){if(img.dataset.k!==key)return;if(u)img.src=u;else mapMsg("La imagen de este mapa no está guardada en este dispositivo. Vuelve a elegir el archivo en «Ajustes de este mapa».")})}
-  sizeStage();if(!V.fit||!V.libre)fit();drawSvg();tokBar();libreUI()}
+  sizeStage();if(!V.fit||!V.libre)fit();drawSvg();tokBar();libreUI();escDraw()}
 /* el mapa va encajado y quieto hasta que se pulsa «Mover el mapa» */
 function libreUI(){var b=$('#zoom [data-z="libre"]');board.classList.toggle("fijo",!V.libre&&TOOL==="mover"&&!placing.length);b.setAttribute("aria-pressed",String(!!V.libre));b.textContent=V.libre?"Fijar el mapa":"Mover el mapa"}
 (function(){if(!window.ResizeObserver)return;new ResizeObserver(function(){if(!V.libre&&!drag&&$("#board").clientWidth){fit();drawSvg()}}).observe($("#board"))})();
