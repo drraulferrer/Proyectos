@@ -133,6 +133,7 @@ label.ck{flex-direction:row;align-items:center;gap:6px;text-transform:none;lette
 .rollc{border-top:1px solid var(--divider);padding-top:10px;margin-top:10px} .rollc p{margin:0 0 6px}
 .terd{fill:#b7791f;fill-opacity:.3;stroke:#b7791f;stroke-opacity:.8;stroke-dasharray:4 3;vector-effect:non-scaling-stroke;pointer-events:none}
 .terc{fill:#4a90d9;fill-opacity:.28;stroke:#4a90d9;stroke-opacity:.9;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none}
+.rumbo path{fill:var(--brass);stroke:#000;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
 .terw{fill:#111;fill-opacity:.55;stroke:#e5484d;stroke-opacity:.9;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none}
 .goal{border-left:3px solid var(--fx);padding:4px 10px;margin:0}
 .tk circle.ring{fill:none!important;pointer-events:none}
@@ -1290,6 +1291,7 @@ label{display:flex;flex-direction:column;gap:3px}
     <div class="seg" id="map-tools" role="group" aria-label="Herramienta">
       <button type="button" data-tool="mover">Mover</button>
       <button type="button" data-tool="regla">Regla</button>
+      <button type="button" class="dm" data-tool="rumbo" title="Toca la casilla hacia la que avanza la historia; tócala otra vez para quitarla">Rumbo</button>
       <button type="button" data-tool="circulo">Círculo</button>
       <button type="button" data-tool="cono">Cono</button>
       <button type="button" data-tool="linea">Línea</button>
@@ -1299,6 +1301,7 @@ label{display:flex;flex-direction:column;gap:3px}
       <button type="button" class="dm" data-tool="terw" title="Bloquea el paso, la vista y los disparos. Los jugadores no ven esta marca">Muro</button>
       <button type="button" class="dm" data-tool="terx">Borrar terreno</button>
     </div>
+    <div class="bar dm"><label style="flex-direction:row;align-items:center;gap:6px;font-size:.95rem;color:var(--ink)"><input id="anda-on" type="checkbox" style="min-height:0"> Las figuras se mueven con la historia</label></div>
     <div class="bar dm"><label style="flex-direction:row;align-items:center;gap:6px;font-size:.95rem;color:var(--ink)"><input id="fog-on" type="checkbox" style="min-height:0"> Niebla de guerra</label>
       <span id="fog-tools" class="bar" hidden><button type="button" data-fog="fogr">Destapar con el dedo</button><button type="button" data-fog="fogh">Tapar con el dedo</button>
         <label>Tamaño del pincel<select id="fog-brush"><option value="0">1 casilla</option><option value="1" selected>3 casillas</option><option value="2">5 casillas</option><option value="4">9 casillas</option></select></label>
@@ -2106,7 +2109,7 @@ body.mesa .mb-coach .coach{flex-direction:row;flex-wrap:wrap;align-items:center;
 body.mesa .mb-coach .coach-ph,body.mesa .mb-coach .coach-x{display:none}
 body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
-<script src="saneo.js?v=3"></script><script src="cuadricula.js?v=1"></script>
+<script src="saneo.js?v=4"></script><script src="cuadricula.js?v=1"></script><script src="marcha.js?v=1"></script>
 <script src="libro.js?v=7"></script>
 <script src="escena.js?v=5"></script>
 <script src="ritmo.js?v=5"></script>
@@ -2151,7 +2154,7 @@ function mkStory(t,i){return{id:uid(),title:t,system:"D&D 5.5",status:"activa",d
 function norm(o){var b=blank(),SN=window.SANEO;if(!o||typeof o!=="object")return b;if(SN)o=SN.ids(o);
   b.maps=Array.isArray(o.maps)?(SN?o.maps.map(SN.mapa).filter(Boolean):o.maps.filter(function(m){return m&&m.id&&m.cell>0&&m.w>0&&m.h>0}).map(function(m){m.tokens=Array.isArray(m.tokens)?m.tokens:[];m.fx=Array.isArray(m.fx)?m.fx:[];return m})):[];b.mapId=o.mapId||null;
   var a=o.ia||{};b.ia={mode:["copiloto","narrador","auto"].indexOf(a.mode)>=0?a.mode:"copiloto",premise:typeof a.premise==="string"?a.premise:"",summary:typeof a.summary==="string"?a.summary:"",log:Array.isArray(a.log)?a.log.filter(function(x){return x&&typeof x.t==="string"&&x.t}):[]};b.ia.old=window.BITACORA?window.BITACORA.limpiar(a.old):[];if("sid" in a)b.ia.sid=a.sid;if(a.auto&&typeof a.auto==="object")b.ia.auto={chat:a.auto.chat===true,pnj:a.auto.pnj!==false,reglas:a.auto.reglas!==false,ritmo:a.auto.ritmo!==false,plan:parseInt(a.auto.plan,10)||180};b.world=window.MUNDO?window.MUNDO.normalizar(o.world):(o.world||null);
-  b.rev=o.rev||"";b.party=Array.isArray(o.party)?(SN?o.party.map(SN.pj).filter(Boolean):o.party):[];b.notes=typeof o.notes==="string"?o.notes:"";b.checks=o.checks&&typeof o.checks==="object"?o.checks:{};
+  if(o.anda===false)b.anda=false;b.rev=o.rev||"";b.party=Array.isArray(o.party)?(SN?o.party.map(SN.pj).filter(Boolean):o.party):[];b.notes=typeof o.notes==="string"?o.notes:"";b.checks=o.checks&&typeof o.checks==="object"?o.checks:{};
   var c=o.combat||{};b.combat={round:int(c.round,0),turnId:c.turnId||null,list:Array.isArray(c.list)?(SN?c.list.map(SN.luchador).filter(Boolean):c.list):[],auto:!!c.auto,log:Array.isArray(c.log)?c.log:[],over:c.over||null,byIA:!!c.byIA,simTxt:typeof c.simTxt==="string"?c.simTxt:"",sim:SN?SN.sim(c.sim):null,fx:Array.isArray(c.fx)?c.fx.slice(-12):[],fxn:int(c.fxn,0),goal:c.goal&&typeof c.goal==="object"?c.goal:null,lfx:Array.isArray(c.lfx)?c.lfx.slice(-30):[]};
   function arr(v){return Array.isArray(v)?v:[]}
   b.stories=arr(o.stories).filter(function(x){return x&&x.id}).map(function(x){if(x.expOn!=null)x.expOn=arr(x.expOn).filter(function(y){return typeof y==="string"}).map(function(y){return y.slice(0,90)}).slice(0,300);x.chapters=SN?arr(x.chapters).map(SN.capitulo).filter(Boolean):arr(x.chapters);x.sessions=arr(x.sessions);x.notes=arr(x.notes);x.npcs=arr(x.npcs);x.loot=arr(x.loot);x.places=arr(x.places).filter(function(p){return p&&p.id&&p.title});x.mons=arr(x.mons).filter(function(m){return Array.isArray(m)&&m.length>=9});x.items=window.OBJETOS?arr(x.items).map(OBJETOS.limpia).filter(Boolean).slice(0,200):arr(x.items);x.quests=arr(x.quests);x.next=x.next||{date:"",time:""};return x});
@@ -2532,7 +2535,7 @@ $("#cb-auto").addEventListener("click",function(e){var b=e.target.closest("[data
 /* ---- voz, explicaciones y enlace entre historia, mapa y combate ---- */
 var helpOn=true,autoRead=false,ttsCap=null,speaking=null;
 try{helpOn=localStorage.getItem(LS+"-ayuda")!=="0";autoRead=localStorage.getItem(LS+"-leer")==="1"}catch(e){}
-function clean(t){return String(t||"").replace(/\[(MAPA|COMBATE|COLOCAR|AMBIENTE|TIRADA|OBJETIVO)[^\]]*\]/gi,"").replace(/[ \t]+\n/g,"\n").trim()}
+function clean(t){return String(t||"").replace(/\[(MAPA|COMBATE|COLOCAR|MOVER|AMBIENTE|TIRADA|OBJETIVO)[^\]]*\]/gi,"").replace(/[ \t]+\n/g,"\n").trim()}
 var onAjustes=null; /* lo pone el cofre de la cuenta: se llama al cambiar una clave o un ajuste del motor, de Kie.ai o de la voz */
 var vc={eng:"nav",key:"",voice:"",name:"",model:"eleven_flash_v2_5"},vAudio=null,vAbort=null;
 try{var vz0=JSON.parse(localStorage.getItem(LS+"-voz")||"{}");["eng","key","voice","name","model","rate"].forEach(function(k){if(typeof vz0[k]==="string"&&vz0[k])vc[k]=vz0[k]})}catch(e){}
@@ -2594,7 +2597,7 @@ $("#ia-autoread").checked=autoRead;
 $("#ia-autoread").onchange=function(){autoRead=this.checked;try{localStorage.setItem(LS+"-leer",autoRead?"1":"0")}catch(e){}if(!autoRead)stopSpeak()};
 function ambLi(li,t){var n=ES?ES.mapaDe(t):"",s=story();if(!n||!s)return;var pl=placeFind(s,n),m=pl&&pl.map?mapById(pl.map):null;if(!m){var h=mapByName(n);m=h?mapById(h.id):null}if(!m||!ES.claveAmb(m))return;
   var f=document.createElement("figure");f.className="amb-fig";li.insertBefore(f,li.firstChild);ambSrc(m,function(u){if(!u){f.remove();return}var im=document.createElement("img");im.src=u;im.alt="Ambientación de "+m.name;im.loading="lazy";var c=document.createElement("figcaption");c.textContent=m.name;f.appendChild(im);f.appendChild(c)})}
-function afterReply(t){goalFromText(t);rollsFromText(t);ambFromText(t);var cb=combatFromText(t);npcFromText(t);placeFromText(t);if(cb)return;if(autoRead)speak(t,null)}
+function afterReply(t){goalFromText(t);rollsFromText(t);ambFromText(t);var cb=combatFromText(t);npcFromText(t);var fj=placeFromText(t);if(!cb)marcha(t,fj);if(cb)return;if(autoRead)speak(t,null)}
 
 /* el máster IA lanza un combate */
 function buildEncounter(m,q,byIA){var R=roster(),C=S.combat,G=Array.isArray(m[0])?m:[[m,q]],tot=0;if(!R.length)return false;G.forEach(function(g){tot+=g[1]});
@@ -2699,7 +2702,7 @@ function escHtml(c){var s=story(),E=window.ESCENAS;if(!s||!E)return"";var r=E.de
 $("#sd-chaps").addEventListener("change",function(e){var d=e.target.dataset,rid=d.chapK||d.chapTen;if(!rid||!RT)return;var v=e.target.value;stEdit(function(s){s.chapters.forEach(function(c){if(c.id!==rid)return;if(d.chapK){if(v){c.k=v;if(!c.ten)c.ten=RT.TRAMOS[v][1]}else{delete c.k;delete c.ten}}else c.ten=Math.max(1,Math.min(5,parseInt(v,10)||1))})})});
 $("#sd-chaps").addEventListener("click",function(e){var b=e.target.closest("[data-chap-rest]");if(!b)return;var s=story(),c=s&&s.chapters.filter(function(x){return x.id===b.dataset.chapRest})[0];if(!c)return;var v=prompt("Interludio de este capítulo: dónde descansa el grupo y qué puede hablar o preparar. Déjalo vacío para quitarlo.",c.rest||"");if(v===null)return;v=str(v,240);stEdit(function(s){s.chapters.forEach(function(x){if(x.id!==c.id)return;if(v)x.rest=v;else delete x.rest})})});
 $("#sd-chaps").addEventListener("change",function(e){var id=e.target.dataset.chapMap;if(!id)return;var v=e.target.value;stEdit(function(s){s.chapters.forEach(function(c){if(c.id===id)c.map=v||null});chapterMap(s)},false)});
-function placeFromText(t){var g=/\[COLOCAR:\s*([^\]]+)\]/i.exec(t||"");if(!g)return;var m=curMap(),cols=Math.max(1,Math.ceil(m.w/m.cell)),rows=CQ.filas(m),n=0;
+function placeFromText(t){var g=/\[COLOCAR:\s*([^\]]+)\]/i.exec(t||"");if(!g)return[];var m=curMap(),cols=Math.max(1,Math.ceil(m.w/m.cell)),rows=CQ.filas(m),n=0,ids=[],ya={};m.tokens.forEach(function(o){ya[o.id]=1});
   g[1].split(/[;\n]/).forEach(function(part){var q=/^\s*(.+?)\s*[=:]\s*\(?\s*(\d+)\s*[,x]\s*(\d+)\s*\)?\s*$/.exec(part);if(!q)return;
     var name=q[1].trim(),k=name.toLowerCase(),x=Math.max(0,Math.min(cols-1,int(q[2],1)-1)),y=Math.max(0,Math.min(rows-1,int(q[3],1)-1)),tk=null;
     m.tokens.forEach(function(o){if(!tk&&tokName(o).toLowerCase().replace(/\s*\(.*?\)/g,"")===k.replace(/\s*\(.*?\)/g,""))tk=o});
@@ -2707,8 +2710,35 @@ function placeFromText(t){var g=/\[COLOCAR:\s*([^\]]+)\]/i.exec(t||"");if(!g)ret
       if(!ref)roster().forEach(function(p){if(!ref&&(p.name||"").toLowerCase().indexOf(k)>=0)ref=p.id});
       if(!ref){var sx=story();if(sx)sx.npcs.forEach(function(n){if(!ref&&(n.name||"").toLowerCase().indexOf(k)>=0)ref="npc:"+n.id})}
       tk={id:uid(),ref:ref,name:ref?"":name.slice(0,40),kind:"oth",x:0,y:0,size:1,ia:1};m.tokens.push(tk);if(typeof ref==="string"&&ref.indexOf("npc:")===0)npcOff(ref,m)}
-    tk.x=x;tk.y=y;n++});
-  if(n){touch(false);note("El máster ha colocado "+n+(n===1?" figura":" figuras")+" en el mapa «"+m.name+"».")}}
+    if(MH&&ya[tk.id]&&(tk.x!==x||tk.y!==y))tk.via=[[tk.x,tk.y]].concat(MH.ruta(m,tk,{x:x,y:y}));tk.x=x;tk.y=y;ids.push(tk.id);n++});
+  if(n){touch(false);note("El máster ha colocado "+n+(n===1?" figura":" figuras")+" en el mapa «"+m.name+"».")}return ids}
+/* ---- las figuras siguen a la historia (marcha.js): tras cada respuesta del máster, los personajes y los PNJ andan por el mapa ----
+   No se mueve nadie en combate, donde mandan los turnos, ni en la respuesta que acaba de cambiar de mapa. */
+var mapaAntes=null;
+function andaOn(){return S.anda!==false}
+function marcha(t,fijos){var s=story(),m=curMap();if(!MH||!s||!andaOn()||!storyMap(s,m.id)||apFight())return;
+  if(mapaAntes&&mapaAntes!==S.mapId){if(m.rum&&!m.rum.f)m.rum=null;return}
+  var R=roster().map(function(p){return p.id}),sig=s.npcs.filter(function(n){return n.follow&&n.st!=="muerto"}).map(function(n){return"npc:"+n.id}),N={};
+  if(!m.tokens.some(function(k){return R.indexOf(k.ref)>=0})){if(!MH.leer(t).length)return;placeParty()}
+  m.tokens.forEach(function(k){if(!isChest(k))N[k.id]=tokName(k)});
+  function ids(L){return m.tokens.filter(function(k){return k.ref&&L.indexOf(k.ref)>=0}).map(function(k){return k.id})}
+  var P=MH.plan(m,t,{grupo:ids(R),sigue:ids(sig),nombres:N,fijos:fijos||[]});if(P.rum&&!m.rum)m.rum=P.rum;if(!P.pasos.length)return;
+  P.pasos.forEach(function(p){var k=tokGet(p.id);if(!k)return;k.via=p.via;p.via.forEach(function(c){k.x=c[0];k.y=c[1];fogAuto(m,k)});k.x=p.x;k.y=p.y});
+  touch(false);drawSvg();mapMsg("Se mueven con la historia: "+P.pasos.map(function(p){return N[p.id]}).join(", ")+".")}
+/* El paseo se ve en cualquier tablero (el del máster, la pantalla de mesa y el de los jugadores): al repintar, la figura que ha cambiado de
+   casilla sale de donde estaba y anda hasta su sitio. Lo guardado es ya la posición final, así que repintar a mitad no pierde nada. */
+var PASEO={},paseoR=0;
+function paseo(sv,at,m,L,quieto){var id=sv.id,A=PASEO[id],k=m.id||m.n||"",now=performance.now(),still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches,B={k:k,pos:{},an:{},at:at};PASEO[id]=B;
+  L.forEach(function(t){var a=A&&A.k===k&&A.pos[t.id],v=A&&A.k===k&&A.an[t.id];B.pos[t.id]={x:t.x,y:t.y};
+    if(!a||quieto||still||document.hidden||!MH)return;
+    if(a.x===t.x&&a.y===t.y){if(v)B.an[t.id]=v;return}
+    var R=MH.recorrido(m,t.via,a,t),n=R.reduce(function(s,c,i){return i?s+CQ.pasos(m,R[i-1][0],R[i-1][1],c[0],c[1]):0},0);
+    B.an[t.id]={p:R.map(function(c){var o=CQ.centro(m,c[0],c[1],t.size||1);return[o.x,o.y]}),t0:now,d:Math.max(250,Math.min(4000,n*260))}});
+  paseoPinta(now)}
+function paseoPinta(now){var vive=false;Object.keys(PASEO).forEach(function(id){var B=PASEO[id],sv=document.getElementById(id);if(!sv)return;
+    Object.keys(B.an).forEach(function(t){var a=B.an[t],u=Math.max(0,(now-a.t0)/a.d),g=sv.querySelector("["+B.at+'="'+CSS.escape(t)+'"]');if(u>=1){delete B.an[t];u=1}
+      if(!g)return;g.setAttribute("transform","translate("+MH.punto(a.p,u).join(",")+")");if(u<1)vive=true})});
+  if(vive&&!paseoR)paseoR=requestAnimationFrame(function(n){paseoR=0;paseoPinta(n)})}
 
 /* criaturas de la historia */
 function crKey(v){v=String(v==null?"":v).trim().replace(",",".");if(XP[v])return v;var f={"0.125":"1/8","0.25":"1/4","0.5":"1/2"}[v];if(f)return f;var n=Math.round(parseFloat(v));return XP[n]?String(n):n>10?"10":"1"}
@@ -3091,7 +3121,7 @@ function needMap(name){var s=story();if(!s)return false;var pl=placeFind(s,name)
   var ya=S.mapId===pl.map;S.mapId=pl.map;selTok=null;V.fit=false;if(!ya)mapClear();placeParty();placeNpcs(s,true);
   if(!mapHasImg(pl.map)){mgOpen("img",pl.id);$("#img-why").textContent="El máster os lleva a «"+pl.title+"». Todavía no hay imagen de ese lugar, así que he puesto un tablero en blanco con vuestras figuras para que podáis seguir jugando. Crea aquí su mapa cuando quieras."}
   else note("El máster ha cargado el mapa «"+pl.title+"». Está en la pestaña «Mapa».");return true}
-function mapFromText(t){var g=/\[MAPA:\s*([^\]]+)\]/i.exec(t||"");if(!g)return;var s=story(),name=g[1].trim(),pl=s?placeFind(s,name):null,hit=pl&&pl.map&&mapName(pl.map)?{id:pl.map,name:mapName(pl.map)}:mapByName(name);
+function mapFromText(t){mapaAntes=S.mapId;var g=/\[MAPA:\s*([^\]]+)\]/i.exec(t||"");if(!g)return;var s=story(),name=g[1].trim(),pl=s?placeFind(s,name):null,hit=pl&&pl.map&&mapName(pl.map)?{id:pl.map,name:mapName(pl.map)}:mapByName(name);
   if(hit&&!(pl&&!pl.map)){if(hit.id!==S.mapId){S.mapId=hit.id;selTok=null;V.fit=false;mapClear();placeParty();if(s)placeNpcs(s,true)}
     if(s&&!mapHasImg(hit.id)){if(!pl){pl={id:uid(),title:hit.name,note:"",mapHint:"",map:hit.id};s.places=(s.places||[]).concat([pl])}mgOpen("img",pl.id);$("#img-why").textContent="El máster os lleva a «"+hit.name+"», que todavía no tiene imagen. Podéis jugar sobre el tablero en blanco y crear aquí su mapa."}
     else note("El máster ha cargado el mapa «"+hit.name+"». Está en la pestaña «Mapa».")}
@@ -4296,7 +4326,7 @@ function resDraw(){var s=story(),el=$("#sd-res"),fa=$("#sd-falta");if(!s||!el)re
 document.addEventListener("click",function(e){if(!e.target.closest("[data-lb-ir]"))return;location.hash="ajustes";secIr("ajustes","libros")});
 
 /* ---- mapa: herramientas agrupadas ---- */
-(function(){var T=$("#map-tools");if(!T)return;var G=[["Mover y medir",["mover","regla"]],["Áreas de efecto",["circulo","cono","linea","cubo"]],["Terreno",["terd","terc","terw","terx"]]];
+(function(){var T=$("#map-tools");if(!T)return;var G=[["Mover y medir",["mover","regla","rumbo"]],["Áreas de efecto",["circulo","cono","linea","cubo"]],["Terreno",["terd","terc","terw","terx"]]];
   G.forEach(function(g){var w=document.createElement("div");w.className="tgrp";w.innerHTML='<span>'+g[0]+'</span><div class="seg"></div>';g[1].forEach(function(k){var b=T.querySelector('[data-tool="'+k+'"]');if(b)w.querySelector(".seg").appendChild(b)});T.appendChild(w)});
   T.classList.remove("seg");T.classList.add("tgrps")})();
 
@@ -6150,7 +6180,7 @@ function lead(m){var t=BASE+"\n\n"+MODES[m].rules;
     if(tAct)t+="\n\nEl último mensaje es de "+tAct+": resuelve su acción con sus estadísticas, no con las de otro."+(tNext?" RONDA POR TURNOS: los jugadores hablan de uno en uno. Responde en 80 palabras como máximo y termina preguntando por su nombre a "+tNext+" qué hace.":"");
     t+="\n\nPara ambientar la escena puedes cambiar el sonido de fondo con una línea exactamente así: [AMBIENTE: nombre], con uno de estos nombres: lluvia, tormenta, mazmorra, bosque, taberna, hoguera, viento, puerto, misterio, silencio.";
     var sq=story(),cn=sq?chapNpcs(sq):[];if(cn.length)t+="\n\nLos PNJ de este capítulo son: "+cn.map(function(n){return n.name}).join(", ")+". Un PNJ solo tiene figura en el mapa cuando le toca: al cambiar de mapa solo aparecen los que acompañan al grupo, y los demás entran cuando hablan o actúan en tu narración. Si quieres fijar la casilla de un PNJ que entra, inclúyelo en la marca [COLOCAR]; si no interviene, no lo des por presente.";
-    var cm=curMap();if(cm.src||cm.desc)t+="\n\nLa escena actual transcurre en el mapa en pantalla, descrito más abajo: ambienta la narración en ese lugar concreto y ten en cuenta dónde está cada figura."}
+    var cm=curMap();if(MH&&andaOn()&&cm.tokens.length)t+="\n\n"+MH.AVISO;if(cm.src||cm.desc)t+="\n\nLa escena actual transcurre en el mapa en pantalla, descrito más abajo: ambienta la narración en ese lugar concreto y ten en cuenta dónde está cada figura."}
   if(helpOn)t+=m==="copiloto"?"\n\nEl máster es novato: explica en pocas palabras cada regla que menciones.":"\n\nMODO EXPLICACIÓN: los jugadores no han jugado nunca. Después de narrar añade una línea que empiece por «Opciones:» con tres o cuatro cosas concretas que podrían hacer sus personajes ahora, y explica entre paréntesis, en pocas palabras, cada término de reglas que uses. Cuando el panel te dé el resultado de una tirada, di primero en una frase qué se sumó al dado y por qué, y luego narra la consecuencia.";
   return t+"\n\nESTADO DE LA MESA\n\n"+iaCtx()}
 function turns(m){var out=[{role:"user",content:lead(m)}];
@@ -6190,7 +6220,7 @@ function autoReply(){var li=document.createElement("li");li.className="a";$("#ia
   .catch(function(e){li.textContent="";note("El turno automático ha fallado: "+(e&&e.message?e.message:e)+". Vuelve a enviar el mensaje.");drawIA()})}
 function say(text){liveStart(story());logPush("u",text);touch(false);drawLog();if(S.ia.mode==="narrador")propose();else autoReply()}
 /* ---- piloto del modo autónomo (piloto.js, pnj.js, ritmo.js): chat de los jugadores, PNJ, árbitro y reloj ---- */
-var VZ=window.VOZ||null,PL=window.PILOTO||null,AP=null,apNet=null; /* apNet lo rellena el bloque del sitio de jugadores, que vive en su propio ámbito */
+var MH=window.MARCHA||null,VZ=window.VOZ||null,PL=window.PILOTO||null,AP=null,apNet=null; /* apNet lo rellena el bloque del sitio de jugadores, que vive en su propio ámbito */
 function sjMesaAp(s){return apNet?apNet.mesa(s):null}
 function apS(){return AP||(AP={sync:false,mesa:"",last:0,buf:[],quien:[],voz:[],t:0,jug:[],hab:[],busy:false,arb:[],arbFin:"",dec:[],fase:null,err:""})}
 function apCfg(){var a=S.ia.auto;if(!a||typeof a!=="object")a=S.ia.auto={chat:false,pnj:true,reglas:true,ritmo:true,plan:180};return a}
@@ -6421,7 +6451,8 @@ function drawSvg(){var m=curMap(),c=m.cell,h=[],fs=14/V.z;
   var ln=drag&&drag.line||lastRule;
   if(ln)h.push('<line class="rl0" x1="'+ln.x1+'" y1="'+ln.y1+'" x2="'+ln.x2+'" y2="'+ln.y2+'"/><line class="rl1'+(ln.bad?" bad":"")+'" x1="'+ln.x1+'" y1="'+ln.y1+'" x2="'+ln.x2+'" y2="'+ln.y2+'"/><text class="rt'+(ln.bad?" bad":"")+'" font-size="'+fs+'" x="'+(ln.x2+fs*.8)+'" y="'+(ln.y2-fs*.8)+'">'+esc(ln.label)+'</text>');
   var st=selTok&&tokGet(selTok);if(st&&!((players||solo)&&st.hidden))h.push(tokLabel(m,st,c));
-  var sv=$("#map-svg");sv.setAttribute("class",m.src?"onimg":"");sv.innerHTML=h.join("")}
+  if(m.rum&&m.rum.f&&!players&&!solo){var ru=CQ.centro(m,m.rum.x,m.rum.y);h.push('<g class="rumbo" transform="translate('+ru.x+","+ru.y+')"><title>Hacia aquí avanza la historia</title><path d="M'+-c*.12+" "+c*.36+"V"+-c*.36+"L"+c*.3+" "+-c*.18+"L"+-c*.12+' 0"/></g>')}
+  var sv=$("#map-svg");sv.setAttribute("class",m.src?"onimg":"");sv.innerHTML=h.join("");paseo(sv,"data-tok",m,m.tokens,!!drag)}
 function tokPicUrl(t){var nq=npcOfTok(t);if(nq)return npcPic(nq);var cc=t.ref&&find(t.ref),P=t.ref&&(pc(t.ref)||(cc&&cc.pcId&&pc(cc.pcId)));if(P)return pcPic(P);if(cc&&!cc.pcId&&cc.base)return monPic(cc.base);return t.ref?"":tokGuess(t)}
 function tokBody(t,n,R,fs){var u=tokPicUrl(t);if(!u)return'<text font-size="'+fs+'">'+esc(initials(n))+'</text>';var k=/(\d+)\s*$/.exec(n);
   return'<image href="'+esc(u)+'" x="'+(-R)+'" y="'+(-R)+'" width="'+2*R+'" height="'+2*R+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#tkc)"/><circle class="ring" r="'+R+'"/>'+(k?'<text class="tn" font-size="'+fs*.8+'" x="'+R*.72+'" y="'+R*.72+'">'+k[1]+'</text>':"")}
@@ -6432,7 +6463,7 @@ function tokBar(){var t=selTok&&tokGet(selTok),b=$("#tok-bar");b.hidden=!t;if(!t
 function drawMapUI(){var m=curMap(),img=$("#map-img");
   var ms=story(),mo=function(o){return'<option value="'+o.id+'"'+(o.id===m.id?" selected":"")+'>'+esc(o.name)+'</option>'},mine=ms?S.maps.filter(function(o){return o.story===ms.id||ms.mapId===o.id||ms.chapters.some(function(c){return c.map===o.id})}):[],rest=S.maps.filter(function(o){return mine.indexOf(o)<0});
   $("#map-sel").innerHTML=mine.length?'<optgroup label="Mapas de '+esc(ms.title)+'">'+mine.map(mo).join("")+'</optgroup>'+(rest.length?'<optgroup label="Otros mapas">'+rest.map(mo).join("")+'</optgroup>':""):S.maps.map(mo).join("");
-  setVal("#map-name",m.name);setVal("#map-desc",m.desc||"");setVal("#map-cols",Math.round(m.w/m.cell*100)/100);setVal("#map-rows",CQ.esHex(m)?CQ.filas(m):Math.round(m.h/m.cell));$("#map-forma").value=CQ.esHex(m)?"h":"c";$("#map-gw").value=CQ.grosor(m);gwTxt(m);setVal("#map-ox",m.ox);setVal("#map-oy",m.oy);
+  $("#anda-on").checked=andaOn();setVal("#map-name",m.name);setVal("#map-desc",m.desc||"");setVal("#map-cols",Math.round(m.w/m.cell*100)/100);setVal("#map-rows",CQ.esHex(m)?CQ.filas(m):Math.round(m.h/m.cell));$("#map-forma").value=CQ.esHex(m)?"h":"c";$("#map-gw").value=CQ.grosor(m);gwTxt(m);setVal("#map-ox",m.ox);setVal("#map-oy",m.oy);
   $("#map-rows-l").hidden=!!m.src;$("#drv").hidden=inArtifact;$("#map-url-l").hidden=$("#map-url-go").hidden=inArtifact;
   [].forEach.call($("#map-tools").children,function(b){b.setAttribute("aria-pressed",b.dataset.tool===TOOL)});
   drawFogUI();$("#board").className=TOOL==="mover"&&!placing.length?"":"t-fx";$("#tok-cancel").hidden=!placing.length;$("#map-tab").hidden=inArtifact;var b3d=$("#map-3d"),hx=CQ.esHex(m);b3d.disabled=hx;b3d.title=hx?"La vista 3D solo trabaja con casillas cuadradas":"";if(hx&&!$("#v3-dm").hidden)v3DmClose();
@@ -6461,6 +6492,8 @@ board.addEventListener("pointerdown",function(e){if(e.target.closest("#zoom")||e
     tokBar();drawSvg()}
   else if(TOOL==="fogr"||TOOL==="fogh"){var fc=cellOf(m,p);drag={k:"fog",v:TOOL==="fogr",ch:fogBrush(m,fc.x,fc.y,int($("#fog-brush").value,1),TOOL==="fogr")};drawSvg()}
   else if(TOOL.indexOf("ter")===0){drag={k:"ter"};terPaint(m,cellOf(m,p));drawSvg()}
+  else if(TOOL==="rumbo"){var rc=cellOf(m,p);rc={x:Math.max(0,Math.min(CQ.columnas(m)-1,rc.x)),y:Math.max(0,Math.min(CQ.filas(m)-1,rc.y))};
+    if(m.rum&&m.rum.f&&m.rum.x===rc.x&&m.rum.y===rc.y){m.rum=null;mapMsg("Rumbo quitado. El panel elegirá el lado más lejano al que se pueda llegar.")}else{m.rum={x:rc.x,y:rc.y,f:1};mapMsg("Rumbo marcado: la historia avanza hacia la columna "+(rc.x+1)+", fila "+(rc.y+1)+". Los jugadores no ven esta marca.")}touch(false);drawSvg()}
   else if(TOOL==="regla"){drag={k:"rule",a:cellOf(m,p)}}
   else{var fo=cellOf(m,p),fp=ctr(m,fo.x,fo.y),fh=CQ.esHex(m);drag={k:"fx",fx:{id:uid(),t:TOOL,x:fh?(fp.x-m.ox)/m.cell:Math.round((p.x-m.ox)/m.cell),y:fh?(fp.y-m.oy)/m.cell:Math.round((p.y-m.oy)/m.cell),a:0,m:Math.max(1.5,parseFloat($("#fx-m").value)||6)}};mapMsg(fxText(m,drag.fx));drawSvg()}});
 board.addEventListener("pointermove",function(e){if(!drag){if(placing.length){var hc=cellOf(curMap(),pt(e));if(!ghost||ghost.x!==hc.x||ghost.y!==hc.y){ghost=hc;drawSvg()}}return}var m=curMap(),p=pt(e),c=cellOf(m,p),a,b,n;
@@ -6491,6 +6524,7 @@ $("#map-tools").addEventListener("click",function(e){var b=e.target.closest("[da
 $("#fx-undo").onclick=function(){var m=curMap();if(m.fx.length){m.fx.pop();touch(false);drawSvg()}};
 $("#fx-clear").onclick=function(){var m=curMap();lastRule=null;if(m.fx.length){m.fx=[];touch(false)}drawSvg()};
 $("#map-sel").onchange=function(){S.mapId=this.value;selTok=null;lastRule=null;V.fit=false;var hs=story();if(hs&&storyMap(hs,S.mapId)){placeParty();placeNpcs(hs,true)}touch(false);drawMapUI()};
+$("#anda-on").onchange=function(){S.anda=this.checked;touch(false)};
 $("#map-new").onclick=function(){var m=newMap("Mapa "+(S.maps.length+1));S.maps.push(m);S.mapId=m.id;selTok=null;V.fit=false;touch(false);drawMapUI();$("#map-cfg").open=true;$("#map-name").focus();$("#map-name").select()};
 function freeCell(m,x,y){while(m.tokens.some(function(t){return t.x===x&&t.y===y}))x++;return x}
 var placing=[],ghost=null,solo=false;
@@ -6572,6 +6606,7 @@ $("#drv-list").addEventListener("click",function(e){var b=e.target.closest("butt
 function mapCtx(){var m=curMap(),L=[];if(!m.src&&!m.tokens.length&&!m.desc&&S.maps.length<2)return"";
   L.push("MAPA EN PANTALLA: "+m.name+(m.desc?". "+m.desc.slice(0,600):"")+". Mide "+Math.round(m.w/m.cell)+" por "+Math.round(m.h/m.cell)+" casillas de 1,5 m.");
   if(m.tokens.length)L.push("Figuras, como (columna, fila) desde la esquina superior izquierda:\n"+m.tokens.map(function(t){return"- "+tokName(t)+" en ("+(t.x+1)+", "+(t.y+1)+")"+(t.hidden?", oculta a los jugadores":"")}).join("\n"));
+  if(m.rum&&m.rum.f)L.push("RUMBO DE LA HISTORIA EN ESTE MAPA, fijado por quien dirige: hacia ("+(m.rum.x+1)+", "+(m.rum.y+1)+"). Los jugadores no lo saben.");
   if(S.maps.length>1)L.push("OTROS MAPAS DISPONIBLES:\n"+S.maps.filter(function(o){return o!==m}).slice(0,40).map(function(o){return"- "+o.name+(o.desc?": "+o.desc.slice(0,160):"")}).join("\n")+"\nSi la acción se traslada a uno de ellos, termina tu respuesta con una línea exactamente así: [MAPA: nombre del mapa]");
   return L.join("\n")}
 /* ---- pestañas y modo jugadores ---- */
@@ -7277,11 +7312,14 @@ var drawCU=draw;draw=function(){drawCU();cuDraw();if(!inArtifact&&!PS.id){var sm
 var TBD={busy:false,h:"",k:"",v:0,img:{},err:"",up:{},have:{}};
 function tbNote(){var el=$("#sj-tb-msg"),m=sjMesa(story());if(!el)return;var tb=m&&m.tab||{};
   el.textContent=!tb.on?"":TBD.err?"No se ha podido enviar: "+TBD.err:TBD.h?"Los jugadores están viendo «"+curMap().name+"».":"Enviando…"}
+/* el último paseo de una figura, si termina donde está; a los jugadores les llega solo el tramo que ven */
+function viaDe(t){var V=Array.isArray(t.via)?t.via.slice(-60):[],u=V[V.length-1];return u&&u[0]===t.x&&u[1]===t.y?V:[]}
 function tbState(m,cfg,k,u){var f=m.fog,on=!!(f&&f.on),z=fogSize(m),vis=on&&f.mode!=="memo"?fogVisSet(m):null,fog=null,tk=[];
   if(on){fog=[];for(var y=0;y<z.r;y++){var row=f.r[y]||"",s="";for(var x=0;x<z.c;x++)s+=row.charAt(x)!=="1"?"0":vis&&!vis[x+","+y]?"1":"2";fog.push(s)}}
   function seen(t){if(!on)return true;var r=fog[t.y];return!!r&&r.charAt(t.x)==="2"}
   m.tokens.forEach(function(t){var isP=!!(t.ref&&pc(t.ref));if(t.hidden||(!isP&&!seen(t)))return;var p=tokPicUrl(t)||"";
-    var K={i:t.id,x:t.x,y:t.y,s:t.size||1,n:tokName(t),k:tokKind(t),p:PS_IMG.test(p)?p:"",pj:isP},F=v3Fig(t);if(F){K.m=F.m;K.g=F.g;K.e=F.e}tk.push(K)});
+    var K={i:t.id,x:t.x,y:t.y,s:t.size||1,n:tokName(t),k:tokKind(t),p:PS_IMG.test(p)?p:"",pj:isP},F=v3Fig(t);if(F){K.m=F.m;K.g=F.g;K.e=F.e}
+    var V=viaDe(t),i=V.length;while(i>0&&(isP||seen({x:V[i-1][0],y:V[i-1][1]})))i--;if(V.length-i>1)K.r=V.slice(i);tk.push(K)});
   return{n:m.name,w:m.w,h:m.h,c:m.cell,hx:CQ.esHex(m),gw:CQ.grosor(m),ox:m.ox,oy:m.oy,u:u,k:k,mv:!!cfg.mv,dr:!!cfg.dr,fog:fog,tk:tk.slice(0,300),mk:(m.marks||[]).slice(-200),rl:v3Rl(m),wl:v3R3(m).w?v3Walls(m,fog||null):[],b3:b3Fog(b3Of(m),fog||null)}}
 /* La imagen del mapa: una dirección que el móvil pueda abrir, o una copia reducida para subirla. */
 function tbImgOf(m,cb){if(!m.src){cb("","");return}
@@ -7320,7 +7358,7 @@ function tbTick(){var s=story(),cfg=sjMesa(s);if(!cfg||!cfg.tab||!cfg.tab.on||TB
 /* ---- vista 3D y figuras importadas ---- */
 var V3={dm:null,h:"",cache:{},load:null,tok:""},V3OK=!inArtifact&&typeof ResizeObserver==="function";
 function v3Load(){if(V3.load)return V3.load;
-  V3.load=new Promise(function(ok,ko){if(window.V3M){ok(window.V3M);return}var s=document.createElement("script");s.type="module";s.src="vista3d.js?v=9"+(V3.fail?"&r="+V3.fail:"");
+  V3.load=new Promise(function(ok,ko){if(window.V3M){ok(window.V3M);return}var s=document.createElement("script");s.type="module";s.src="vista3d.js?v=10"+(V3.fail?"&r="+V3.fail:"");
     s.onload=function(){if(window.V3M)ok(window.V3M);else ko(new Error("vista3d"))};s.onerror=function(){ko(new Error("vista3d"))};document.head.appendChild(s)});
   V3.load.catch(function(){V3.load=null;V3.fail=(V3.fail||0)+1});return V3.load}
 function v3Id(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{4,40}$/.test(v)?v:""}
@@ -7366,7 +7404,7 @@ function v3Walls(m,fog){var L=[];Object.keys(m.ter||{}).forEach(function(k){var 
   if(fog&&"12".indexOf((fog[y]||"").charAt(x)||"0")<0)return;L.push([x,y,v==="w"?1:2])});return L.slice(0,3000)}
 function v3DmState(m){var f=m.fog,on=!!(f&&f.on),z=fogSize(m),fog=null,tk=[];
   if(on){fog=[];for(var y=0;y<z.r;y++){var row=f.r[y]||"",s="";for(var x=0;x<z.c;x++)s+=row.charAt(x)==="1"?"2":"1";fog.push(s)}}
-  m.tokens.forEach(function(t){var K={i:t.id,x:t.x,y:t.y,s:t.size||1,n:tokName(t),k:tokKind(t),o:!!t.hidden},F=v3Fig(t);if(F){K.m=F.m;K.g=F.g;K.e=F.e}tk.push(K)});
+  m.tokens.forEach(function(t){var K={i:t.id,x:t.x,y:t.y,s:t.size||1,n:tokName(t),k:tokKind(t),o:!!t.hidden},F=v3Fig(t);if(F){K.m=F.m;K.g=F.g;K.e=F.e}var V=viaDe(t);if(V.length>1)K.r=V;tk.push(K)});
   return{w:m.w,h:m.h,c:m.cell,ox:m.ox,oy:m.oy,fog:fog,tk:tk,mk:m.marks||[],rl:v3Rl(m),wl:v3Walls(m,null),b3:b3Of(m)}}
 function v3EdMsg(t){$("#v3-ed-msg").textContent=t||""}
 var V3HINT={nav:"Arrastra para girar la cámara; con dos dedos o la rueda, te acercas.",mueve:"Arrastra una pieza o un objeto hasta su casilla nueva.",obj:"Toca la casilla donde va la esquina del objeto.",pieza:"Arrastra para trazar. Los muros hacen solos las esquinas y los cruces."};
@@ -7593,7 +7631,7 @@ function tbClean(e){if(!e||typeof e!=="object")return null;var w=tbNum(e.w,0,200
   if(Array.isArray(e.fog))o.fog=e.fog.slice(0,600).map(function(r){return psStr(r,600).replace(/[^012]/g,"0")});
   (Array.isArray(e.tk)?e.tk:[]).slice(0,300).forEach(function(t){if(!t||typeof t!=="object")return;
     var K={i:psStr(t.i,40),x:tbNum(t.x,-5,2000,0)|0,y:tbNum(t.y,-5,2000,0)|0,s:tbNum(t.s,1,6,1)|0,n:psStr(t.n,60),k:/^(pc|mon|oth|chest)$/.test(t.k)?t.k:"oth",p:typeof t.p==="string"&&PS_IMG.test(t.p)?t.p:"",pj:t.pj===true},m=v3Id(t.m);
-    if(m){K.m=m;K.g=tbNum(t.g,0,3,0)|0;K.e=tbNum(t.e,0,2,0)|0}o.tk.push(K)});
+    if(m){K.m=m;K.g=tbNum(t.g,0,3,0)|0;K.e=tbNum(t.e,0,2,0)|0}if(Array.isArray(t.r))K.r=t.r.slice(0,60).filter(Array.isArray).map(function(q){return[tbNum(q[0],-5,2000,0)|0,tbNum(q[1],-5,2000,0)|0]});o.tk.push(K)});
   o.rl={a:e.rl&&typeof e.rl==="object"?tbNum(e.rl.a,0,3,0)|0:0,i:!!(e.rl&&e.rl.i===true)};o.wl=[];o.b3=b3Clean(e.b3,Math.ceil(w/c),Math.ceil(h/c));
   (Array.isArray(e.wl)?e.wl:[]).slice(0,3000).forEach(function(w){if(Array.isArray(w)&&(w[2]===1||w[2]===2))o.wl.push([tbNum(w[0],0,2000,0)|0,tbNum(w[1],0,2000,0)|0,w[2]])});
   (Array.isArray(e.mk)?e.mk:[]).slice(0,200).forEach(function(k){if(k&&Array.isArray(k.p))o.mk.push({c:tbNum(k.c,0,5,0)|0,p:k.p.slice(0,400).map(function(n){return tbNum(n,0,20000,0)|0})})});
@@ -7620,7 +7658,7 @@ function tbDraw(){var st=TB.st,sv=$("#tb-svg");if(!st||!sv||PS.tab!=="tablero")r
   var im=$("#tb-img"),src=st.u||(st.k&&st.k===TB.imgk?TB.img:""),d3=!!TB.d3&&!st.hx;$("#tb-wrap").hidden=d3;$("#tb-3d").hidden=!d3;
   if(d3){if(TB.v3)TB.v3.poner(tbLocal(st),src)}
   else{$("#tb-stage").style.width=Math.round(100*TB.z)+"%";sv.setAttribute("viewBox","0 0 "+st.w+" "+st.h);
-    im.hidden=!src;if(src&&im.getAttribute("src")!==src)im.setAttribute("src",src);if(!src)im.removeAttribute("src");sv.innerHTML=tbSvg(st)}
+    im.hidden=!src;if(src&&im.getAttribute("src")!==src)im.setAttribute("src",src);if(!src)im.removeAttribute("src");sv.innerHTML=tbSvg(st);paseo(sv,"data-tb-tk",st,st.tk.map(function(t){var lo=TB.local[t.i];return{id:t.i,x:lo?lo.x:t.x,y:lo?lo.y:t.y,size:t.s,via:t.r}}),false)}
   $("#ps-p-tablero").classList.toggle("tb-pen",TB.pen&&st.dr&&!d3);
   var own=st.tk.some(tbOwn),key=[st.n,st.hx,st.dr,own,TB.pen,TB.col,d3,TB.rub].join("|"),bar=$("#tb-bar");
   if(bar.getAttribute("data-k")!==key){bar.setAttribute("data-k",key);

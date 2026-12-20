@@ -123,6 +123,7 @@ function soltar(o) {
    o.puedeMover(ficha) dice si quien mira puede mover esa ficha; o.alMover(ficha, x, y) recibe el movimiento;
    o.datos(id) devuelve una promesa con la figura empaquetada; o.elegir(id) y o.noMueve(ficha) son opcionales;
    o.dorar marca con la peana dorada las fichas que se pueden mover. */
+const PASO3 = 0.07; // casillas que avanza por fotograma una figura que sigue un recorrido
 export function crear(caja, o) {
   const escena = new THREE.Scene();
   escena.background = new THREE.Color(0x0b090f);
@@ -188,8 +189,16 @@ export function crear(caja, o) {
     if (!vivo) return;
     let sigue = false;
     fichas.forEach((g) => {
-      const d = g.userData.destino;
+      const d = g.userData.destino, cola = g.userData.cola;
       if (!d) return;
+      /* con recorrido (marcha.js) va casilla a casilla a paso constante; sin él, directa */
+      if (cola && cola.length) {
+        const falta = g.position.distanceTo(cola[0]);
+        if (falta <= PASO3) g.position.copy(cola.shift());
+        else g.position.lerp(cola[0], PASO3 / falta);
+        sigue = true;
+        return;
+      }
       g.position.lerp(d, 0.22);
       if (g.position.distanceToSquared(d) < 1e-4) { g.position.copy(d); g.userData.destino = null; }
       else sigue = true;
@@ -377,6 +386,13 @@ export function crear(caja, o) {
     const x = (e.ox + (t.x + t.s / 2) * e.c) / e.c, z = (e.oy + (t.y + t.s / 2) * e.c) / e.c;
     return new THREE.Vector3(x, h(x, z), z);
   }
+  /* casillas intermedias del recorrido, desde la más cercana a donde está ahora la figura */
+  function cola(e, t, pos) {
+    if (!Array.isArray(t.r) || t.r.length < 3) return [];
+    const L = t.r.map((c) => sitio(e, { x: c[0], y: c[1], s: t.s }));
+    const i = L.findIndex((q) => Math.hypot(q.x - pos.x, q.z - pos.z) < 0.6);
+    return i < 0 ? [] : L.slice(i + 1, -1);
+  }
   function velar(g, t) {
     if (!t.o) return;
     g.traverse((x) => { if (x.material && !x.isSprite) { x.material.transparent = true; x.material.opacity = 0.45; } });
@@ -455,7 +471,10 @@ export function crear(caja, o) {
         g.position.copy(p);
         fichas.set(t.i, g);
         escena.add(g);
-      } else if (g.position.distanceToSquared(p) > 1e-6) g.userData.destino = p;
+      } else if (!g.userData.destino ? g.position.distanceToSquared(p) > 1e-6 : g.userData.destino.distanceToSquared(p) > 1e-6) {
+        g.userData.destino = p;
+        g.userData.cola = cola(e, t, g.position);
+      }
     });
     fichas.forEach((g, id) => { if (!vistos.has(id)) { quitar(g); fichas.delete(id); } });
     if (sel && !vistos.has(sel)) sel = "";

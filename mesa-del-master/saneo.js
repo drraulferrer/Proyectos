@@ -34,7 +34,7 @@
 
   function copia(o, cambios) { var r = {}; Object.keys(o).forEach(function (k) { if (k !== "__proto__") r[k] = o[k]; }); Object.keys(cambios).forEach(function (k) { r[k] = cambios[k]; }); return r; }
 
-  function ficha(t) { var c = { x: num(t.x, 0), y: num(t.y, 0) }; if ("size" in t) c.size = num(t.size, 1); return copia(t, c); }
+  function ficha(t) { var c = { x: num(t.x, 0), y: num(t.y, 0) }; if ("size" in t) c.size = num(t.size, 1); if ("via" in t) c.via = (Array.isArray(t.via) ? t.via : []).filter(Array.isArray).slice(0, 400).map(function (q) { return [num(q[0], 0), num(q[1], 0)]; }); return copia(t, c); }
 
   /* Un mapa con sus medidas en número, o null si no sirve. Las medidas van sin comillas dentro del SVG del tablero. */
   function mapa(m) {
@@ -42,6 +42,7 @@
     var cell = num(m.cell, 0), w = num(m.w, 0), h = num(m.h, 0);
     if (!(cell > 0 && w > 0 && h > 0)) return null;
     var rej = {}; if ("gw" in m) rej.gw = Math.max(0, Math.min(8, num(m.gw, 3))); if ("hex" in m) rej.hex = m.hex === true;
+    if ("rum" in m) rej.rum = esObj(m.rum) ? { x: num(m.rum.x, 0), y: num(m.rum.y, 0), f: m.rum.f ? 1 : 0 } : null;
     return copia(copia(m, rej), { cell: cell, w: w, h: h, ox: num(m.ox, 0), oy: num(m.oy, 0),
       tokens: (Array.isArray(m.tokens) ? m.tokens : []).filter(function (t) { return esObj(t) && idOk(t.id); }).map(ficha),
       fx: (Array.isArray(m.fx) ? m.fx : []).filter(esObj) });
