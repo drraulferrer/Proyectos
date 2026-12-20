@@ -55,5 +55,16 @@
 
   function pacto(n) { return PACTO[nivel(n)]; }
 
-  g.TIRADAS = { NIVELES: NIVELES, nivel: nivel, leer: leer, linea: linea, revelada: revelada, aviso: aviso, encargo: encargo, pacto: pacto };
+  /* Lo que una ventana ya ha enseñado rodar vuelve después por el chat de la mesa. Se reconoce por sus dados, durante
+     medio minuto y una sola vez, para que dos tiradas iguales seguidas se vean las dos. */
+  var ECO = 30000;
+  function firma(L) { return Array.isArray(L) ? L.map(function (x) { return x.s + ":" + x.v; }).join(",") : ""; }
+  function vivas(R, t) { return (Array.isArray(R) ? R : []).filter(function (x) { return t - x.t < ECO; }); }
+  function apunta(R, L, t) { var f = firma(L), V = vivas(R, t); return f ? V.concat([{ f: f, t: t }]) : V; }
+  function repetida(R, L, t) {
+    var f = firma(L), V = vivas(R, t), i = f ? V.map(function (x) { return x.f; }).indexOf(f) : -1;
+    return { si: i >= 0, lista: V.filter(function (x, k) { return k !== i; }) };
+  }
+
+  g.TIRADAS = { apunta: apunta, repetida: repetida, NIVELES: NIVELES, nivel: nivel, leer: leer, linea: linea, revelada: revelada, aviso: aviso, encargo: encargo, pacto: pacto };
 })(typeof window !== "undefined" ? window : globalThis);

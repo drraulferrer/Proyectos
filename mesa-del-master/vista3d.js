@@ -121,7 +121,7 @@ function soltar(o) {
 
 /* ---- la vista ----
    o.puedeMover(ficha) dice si quien mira puede mover esa ficha; o.alMover(ficha, x, y) recibe el movimiento;
-   o.datos(id) devuelve una promesa con la figura empaquetada; o.elegir(id) y o.noMueve(ficha) son opcionales;
+   o.datos(id) devuelve una promesa con la figura empaquetada; o.elegir(id), o.noMueve(ficha) y o.perfil(id), que salta con dos toques, son opcionales;
    o.dorar marca con la peana dorada las fichas que se pueden mover. */
 const PASO3 = 0.07; // casillas que avanza por fotograma una figura que sigue un recorrido
 export function crear(caja, o) {
@@ -147,6 +147,7 @@ export function crear(caja, o) {
   const plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const rayo = new THREE.Raycaster();
   const fichas = new Map();
+  let toque = { id: "", t: 0 };
   const mallas = new Map();
   let st = null, tam = "", clave = "", claveVelo = "", claveTrazos = "", claveMuros = "", sel = "", vivo = true, pendiente = false;
   let suelo = null, rejilla = null, velo = [], trazos = null, muros = [], bajado = null;
@@ -626,7 +627,9 @@ export function crear(caja, o) {
     let id = "";
     for (let x = hit && hit.object; x && !id; x = x.parent) id = x.userData.id || "";
     if (id) {
-      const t = st.tk.find((x) => x.i === id);
+      const t = st.tk.find((x) => x.i === id), ahora = Date.now(), doble = toque.id === id && ahora - toque.t < 400;
+      toque = { id: doble ? "" : id, t: ahora };
+      if (doble && o.perfil) { sel = ""; resaltar(); pedir(); o.perfil(id); return; }
       if (t && o.puedeMover(t)) {
         sel = sel === id ? "" : id;
         if (sel && o.elegir) o.elegir(sel);
