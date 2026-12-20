@@ -1987,10 +1987,10 @@ label{display:flex;flex-direction:column;gap:3px}
     <div id="sj-none" class="empty" hidden><p><b>No hay ninguna historia en mesa.</b></p><p>Abre una en «Historias» y podrás crear su sitio aquí.</p></div>
     <p id="sj-wait" class="sub" hidden>Buscando el servidor de la mesa…</p>
     <div id="sj-srv" class="card" hidden>
-      <h3>Falta el servidor de la mesa</h3>
+      <h3 id="sj-srv-h">Falta el servidor de la mesa</h3>
       <p class="sub" id="sj-srv-why"></p>
       <label class="wide">Dirección de la copia con servidor<input id="sj-url" type="url" inputmode="url" placeholder="https://app.cronicasdnd.com" autocomplete="off"></label>
-      <div class="bar"><button type="button" class="pri" id="sj-check">Comprobar</button><span class="sub" id="sj-srv-msg" role="status"></span></div>
+      <div class="bar"><button type="button" class="pri" id="sj-check">Volver a comprobar</button><span class="sub" id="sj-srv-msg" role="status"></span></div>
     </div>
     <div id="sj-new" class="card" hidden>
       <h3 id="sj-new-t">Crear el sitio</h3>
@@ -7261,11 +7261,14 @@ function psSave(){try{localStorage.setItem(PSK,JSON.stringify(psCfg))}catch(e){}
 function psRoot(){return psCfg.srv?psCfg.srv.replace(/\/+$/,"")+"/":""}
 function psLink(id){return(psRoot()||location.origin+location.pathname)+"?m="+id}
 function psSrvOk(u){return/^https:\/\/[a-z0-9.-]+(:\d+)?(\/[\w\/.-]*)?$/i.test(u)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w\/.-]*)?$/.test(u)}
+/* Con la conexión cortada (algunas operadoras bloquean la web) la petición no falla: se queda colgada. Por eso lleva un tope. */
+var PS_TOPE=15000,PS_CORTE="El servidor de la mesa no contesta. Puede ser la conexión: algunas operadoras bloquean esta web. Prueba con otra red o con una VPN y vuelve a intentarlo.";
 function psApi(m,path,body,tk){var h={};if(body!==undefined)h["content-type"]="application/json";if(tk)h.authorization="Bearer "+tk;
-  return fetch(psRoot()+"api/"+path,{method:m,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"}).then(function(r){
+  var ab=window.AbortController?new AbortController():null,tt=ab?setTimeout(function(){ab.abort()},m==="GET"?PS_TOPE:PS_TOPE*3):0;
+  return fetch(psRoot()+"api/"+path,{method:m,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",signal:ab?ab.signal:undefined}).then(function(r){clearTimeout(tt);
     return r.json().then(function(j){if(!j||!j.ok){var e=new Error(j&&typeof j.error==="string"?j.error:"El servidor ha respondido con un error.");e.status=r.status;throw e}return j.data},
       function(){var e=new Error("En esta dirección no hay servidor de mesa.");e.status=r.status;throw e})},
-    function(){throw new Error("No se ha podido conectar con el servidor.")})}
+    function(){clearTimeout(tt);var e=new Error(PS_CORTE);e.corte=true;throw e})}
 function psCopy(text,done){function fb(){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(t);done()}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fb);else fb()}
 
@@ -7357,7 +7360,7 @@ function chDraw(){var me=CH,list=me.el&&me.el.querySelector(".ch-list");if(!list
 TABS.push("sitio");
 var sjSrv=null,sjAlta=false,sjCuentas=false,sjPlayers=[],sjFor="";
 function sjMesa(s){var m=s&&psCfg.mesas[s.id];return m&&m.id&&m.clave?m:null}
-function sjPing(){sjSrv="…";psApi("GET","ping").then(function(d){sjSrv=d&&d.db?"ok":"nodb";sjAlta=!!(d&&d.alta);sjCuentas=!!(d&&d.cuentas);draw()},function(){sjSrv="no";sjDraw()})}
+function sjPing(){sjSrv="…";psApi("GET","ping").then(function(d){sjSrv=d&&d.db?"ok":"nodb";sjAlta=!!(d&&d.alta);sjCuentas=!!(d&&d.cuentas);draw()},function(e){sjSrv=e&&e.corte?"corte":"no";sjDraw()})}
 function sjSheetHtml(j){var x=sjSheetOf(String(j.id)),s=story();if(!x||!s||!HJ)return"";var ya=sjInParty(s,x.ficha.nombre);
   return'<p class="sub" style="margin:4px 0 0">Ha enviado a '+esc(HJ.resumen(x.ficha))+(ya?". Ya está en el grupo.":'. <button type="button" data-sj-pc="'+esc(x.id)+'">Añadir al grupo</button>')+'</p>'}
 function sjPeople(){var el=$("#sj-players");if(!el)return;
@@ -7368,10 +7371,10 @@ function sjDraw(){var tab=$("#tab-sitio");if(!tab||tab.hidden)return;var s=story
   if(sjSrv===null)sjPing();
   var ok=sjSrv==="ok";
   $("#sj-none").hidden=!!s;$("#sj-wait").hidden=!s||sjSrv!=="…";
-  $("#sj-srv").hidden=!s||!(sjSrv==="no"||sjSrv==="nodb");$("#sj-new").hidden=!s||!ok||!!m;$("#sj-on").hidden=!s||!ok||!m;
+  $("#sj-srv").hidden=!s||!(sjSrv==="no"||sjSrv==="nodb"||sjSrv==="corte");$("#sj-srv-h").textContent=sjSrv==="corte"?"El servidor no contesta":"Falta el servidor de la mesa";$("#sj-new").hidden=!s||!ok||!!m;$("#sj-on").hidden=!s||!ok||!m;
   if(!s)return;
-  if(sjSrv==="no"||sjSrv==="nodb"){
-    $("#sj-srv-why").textContent=sjSrv==="nodb"?"El servidor responde, pero no tiene la base de datos enlazada. Revisa el paso de D1 en servidor/LEEME.md.":"Esta copia de Crónicas no tiene servidor: guarda todo en tu navegador y por eso no puede compartir nada con otros móviles. El sitio de jugadores necesita la copia desplegada en Cloudflare Pages (servidor/LEEME.md explica cómo). Si ya la tienes, escribe aquí su dirección.";
+  if(sjSrv==="no"||sjSrv==="nodb"||sjSrv==="corte"){
+    $("#sj-srv-why").textContent=sjSrv==="corte"?PS_CORTE:sjSrv==="nodb"?"El servidor responde, pero no tiene la base de datos enlazada. Revisa el paso de D1 en servidor/LEEME.md.":"Esta copia de Crónicas no tiene servidor: guarda todo en tu navegador y por eso no puede compartir nada con otros móviles. El sitio de jugadores necesita la copia desplegada en Cloudflare Pages (servidor/LEEME.md explica cómo). Si ya la tienes, escribe aquí su dirección.";
     if(document.activeElement!==$("#sj-url"))$("#sj-url").value=psCfg.srv}
   if(ok&&!m){$("#sj-new-t").textContent="Crear el sitio de «"+s.title+"»";$("#sj-alta-l").hidden=!sjAlta||!!cu}
   if(!m){if(CH.el===$("#sj-chat"))chStop();return}
@@ -7402,7 +7405,7 @@ function sjPublish(){var s=story(),m=sjMesa(s);if(!s||!m)return;var snap=psSnap(
 (function(){
   $("#sj-check").onclick=function(){var u=$("#sj-url").value.trim().replace(/\/+$/,""),el=$("#sj-srv-msg");
     if(u&&!psSrvOk(u)){el.textContent="La dirección tiene que empezar por https://";return}
-    psCfg.srv=u;psSave();el.textContent="Comprobando…";sjSrv=null;sjDraw();setTimeout(function(){if(sjSrv==="no")el.textContent="Ahí no responde ningún servidor de mesa."},2500)};
+    psCfg.srv=u;psSave();el.textContent="Comprobando…";sjSrv=null;sjDraw();(function mira(n){setTimeout(function(){if(sjSrv==="…"&&n<40)return mira(n+1);el.textContent=sjSrv==="no"?"Ahí no responde ningún servidor de mesa.":sjSrv==="corte"?"Sigue sin contestar.":sjSrv==="ok"?"Servidor encontrado.":""},500)})(0)};
   $("#sj-create").onclick=function(){var s=story(),b=this,el=$("#sj-new-msg");if(!s)return;b.disabled=true;el.textContent="Creando…";
     psApi("POST","mesas",{alta:$("#sj-alta").value},cu?cu.tk:undefined).then(function(d){b.disabled=false;el.textContent="";$("#sj-alta").value="";if(!/^[a-z0-9]{12}$/.test(d.id)||!/^d_[0-9a-f]{48}$/.test(d.clave)){el.textContent="El servidor ha devuelto una mesa que no es válida.";return}psCfg.mesas[s.id]={id:d.id,clave:d.clave,t:0,h:""};psSave();sjDraw();sjPublish()},
       function(e){b.disabled=false;el.textContent=e.message})};
