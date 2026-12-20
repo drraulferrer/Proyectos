@@ -992,7 +992,6 @@ label{display:flex;flex-direction:column;gap:3px}
   <div class="sep">Herramientas</div>
   <button type="button" class="tool" id="gs-btn" title="Busca en tus historias y en las reglas"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.500" cy="8.500" r="5.500"/><path d="M13 13l4.500 4.500"/></svg>Buscar<kbd>/</kbd></button>
   <button type="button" class="tool" id="btn-dice" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="3"/><circle cx="7" cy="7" r=".9" fill="currentColor"/><circle cx="13" cy="13" r=".9" fill="currentColor"/><circle cx="10" cy="10" r=".9" fill="currentColor"/></svg>Dados</button>
-  <button type="button" class="tool" id="btn-help" aria-pressed="true" title="Explica las reglas y las opciones de los personajes"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M7.800 8a2.300 2.300 0 1 1 3.400 2c-.8.500-1.200 1-1.200 1.800M10 14.300v.2"/></svg>Explicaciones</button>
   <button type="button" class="tool" id="btn-players" aria-pressed="false" title="Para la tele o la videollamada: el mapa, los turnos y lo que enseñes"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="16" height="10" rx="1.500"/><path d="M7 17h6"/></svg>Pantalla de jugadores</button>
   <div class="amb"><label>Ambiente<select id="amb-sel"></select></label><input id="amb-vol" type="range" min="0" max="1" step="0.05" aria-label="Volumen del ambiente"></div>
   <div class="grow"></div>
@@ -1012,6 +1011,7 @@ label{display:flex;flex-direction:column;gap:3px}
       <div class="card"><h2>Actividad reciente</h2><ul class="list" id="p-act"></ul></div>
       <div class="card"><h2>Personajes en mesa</h2><ul class="list" id="p-party"></ul></div>
     </div>
+    <div class="card dm" id="aj-help"><h2>Explicaciones</h2><label class="ck"><input type="checkbox" id="btn-help"> Explicar las reglas mientras se juega</label><p class="sub">El combate automático se para tras cada acción y cuenta cada tirada, y el máster IA aclara los términos de reglas.</p></div>
     <div class="card dm"><h2>Copia de seguridad</h2>
       <p class="sub">Todas tus historias viven en este navegador. Descarga una copia de vez en cuando; sirve también para pasarla a otro ordenador.</p>
       <div class="bar"><button type="button" id="bk-save" class="pri">Descargar copia</button><label>Restaurar desde un archivo<input id="bk-file" type="file" accept="application/json,.json"></label><button type="button" id="bk-go" class="hurt" hidden>Sustituir todo por esta copia</button></div>
@@ -1140,6 +1140,9 @@ label{display:flex;flex-direction:column;gap:3px}
               <div class="bar"><button type="button" id="mon-go" class="pri">Extraer criaturas</button></div></details></div>
           <div class="card dm" id="sd-coh"><h2>Coherencia de la historia</h2><div id="sd-coh-body"></div></div>
           <div class="card"><h2>Sesiones registradas</h2><ul class="list" id="sd-ses"></ul></div>
+          <div class="card dm" id="sd-narr" hidden><h2>Lo narrado con el Máster IA</h2><p class="sub" id="sd-narr-n"></p>
+            <div class="bar"><button type="button" id="ia-sum">Resumir los turnos antiguos</button><button type="button" id="ia-clear" class="ghost hurt">Borrar lo narrado</button></div>
+            <p class="sub" id="sd-narr-msg" role="status"></p></div>
           <details class="card dm" id="sd-edit"><summary>Editar historia</summary>
             <div class="fgrid">
               <label>Título<input id="st-title"></label>
@@ -1518,8 +1521,6 @@ label{display:flex;flex-direction:column;gap:3px}
           <button type="button" id="ia-hid-btn" hidden>Descubrir lo oculto</button>
           <button type="button" id="ia-opt-btn">¿Qué podemos hacer?</button>
           <button type="button" id="ia-endses" class="dm" title="Resume lo jugado y lo guarda como sesión de la historia">Terminar y registrar la sesión</button>
-          <button type="button" id="ia-sum" class="dm" title="Condensa los turnos antiguos para que no se olviden">Resumir la historia antigua</button>
-          <button type="button" id="ia-clear" class="ghost dm">Borrar la historia</button>
         </div>
         <div id="ap" class="card dm" hidden>
           <h3>Piloto automático</h3>
@@ -2105,7 +2106,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=3"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=2"></script><script src="historia-nav.js?v=2"></script><script src="secciones.js?v=1"></script><script src="banderas.js?v=1"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=2"></script><script src="historia-nav.js?v=3"></script><script src="secciones.js?v=2"></script><script src="banderas.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=3"></script>
@@ -2628,10 +2629,12 @@ $("#map-ai").onclick=function(){var m=curMap(),el=$("#map-ai-msg");if(busy){el.t
 /* modo explicación */
 var HELP_ACTS=[["Atacar","Golpeas o disparas. Tiras un d20 y sumas tu bono; si igualas o superas la CA del objetivo, impactas y tiras el daño."],["Lanzar un conjuro","Usas un hechizo de tu lista. Unos piden tirada de ataque y otros obligan al enemigo a una tirada de salvación."],["Correr","Te mueves el doble este turno, pero no atacas."],["Destrabarse","Te alejas de un enemigo sin que pueda darte un golpe gratis al irte."],["Esquivar","Te centras en defenderte: quien te ataque tira con desventaja hasta tu próximo turno."],["Ayudar","Echas una mano a un compañero: su próxima prueba o ataque tira con ventaja."],["Esconderse","Intentas que no te vean, con una prueba de Sigilo."],["Preparar","Guardas tu acción para reaccionar cuando pase algo concreto, por ejemplo «disparo si abre la puerta»."],["Buscar o estudiar","Observas el entorno o recuerdas algo, con una prueba de Sabiduría o de Inteligencia."],["Usar un objeto","Bebes una poción, tiras de una palanca, enciendes una antorcha."]];
 var GLOSS=[["d20","El dado de veinte caras. Casi todo se decide tirándolo y sumando un número de tu hoja."],["PG","Puntos de golpe: cuánto daño aguantas. A 0 caes inconsciente."],["CA","Clase de armadura: lo difícil que es darte. El atacante tiene que igualarla o superarla con su tirada."],["Bono o modificador","El número que sumas al dado, por ejemplo +5. Sale de tus características y de lo que sabes hacer."],["Iniciativa","La tirada que decide el orden de los turnos al empezar un combate."],["CD","Clase de dificultad: el número que hay que igualar o superar en una prueba. 10 es fácil, 15 medio, 20 difícil."],["Tirada de salvación","Una tirada para resistir algo malo, como un veneno o una bola de fuego."],["Ventaja y desventaja","Con ventaja tiras dos d20 y te quedas el mejor. Con desventaja, el peor."],["Crítico","Sacar un 20 en el dado al atacar: impactas seguro y tiras el doble de dados de daño."],["Acción adicional","Una acción extra y rápida que solo tienes si un rasgo o conjuro te la da."],["Reacción","Algo que haces fuera de tu turno, una vez por ronda. La más común es el ataque de oportunidad."],["Salvación contra muerte","Si empiezas tu turno a 0 PG tiras un d20: con 10 o más es un éxito. Tres éxitos te estabilizan, tres fallos te matan."],["Descanso","Corto, una hora, para recuperar algo. Largo, ocho horas, para recuperar todos los PG."]];
-function helpHtml(intro){return'<h2>Explicaciones</h2><p class="sub">'+intro+' Se apaga con «Explicaciones» en el menú.</p><details><summary>Qué puede hacer tu personaje en su turno</summary><p class="sub" style="margin:8px 0">En tu turno te mueves hasta tu velocidad, normalmente 9 m o seis casillas, y haces una de estas acciones, antes o después de moverte:</p><dl>'+HELP_ACTS.map(function(a){return'<dt>'+a[0]+'</dt><dd>'+a[1]+'</dd>'}).join("")+'</dl></details><details><summary>Qué significa cada palabra</summary><dl style="margin-top:8px">'+GLOSS.map(function(a){return'<dt>'+a[0]+'</dt><dd>'+a[1]+'</dd>'}).join("")+'</dl></details>'}
+function helpHtml(intro){return'<h2>Explicaciones</h2><p class="sub">'+intro+'</p><div class="bar dm"><button type="button" class="ghost" data-help-off>Apagar las explicaciones</button></div><details><summary>Qué puede hacer tu personaje en su turno</summary><p class="sub" style="margin:8px 0">En tu turno te mueves hasta tu velocidad, normalmente 9 m o seis casillas, y haces una de estas acciones, antes o después de moverte:</p><dl>'+HELP_ACTS.map(function(a){return'<dt>'+a[0]+'</dt><dd>'+a[1]+'</dd>'}).join("")+'</dl></details><details><summary>Qué significa cada palabra</summary><dl style="margin-top:8px">'+GLOSS.map(function(a){return'<dt>'+a[0]+'</dt><dd>'+a[1]+'</dd>'}).join("")+'</dl></details>'}
 $("#help-combat").innerHTML=helpHtml("Guía rápida para quien no ha jugado nunca.");
 $("#help-ia").innerHTML=helpHtml("Con este modo el máster IA explica las reglas que usa y propone opciones a los personajes.");
-$("#btn-help").onclick=function(){helpOn=!helpOn;try{localStorage.setItem(LS+"-ayuda",helpOn?"1":"0")}catch(e){}draw()};
+function helpSet(on){helpOn=on;try{localStorage.setItem(LS+"-ayuda",helpOn?"1":"0")}catch(e){}draw()}
+$("#btn-help").onchange=function(){helpSet(this.checked)};
+document.addEventListener("click",function(e){if(!e.target.closest("[data-help-off]"))return;helpSet(false);undoShowMsg("Explicaciones apagadas. Se vuelven a encender en «Ajustes», página «Contenido».")});
 
 /* ---- bestiario por historia, mapas por capítulo, colocación y sesión automática ---- */
 function BL(){var s=story();return BEST.concat(s&&Array.isArray(s.mons)?s.mons:[])}
@@ -3511,7 +3514,7 @@ function autoStep(){var C=S.combat;for(var g=0;g<60;g++){if(checkOver())return;v
     else{capt=null;return}
     var got=capt;capt=null;if(checkOver())return;advance();if(acted&&helpOn){C.last=got;C.wait=1;return}}}
 function waitHtml(){var C=S.combat,n=find(C.turnId);return'<span class="eyebrow">Ronda '+C.round+' · paso a paso</span><h2 style="font-size:1.2rem">Qué acaba de pasar</h2>'+goalHtml().replace(/<div class="bar">.*<\/div>/,"")+'<ul class="list">'+(C.last||[]).map(function(t){return'<li><span class="t'+(/^\s+↳/.test(t)?" sub":"")+'">'+esc(t)+'</span></li>'}).join("")+'</ul>'+
-  '<div class="bar"><button type="button" class="pri" data-au="cont">Continuar'+(n?": turno de "+esc(view(n).name):"")+'</button></div><p class="sub help">El panel se para tras cada acción para explicarla. Si preferís que corra sin pausas, apagad «Explicaciones» en el menú.</p>'}
+  '<div class="bar"><button type="button" class="pri" data-au="cont">Continuar'+(n?": turno de "+esc(view(n).name):"")+'</button></div><p class="sub help">El panel se para tras cada acción para explicarla. Si preferís que corra sin pausas, apagad las explicaciones en «Ajustes», página «Contenido».</p>'}
 function turnGuide(p){sheet(p);var sp=p.speed||9;return'<div class="guide"><b>Tu turno, paso a paso</b><ol><li><b>Muévete</b> hasta '+fmt(sp)+' m, que son '+Math.floor(sp/1.5)+' casillas. Puedes repartir el movimiento antes y después de actuar.</li><li><b>Haz una acción</b>: atacar (el panel tira d20 '+sgn(p.atk==null?5:p.atk)+' y, si impacta, '+esc(p.dmg||"1d8+3")+' de daño)'+(p.cast?", lanzar un conjuro":"")+', o cualquier otra cosa: esquivar, ayudar, esconderte, usar un objeto.</li><li><b>Acción adicional</b>, solo si un rasgo o un conjuro te la da.</li><li>Pulsa abajo el botón de lo que hagas. El panel tira, aplica el resultado y te explica el porqué.</li></ol></div>'}
 
 /* ---- conjuros según la ficha ---- */
@@ -4177,7 +4180,7 @@ function playersBtn(){var tab=false;try{tab=sessionStorage.getItem(LS+"-jug")===
 (function(){var bar=document.querySelector("#ia-bar");if(!bar)return;bar.classList.add("ia-groups");
   function grp(title,ids){var g=document.createElement("div");g.className="ia-grp";g.innerHTML='<span class="eyebrow">'+title+'</span><div class="bar"></div>';var b=g.querySelector(".bar");
     ids.forEach(function(id){var e=document.getElementById(id);if(!e)return;var n=e.closest("label")&&e.tagName!=="BUTTON"?e.closest("label"):e;b.appendChild(n)});bar.appendChild(g)}
-  grp("En esta escena",["ia-opt-btn","ia-ctx-btn","img-open","ia-recap-btn"]);grp("Sesión",["ia-start","ia-endses","ia-sum","ia-clear"]);grp("Lectura en voz alta",["ia-autoread","vz-rate","vz-again"]);
+  grp("En esta escena",["ia-opt-btn","ia-ctx-btn","img-open","ia-recap-btn"]);grp("Sesión",["ia-start","ia-endses"]);grp("Lectura en voz alta",["ia-autoread","vz-rate","vz-again"]);
   var w=document.createElement("div");w.id="ia-setup";w.className="setup";w.hidden=true;w.innerHTML='<div><b>Falta configurar el motor de IA.</b><p class="sub">Sin un motor, el máster IA no puede narrar ni pedir tiradas. Puedes usar Ollama en tu ordenador, Hermes u otro servicio compatible.</p></div><button type="button" class="pri" id="ia-setup-go">Configurar el motor</button>';
   $("#ia-modes").parentNode.insertBefore(w,$("#ia-modes"));$("#ia-setup-go").onclick=function(){motorGo()};
   $("#tab-ia").appendChild($("#help-ia"))})();
@@ -6079,7 +6082,7 @@ function drawIA(){var m=S.ia.mode,chat=m!=="copiloto",hide=players&&m!=="auto";
   $("#ia-quick").hidden=chat;$("#ia-outbox").hidden=chat||!lastOut;
   $("#ia-log").hidden=!chat;$("#ia-story").hidden=!chat;$("#ia-empty").hidden=!chat||S.ia.log.length>0||busy;
   if(!chat&&$("#ia-prev"))$("#ia-prev").hidden=true;
-  $("#ia-start").hidden=S.ia.log.length>0;$("#ia-sum").hidden=S.ia.log.length<=24;$("#ia-clear").hidden=!S.ia.log.length;
+  $("#ia-start").hidden=S.ia.log.length>0;narrDraw();
   if(m!=="narrador")$("#ia-draft").hidden=true;
   $("#ia-send").textContent=m==="narrador"?"Pedir propuesta":"Enviar";
   hideSel($("#ia-hide"),hs);drawHid();
@@ -6216,12 +6219,16 @@ $("#ia-start").onclick=function(){if(ready())say(START)};
 $("#ia-accept").onclick=function(){var t=$("#ia-draft-text").value.trim();if(!t)return;logPush("a",t);$("#ia-draft").hidden=true;mapFromText(t);touch(false);drawIA();afterReply(t)};
 $("#ia-regen").onclick=function(){if(ready())propose()};
 $("#ia-discard").onclick=function(){var L=S.ia.log;if(L.length&&L[L.length-1].r==="u"){$("#ia-input").value=L.pop().t;var ds=story();if(ds&&ds.live&&ds.live.k>0)ds.live.k--;touch(false)}$("#ia-draft").hidden=true;drawIA()};
-$("#ia-sum").onclick=function(){if(S.ia.log.length<=12||!ready())return;var old=S.ia.log.slice(0,-12);
+/* lo narrado con la IA, en el Diario de la historia: cuántos turnos hay, condensarlos y borrarlos */
+function narrDraw(){var n=S.ia.log.length,v=(S.ia.old||[]).length,s=story(),mia=!!s&&S.ia.sid===s.id,T=n+v;$("#sd-narr").hidden=!mia||!(T||S.ia.summary);$("#ia-sum").hidden=n<=24;
+  $("#sd-narr-n").textContent=(T===1?"1 turno guardado. ":T+" turnos guardados. ")+(S.ia.summary?"El máster recuerda los antiguos por su resumen.":n>24?"Resumir los antiguos ayuda al máster a no olvidarlos; los turnos completos se conservan.":"")}
+$("#ia-sum").onclick=function(){var el=$("#sd-narr-msg"),id=S.ia.sid;if(S.ia.log.length<=12||busy)return;if(!canAsk()){el.textContent="Configura antes el motor de IA en «Ajustes», página «IA y voz».";return}var old=S.ia.log.slice(0,-12);el.textContent="Resumiendo…";
   run("Resume en 250 palabras como máximo lo ocurrido en esta partida de rol, en español y en texto plano. Conserva nombres, lugares, pactos, objetos conseguidos y cabos sueltos.\n\n"+(S.ia.summary?"RESUMEN ANTERIOR:\n"+S.ia.summary+"\n\n":"")+"TRANSCRIPCIÓN:\n"+old.map(function(x){return(x.r==="a"?"Máster: ":"Jugadores: ")+x.t}).join("\n"),function(){}).then(function(r){
-    if(r.text&&!r.err){S.ia.summary=r.text;var ar=BT?BT.archivar(S.ia.old,S.ia.log,12):{old:[],log:S.ia.log.slice(-12)};S.ia.old=ar.old;S.ia.log=ar.log;touch(false);note("Historia antigua resumida para el máster. Los turnos completos siguen en «Lo anterior».")}drawIA()})};
+    if(S.ia.sid!==id){el.textContent="";return}
+    if(r.text&&!r.err){S.ia.summary=r.text;var ar=BT?BT.archivar(S.ia.old,S.ia.log,12):{old:[],log:S.ia.log.slice(-12)};S.ia.old=ar.old;S.ia.log=ar.log;touch(false);el.textContent="Resumen hecho. Los turnos completos siguen en el Máster IA, en «Lo anterior»."}else el.textContent=$("#ia-note").textContent||"No se ha podido resumir.";drawIA()})};
 var clearArm=0;
-$("#ia-clear").onclick=function(){var b=this;if(Date.now()-clearArm<4000){clearArm=0;b.textContent="Borrar la historia";S.ia.log=[];S.ia.old=[];S.ia.summary="";$("#ia-draft").hidden=true;touch(false);drawIA()}
-  else{clearArm=Date.now();b.textContent="Pulsa otra vez para borrarla";setTimeout(function(){b.textContent="Borrar la historia"},4000)}};
+$("#ia-clear").onclick=function(){var b=this;if(Date.now()-clearArm<4000){clearArm=0;b.textContent="Borrar lo narrado";S.ia.log=[];S.ia.old=[];S.ia.summary="";$("#sd-narr-msg").textContent="";$("#ia-draft").hidden=true;touch(false);drawIA()}
+  else{clearArm=Date.now();b.textContent="Pulsa otra vez: no se puede deshacer";setTimeout(function(){b.textContent="Borrar lo narrado"},4000)}};
 if(window.claude&&window.claude.use)window.claude.use("sample").then(function(s){sample=s;iaKnown=true;drawIA()},function(){iaKnown=true;drawIA()});else iaKnown=true;
 
 /* ---- mapa ---- */
@@ -6456,7 +6463,7 @@ function route(){if(tv&&location.hash!=="#mapa-completo"){location.hash="mapa-co
 window.addEventListener("hashchange",function(){route();draw();window.scrollTo(0,0)});
 $("#btn-players").onclick=playersBtn;
 $("#btn-dice").onclick=function(){diceOn=!diceOn;try{localStorage.setItem(LS+"-dados",diceOn?"1":"0")}catch(e){}V.fit=false;draw()};
-function draw(){iaBind();document.body.classList.toggle("help-on",helpOn);$("#btn-help").setAttribute("aria-pressed",helpOn);document.body.classList.toggle("players",players);document.body.classList.toggle("tv",tv);$("#btn-players").setAttribute("aria-pressed",players);$("#btn-players").lastChild.textContent=inArtifact?"Pantalla de jugadores":"Abrir la pantalla de mesa";
+function draw(){iaBind();document.body.classList.toggle("help-on",helpOn);$("#btn-help").checked=helpOn;document.body.classList.toggle("players",players);document.body.classList.toggle("tv",tv);$("#btn-players").setAttribute("aria-pressed",players);$("#btn-players").lastChild.textContent=inArtifact?"Pantalla de jugadores":"Abrir la pantalla de mesa";
   $("#app").classList.toggle("dice-on",diceOn);if(window.dicePut)window.dicePut();$("#btn-dice").setAttribute("aria-pressed",diceOn);
   drawPanel();drawStories();drawStory();drawChars();drawPick();drawDiff();drawOrder();drawFoes();drawDuels();drawAuto();drawNotes();drawIA();if(!$("#tab-mapa").hidden)drawMapUI();tvDraw()}
 /* ---- ampliación: buscador global, textos para leer en voz alta y diario de campaña ---- */
@@ -7673,6 +7680,7 @@ var MV=[["mesa","Todo"],["mapa","Mapa"],["combate","Combate"],["ia","Máster IA"
   ["motor","kie","voz"].forEach(function(id){var d=$("#"+id);if(d)$("#aj-ia").appendChild(d)});
   var lbx=$("#lb");if(lbx)t.appendChild(lbx);
   var bk=$("#bk-save");bk=bk&&bk.closest(".card");if(bk)t.appendChild(bk);
+  var hc=$("#aj-help");if(hc)t.appendChild(hc);
   var g=$("#guarro");if(g)t.appendChild(g);
   function link(h){return nav.querySelector('a[href="#'+h+'"]')}
   function sep(x){var d=document.createElement("div");d.className="sep";d.textContent=x;return d}

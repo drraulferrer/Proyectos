@@ -20,7 +20,7 @@
     ajustes: {
       menu: [["cuenta", "Cuenta"], ["ia", "IA y voz"], ["libros", "Libros"], ["copia", "Copia de seguridad"], ["cont", "Contenido"]],
       dentro: {},
-      bloques: { cuenta: ["cu-card"], ia: ["aj-ia"], libros: ["lb"], copia: ["bk-save"], cont: ["guarro"] },
+      bloques: { cuenta: ["cu-card"], ia: ["aj-ia"], libros: ["lb"], copia: ["bk-save"], cont: ["aj-help", "guarro"] },
     },
   };
   var tiene = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
