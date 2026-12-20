@@ -984,3 +984,33 @@ test("Meshy: no se descarga de nombres internos aunque vengan con un punto al fi
     assert.equal((await api("GET", "mesas/" + id + "/meshy/tarea-0001-abcd/archivo", undefined, clave)).estado, 502, malo);
   }
 });
+
+/* ---- voz: quién está hablando ---- */
+test("quien habla por el micrófono se ve en la mesa hasta que envía, calla o caduca", async () => {
+  const { api, env, id, clave } = await montar();
+  env.DB.raw.exec("DROP TABLE hablando"); // una base ya desplegada no la tiene: se crea sola
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data, b = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Beto" })).data;
+  const ve = async (k) => (await api("GET", "mesas/" + id + "/chat", undefined, k)).data.hablan;
+  assert.deepEqual(await ve(clave), []);
+  assert.equal((await api("POST", "mesas/" + id + "/hablando", { si: true })).estado, 401);
+  assert.equal((await api("POST", "mesas/" + id + "/hablando", { si: true }, clave)).estado, 403);
+  assert.equal((await api("POST", "mesas/" + id + "/hablando", { si: true }, a.token)).estado, 200);
+  assert.equal((await api("POST", "mesas/" + id + "/hablando", { si: true }, b.token)).estado, 200);
+  assert.deepEqual((await ve(clave)).sort(), [a.id, b.id].sort());
+  await api("POST", "mesas/" + id + "/chat", { texto: "Abro la puerta" }, a.token);
+  assert.deepEqual(await ve(b.token), [b.id]);
+  await api("POST", "mesas/" + id + "/hablando", { si: false }, b.token);
+  assert.deepEqual(await ve(clave), []);
+  await api("POST", "mesas/" + id + "/hablando", { si: true }, b.token);
+  env.DB.raw.prepare("UPDATE hablando SET t=t-?").run(LIM.habla + 1);
+  assert.deepEqual(await ve(clave), []);
+  await api("POST", "mesas/" + id + "/hablando", { si: true }, b.token);
+  await api("DELETE", "mesas/" + id + "/jugadores/" + b.id, undefined, clave);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM hablando").get().n, 0);
+});
+
+test("la tirada que el máster pide a un personaje llega al chat con su nombre", async () => {
+  const { api, id, clave } = await montar();
+  assert.equal((await api("POST", "mesas/" + id + "/chat", { mesa: { e: "1d20+3", r: [[14]] }, motivo: "Lía, Sigilo" }, clave)).estado, 200);
+  assert.equal((await api("GET", "mesas/" + id + "/chat", undefined, clave)).data.mensajes[0].texto, "🎲 Lía Sigilo · 1d20+3: [14] + 3 = 17");
+});

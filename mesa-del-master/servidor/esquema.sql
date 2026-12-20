@@ -113,3 +113,5 @@ CREATE TABLE IF NOT EXISTS imagenes (
 CREATE TABLE IF NOT EXISTS pedidos_pj (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, pj TEXT NOT NULL, t INTEGER NOT NULL);
 -- Qué mesa pidió cada figura a Meshy: ninguna consulta las de otra.
 CREATE TABLE IF NOT EXISTS tareas_meshy (id TEXT PRIMARY KEY, mesa TEXT NOT NULL, t INTEGER NOT NULL);
+-- Quién tiene el micrófono abierto ahora mismo (solo el aviso, nunca el audio). El servidor también la crea solo si falta.
+CREATE TABLE IF NOT EXISTS hablando (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, t INTEGER NOT NULL);
