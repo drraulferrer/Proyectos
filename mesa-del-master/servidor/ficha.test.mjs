@@ -136,3 +136,12 @@ test("con los manuales del personaje: subclase y dotes se comprueban y lo ajeno 
   assert.match(F.revisar({ ...ok, race: "Otra" }, RM).I.filter((x) => x.k === "race")[0].t, /de la SRD 5\.2\.1 ni de Tasha/);
   assert.deepEqual(F.revisar({ ...guerrero(), sub: "Lo que sea", feats: ["Inventada"] }, R).I.filter((x) => x.k === "sub" || x.k === "feats"), [], "sin listas no se revisan");
 });
+
+test("una variante de otro manual no impide reconocer la especie", () => {
+  const FX = globalThis.FICHA, R = { cl: {}, bg: {}, sp: { "Dracónido": { v: 9 }, "Dracónido cromático": { v: 9 }, "Elfo": { v: 9 }, "Enano": { v: 9 } }, fuente: "X" };
+  const especie = (race) => FX.revisar({ race, ab: {} }, R).I.filter((x) => x.k === "race").length;
+  assert.equal(especie("Dracónido cromático"), 0);
+  assert.equal(especie("Dracónido cromático (azul)"), 0);
+  assert.equal(especie("Dracónido"), 0);
+  assert.equal(especie("Elfo enano"), 1);
+});

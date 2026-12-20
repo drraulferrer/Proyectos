@@ -30,6 +30,15 @@
     return ESTILO + (d || quien + (txt(p.look) ? ", " + txt(p.look) : ""));
   }
 
+  /* Con una imagen de partida manda la imagen: el texto solo dice qué encuadre se quiere y qué no puede cambiar. */
+  var MISMO = "The same character as in the reference image. Keep the species, face, skin or scales, hair or horns, eye color, body shape, clothing, armor and accessories exactly as they are, and the same painting style. ";
+  var PLANO_CUERPO = "Redraw it as a full body character art, one single character standing, seen from head to boots, nothing cut off by the frame, arms slightly away from the body, the head near the top of the frame and centered, the feet near the bottom, simple misty dark background, vertical 2:3 format, no text, no frame.";
+  var PLANO_RETRATO = "Redraw it as a portrait, head and shoulders, centered, looking at the viewer, simple misty dark background, square format, no text, no frame.";
+  function encargoDesde(p, entero) {
+    var d = txt(p && p.look);
+    return MISMO + (entero ? PLANO_CUERPO : PLANO_RETRATO) + (d ? " Details: " + d : "");
+  }
+
   function encargoCriatura(nombre, aspecto, descripcion) {
     var d = txt(descripcion), n = txt(nombre) || "creature";
     return ESTILO_CRIATURA + (d || n + (txt(aspecto) ? ", " + txt(aspecto) : ", a fantasy monster"));
@@ -46,5 +55,5 @@
     return L;
   }
 
-  g.CUERPO = { ESTILO: ESTILO, ESTILO_CRIATURA: ESTILO_CRIATURA, encargoCriatura: encargoCriatura, ASPECTO: ASPECTO, recorte: recorte, encargo: encargo, caracteristicas: caracteristicas };
+  g.CUERPO = { ESTILO: ESTILO, ESTILO_CRIATURA: ESTILO_CRIATURA, encargoCriatura: encargoCriatura, ASPECTO: ASPECTO, recorte: recorte, encargo: encargo, encargoDesde: encargoDesde, caracteristicas: caracteristicas };
 })(typeof window !== "undefined" ? window : globalThis);

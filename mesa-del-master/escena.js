@@ -78,5 +78,20 @@
     return i;
   }
 
-  g.ESCENA = { MODELO_TABLERO: MODELO_TABLERO, MODELOS_IMAGEN: MODELOS_IMAGEN, kieInput: kieInput, TABLERO: TABLERO, AMBIENTE: AMBIENTE, descripcion: descripcion, encargos: encargos, estado: estado, claveAmb: claveAmb, faltas: faltas, mapaDe: mapaDe };
+  /* Con una imagen de partida (url pública) cada modelo tiene su propia variante y su propio nombre de campo. */
+  var CON_IMAGEN = {
+    "seedream/4.5-text-to-image": ["seedream/4.5-edit", "image_urls"],
+    "seedream/5-lite-text-to-image": ["seedream/5-lite-image-to-image", "image_urls"],
+    "nano-banana-2": ["nano-banana-2", "image_input"],
+    "gpt-image-2-text-to-image": ["gpt-image-2-image-to-image", "input_urls"],
+  };
+  function kieReferencia(model, prompt, aspect, url) {
+    var v = Object.prototype.hasOwnProperty.call(CON_IMAGEN, model) ? CON_IMAGEN[model] : null;
+    if (!v) return null;
+    var input = kieInput(model, prompt, aspect);
+    input[v[1]] = [url];
+    return { model: v[0], input: input };
+  }
+
+  g.ESCENA = { MODELO_TABLERO: MODELO_TABLERO, MODELOS_IMAGEN: MODELOS_IMAGEN, kieInput: kieInput, kieReferencia: kieReferencia, TABLERO: TABLERO, AMBIENTE: AMBIENTE, descripcion: descripcion, encargos: encargos, estado: estado, claveAmb: claveAmb, faltas: faltas, mapaDe: mapaDe };
 })(typeof window !== "undefined" ? window : globalThis);

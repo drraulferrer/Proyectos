@@ -90,7 +90,7 @@ test("viejas: sin sello decide la fecha que la historia da a la imagen, y sin fe
 
 test("versiones: la fecha de cada imagen sale de los mapas y de los personajes", () => {
   const v = N.versiones([{ id: "m1", src: { t: "idb", v: "1700000000001" }, amb: "1700000000002", plan: "2:1700000000003" }, { id: "m2", src: { t: "url", v: "https://x" }, amb: "1" }, null],
-    [{ id: "p1", pic: 1700000000004, body: 1700000000005 }, { id: "p2" }]);
-  assert.deepEqual(v, { m1: 1700000000001, "amb-m1": 1700000000002, "plan-m1": 1700000000003, "pc-p1": 1700000000004, "pcf-p1": 1700000000005 });
+    [{ id: "p1", pic: 1700000000004, body: 1700000000005, ref: 1700000000006 }, { id: "p2" }]);
+  assert.deepEqual(v, { m1: 1700000000001, "amb-m1": 1700000000002, "plan-m1": 1700000000003, "pc-p1": 1700000000004, "pcf-p1": 1700000000005, "pcr-p1": 1700000000006 });
   assert.deepEqual(N.versiones(null, null), {});
 });

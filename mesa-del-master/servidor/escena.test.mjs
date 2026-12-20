@@ -99,3 +99,16 @@ test("un mapa enlazado por dirección solo puede perder su plano, y sin datos no
   assert.deepEqual(E.faltas(null, null), []);
   assert.deepEqual(E.faltas([null, { id: "z", src: null }], []), []);
 });
+
+test("con una imagen de partida se usa la versión del modelo que la admite", () => {
+  const u = "https://ejemplo.test/zyra.jpg";
+  assert.deepEqual(E.kieReferencia("seedream/4.5-text-to-image", "p", "2:3", u), { model: "seedream/4.5-edit", input: { prompt: "p", aspect_ratio: "2:3", quality: "basic", image_urls: [u] } });
+  assert.deepEqual(E.kieReferencia("seedream/5-lite-text-to-image", "p", "1:1", u), { model: "seedream/5-lite-image-to-image", input: { prompt: "p", aspect_ratio: "1:1", quality: "basic", image_urls: [u] } });
+  assert.deepEqual(E.kieReferencia("nano-banana-2", "p", "2:3", u), { model: "nano-banana-2", input: { prompt: "p", aspect_ratio: "2:3", resolution: "1K", output_format: "jpg", image_input: [u] } });
+  assert.deepEqual(E.kieReferencia("gpt-image-2-text-to-image", "p", "2:3", u), { model: "gpt-image-2-image-to-image", input: { prompt: "p", aspect_ratio: "2:3", resolution: "1K", input_urls: [u] } });
+});
+
+test("todos los modelos que ofrece Ajustes admiten una imagen de partida", () => {
+  for (const m of E.MODELOS_IMAGEN) assert.ok(E.kieReferencia(typeof m === "string" ? m : m.id || m[0], "p", "1:1", "https://x.test/a.jpg"), JSON.stringify(m));
+  assert.equal(E.kieReferencia("otro/modelo", "p", "1:1", "https://x.test/a.jpg"), null);
+});

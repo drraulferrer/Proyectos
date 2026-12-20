@@ -38,7 +38,10 @@
   function buscar(T, texto) {
     var k = plano(texto); if (!k || !obj(T)) return "";
     var H = Object.keys(T).filter(function (n) { var p = plano(n); return k === p || k.indexOf(p) >= 0; });
-    return H.length === 1 ? H[0] : "";
+    if (H.length < 2) return H[0] || "";
+    /* «Dracónido cromático» contiene también «Dracónido»: gana el nombre que contiene a todos los demás. */
+    var largo = H.slice().sort(function (a, b) { return b.length - a.length; })[0];
+    return H.every(function (n) { return plano(largo).indexOf(plano(n)) >= 0; }) ? largo : "";
   }
   function varias(T, texto) { var k = plano(texto); return !!obj(T) && Object.keys(T).filter(function (n) { return k.indexOf(plano(n)) >= 0; }).length > 1; }
   function nivel(p) { return Math.round(num(p && p.level, 0)); }

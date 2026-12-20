@@ -952,6 +952,8 @@ textarea{min-height:5.5em}
 .pc-main{display:flex;flex-direction:column;gap:14px;min-width:0}
 .pc-body{aspect-ratio:2/3;border-radius:var(--rc);overflow:hidden;background:var(--raised);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
 .pc-body{position:relative}.pc-3d canvas{width:100%;height:100%;display:block;cursor:default;background:radial-gradient(ellipse at 50% 88%,color-mix(in srgb,var(--brass) 16%,transparent),transparent 60%)}.pc-3d.fg-ko canvas{display:none}.pc-sw{position:absolute;right:8px;bottom:8px;width:36px;height:36px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;color:var(--ink);border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 70%,transparent)}.pc-sw:hover{border-color:var(--brass);color:var(--brass)}.pc-body img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 12%;cursor:zoom-in;display:block}
+.pc-ed{grid-column:1/-1}.pc-img{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:0}.pc-img legend{padding:0 6px}.pc-ref{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.pc-ref img.mpic{width:64px;height:96px;object-fit:cover;border-radius:var(--r)}.pc-ref .sub{flex:1 1 14em;margin:0}
+#ch-msg:not(:empty){position:sticky;top:var(--alto-menu,100px);z-index:20;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
 .pc-noimg{font-family:var(--display);font-size:3rem;color:var(--muted)}
 .pc-abs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .pc-ab{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px 10px;background:var(--raised);border-radius:var(--r);overflow:hidden;min-width:0;text-transform:none;letter-spacing:0}
@@ -1220,7 +1222,7 @@ label{display:flex;flex-direction:column;gap:3px}
     <div class="head"><div class="ttl"><h1>Personajes</h1><p class="sub" id="ch-sub"></p></div>
       <div class="acts"><button type="button" class="ghost" data-doc="chars" title="Fichas listas para imprimir o guardar en PDF">Documentación</button>
         <details class="mf-mas mf-add dm"><summary>Añadir personaje</summary><div><button type="button" class="ghost" id="btn-addpc">Crear a mano</button><button type="button" class="ghost" id="cc-open">Crear con ayuda</button><button type="button" class="ghost" id="imp-btn" title="Desde el PDF o una captura de la hoja de D&amp;D Beyond">Importar de D&amp;D Beyond</button></div></details><input id="imp-file" type="file" accept="application/pdf,image/*" hidden></div></div>
-    <p id="ch-msg" class="sub" role="status"></p><input id="pc-pic-file" type="file" accept="image/*" hidden><input id="pc-body-file" type="file" accept="image/*" hidden><input id="pc-glb-file" type="file" accept=".glb,model/gltf-binary" hidden>
+    <p id="ch-msg" class="sub" role="status"></p><input id="pc-pic-file" type="file" accept="image/*" hidden><input id="pc-body-file" type="file" accept="image/*" hidden><input id="pc-ref-file" type="file" accept="image/*" hidden><input id="pc-glb-file" type="file" accept=".glb,model/gltf-binary" hidden>
     <details class="card dm" id="rest-box"><summary>Descansos, dados de golpe y Cansancio</summary><div class="bar"><button type="button" id="btn-srest" title="Una hora de respiro">Descanso corto</button><button type="button" id="btn-rest" title="Todos recuperan sus PG máximos y sus espacios de conjuro">Descanso largo</button></div><div id="rest-in"></div></details>
     <div class="filtros" id="ch-filters"><input id="ch-q" class="search" type="search" placeholder="Buscar personajes…" aria-label="Buscar personajes"><select id="ch-hist" aria-label="Historia"></select></div>
     <div id="ch-cards"></div>
@@ -2097,22 +2099,22 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
 <script src="saneo.js?v=3"></script><script src="cuadricula.js?v=1"></script>
 <script src="libro.js?v=7"></script>
-<script src="escena.js?v=4"></script>
+<script src="escena.js?v=5"></script>
 <script src="ritmo.js?v=5"></script>
 <script src="pnj.js?v=3"></script>
-<script src="ficha.js?v=3"></script>
+<script src="ficha.js?v=4"></script>
 <script src="progresion.js?v=2"></script>
 <script src="expansiones.js?v=4"></script>
-<script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script>
+<script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
-<script src="objetos.js?v=2"></script><script src="nube.js?v=3"></script>
+<script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
 <script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=2"></script><script src="historia-nav.js?v=3"></script><script src="secciones.js?v=2"></script><script src="banderas.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=3"></script>
 <script src="bitacora.js?v=2"></script>
 <script src="tiradas.js?v=1"></script>
-<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=2"></script><script src="invitacion.js?v=1"></script><script src="hoja.js?v=2"></script>
+<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=3"></script><script src="invitacion.js?v=1"></script><script src="hoja.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -2998,6 +3000,13 @@ $("#cb-auto").addEventListener("change",function(e){var c=find(S.combat.turnId),
 $("#cb-auto").addEventListener("click",function(e){if(e.target.closest('[data-au="cast"]'))pcAct(castSpell)});
 
 /* ---- retratos de personajes ---- */
+/* imagen de referencia: la que pone el máster; va aparte (pcr-<id>) para que no la pisen las generadas */
+function pcRefUrl(p){var id="pcr-"+p.id;if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);if(typing())pendingDraw=true;else draw()}},function(){})}return""}
+function setPcRef(p,blob){return imgPrep(blob,1600).then(function(r){return idbPut("pcr-"+p.id,r.blob).then(function(){delete picCache["pcr-"+p.id];p.ref=Date.now();touch();return r.blob})})}
+function pcRefBlob(p){return p.ref?idbGet("pcr-"+p.id).then(function(b){if(!b)throw{msg:"la imagen de referencia no está en este navegador. Elígela otra vez en «Editar»"};return b}):Promise.resolve(null)}
+/* pide una imagen del personaje: desde la referencia si la hay, o desde el texto */
+function pcKie(btn,p,entero,texto,fin){var el=$("#ch-msg"),ok=entero?"Imagen de cuerpo entero creada."+(p.ref?"":" El avatar es el recorte de la cabeza; si no encaja, sube otro con «Editar», «Cambiar retrato»."):"Retrato creado.";
+  pcRefBlob(p).then(function(ref){kieRun(btn,el,ref?CU.encargoDesde(p,entero):texto,entero?CU.ASPECTO:"1:1",function(bl){return(entero?setPcBody(p,bl,!!(ref&&p.pic)):setPcPic(p,bl)).then(function(){if(fin)setTimeout(fin,50)})},null,ok,ref)},function(e){el.textContent=kieErr(e)})}
 var pcGenId=null,pcGenText="",pcPicTarget=null,PCSTYLE="Dark fantasy character portrait, head and shoulders, digital painting, dramatic rim light, moody purple and black background with mist, painterly detailed concept art, centered subject, square format, no text, no frame: ";
 function pcPic(p){if(!p||!p.pic)return"";var id="pc-"+p.id;if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);if(typing())pendingDraw=true;else draw()}},function(){})}return""}
 function pcAva(p,sm){var u=pcPic(p),n=(p&&p.name)||"?",px=sm?30:42;return u?'<img class="mpic" src="'+esc(u)+'" data-full="'+esc(u)+'" data-cap="'+esc(n)+'" alt="" style="width:'+px+'px;height:'+px+'px">':ava(n,sm)}
@@ -3015,9 +3024,15 @@ $("#ch-cards").addEventListener("click",function(e){var u=e.target.closest("[dat
   if(u){pcPicTarget=u.dataset.pcBodyup;$("#pc-body-file").click();return}
   p=b&&pc(b.dataset.pcBody);if(!p||!CU)return;if(!kieOn()){el.textContent="Para generar la imagen, pon tu clave de Kie.ai en «Ajustes». También puedes subir una imagen vertical con «Editar», «Subir cuerpo entero».";return}
   var lk=$("#c-"+p.id+"-look");if(lk&&lk.value.trim()!==(p.look||"")){p.look=lk.value.trim();touch(false)}
-  kieRun(b,el,CU.encargo(p),CU.ASPECTO,function(bl){return setPcBody(p,bl)},null,"Imagen de cuerpo entero creada. El avatar es el recorte de la cabeza; si no encaja, sube otro con «Editar», «Cambiar retrato»."+(window.FGB&&FGB.meshy()?" Con «Generar figura 3D» Meshy la convierte en su figura con textura, para la tarjeta y el tablero 3D.":""))});
+  pcKie(b,p,true,CU.encargo(p))});
+$("#ch-cards").addEventListener("click",function(e){var r=e.target.closest("[data-pc-ref]"),y=e.target.closest("[data-pc-refya]"),n=e.target.closest("[data-pc-refno]"),el=$("#ch-msg"),p;
+  if(r){pcPicTarget=r.dataset.pcRef;$("#pc-ref-file").click();return}
+  if(n){p=pc(n.dataset.pcRefno);if(p){delete p.ref;idbDel("pcr-"+p.id);delete picCache["pcr-"+p.id];touch();el.textContent="Las próximas imágenes saldrán del texto."}return}
+  p=y&&pc(y.dataset.pcRefya);if(!p)return;idbGet((p.body?"pcf-":"pc-")+p.id).then(function(b){if(!b)throw 0;return setPcRef(p,b)}).then(function(){el.textContent="Las próximas imágenes de "+(p.name||"este personaje")+" saldrán de esta."},function(){el.textContent="Esa imagen no está en este navegador. Elige el archivo."})});
+$("#pc-ref-file").onchange=function(){var f=this.files&&this.files[0],p=pc(pcPicTarget),el=$("#ch-msg");this.value="";if(!f||!p)return;
+  setPcRef(p,f).then(function(b){return p.pic||!CU?null:pcHead(b).then(function(h){return setPcPic(p,h)})}).then(function(){el.textContent="Imagen de referencia guardada. "+(kieOn()?"Pide ahora el cuerpo entero: Kie.ai la recibe y la borra a las 24 horas.":"Para generar las demás a partir de ella, pon tu clave de Kie.ai en «Ajustes».")},function(){el.textContent="No se ha podido guardar esa imagen en este navegador."})};
 $("#pc-body-file").onchange=function(){var f=this.files&&this.files[0],p=pc(pcPicTarget),el=$("#ch-msg");this.value="";if(!f||!p||!CU)return;
-  setPcBody(p,f,!!p.pic).then(function(){el.textContent="Imagen de cuerpo entero guardada."+(p.pic?"":" El avatar es el recorte de la cabeza.")},function(){el.textContent="No se ha podido guardar esa imagen en este navegador."})};
+  setPcBody(p,f,!!p.pic).then(function(){if(window.FGB&&FGB.sigue(p))return;el.textContent="Imagen de cuerpo entero guardada."+(p.pic?"":" El avatar es el recorte de la cabeza.")},function(){el.textContent="No se ha podido guardar esa imagen en este navegador."})};
 $("#pc-pic-file").onchange=function(){var f=this.files&&this.files[0],p=pc(pcPicTarget);this.value="";if(!f||!p)return;
   imgPrep(f,900).then(function(r){return idbPut("pc-"+p.id,r.blob).then(function(){delete picCache["pc-"+p.id];p.pic=Date.now();touch()})}).catch(function(){$("#ch-msg").textContent="No se ha podido guardar esa imagen en este navegador."})};
 
@@ -3220,8 +3235,11 @@ function kieSave(){kie.key=$("#kie-key").value.trim();kie.model=$("#kie-model").
 function kieApi(path,opt){opt=opt||{};opt.headers=Object.assign({Authorization:"Bearer "+kie.key},opt.headers||{});return fetch("https://api.kie.ai"+path,opt).then(function(r){return r.json().catch(function(){return{code:r.status,msg:"respuesta ilegible"}}).then(function(j){if(!r.ok||(j.code&&j.code!==200))throw{st:j.code||r.status,msg:j.msg||""};return j.data})})}
 function kieErr(e){var st=e&&e.st;return st===401?"Kie.ai ha rechazado la clave. Revísala en «Generador de imágenes».":st===402?"No quedan créditos en tu cuenta de Kie.ai.":st===429?"Kie.ai dice que vas demasiado rápido. Espera un momento.":e&&e.msg?"Kie.ai ha respondido: "+String(e.msg).slice(0,140):e&&e.t?"La imagen tarda demasiado. Mira en tu cuenta de Kie.ai si ha salido.":"No se puede conectar con Kie.ai."}
 /* libre: va a la vez que otra (el cuerpo entero de una criatura junto a su retrato) y no ocupa el turno */
-function kieGen(prompt,aspect,say,model,libre){if(kieBusy&&!libre)return Promise.reject({msg:"ya hay una imagen generándose"});if(!libre)kieBusy=true;say("Enviando a Kie.ai…");
-  return kieApi("/api/v1/jobs/createTask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:model||kie.model,input:ES&&ES.kieInput?ES.kieInput(model||kie.model,prompt,aspect):{prompt:String(prompt).slice(0,2900),aspect_ratio:aspect,quality:"basic"}})}).then(function(d){
+/* la imagen de partida se sube antes a Kie.ai, que la borra a las 24 horas */
+function kieSube(blob){return new Promise(function(ok,ko){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){ko({msg:"no se ha podido leer la imagen de referencia"})};r.readAsDataURL(blob)}).then(function(d){
+  return fetch("https://kieai.redpandaai.co/api/file-base64-upload",{method:"POST",headers:{Authorization:"Bearer "+kie.key,"Content-Type":"application/json"},body:JSON.stringify({base64Data:d,uploadPath:"images/cronicas",fileName:uid()+uid()+".jpg"})})}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){var u=j.data&&(j.data.downloadUrl||j.data.fileUrl);if(!r.ok||!u)throw{st:j.code&&j.code!==200?j.code:r.status,msg:j.msg||"no ha aceptado la imagen de referencia"};return u})})}
+function kieGen(prompt,aspect,say,model,libre,ref){if(kieBusy&&!libre)return Promise.reject({msg:"ya hay una imagen generándose"});if(!libre)kieBusy=true;say(ref?"Enviando la imagen de referencia a Kie.ai…":"Enviando a Kie.ai…");
+  return(ref?kieSube(ref):Promise.resolve("")).then(function(url){var R=url&&ES&&ES.kieReferencia(model||kie.model,prompt,aspect,url);if(url&&!R)throw{msg:"el modelo elegido en «Ajustes» no admite imagen de referencia"};return kieApi("/api/v1/jobs/createTask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(R||{model:model||kie.model,input:ES&&ES.kieInput?ES.kieInput(model||kie.model,prompt,aspect):{prompt:String(prompt).slice(0,2900),aspect_ratio:aspect,quality:"basic"}})})}).then(function(d){
     var id=d&&d.taskId,t0=Date.now(),lim=/^gpt-image/.test(model||kie.model)?300000:150000;if(!id)throw{msg:"no ha devuelto tarea"};
     return new Promise(function(res,rej){(function poll(){setTimeout(function(){kieApi("/api/v1/jobs/recordInfo?taskId="+encodeURIComponent(id)).then(function(x){
         if(x.state==="success"){var u=JSON.parse(x.resultJson||"{}").resultUrls;if(!u||!u[0])return rej({msg:"sin imagen en el resultado"});say("Descargando la imagen…");fetch(u[0]).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(res,function(){rej({msg:"no se pudo descargar la imagen"})})}
@@ -3233,8 +3251,8 @@ $("#kie-key").value=kie.key;$("#kie-model").value=kie.model;if($("#kie-model").s
 $("#kie-key").addEventListener("change",kieSave);$("#kie-model").addEventListener("change",kieSave);
 $("#kie-test").onclick=function(){kieSave();var el=$("#kie-msg");if(!kie.key){el.textContent="Escribe primero tu clave de API de Kie.ai.";return}el.textContent="Comprobando…";
   kieApi("/api/v1/chat/credit").then(function(c){el.textContent="Clave correcta. Te quedan "+fmt(+c||0)+" créditos. Cada imagen gasta unos 6,5."},function(e){el.textContent=kieErr(e)})};
-function kieRun(btn,el,prompt,aspect,done,model,ok){if(!kieOn())return;if(!prompt){el.textContent="Crea primero el prompt.";return}var old=btn.textContent;btn.disabled=true;
-  kieGen(prompt,aspect,function(t){el.textContent=t},model).then(function(b){return done(b)}).then(function(){btn.disabled=false;btn.textContent=old;el.textContent=(typeof ok==="function"?ok():ok)||"Imagen generada y colocada."},function(e){btn.disabled=false;btn.textContent=old;el.textContent=kieErr(e)})}
+function kieRun(btn,el,prompt,aspect,done,model,ok,ref){if(!kieOn())return;if(!prompt){el.textContent="Crea primero el prompt.";return}var old=btn.textContent;btn.disabled=true;
+  kieGen(prompt,aspect,function(t){el.textContent=t},model,false,ref).then(function(b){return done(b)}).then(function(){btn.disabled=false;btn.textContent=old;el.textContent=(typeof ok==="function"?ok():ok)||"Imagen generada y colocada."},function(e){btn.disabled=false;btn.textContent=old;el.textContent=kieErr(e)})}
 /* generación de golpe: una cola que pide las imágenes de una en una y sigue aunque alguna falle.
    Solo se detiene sola si Kie.ai rechaza la clave o no quedan créditos. K: {btn, stop, el, items(), nada} */
 var KIE_COSTE=6.5,lote=null;
@@ -3287,7 +3305,7 @@ $("#mon-gen-kie").onclick=function(){var i=genIdx;monAmbas(this,$("#mon-msg"),i,
 ["mg","img"].forEach(function(P){$("#"+P+"-kie").onclick=function(){var tx=$("#"+P+"-text").value;if(!tx){$("#"+P+"-msg").textContent="Crea primero el prompt.";return}mapaDoble(this,$("#"+P+"-msg"),tx,function(b){return mgUpload(P,b)})}});
 $("#ch-cards").addEventListener("click",function(e){var b=e.target.closest("[data-pc-kie]"),p=b&&pc(b.dataset.pcKie);if(!p)return;
   var lk=$("#c-"+p.id+"-look");if(lk&&lk.value.trim()!==(p.look||"")){p.look=lk.value.trim();touch(false)}
-  var ed=pcGenId===p.id&&$("#pcg-text")?$("#pcg-text").value.trim():"";if(ed)pcGenText=ed;var pr=ed||(pcGenId===p.id&&pcGenText?pcGenText:"")||PCSTYLE+([p.race,p.cls].filter(Boolean).join(" ")||"adventurer")+(p.look?", "+p.look:"");kieRun(b,$("#ch-msg"),pr,"1:1",function(bl){return setPcPic(p,bl)})});
+  var ed=pcGenId===p.id&&$("#pcg-text")?$("#pcg-text").value.trim():"";if(ed)pcGenText=ed;var pr=ed||(pcGenId===p.id&&pcGenText?pcGenText:"")||PCSTYLE+([p.race,p.cls].filter(Boolean).join(" ")||"adventurer")+(p.look?", "+p.look:"");pcKie(b,p,false,pr)});
 $("#sd-npcs").addEventListener("click",function(e){var b=e.target.closest("[data-npc-kie]"),n=b&&npcById(b.dataset.npcKie);if(!n)return;
   kieRun(b,$("#npc-msg"),npcPrompt(n),"1:1",function(bl){return setNpcPic(n.id,bl)})});
 $("#npc-all").onclick=function(){loteGo({btn:this,stop:$("#npc-stop"),el:$("#npc-lote"),nada:"Todos los PNJ de esta historia tienen ya retrato propio.",items:function(s){return(s.npcs||[]).filter(function(n){return n.pic!=="propia"}).map(function(n){
@@ -5044,7 +5062,7 @@ $("#tab-panel").addEventListener("click",function(e){var a=e.target.closest("[da
 /* ---- repartir personajes entre historias ---- */
 function stOpts(sel,none){return(none?'<option value=""'+(!sel?" selected":"")+'>'+none+'</option>':"")+S.stories.map(function(s){return'<option value="'+esc(s.id)+'"'+(s.id===sel?" selected":"")+'>'+esc(s.title)+(adultStory(s)?" (+18)":"")+'</option>'}).join("")}
 function pcClone(p,sid){var q=JSON.parse(JSON.stringify(p)),o=p.id;q.id=uid();q.story=sid;S.party.push(q);
-  if(S.thumbs&&S.thumbs["pc-"+o])S.thumbs["pc-"+q.id]=S.thumbs["pc-"+o];if(p.pic)idbGet("pc-"+o).then(function(b){if(b)idbPut("pc-"+q.id,b)},function(){});return q}
+  if(S.thumbs&&S.thumbs["pc-"+o])S.thumbs["pc-"+q.id]=S.thumbs["pc-"+o];[["pc-",p.pic],["pcf-",p.body],["pcr-",p.ref]].forEach(function(x){if(x[1])idbGet(x[0]+o).then(function(b){if(b)idbPut(x[0]+q.id,b)},function(){})});return q}
 function castHtml(){if(!S.party.length||!S.stories.length)return"";
   return'<summary>Repartir personajes entre historias</summary><p class="sub">Cada personaje juega en una historia. Cámbiala aquí sin entrar en su ficha, o marca varios y muévelos o cópialos de una vez. Copiar crea un personaje igual para la otra historia; cada copia sube de nivel por su cuenta.</p>'+
     '<div class="cast-t">'+S.party.map(function(p){var u=pcPic(p);return'<div class="cast-r"><label class="ck"><input type="checkbox" data-cast-ck="'+esc(p.id)+'"></label><span class="ava sm">'+(u?'<img src="'+esc(u)+'" alt="">':esc(initials(p.name)))+'</span><span class="cast-n"><b>'+esc(p.name)+'</b><span class="sub">'+esc(pcSub(p))+' · nivel '+int(p.level,1)+'</span></span><select data-cast="'+esc(p.id)+'" aria-label="Historia de '+esc(p.name)+'">'+stOpts(p.story,"Sin historia")+'</select></div>'}).join("")+'</div>'+
@@ -5534,7 +5552,7 @@ $("#cc").addEventListener("click",function(e){var t=e.target;
       ab:A,sv:c.sv.slice(),sk:sh.sk.slice(),spells:CC.tr.concat(CC.cj),cast:c.c||"",speed:ccSPs()[CC.sp].v,dmg:c.w[1]+(ccM(A[c.w[2]])?sgn(ccM(A[c.w[2]])):""),
       bio:CC.bio,feats:[],traits:"",tool:ccBGs()[CC.bg].h,xp:LVX[lv-1]||0};
     if(Array.isArray(CC.man))p.man=CC.man.slice();ccExtra(p,sh);sheetCalc(p);if(FI&&!FI.revisar(p,fiR(p)).I.some(fiErr))p.okf=FI.firma(p);S.party.push(p);logAct("Personaje creado con el asistente: "+p.name);touch();
-    CC={sp:CC.sp,cl:CC.cl,bg:CC.bg,b2:"",b1:"",sk:[],ex:"",tr:[],cj:[],name:"",lv:1,met:CC.met,mae:[],mej:{},bio:"",chat:[],q:null,busy:false,msg:"Creado: "+p.name+", "+p.race+" "+p.cls.toLowerCase()+" de nivel "+lv+". Ya está en la lista, con la ficha completa."};ccDraw()}});
+    CC={sp:CC.sp,cl:CC.cl,bg:CC.bg,b2:"",b1:"",sk:[],ex:"",tr:[],cj:[],name:"",lv:1,met:CC.met,mae:[],mej:{},bio:"",chat:[],q:null,busy:false,msg:"Creado: "+p.name+", "+p.race+" "+p.cls.toLowerCase()+" de nivel "+lv+". "};var hecho=CC.msg;CC.msg="";ccDraw();chQ="";$("#ch-q").value="";secIr("personajes","lista");drawChars();$("#ch-msg").textContent=hecho+"Cámbialo cuando quieras con «Editar».";pcVer(p.id)}});
 /* ---- modelos con razonamiento (Qwen3, DeepSeek R1…): se quita el bloque <think> ---- */
 function stripThink(t){t=String(t||"");t=t.replace(/<think>[\s\S]*?<\/think>\s*/gi,"");var i=t.search(/<think>/i);if(i>=0)t=t.slice(0,i);return t.replace(/^\s+/,"")}
 var otherAN=other;other=function(input,o){o=o||{};var on=o.onText;if(on)o.onText=function(u){var x=stripThink(u&&u.text);on({text:x})};return otherAN(input,o).then(function(r){if(r&&typeof r.text==="string")r.text=stripThink(r.text);return r})};
@@ -5833,15 +5851,21 @@ function loadPdf(){if(!pdfP)pdfP=new Promise(function(res,rej){var sc=document.c
 function nk(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function num(v){var m=/-?\d+/.exec(String(v==null?"":v).replace("−","-"));return m?parseInt(m[0],10):0}
 function classLevel(v){var t=String(v||""),lv=0;(t.match(/\d+/g)||[]).forEach(function(x){lv+=+x});return{cls:t.replace(/\d+/g,"").replace(/\s*\/\s*/g," / ").replace(/\s+/g," ").trim(),level:lv}}
+var BEY=window.BEYOND;
 function fromFields(F){function g(){for(var i=0;i<arguments.length;i++){var v=F[arguments[i]];if(v!=null&&String(v).trim()!=="")return String(v).trim()}return""}
   var name=g("charactername","charactername2","name");if(!name)return null;var cl=classLevel(g("classlevel","classandlevel","class"));
-  return{nombre:name,especie:g("race","species"),clase:cl.cls,nivel:cl.level||num(g("level")),ca:num(g("ac","armorclass")),pg_max:num(g("maxhp","hpmax","hitpointmaximum")),pg_actuales:num(g("currenthp","curhp","hpcurrent")),
+  return{nombre:name,especie:BEY.especie(g("race","species")),clase:BEY.clase(cl.cls),trasfondo:BEY.trasfondo(g("background")),aspecto:BEY.aspecto(F),historia:BEY.historia(F),nivel:cl.level||num(g("level")),ca:num(g("ac","armorclass")),pg_max:num(g("maxhp","hpmax","hitpointmaximum")),pg_actuales:num(g("currenthp","curhp","hpcurrent")),
     percepcion_pasiva:num(g("passive1","passiveperception","passive")),iniciativa:num(g("init","initiative")),jugador:g("playername","player")}}
 function addImported(j,how){var el=$("#ch-msg"),s=story(),mx=num(j.pg_max),hp=j.pg_actuales==null||j.pg_actuales===""?mx:num(j.pg_actuales);
   if(!str(j.nombre,60)){el.textContent="No he encontrado el nombre del personaje. Prueba con el PDF que exporta D&D Beyond.";return}
-  var p={id:uid(),name:str(j.nombre,60),race:str(j.especie,60),cls:str(j.clase,60),player:str(j.jugador,40),level:Math.max(1,num(j.nivel)||1),ac:num(j.ca)||10,max:mx||10,hp:mx?Math.min(mx,hp||mx):10,pp:num(j.percepcion_pasiva)||10,init:num(j.iniciativa),story:chFilter||(s?s.id:""),status:"activo",isNew:true};
+  var p={id:uid(),name:str(j.nombre,60),race:BEY.especie(str(j.especie,60)),cls:BEY.clase(str(j.clase,60)),bg:BEY.trasfondo(str(j.trasfondo,60)),look:str(j.aspecto,400),bio:str(j.historia,3000),player:str(j.jugador,40),level:Math.max(1,num(j.nivel)||1),ac:num(j.ca)||10,max:mx||10,hp:mx?Math.min(mx,hp||mx):10,pp:num(j.percepcion_pasiva)||10,init:num(j.iniciativa),story:chFilter||(s?s.id:""),status:"activo",isNew:true};
   var shm=sheetApply(p,j);S.party.push(p);chEdit=p.id;shOpen=p.id;chQ="";$("#ch-q").value="";touch();el.textContent="«"+p.name+"» importado "+how+". "+shm+" Revisa los datos y pulsa «Listo».";
-  var c=$("#c-"+p.id+"-name");if(c)c.scrollIntoView({block:"center"})}
+  pcVer(p.id)}
+/* los importados antes de que se tradujeran los nombres: clase, especie y trasfondo en español, y con la clase, sus conjuros */
+function beyRepasa(){var n=0;S.party.forEach(function(p){var r=BEY.repasar(p);if(!r)return;var ok=FI&&FI.aprobada(p);Object.keys(r).forEach(function(k){p[k]=r[k]});
+  if(r.cls&&!p.cast&&(p.cast=castGuess(p.cls))&&p.full){p.slots=slotTable(p);["satk","sdc"].forEach(function(k){if(p[k]==null)p[k]=k==="satk"?prof(p)+abMod(p,p.cast):8+prof(p)+abMod(p,p.cast)})}
+  if(ok)p.okf=FI.firma(p);n++});if(n)touch(false)}
+var drawBey=draw;draw=function(){if(!SIM)beyRepasa();drawBey()};
 var IMPQ="Extrae los datos de esta hoja de personaje de Dungeons & Dragons y responde solo con JSON, sin más texto, con esta forma: {\"nombre\":\"\",\"especie\":\"\",\"clase\":\"\",\"nivel\":0,\"ca\":0,\"pg_max\":0,\"pg_actuales\":0,\"percepcion_pasiva\":0,\"iniciativa\":0,\"jugador\":\"\",\"caracteristicas\":{\"fue\":10,\"des\":10,\"con\":10,\"int\":10,\"sab\":10,\"car\":10},\"salvaciones\":[\"fue\"],\"habilidades\":[\"Atletismo\"],\"velocidad_m\":9,\"ataque\":0,\"dano\":\"1d8+3\",\"caracteristica_conjuros\":\"\",\"cd_conjuros\":0,\"ataque_conjuros\":0,\"conjuros\":[]}. En caracteristicas van las puntuaciones, no los modificadores. En salvaciones y habilidades van solo aquellas en las que es competente, con los nombres en español. La velocidad va en metros: 30 pies son 9 metros. En conjuros van los nombres en español. La CA es la clase de armadura. La iniciativa es el modificador, con su signo. Usa 0 o cadena vacía en lo que no aparezca.";
 /* Los campos de formulario y el texto de un PDF de personaje. Lo usan el panel del máster y la invitación del jugador. */
 function pdfCampos(f){return f.arrayBuffer().then(function(buf){return loadPdf().then(function(lib){return lib.getDocument({data:buf,isEvalSupported:false}).promise})}).then(function(doc){var F={},T=[],ps=[];
@@ -5850,7 +5874,7 @@ function pdfCampos(f){return f.arrayBuffer().then(function(buf){return loadPdf()
     return Promise.all(ps).then(function(){return{F:F,T:T}})})}
 /* La ficha del sitio de jugadores a partir de un PDF de D&D Beyond; null si el PDF no trae campos de personaje. */
 function pdfFicha(f){return pdfCampos(f).then(function(d){var j=fromFields(d.F);if(!j||!HJ)return null;var ex=sheetFromFields(d.F,d.T.join("\n")),q={};Object.keys(ex).forEach(function(k){j[k]=ex[k]});sheetApply(q,j);
-    return HJ.limpia({nombre:j.nombre,especie:j.especie,clase:j.clase,trasfondo:String(d.F.background||""),nivel:j.nivel||1,ca:j.ca||10,pg:j.pg_max||10,ab:q.ab,sv:q.sv,sk:q.sk,vel:typeof q.speed==="number"?q.speed:9})})}
+    return HJ.limpia({nombre:j.nombre,especie:j.especie,clase:j.clase,trasfondo:j.trasfondo,nivel:j.nivel||1,ca:j.ca||10,pg:j.pg_max||10,ab:q.ab,sv:q.sv,sk:q.sk,vel:typeof q.speed==="number"?q.speed:9})})}
 function importPdf(f){var el=$("#ch-msg");el.textContent="Leyendo el PDF…";
   f.arrayBuffer().then(function(buf){return loadPdf().then(function(lib){return lib.getDocument({data:buf,isEvalSupported:false}).promise})}).then(function(doc){var F={},T=[],ps=[];
     for(var i=1;i<=Math.min(doc.numPages,5);i++)ps.push(doc.getPage(i).then(function(pg){return Promise.all([pg.getAnnotations().then(function(A){A.forEach(function(a){if(a.fieldName&&a.fieldValue!=null&&String(a.fieldValue).trim()!==""){F[nk(a.fieldName)]=a.fieldValue;T.push(a.fieldName+": "+a.fieldValue)}})}),
@@ -5900,32 +5924,48 @@ function fiClick(e){var t=e.target.closest("[data-fi-ok],[data-fi-ai],[data-fi-a
     else{var d=FI.leer(j,fiR(p2)),D=FI.cambios(p2,d.c);if(!D.length)fiMsg[id]="La IA no ha propuesto ningún cambio válido. Prueba otra vez o ajusta la ficha a mano.";
       else fiProp[id]={c:d.c,por:d.por,D:D,quedan:FI.revisar(FI.aplicar(p2,d.c),fiR(p2)).I.filter(fiErr).length}}
     drawChars()});return true}
+/* nombres que el panel reconoce, para elegirlos sin acordarse de cómo se escriben */
+var PCL={race:function(p){return Object.keys(fiR(p).sp)},cls:function(){return Object.keys(CC_CL)},bg:function(p){return Object.keys(fiR(p).bg)}};
+/* «Generar figura 3D» está siempre: si falta la imagen de cuerpo entero, se consigue antes */
+function pcBotones(p,cl){return'<button type="button" class="'+cl+'" data-pc-body="'+p.id+'">'+(p.body?"Nueva imagen con Kie.ai":"Imagen con Kie.ai")+'</button>'+(window.FGB&&FGB.meshy()?'<button type="button" class="'+cl+'" data-fg-meshy="'+p.id+'">'+(FGB.id(p)?"Nueva figura 3D":"Generar figura 3D")+'</button>':"")}
+function pcImagenes(p){var u=p.ref?pcRefUrl(p):"",hay=p.ref||p.body||p.pic;
+  return'<fieldset class="pc-img"><legend>Imágenes</legend>'+(p.ref?'<div class="pc-ref">'+(u?'<img class="mpic" src="'+esc(u)+'" data-full="'+esc(u)+'" data-cap="'+esc("Referencia de "+(p.name||"el personaje"))+'" alt="Imagen de referencia">':"")+'<p class="sub">El retrato y el cuerpo entero que pidas a Kie.ai salen de esta imagen, para que siga siendo el mismo personaje.</p><button type="button" class="ghost" data-pc-refno="'+p.id+'">No usarla</button></div>':'<p class="sub">'+(hay?"Lo que pidas a Kie.ai se inventa a partir del texto. Elige una imagen de referencia para que se parezca a la que ya tienes.":"¿Ya tienes una imagen suya? Ponla de referencia y Kie.ai hará el retrato y el cuerpo entero a partir de ella.")+'</p>')+
+    '<div class="bar"><button type="button" class="'+(p.ref?"":"pri")+'" data-pc-ref="'+p.id+'">'+(p.ref?"Cambiar la referencia":"Elegir imagen de referencia")+'</button>'+(hay&&!p.ref?'<button type="button" data-pc-refya="'+p.id+'">Usar la que ya tiene</button>':"")+'</div>'+
+    '<div class="bar"><button type="button" data-pc-body="'+p.id+'">Cuerpo entero y avatar con Kie.ai</button><button type="button" data-pc-kie="'+p.id+'">Solo el retrato con Kie.ai</button>'+(window.FGB&&FGB.meshy()?'<button type="button" data-fg-meshy="'+p.id+'">'+(FGB.id(p)?"Nueva figura 3D":"Generar figura 3D")+'</button>':"")+'</div>'+
+    '<div class="bar"><button type="button" class="ghost" data-pc-pic="'+p.id+'">'+(p.pic?"Cambiar retrato":"Subir retrato")+'</button><button type="button" class="ghost" data-pc-bodyup="'+p.id+'">'+(p.body?"Cambiar cuerpo entero":"Subir cuerpo entero")+'</button><button type="button" class="ghost" data-fg-up="'+p.id+'">Importar figura .glb</button><button type="button" class="ghost" data-pc-gen="'+p.id+'">Crear el prompt</button></div></fieldset>'}
+/* al editar, la tarjeta es el formulario, desde arriba y a todo el ancho */
+function pcForm(p){return'<article class="pcard pc-ed" data-pcard="'+p.id+'"><div class="pc-top">'+pcAva(p)+'<span class="t"><b>'+esc(p.name||"Sin nombre")+'</b><span class="sub">'+esc(pcSub(p))+'</span></span><button type="button" class="pri" data-ch-edit="'+p.id+'">Listo</button></div>'+
+    Object.keys(PCL).map(function(k){return'<datalist id="pcl-'+k+'">'+PCL[k](p).map(function(n){return'<option value="'+esc(n)+'">'}).join("")+'</datalist>'}).join("")+
+    '<div class="fgrid">'+PF.map(function(c){return'<label>'+c[1]+'<input id="c-'+p.id+'-'+c[0]+'" data-pc="'+p.id+'" data-f="'+c[0]+'" '+(c[2]==="n"?'type="number"':PCL[c[0]]?'list="pcl-'+c[0]+'"':"")+' value="'+esc(p[c[0]]==null?"":p[c[0]])+'"></label>'}).join("")+
+      '<label>Campaña en la que juega<select id="c-'+p.id+'-story" data-pc="'+p.id+'" data-f="story"><option value="">Sin historia</option>'+S.stories.map(function(x){return'<option value="'+x.id+'"'+(p.story===x.id?" selected":"")+'>'+esc(x.title)+'</option>'}).join("")+'</select></label>'+
+      '<label>Estado<select id="c-'+p.id+'-status" data-pc="'+p.id+'" data-f="status"><option value="activo">Activo</option><option value="pausa"'+(p.status==="pausa"?" selected":"")+'>En pausa</option></select></label></div>'+
+      '<label class="wide">Cómo es, para generar su retrato<input id="c-'+p.id+'-look" data-pc="'+p.id+'" data-f="look" value="'+esc(p.look||"")+'" placeholder="Pelirroja, cicatriz en la ceja, armadura de placas abollada, mirada desafiante"></label>'+
+       '<label class="wide">Historia personal y trasfondo<textarea id="c-'+p.id+'-bio" data-pc="'+p.id+'" data-f="bio" rows="5" placeholder="De dónde viene, qué quiere, qué teme, a quién debe algo y qué secreto guarda">'+esc(p.bio||"")+'</textarea></label>'+bfHtml(p)+
+      pcImagenes(p)+
+      (pcGenId===p.id?'<label class="wide">Prompt para el generador de imágenes<textarea id="pcg-text" style="min-height:7em">'+esc(pcGenText)+'</textarea></label><div class="bar"><button type="button" class="pri" data-pc-copy="1">Copiar el prompt</button></div><p class="sub">Pégalo en tu generador de imágenes, pide formato cuadrado, descarga el resultado y súbelo con «Subir retrato».</p>':"")+
+      sheetHtml(p)+fiHtml(p)+'<div class="bar"><button type="button" class="pri" data-ch-edit="'+p.id+'">Listo</button><button type="button" class="ghost hurt" data-rmpc="'+p.id+'">Eliminar personaje</button></div>'+'</article>'}
+/* la tarjeta, justo debajo del menú fijo y del aviso */
+function pcVer(id){var a=document.querySelector('[data-pcard="'+id+'"]'),t=$("#top-personajes"),m=$("#ch-msg"),h=t?t.offsetHeight:0;if(!a)return;
+  document.documentElement.style.setProperty("--alto-menu",h+"px");a.style.scrollMarginTop=h+(m.textContent?m.offsetHeight:0)+12+"px";a.scrollIntoView({block:"start"})}
 function drawChars(){if(typeof lbDraw==="function"&&$("#lb")&&!$("#lb").contains(document.activeElement))lbDraw();var camps={},n=0;S.party.forEach(function(p){if(p.story&&storyById(p.story)){if(!camps[p.story])n++;camps[p.story]=1}});
   $("#ch-sub").textContent=S.party.length+(S.party.length===1?" personaje":" personajes")+(n?" en "+n+(n===1?" historia":" historias"):"");
   $("#ch-hist").hidden=!S.stories.length;$("#ch-hist").innerHTML='<option value="">Todas las historias</option>'+S.stories.map(function(x){return'<option value="'+esc(x.id)+'"'+(chFilter===x.id?" selected":"")+'>'+esc(x.title)+'</option>'}).join("");
   var q=chQ.toLowerCase(),L=S.party.filter(function(p){return(!chFilter||p.story===chFilter)&&(!q||[p.name,p.race,p.cls,p.player].join(" ").toLowerCase().indexOf(q)>=0)});
   $("#ch-cards").innerHTML=L.length?'<div class="pcards">'+L.map(function(p){var r=p.max?Math.max(0,Math.min(1,p.hp/p.max)):0,s=storyById(p.story),ed=chEdit===p.id&&!players;
-    return'<article class="pcard"><div class="pc-hero">'+pcBodyTag(p)+'<div class="pc-main"><div class="pc-top">'+pcAva(p)+'<span class="t"><b>'+esc(p.name||"Sin nombre")+'</b><span class="sub">'+esc(pcSub(p))+'</span></span>'+(p.status==="pausa"?'<span class="badge pause">En pausa</span>':'<span class="badge ok">Activo</span>')+fiBadge(p,true)+manBadge(p)+'</div>'+
+    if(ed)return pcForm(p);
+    return'<article class="pcard" data-pcard="'+p.id+'"><div class="pc-hero">'+pcBodyTag(p)+'<div class="pc-main"><div class="pc-top">'+pcAva(p)+'<span class="t"><b>'+esc(p.name||"Sin nombre")+'</b><span class="sub">'+esc(pcSub(p))+'</span></span>'+(p.status==="pausa"?'<span class="badge pause">En pausa</span>':'<span class="badge ok">Activo</span>')+fiBadge(p,true)+manBadge(p)+'</div>'+
     '<div class="tiles"><div><span>CA</span><b>'+esc(p.ac)+'</b></div><div><span>PG máx</span><b>'+esc(p.max)+'</b></div><div><span>Nivel</span><b>'+esc(p.level)+'</b></div><div><span>Velocidad</span><b>'+fmt(p.speed==null?9:p.speed)+' m</b></div><div><span>Iniciativa</span><b>'+sgn(int(p.init,0))+'</b></div><div><span>Percepción</span><b>'+esc(p.pp)+'</b></div></div>'+
     '<div><div class="rowb"><span>Puntos de golpe</span><b>'+esc(p.hp)+"/"+esc(p.max)+'</b></div><div class="bar2 hp"><i class="'+(r<=.25?"low":r<=.6?"half":"")+'" style="width:'+Math.round(r*100)+'%"></i></div></div>'+
-    pcAbs(p)+'</div></div>'+pcSkills(p)+featLine(p)+xpHtml(p)+(p.bio&&!ed?'<details class="pc-bio"><summary>Historia personal</summary><p>'+esc(p.bio)+'</p></details>':"")+(!ed&&!players&&window.BANDERAS&&BANDERAS.necesitaRevision(p)?'<p class="small muted dm">Sus banderas son de antes de su último cambio de nivel o de historia. Revísalas en «Editar».</p>':"")+'<div class="pc-foot"><span>'+esc([p.player,s?s.title:"Sin historia"].filter(Boolean).join(" | "))+'</span><button type="button" class="ghost dm" data-ch-edit="'+p.id+'">'+(ed?"Listo":"Editar")+'</button>'+(ed?"":'<button type="button" class="ghost dm" data-pc-body="'+p.id+'">'+(p.body?"Nueva imagen con Kie.ai":"Imagen con Kie.ai"))+'</button>'+(window.FGB&&FGB.meshy()&&p.body&&!ed?'<button type="button" class="ghost dm" data-fg-meshy="'+p.id+'">'+(FGB.id(p)?"Nueva figura 3D":"Generar figura 3D")+'</button>':"")+'</div>'+
-    (ed?'<div class="fgrid">'+PF.map(function(c){return'<label>'+c[1]+'<input id="c-'+p.id+'-'+c[0]+'" data-pc="'+p.id+'" data-f="'+c[0]+'" '+(c[2]==="n"?'type="number"':"")+' value="'+esc(p[c[0]]==null?"":p[c[0]])+'"></label>'}).join("")+
-      '<label>Campaña en la que juega<select id="c-'+p.id+'-story" data-pc="'+p.id+'" data-f="story"><option value="">Sin historia</option>'+S.stories.map(function(x){return'<option value="'+x.id+'"'+(p.story===x.id?" selected":"")+'>'+esc(x.title)+'</option>'}).join("")+'</select></label>'+
-      '<label>Estado<select id="c-'+p.id+'-status" data-pc="'+p.id+'" data-f="status"><option value="activo">Activo</option><option value="pausa"'+(p.status==="pausa"?" selected":"")+'>En pausa</option></select></label></div>'+
-      '<label class="wide">Cómo es, para generar su retrato<input id="c-'+p.id+'-look" data-pc="'+p.id+'" data-f="look" value="'+esc(p.look||"")+'" placeholder="Pelirroja, cicatriz en la ceja, armadura de placas abollada, mirada desafiante"></label>'+
-       '<label class="wide">Historia personal y trasfondo<textarea id="c-'+p.id+'-bio" data-pc="'+p.id+'" data-f="bio" rows="5" placeholder="De dónde viene, qué quiere, qué teme, a quién debe algo y qué secreto guarda">'+esc(p.bio||"")+'</textarea></label>'+bfHtml(p)+
-      '<div class="bar"><button type="button" data-pc-pic="'+p.id+'">'+(p.pic?"Cambiar retrato":"Subir retrato")+'</button><button type="button" data-pc-bodyup="'+p.id+'">'+(p.body?"Cambiar cuerpo entero":"Subir cuerpo entero")+'</button><button type="button" data-pc-gen="'+p.id+'">Crear el prompt</button><button type="button" data-pc-body="'+p.id+'">Cuerpo entero y avatar con Kie.ai</button><button type="button" data-pc-kie="'+p.id+'">Solo el retrato con Kie.ai</button><button type="button" data-fg-up="'+p.id+'">Importar figura .glb</button></div>'+
-      (pcGenId===p.id?'<label class="wide">Prompt para el generador de imágenes<textarea id="pcg-text" style="min-height:7em">'+esc(pcGenText)+'</textarea></label><div class="bar"><button type="button" class="pri" data-pc-copy="1">Copiar el prompt</button></div><p class="sub">Pégalo en tu generador de imágenes, pide formato cuadrado, descarga el resultado y súbelo con «Subir retrato».</p>':"")+
-      sheetHtml(p)+fiHtml(p)+'<div class="bar"><button type="button" class="ghost hurt" data-rmpc="'+p.id+'">Eliminar personaje</button></div>':"")+'</article>'}).join("")+'</div>'
+    pcAbs(p)+'</div></div>'+pcSkills(p)+featLine(p)+xpHtml(p)+(p.bio?'<details class="pc-bio"><summary>Historia personal</summary><p>'+esc(p.bio)+'</p></details>':"")+(!players&&window.BANDERAS&&BANDERAS.necesitaRevision(p)?'<p class="small muted dm">Sus banderas son de antes de su último cambio de nivel o de historia. Revísalas en «Editar».</p>':"")+'<div class="pc-foot"><span>'+esc([p.player,s?s.title:"Sin historia"].filter(Boolean).join(" | "))+'</span><button type="button" class="dm" data-ch-edit="'+p.id+'">Editar</button>'+pcBotones(p,"ghost dm")+'</div>'+'</article>'}).join("")+'</div>'
     :'<div class="empty"><p><b>'+(S.party.length?"Ningún personaje coincide.":"Todavía no hay personajes.")+'</b></p><p>Cada personaje tendrá aquí su tarjeta con CA, puntos de golpe y nivel, para no preguntarlo en mitad de la escena.</p></div>'}
 $("#ch-hist").onchange=function(){chFilter=this.value;drawChars()};
 $("#ch-q").addEventListener("input",function(){chQ=this.value.trim();drawChars()});
 $("#ch-cards").addEventListener("change",function(e){var t=e.target,p=pc(t.dataset.pc);if(!p)return;var f=t.dataset.f;
   p[f]=t.type==="number"?int(t.value,0):t.value.trim();if(f==="story")pcStory(p,p[f]);if(f==="story"||f==="status")mesaLimpia();if(p.hp>p.max)p.hp=p.max;if(p.hp<0)p.hp=0;touch(false);drawOrder();drawDiff();drawPanel()});
 $("#ch-cards").addEventListener("click",function(e){if(fiClick(e))return;var b=e.target.closest("[data-ch-edit]"),r=e.target.closest("[data-rmpc]"),p;
-  if(b){p=pc(b.dataset.chEdit);if(chEdit===b.dataset.chEdit){chEdit=null;if(p&&FI&&!FI.aprobada(p)){var fn=FI.revisar(sheet(p),fiR(p)).I.filter(fiErr).length;$("#ch-msg").textContent=fn?(p.name||"El personaje")+" tiene "+(fn===1?"1 cosa":fn+" cosas")+" por ajustar según las reglas de creación. Ábrelo con «Editar» para verlas.":(p.name||"El personaje")+" está sin aprobar. Ábrelo con «Editar» y pulsa «Aprobar personaje».";}if(p&&p.isNew){delete p.isNew;logAct("Nuevo personaje: "+(p.name||"sin nombre")+(p.cls?", "+p.cls.toLowerCase():""));touch(false)}}else chEdit=b.dataset.chEdit;draw()}
+  if(b){p=pc(b.dataset.chEdit);if(chEdit===b.dataset.chEdit){chEdit=null;if(p&&FI&&!FI.aprobada(p)){var fn=FI.revisar(sheet(p),fiR(p)).I.filter(fiErr).length;$("#ch-msg").textContent=fn?(p.name||"El personaje")+" tiene "+(fn===1?"1 cosa":fn+" cosas")+" por ajustar según las reglas de creación. Ábrelo con «Editar» para verlas.":(p.name||"El personaje")+" está sin aprobar. Ábrelo con «Editar» y pulsa «Aprobar personaje».";}if(p&&p.isNew){delete p.isNew;logAct("Nuevo personaje: "+(p.name||"sin nombre")+(p.cls?", "+p.cls.toLowerCase():""));touch(false)}}else chEdit=b.dataset.chEdit;draw();pcVer(b.dataset.chEdit)}
   else if(r){var id=r.dataset.rmpc;S.party=S.party.filter(function(x){return x.id!==id});S.combat.list=S.combat.list.filter(function(c){return c.pcId!==id});chEdit=null;touch()}});
-$("#btn-addpc").onclick=function(){secIr("personajes","lista");var s=story(),p={id:uid(),name:"",race:"",cls:"",player:"",level:1,ac:10,hp:10,max:10,pp:10,init:0,story:chFilter||(s?s.id:""),status:"activo",isNew:true,rv:true};S.party.push(p);chEdit=p.id;chQ="";$("#ch-q").value="";touch();var i=$("#c-"+p.id+"-name");if(i)i.focus()};
+$("#btn-addpc").onclick=function(){secIr("personajes","lista");var s=story(),p={id:uid(),name:"",race:"",cls:"",player:"",level:1,ac:10,hp:10,max:10,pp:10,init:0,story:chFilter||(s?s.id:""),status:"activo",isNew:true,rv:true};S.party.push(p);chEdit=p.id;chQ="";$("#ch-q").value="";touch();pcVer(p.id);var i=$("#c-"+p.id+"-name");if(i)i.focus({preventScroll:true})};
 $("#btn-rest").onclick=function(){var cs=[];S.party.forEach(function(p){p.hp=p.max;p.feat={};p.used=[0,0,0,0,0,0,0,0,0];p.hdUsed=0;if(int(p.cans,0)>0){p.cans=int(p.cans,0)-1;cs.push(p.name+(p.cans?" baja a Cansancio "+p.cans:" se libra del Cansancio"))}});
   S.combat.list.forEach(function(c){if(c.pcId){var p=pc(c.pcId);c.conds=(c.conds||[]).filter(function(k){return(k==="Cansancio"&&p&&p.cans>0)||(typeof isPox==="function"&&isPox(k))});c.conc=null}});
   logAct("Descanso largo: PG, dados de golpe y espacios de conjuro recuperados");touch();$("#ch-msg").textContent="Descanso largo, ocho horas: todos recuperan sus PG, todos sus dados de golpe gastados y sus espacios de conjuro."+(cs.length?" Cansancio: "+cs.join("; ")+". Cada descanso largo quita solo un nivel.":"");restDraw()};
@@ -7322,7 +7362,7 @@ function fgKeep(buf,name,p){if(!FP||!FP.esGlb(buf))return Promise.reject(new Err
     var fin=function(){if(oid&&oid!==mo.id)fgDrop(oid);touch();return{r:r,tx:tx}};if(!tx)return fin();
     return fgLoad().then(function(G){return G.vuelta(buf)}).then(function(b){return idbPut("m3s:"+mo.id,b)}).then(function(){mo.tx=1;delete FG.vista[p.id];return fin()})})}
 function fgMonKey(n){return"n:"+String(n||"").replace(/\s*\d+\s*$/,"").trim().toLowerCase().slice(0,60)}
-window.FGB={id:fgId,vista:FG.vista,meshy:function(){return!!V3.meshy},mon:function(n){var f=S.fig3[fgMonKey(n)];return!!(f&&v3Model(f.m))}};
+window.FGB={sigue:function(p){var si=FG.tras===p.id;FG.tras="";if(si)fgPide(p,null);return si},id:fgId,vista:FG.vista,meshy:function(){return!!V3.meshy},mon:function(n){var f=S.fig3[fgMonKey(n)];return!!(f&&v3Model(f.m))}};
 /* criaturas: la figura va solo al tablero 3D, de un solo tono, así que se pide sin textura */
 $("#sd-mons").addEventListener("click",function(e){var b=e.target.closest("[data-mon-3d]"),s=story(),i,m,el=$("#mon-msg");if(!b||!s)return;i=int(b.getAttribute("data-mon-3d"),-1);m=s.mons[i];if(!m||!m[9]&&!m[12])return;
   (m[12]?idbGet("monf-"+m[12]).then(function(x){return x||(m[9]?idbGet("mon-"+m[9]):null)}):idbGet("mon-"+m[9])).then(function(bl){if(!bl){el.textContent="No encuentro la imagen de esta criatura en este navegador. Vuelve a ponerla.";return}
@@ -7332,9 +7372,16 @@ if(V3OK&&V3.meshy===undefined){V3.meshy=false;psApi("GET","ping").then(function(
 $("#ch-cards").addEventListener("click",function(e){var u=e.target.closest("[data-fg-up]"),m=e.target.closest("[data-fg-meshy]"),w=e.target.closest("[data-fg-sw]"),el=$("#ch-msg"),p;
   if(w){p=pc(w.dataset.fgSw);if(p){FG.vista[p.id]=FG.vista[p.id]===0?1:0;drawChars()}return}
   if(u){if(!V3OK){el.textContent="Este navegador no puede mostrar figuras 3D.";return}FG.tgt=u.dataset.fgUp;$("#pc-glb-file").click();return}
-  p=m&&pc(m.dataset.fgMeshy);if(!p)return;
-  idbGet("pcf-"+p.id).then(function(b){if(!b){el.textContent="No encuentro la imagen de cuerpo entero en este navegador. Súbela otra vez con «Editar».";return}
-    v3Meshy(new File([b],(p.name||"personaje")+".jpg",{type:b.type||"image/jpeg"}),"p:"+p.id,el,{tex:true,pc:p,name:p.name||"Figura",cfg:fgMesa(p)})},function(){el.textContent="No se ha podido leer la imagen de cuerpo entero."})});
+  p=m&&pc(m.dataset.fgMeshy);if(p)fgPide(p,m)});
+/* la figura sale de la imagen de cuerpo entero; si no la hay, se genera o se elige antes y después sigue sola */
+function fgPide(p,btn){var el=$("#ch-msg"),n=p.name||"este personaje";
+  if(!fgMesa(p)){el.textContent="Crea antes la mesa en «Sitio de jugadores»: la figura se pide a Meshy a través de ella.";return}
+  if(S.models.length>=16){el.textContent="Ya hay 16 figuras, el máximo por mesa. Borra alguna desde la barra de la ficha en el tablero.";return}
+  (p.body?idbGet("pcf-"+p.id):Promise.resolve(null)).then(function(b){
+    if(b){v3Meshy(new File([b],(p.name||"personaje")+".jpg",{type:b.type||"image/jpeg"}),"p:"+p.id,el,{tex:true,pc:p,name:p.name||"Figura",cfg:fgMesa(p)});return}
+    if(!kieOn()){FG.tras=p.id;pcPicTarget=p.id;el.textContent="La figura sale de una imagen de cuerpo entero y "+n+" no la tiene. Elige una, o pon tu clave de Kie.ai en «Ajustes» para generarla.";$("#pc-body-file").click();return}
+    if(!confirm("La figura sale de una imagen de cuerpo entero y "+n+" no la tiene."+(p.ref?" Kie.ai la hará a partir de su imagen de referencia.":" Kie.ai la hará a partir de su descripción.")+" Gasta créditos de Kie.ai; antes de pasar a Meshy te preguntaré otra vez. ¿Generarla?"))return;
+    pcKie(btn,p,true,CU.encargo(p),function(){fgPide(p,btn)})},function(){el.textContent="No se ha podido leer la imagen de cuerpo entero."})}
 $("#pc-glb-file").onchange=function(){var f=this.files&&this.files[0],p=pc(FG.tgt),el=$("#ch-msg");this.value="";if(!f||!p)return;
   if(!/\.glb$/i.test(f.name)){el.textContent="Súbela en .glb para que conserve el color. El .stl solo guarda la forma.";return}
   if(S.models.length>=16&&!fgId(p)){el.textContent="Ya hay 16 figuras, el máximo por mesa. Borra alguna desde la barra de la ficha en el tablero.";return}

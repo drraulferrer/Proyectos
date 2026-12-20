@@ -84,6 +84,7 @@
       if (!p || !p.id) return;
       pon("pc-" + p.id, p.pic);
       pon("pcf-" + p.id, p.body);
+      pon("pcr-" + p.id, p.ref);
     });
     return V;
   }
