@@ -242,3 +242,10 @@ test("las ilustraciones de combate van en su escena y las sueltas, al final", ()
   assert.ok(h.indexOf("data:b") > h.indexOf("Nada."));
   assert.doesNotMatch(h, /Sin imagen/);
 });
+
+test("sin IA, el resultado del combate entra en su apartado y no como jugada", () => {
+  const E = L.entradas([], [{ r: "a", t: "Os atacan. [COMBATE: Lobo x 2]" }, { r: "u", t: "El combate ha terminado con la victoria del grupo tras 2 rondas. Enemigos derrotados: Lobo 1." }, { r: "u", t: "Seguimos" }, { r: "a", t: "Amanece." }]);
+  const x = L.sinIA(L.trozos(E, 9000)[0], 1).x;
+  assert.match(x, /## Combate[\s\S]*Lobo x 2[\s\S]*victoria del grupo/);
+  assert.doesNotMatch(x, /Seguimos/);
+});

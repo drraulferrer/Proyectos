@@ -80,10 +80,13 @@
     if (!(d.ronda >= 1) || !P.length || !E.length) return null;
     var cuenta = {}, orden = [];
     E.forEach(function (c) { var n = txt(String(c.n || "").replace(/\s+\d+$/, ""), LIM.corto) || "Enemigo"; if (!cuenta[n]) { cuenta[n] = 0; orden.push(n); } cuenta[n]++; });
-    return { t: +d.t || 0, fin: d.over === "win" || d.over === "lose" ? d.over : "", r: ent(d.ronda, 1, 999, 1),
+    var cr = Array.isArray(d.cronica) ? d.cronica.filter(function (x) { return typeof x === "string"; }).join(" ").slice(0, 1200) : "";
+    var o = { t: +d.t || 0, fin: d.over === "win" || d.over === "lose" ? d.over : "", r: ent(d.ronda, 1, 999, 1),
       foes: orden.slice(0, 12).map(function (n) { return (cuenta[n] > 1 ? cuenta[n] + " " : "") + n; }).join(", ").slice(0, 300),
       down: P.filter(function (c) { return !(c.hp > 0); }).map(function (c) { return txt(c.n, LIM.corto); }).filter(Boolean).join(", ").slice(0, 300),
       pcs: P.map(function (c) { return txt(c.n, LIM.corto); }).filter(Boolean).join(", ").slice(0, 300) };
+    if (cr) o.cr = cr;
+    return o;
   }
   function peleaTexto(r) {
     if (!r) return "";
