@@ -1040,6 +1040,38 @@ test("la imagen de ambientación del tablero: la sube el máster y la ven los de
   assert.equal((await api("GET", "mesas/" + id + "/tablero/amb", undefined, jtk)).estado, 404);
 });
 
+test("recursos y mochila: el máster los publica, el jugador ve los suyos y gasta desde el móvil", async () => {
+  const { api, id, clave, jtk } = await conJugador("Lía");
+  const R = { "Lía": { cans: 1, moch: [{ n: "Poción de curación", c: 1, u: "Acción" }, { n: "Cuerda", c: null }] }, Brom: { cans: 2, moch: [] } };
+  assert.equal((await api("GET", "mesas/" + id + "/recursos", undefined, jtk)).estado, 404);
+  assert.equal((await api("PUT", "mesas/" + id + "/recursos", { r: R }, jtk)).estado, 403);
+  assert.equal((await api("PUT", "mesas/" + id + "/recursos", { r: R }, clave)).estado, 200);
+  assert.equal((await api("GET", "mesas/" + id + "/recursos")).estado, 401);
+  // el jugador solo ve a su personaje; el máster, a todos
+  const yo = (await api("GET", "mesas/" + id + "/recursos", undefined, jtk)).data;
+  assert.equal(yo.r.cans, 1);
+  assert.equal(yo.r.moch[0].c, 1);
+  assert.deepEqual(Object.keys((await api("GET", "mesas/" + id + "/recursos", undefined, clave)).data.r).sort(), ["brom", "lía"]);
+  // gastar: baja al momento, lo cuenta en el chat y queda pendiente para la app del máster
+  const gasta = (n) => api("POST", "mesas/" + id + "/recursos/usos", { n }, jtk);
+  assert.equal((await api("POST", "mesas/" + id + "/recursos/usos", { n: "Poción de curación" }, clave)).estado, 403);
+  assert.equal((await gasta("Cuerda")).estado, 409);
+  assert.equal((await gasta("Espada")).estado, 409);
+  assert.equal((await gasta("poción de curación")).estado, 200);
+  assert.equal((await gasta("Poción de curación")).estado, 409, "ya no le queda");
+  assert.equal((await api("GET", "mesas/" + id + "/recursos", undefined, jtk)).data.r.moch[0].c, 0);
+  const chat = (await api("GET", "mesas/" + id + "/chat", undefined, clave)).data.mensajes;
+  assert.equal(chat.at(-1).texto, "🎒 Lía gasta 1 Poción de curación. Ya no le quedan.");
+  assert.equal((await api("GET", "mesas/" + id + "/recursos/usos", undefined, jtk)).estado, 403);
+  const usos = (await api("GET", "mesas/" + id + "/recursos/usos", undefined, clave)).data.usos;
+  assert.deepEqual(usos.map((u) => [u.pj, u.n]), [["Lía", "Poción de curación"]]);
+  await api("DELETE", "mesas/" + id + "/recursos/usos?hasta=" + usos[0].id, undefined, clave);
+  assert.equal((await api("GET", "mesas/" + id + "/recursos/usos", undefined, clave)).data.usos.length, 0);
+  // cerrar la mesa se lo lleva
+  await api("DELETE", "mesas/" + id, undefined, clave);
+  assert.equal((await api("GET", "mesas/" + id + "/recursos", undefined, clave)).estado, 404);
+});
+
 test("retratos de los personajes: los sube el máster y los ven los de la mesa", async () => {
   const { api, id, clave, jtk } = await conJugador();
   const ruta = "mesas/" + id + "/retratos/p1-123";
