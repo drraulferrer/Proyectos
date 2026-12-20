@@ -986,6 +986,60 @@ test("el máster asigna personaje a un jugador que no lo ha elegido, y se lo pue
   assert.ok(c.token);
 });
 
+const CB = { r: 1, t: "Lía", pcs: [{ n: "Lía", hp: 10, max: 12, ac: 14, atk: 5, dmg: "1d8+3" }, { n: "Brom", hp: 9, max: 9, ac: 16, atk: 4, dmg: "1d6+2" }], obj: [{ i: "m1", n: "Lobo 1", b: "Ileso" }] };
+
+test("en combate, el jugador ataca desde el móvil: tira el servidor con las cifras del máster y la jugada llega a su app", async () => {
+  const { api, id, clave, jtk } = await conJugador("Lía");
+  const jug = (b) => api("POST", "mesas/" + id + "/tablero/jugadas", b, jtk);
+  // sin combate publicado no hay ataque
+  await api("PUT", "mesas/" + id + "/tablero", { estado: TAB }, clave);
+  assert.equal((await jug({ tipo: "ataque", obj: "m1" })).estado, 409);
+  // si le toca a otro, tampoco
+  await api("PUT", "mesas/" + id + "/tablero", { estado: { ...TAB, cb: { ...CB, t: "Brom" } } }, clave);
+  assert.equal((await jug({ tipo: "ataque", obj: "m1" })).estado, 403);
+  await api("PUT", "mesas/" + id + "/tablero", { estado: { ...TAB, cb: CB } }, clave);
+  assert.equal((await jug({ tipo: "ataque", obj: "zz" })).estado, 400);
+  // las cifras las pone el máster: el bono que mande el jugador no cuenta
+  const r = await jug({ tipo: "ataque", obj: "m1", atk: 99 });
+  assert.equal(r.estado, 200);
+  const chat = (await api("GET", "mesas/" + id + "/chat", undefined, jtk)).data.mensajes;
+  const ult = chat[chat.length - 1];
+  assert.match(ult.texto, /^🎲 Ataque a Lobo · 1d20\+5: \[(\d+)\] \+ 5 = (\d+)$/);
+  const [, nat, total] = /\[(\d+)\] \+ 5 = (\d+)$/.exec(ult.texto).map(Number);
+  assert.equal(total, nat + 5);
+  const J = (await api("GET", "mesas/" + id + "/tablero", undefined, clave)).data.jugadas;
+  const a = J.find((x) => x.tipo === "ataque");
+  assert.deepEqual(a.datos, { obj: "m1", pj: "Lía", nat, total });
+  // el daño solo cuando el máster lo deja pendiente, y con crítico se doblan los dados
+  assert.equal((await jug({ tipo: "danio" })).estado, 403);
+  await api("PUT", "mesas/" + id + "/tablero", { estado: { ...TAB, cb: { ...CB, pd: { n: "Lía", i: "m1", c: true } } } }, clave);
+  assert.equal((await jug({ tipo: "ataque", obj: "m1" })).estado, 403);
+  assert.equal((await jug({ tipo: "danio" })).estado, 200);
+  const d = (await api("GET", "mesas/" + id + "/chat", undefined, jtk)).data.mensajes.pop();
+  assert.match(d.texto, /^🎲 Daño a Lobo · 2d8\+3: \[\d+, \d+\] \+ 3 = \d+$/);
+  const J2 = (await api("GET", "mesas/" + id + "/tablero", undefined, clave)).data.jugadas;
+  const dd = J2.find((x) => x.tipo === "danio");
+  assert.equal(dd.datos.obj, "m1");
+  assert.equal(dd.datos.pj, "Lía");
+  assert.equal(dd.datos.total, Number(/= (\d+)$/.exec(d.texto)[1]));
+});
+
+test("la imagen de ambientación del tablero: la sube el máster y la ven los de la mesa", async () => {
+  const { api, id, clave, jtk } = await conJugador();
+  assert.equal((await api("GET", "mesas/" + id + "/tablero/amb", undefined, jtk)).estado, 404);
+  assert.equal((await api("PUT", "mesas/" + id + "/tablero", { estado: { ...TAB, ak: "a1" }, amb: "no es imagen" }, clave)).estado, 400);
+  assert.equal((await api("PUT", "mesas/" + id + "/tablero", { estado: { ...TAB, ak: "a1" }, amb: PNG }, clave)).estado, 200);
+  const r = await api("GET", "mesas/" + id + "/tablero/amb", undefined, jtk);
+  assert.deepEqual(r.data, { img: PNG, k: "a1" });
+  assert.equal((await api("GET", "mesas/" + id + "/tablero/amb")).estado, 401);
+  // un tablero nuevo sin ambientación no borra la guardada si la clave sigue igual
+  await api("PUT", "mesas/" + id + "/tablero", { estado: { ...TAB, ak: "a1" } }, clave);
+  assert.equal((await api("GET", "mesas/" + id + "/tablero/amb", undefined, jtk)).data.k, "a1");
+  // quitar el tablero se lleva también la ambientación
+  await api("DELETE", "mesas/" + id + "/tablero", undefined, clave);
+  assert.equal((await api("GET", "mesas/" + id + "/tablero/amb", undefined, jtk)).estado, 404);
+});
+
 test("Meshy: cada mesa solo consulta y descarga las figuras que ha pedido ella", async () => {
   const f = meshyFalso();
   const env = { DB: d1(), CLAVE_MESHY: "k", FETCH: f.FETCH };
