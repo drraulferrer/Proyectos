@@ -43,6 +43,7 @@ export const LIM = {
   jugadasPorJugador: 30, jugadasPendientes: 300, // por mesa, hasta que la app del máster las recoge
   trazo: 200, // puntos por dibujo
   dados: 100, // dados por tirada
+  habla: 25000, // ms que vale el aviso de que alguien habla por el micrófono; su página lo renueva cada 10 s
   modelo: 900000, // caracteres de una figura 3D ya reducida
   modelos: 16, // figuras por mesa
   ficha: 4000, // bytes del personaje que envía un jugador
@@ -173,6 +174,8 @@ async function conTabla(db, nombre, sql, fn) {
 const PEDIDOS = "CREATE TABLE IF NOT EXISTS pedidos_pj (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, pj TEXT NOT NULL, t INTEGER NOT NULL)";
 const conPedidos = (db, fn) => conTabla(db, "pedidos_pj", PEDIDOS, fn);
 const TAREAS = "CREATE TABLE IF NOT EXISTS tareas_meshy (id TEXT PRIMARY KEY, mesa TEXT NOT NULL, t INTEGER NOT NULL)";
+const HABLANDO = "CREATE TABLE IF NOT EXISTS hablando (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, t INTEGER NOT NULL)";
+const conHablando = (db, fn) => conTabla(db, "hablando", HABLANDO, fn);
 const conTareas = (db, fn) => conTabla(db, "tareas_meshy", TAREAS, fn);
 function soloDm(q) {
   if (!q || !q.dm) throw new Fallo(403, "Solo el máster puede hacer esto.");
@@ -469,6 +472,7 @@ async function borrarMesa(db, mesa) {
   await conFichas(db, () => db.prepare("DELETE FROM fichas WHERE mesa=?").bind(mesa.id).run());
   await conPedidos(db, () => db.prepare("DELETE FROM pedidos_pj WHERE mesa=?").bind(mesa.id).run());
   await conTareas(db, () => db.prepare("DELETE FROM tareas_meshy WHERE mesa=?").bind(mesa.id).run());
+  await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE mesa=?").bind(mesa.id).run());
   await db.batch([
     db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id),
@@ -562,11 +566,23 @@ async function leerChat(db, mesa, q, url) {
   return bien({
     mensajes: filas.map((m) => ({ id: m.id, de: m.de, nombre: m.nombre, dm: !!m.dm, secreta: m.dm === 2, texto: m.texto, t: m.t })),
     jugadores: await lista(db, mesa.id),
+    hablan: ((await conHablando(db, () => db.prepare("SELECT jugador FROM hablando WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.habla).all())).results || []).map((h) => h.jugador),
     t: mesa.t,
     yo: q.dm ? "dm" : q.j.id,
     primero: vivos.a || 0,
     total: vivos.n || 0,
   });
+}
+
+/* Un jugador tiene el micrófono abierto o está repasando lo dictado: el turno lo espera. Aquí no llega audio, solo el aviso. */
+async function hablar(db, mesa, q, req) {
+  miembro(q);
+  if (q.dm) throw new Fallo(403, "El aviso es de los jugadores.");
+  const b = await cuerpo(req, 200);
+  await conHablando(db, () => b.si === true
+    ? db.prepare("INSERT INTO hablando(jugador,mesa,t) VALUES(?,?,?) ON CONFLICT(jugador) DO UPDATE SET t=excluded.t").bind(q.j.id, mesa.id, Date.now()).run()
+    : db.prepare("DELETE FROM hablando WHERE jugador=? AND mesa=?").bind(q.j.id, mesa.id).run());
+  return bien({});
 }
 
 /* ---- dados: se tiran en el servidor, para que nadie pueda escribir el resultado que quiera ---- */
@@ -668,6 +684,7 @@ async function escribir(db, mesa, q, req) {
     .prepare("DELETE FROM mensajes WHERE mesa=? AND id NOT IN (SELECT id FROM mensajes WHERE mesa=? ORDER BY id DESC LIMIT ?)")
     .bind(mesa.id, mesa.id, LIM.mensajes)
     .run();
+  if (!q.dm) await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE jugador=?").bind(q.j.id).run());
   return bien({ id: r && r.meta ? r.meta.last_row_id : 0, t: ahora });
 }
 
@@ -998,6 +1015,7 @@ export async function atender(req, env) {
     if (p.length === 3 && p[2] === "ficha" && M === "GET") return await verFichas(db, mesa, q);
     if (p.length === 3 && p[2] === "chat" && M === "GET") return await leerChat(db, mesa, q, url);
     if (p.length === 3 && p[2] === "chat" && M === "POST") return await escribir(db, mesa, q, req);
+    if (p.length === 3 && p[2] === "hablando" && M === "POST") return await hablar(db, mesa, q, req);
     if (p[2] === "meshy") {
       soloDm(q);
       if (p.length === 3 && M === "POST") return await meshyCrear(db, env, mesa, req);
@@ -1040,6 +1058,7 @@ export async function atender(req, env) {
       soloDm(q);
       await conPedidos(db, () => db.prepare("DELETE FROM pedidos_pj WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conFichas(db, () => db.prepare("DELETE FROM fichas WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
+      await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await db.prepare("DELETE FROM jugadores WHERE mesa=? AND id=?").bind(mesa.id, String(p[3]).slice(0, 20)).run();
       return bien({});
     }

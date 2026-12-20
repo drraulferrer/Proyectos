@@ -36,6 +36,13 @@ test("la narración se trocea por frases sin pasar del límite del chat", () => 
   assert.equal(P.trocear("x".repeat(1500), 600).join(""), "x".repeat(1500));
 });
 
+test("mientras alguien habla por el micrófono el turno espera, con un tope", () => {
+  assert.equal(P.debeEnviar({ espera: 9000, desdePrimero: 20000 }), true);
+  assert.equal(P.debeEnviar({ espera: 9000, desdePrimero: 20000, hablando: true }), false);
+  assert.equal(P.debeEnviar({ espera: 60000, desdePrimero: 119000, hablando: true }), false);
+  assert.equal(P.debeEnviar({ espera: 60000, desdePrimero: 120000, hablando: true }), true);
+});
+
 /* ---- árbitro ---- */
 const mesa = { pcs: ["Lía", "Brann"], combate: [{ name: "Lía", hp: 12, max: 20 }, { name: "Goblin", hp: 7, max: 7 }], enCombate: false };
 const avisos = (t, m = mesa) => P.revisar(t, m).map((a) => a.k);
