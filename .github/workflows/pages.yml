@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.reintento.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Preparar el sitio
@@ -34,5 +34,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # A veces GitHub tarda en listar el paquete recién subido y deploy-pages no lo encuentra: se espera y se repite una vez.
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Esperar a que el paquete aparezca
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: reintento
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
