@@ -44,5 +44,68 @@
     return r;
   }
 
-  g.ESCENAS = { deCapitulo: deCapitulo };
+  /* ---------- qué mapa toca ahora y cuál viene después ---------- */
+
+  function donde(texto, nombre) { var k = clave(nombre); return k.length < 2 ? -1 : clave(texto).search(patron(k)); }
+
+  /* Las paradas previstas de un capítulo: primero su mapa y después los lugares de su texto, en el orden en que salen.
+     Un lugar sin mapa también es parada: es el que habrá que crear. nombre(id) da el nombre de un mapa, "" si ya no existe. */
+  function paradas(c, s, nombre) {
+    var P = arr(s.places).filter(Boolean), L = [], texto = CAMPOS.map(function (k) { return txt(c[k]); }).join("\n");
+    function pon(map, n, tipo, id) {
+      var m = map && nombre(map) ? map : null;
+      if (L.some(function (x) { return m ? x.map === m : x.id === id; })) return;
+      L.push({ map: m, n: m ? nombre(m) : txt(n), tipo: tipo, id: id, cap: c.id });
+    }
+    if (c.map && nombre(c.map)) {
+      var suyo = P.filter(function (p) { return p.map === c.map; })[0];
+      pon(c.map, c.title, suyo ? "p" : "c", suyo ? suyo.id : c.id);
+    }
+    var vistos = deCapitulo(c, s).lugares;
+    P.filter(function (p) { return vistos.indexOf(p.id) >= 0; }).map(function (p) { return { p: p, i: donde(texto, p.title) }; })
+      .sort(function (a, b) { return (a.i < 0 ? 1e9 : a.i) - (b.i < 0 ? 1e9 : b.i); }).forEach(function (x) { pon(x.p.map, x.p.title, "p", x.p.id); });
+    if (!L.length) pon(null, c.title, "c", c.id);
+    return L;
+  }
+
+  /* o: { maps: [{id, name}], cap: índice del capítulo en curso }. s.esc es lo último que dejó la narración (visitar).
+     ahora: donde está la historia; sig: la parada que viene si sigue lo previsto. Cada una es { map, n, tipo, id, cap } o null. */
+  function mapas(s, o) {
+    var C = s ? arr(s.chapters).filter(Boolean) : [], M = arr(o && o.maps), i = o && typeof o.cap === "number" ? o.cap : -1, c = C[i], e = (s && s.esc) || {};
+    function nombre(id) { var m = M.filter(function (x) { return x && x.id === id; })[0]; return m ? txt(m.name) || "Mapa" : ""; }
+    var valida = nombre(e.m) && txt(e.c) === (c ? txt(c.id) : ""), suelta = valida ? { map: e.m, n: nombre(e.m), tipo: "", id: "", cap: c ? c.id : "" } : null;
+    if (!c) return { ahora: suelta, sig: null };
+    /* el capítulo en curso y los que quedan por jugar, con sus paradas seguidas */
+    var R = [];
+    C.forEach(function (x, k) { if (k === i || (k > i && x.st !== "hecho")) R = R.concat(paradas(x, s, nombre)); });
+    var visto = valida ? arr(e.v) : [], pos = valida ? R.map(function (x) { return x.map; }).indexOf(e.m) : 0, ahora = pos >= 0 ? R[pos] : suelta;
+    var sig = R.filter(function (x, k) { return k > pos && (x.map ? x.map !== ahora.map && visto.indexOf(x.map) < 0 : x.id !== ahora.id); })[0] || null;
+    return { ahora: ahora, sig: sig };
+  }
+
+  /* Lo que se guarda en la historia cuando la narración llega a un mapa: cuál es, en qué capítulo y por cuáles ha pasado en él. */
+  function visitar(e, map, cap) {
+    var v = e && e.c === cap ? arr(e.v) : [];
+    return { m: map, c: cap, v: v.filter(function (x) { return x !== map; }).concat([map]).slice(-40) };
+  }
+
+  /* El lugar de la historia al que llega la narración cuando el máster no ha puesto la marca [MAPA]. El nombre tiene que ir
+     detrás de un verbo de llegada en la misma frase; las preguntas, las condiciones y lo negado no cuentan. */
+  var LLEGA = /\b(llegais|entrais|alcanzais|os encontrais en|estais en|volveis|regresais|bajais|subis|os adentrais|desembocais|el grupo (?:llega|entra|alcanza|vuelve|regresa))\b/g;
+  function narrado(t, places) {
+    var P = arr(places).filter(Boolean), hit = null;
+    (txt(t).replace(/\[[^\]]*\]/g, " ").match(/[^.!?;\n]+[.!?;\n]?/g) || []).forEach(function (f) {
+      if (/[¿?]/.test(f)) return;
+      var k = clave(f), m, fin = -1;
+      if (/(^|[^a-z])(si|cuando|antes de|no|sin que|para que)\s/.test(k)) return;
+      LLEGA.lastIndex = 0;
+      while ((m = LLEGA.exec(k))) fin = m.index;
+      if (fin < 0) return;
+      var r = k.slice(fin), N = nombrados(r, P.map(function (p) { return p.title; })), best = 1e9;
+      P.forEach(function (p, i) { var d = N[i] ? donde(r, p.title) : -1; if (d >= 0 && d < best) { best = d; hit = p; } });
+    });
+    return hit;
+  }
+
+  g.ESCENAS = { deCapitulo: deCapitulo, mapas: mapas, visitar: visitar, narrado: narrado };
 })(typeof window !== "undefined" ? window : globalThis);
