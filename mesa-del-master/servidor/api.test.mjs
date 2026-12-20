@@ -818,11 +818,15 @@ test("las imágenes se suben, se listan y se descargan solo con su cuenta", asyn
   assert.equal((await api("GET", "imagenes")).estado, 401);
   const s = await bin("PUT", "imagenes/monf-ab12", img, token);
   assert.equal(s.status, 200);
-  assert.deepEqual((await s.json()).data, { k: "monf-ab12", n: 5000 });
+  const alta = (await s.json()).data;
+  assert.equal(alta.k, "monf-ab12");
+  assert.equal(alta.n, 5000);
   const l = await api("GET", "imagenes", undefined, token);
   assert.equal(l.data.lista.length, 1);
   assert.equal(l.data.lista[0].k, "monf-ab12");
   assert.equal(l.data.lista[0].n, 5000);
+  assert.ok(alta.t > 0);
+  assert.equal(l.data.lista[0].t, alta.t);
   assert.equal(l.data.total, 5000);
   const g = await bin("GET", "imagenes/monf-ab12", undefined, token);
   assert.equal(g.status, 200);

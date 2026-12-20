@@ -72,3 +72,25 @@ test("guardable: imágenes con cualquier clave válida, texto solo en figuras", 
   assert.equal(N.guardable("lists", { glos: [] }), false);
   assert.equal(N.guardable("lb:x", img), false);
 });
+
+test("faltan: también lo rehecho aquí que aún no ha subido, aunque la cuenta tenga una copia", () => {
+  assert.deepEqual(N.faltan(["a", "b", "c"], [{ k: "a", n: 1 }, { k: "b", n: 1 }], { a: -1, b: 50 }), ["a", "c"]);
+});
+
+test("viejas: solo cuando la cuenta tiene una copia posterior a la de este navegador", () => {
+  const T = { a: 100, b: 100, c: 100, d: 100 };
+  assert.deepEqual(N.viejas(["a", "b", "c", "x"], T, { a: 90, b: 100, c: -1 }, {}), [{ k: "a", sello: true }]);
+});
+
+test("viejas: sin sello decide la fecha que la historia da a la imagen, y sin fecha no se toca", () => {
+  const T = { a: 100, b: 100, c: 100 };
+  assert.deepEqual(N.viejas(["a", "b", "c"], T, {}, { a: 95, b: 120 }), [{ k: "a", sello: false }]);
+  assert.deepEqual(N.viejas(null, null, null, null), []);
+});
+
+test("versiones: la fecha de cada imagen sale de los mapas y de los personajes", () => {
+  const v = N.versiones([{ id: "m1", src: { t: "idb", v: "1700000000001" }, amb: "1700000000002", plan: "2:1700000000003" }, { id: "m2", src: { t: "url", v: "https://x" }, amb: "1" }, null],
+    [{ id: "p1", pic: 1700000000004, body: 1700000000005 }, { id: "p2" }]);
+  assert.deepEqual(v, { m1: 1700000000001, "amb-m1": 1700000000002, "plan-m1": 1700000000003, "pc-p1": 1700000000004, "pcf-p1": 1700000000005 });
+  assert.deepEqual(N.versiones(null, null), {});
+});

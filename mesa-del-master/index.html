@@ -2104,7 +2104,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="expansiones.js?v=4"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script>
 <script src="aventura.js?v=1"></script>
-<script src="objetos.js?v=2"></script><script src="nube.js?v=2"></script>
+<script src="objetos.js?v=2"></script><script src="nube.js?v=3"></script>
 <script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=2"></script><script src="historia-nav.js?v=2"></script><script src="secciones.js?v=1"></script><script src="banderas.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
@@ -7061,11 +7061,14 @@ function cuDraw(){cfDraw();var c=$("#cu-card"),tab=c&&c.closest(".tab");if(!c||!
    servidor no, que es como llegan a la cuenta las imágenes hechas antes de que existiera esto. Las figuras 3D
    (m3:, texto de figura3d.js) y sus texturas (m3s:) viajan igual. */
 var NB=window.NUBE||null,nbLista=null,nbHay={},nbCola=[],nbVa=false,nbPide={},nbVivas=0,nbEspera=[],nbRep=0,nbTot=0,nbHechas=0,nbLleno=false,nbListT=0;
+/* sello de cada imagen: qué fecha tenía en la cuenta la copia de este navegador; -1, rehecha aquí y sin subir */
+var nbT={},nbSel={},NBS=LS+"-nb-sellos";try{nbSel=JSON.parse(localStorage.getItem(NBS)||"{}")||{}}catch(e){nbSel={}}
+function nbSella(k,t){var o=Object.assign({},nbSel);if(t)o[k]=t;else delete o[k];nbSel=o;try{localStorage.setItem(NBS,JSON.stringify(nbSel))}catch(e){}}
 function nbOn(){return!!(NB&&cu&&cu.tk&&!inArtifact)}
 function nbUrl(k){return psRoot()+"api/imagenes/"+encodeURIComponent(k)}
 function nbFallo(r){return r.json().then(function(j){var e=new Error(j&&typeof j.error==="string"?j.error:"El servidor ha respondido con un error.");e.status=r.status;throw e},function(){var e=new Error("El servidor ha respondido con un error.");e.status=r.status;throw e})}
 function nbListar(){if(!nbOn())return Promise.reject(new Error("Sin cuenta"));if(nbLista)return nbLista;
-  nbListT=Date.now();nbLista=psApi("GET","imagenes",undefined,cu.tk).then(function(d){nbHay={};(d&&d.lista||[]).forEach(function(x){if(x&&typeof x.k==="string")nbHay[x.k]=x.n|0});return d},function(e){nbLista=null;throw e});return nbLista}
+  nbListT=Date.now();nbLista=psApi("GET","imagenes",undefined,cu.tk).then(function(d){nbHay={};nbT={};(d&&d.lista||[]).forEach(function(x){if(x&&typeof x.k==="string"){nbHay[x.k]=x.n|0;nbT[x.k]=+x.t||0}});return d},function(e){nbLista=null;throw e});return nbLista}
 /* Las claves que guarda la cuenta, con la lista al día; sin cuenta, ninguna. Si la cuenta no responde, falla: no saber no es que falten. */
 function nbClaves(){if(!nbOn())return Promise.resolve([]);if(Date.now()-nbListT>30000)nbLista=null;return nbListar().then(function(){return Object.keys(nbHay)})}
 /* Como mucho cuatro descargas a la vez: una historia pide muchas imágenes de golpe. */
@@ -7081,7 +7084,7 @@ function nbAjusta(b){if(b.size<=NB.MAX)return Promise.resolve(b);return imgPrep(
 function nbSube(k,b){var tk=cu.tk;
   if(typeof b==="string"){if(b.length>NB.MAX)return Promise.resolve(null);b=new Blob([b],{type:"text/plain"})}
   else if(NB.esFigura(k))return Promise.resolve(null);
-  return(b.type==="text/plain"?Promise.resolve(b):/^m3s:/.test(k)?nbVuelta(b):nbAjusta(b)).then(function(x){if(!x)return null;return fetch(nbUrl(k),{method:"PUT",headers:{authorization:"Bearer "+tk},body:x,cache:"no-store"})}).then(function(r){if(!r)return null;if(!r.ok)return nbFallo(r);return r.json().then(function(j){nbHay[k]=j&&j.data?j.data.n|0:b.size},function(){nbHay[k]=b.size})})}
+  return(b.type==="text/plain"?Promise.resolve(b):/^m3s:/.test(k)?nbVuelta(b):nbAjusta(b)).then(function(x){if(!x)return null;return fetch(nbUrl(k),{method:"PUT",headers:{authorization:"Bearer "+tk},body:x,cache:"no-store"})}).then(function(r){if(!r)return null;if(!r.ok)return nbFallo(r);return r.json().then(function(j){nbHay[k]=j&&j.data?j.data.n|0:b.size;var t=j&&j.data&&+j.data.t||0;if(t){nbT[k]=t;if(nbCola.indexOf(k)<0)nbSella(k,t)}},function(){nbHay[k]=b.size})})}
 function nbPon(k){if(nbLleno||!nbOn())return;if(nbCola.indexOf(k)<0)nbCola.push(k);nbSigue()}
 function nbSigue(){if(nbVa||!nbCola.length)return;if(!nbOn()){nbCola=[];return}nbVa=true;var k=nbCola.shift();
   idbGetN(k).then(function(b){return NB.guardable(k,b)?nbSube(k,b):null}).then(function(){nbPaso()},function(e){
@@ -7094,25 +7097,36 @@ function nbPaso(){nbVa=false;if(nbTot){nbHechas++;
   nbSigue()}
 /* Repasa este navegador contra la cuenta. Una vez al abrir y luego cada diez minutos como mucho. */
 function nbRepasa(){if(!nbOn()||nbTot||Date.now()-nbRep<600000)return;nbRep=Date.now();nbLista=null;
-  nbListar().then(function(){return idbKeys()}).then(function(K){var F=NB.faltan(K,Object.keys(nbHay).map(function(k){return{k:k}}));
+  nbListar().then(function(){return idbKeys()}).then(function(K){var F=NB.faltan(K,Object.keys(nbHay).map(function(k){return{k:k}}),nbSel);
     return Promise.all(F.map(function(k){return idbGetN(k).then(function(v){return NB.guardable(k,v)?k:null},function(){return null})}))}).then(function(F){
-    F=F.filter(Boolean).filter(function(k){return nbCola.indexOf(k)<0});cuDraw();if(!F.length||!nbOn())return;
+    F=F.filter(Boolean).filter(function(k){return nbCola.indexOf(k)<0});cuDraw();nbAlDia();if(!F.length||!nbOn())return;
     nbTot=F.length;nbHechas=0;status("Subiendo a tu cuenta las imágenes y figuras de este navegador: 0 de "+nbTot);F.forEach(function(k){nbCola.push(k)});nbSigue()},function(){nbRep=0})}
 /* La imagen que no está aquí se busca en la cuenta y se guarda aquí, sin volver a subirla. */
 function nbBaja(k){if(nbPide[k])return nbPide[k];var tk=cu.tk;
   /* si no sale en la lista y la lista tiene más de medio minuto, puede que la haya subido otro dispositivo */
   nbPide[k]=nbListar().then(function(){if(!(k in nbHay)&&Date.now()-nbListT>30000){nbLista=null;return nbListar()}}).then(function(){if(!(k in nbHay))return null;
     return nbTurno(function(){return fetch(nbUrl(k),{headers:{authorization:"Bearer "+tk},cache:"no-store"}).then(function(r){return r.ok?(NB.esFigura(k)?r.text():r.blob()):null})})})
-  .then(function(b){if(!NB.guardable(k,b))return null;return idbPutN(k,b).then(function(){return b},function(){return b})})
+  .then(function(b){if(!NB.guardable(k,b))return null;return idbPutN(k,b).then(function(){nbSella(k,nbT[k]);return b},function(){return b})})
   .then(function(b){delete nbPide[k];return b},function(e){delete nbPide[k];throw e});return nbPide[k]}
 var idbGetN=idbGet;idbGet=function(k){return idbGetN(k).then(function(v){if(v!==undefined||!nbOn()||!NB.clave(k))return v;return nbBaja(k).then(function(b){return b||v},function(){return v})})};
-var idbPutN=idbPut;idbPut=function(k,v){var pr=idbPutN(k,v);if(nbOn()&&NB.guardable(k,v))pr.then(function(){nbPon(k)},function(){});return pr};
-var idbDelN=idbDel;idbDel=function(k){idbDelN(k);if(!nbOn()||!NB.clave(k)||(nbLista&&!(k in nbHay)))return;delete nbHay[k];
+var idbPutN=idbPut;idbPut=function(k,v){var pr=idbPutN(k,v);if(NB&&NB.guardable(k,v))pr.then(function(){nbSella(k,-1);nbPon(k)},function(){});return pr};
+/* Las imágenes rehechas en otro dispositivo sustituyen a la copia de aquí. Una copia sin sello se compara antes por
+   tamaño, y si pesa más de lo que admite la cuenta se deja: lo que hay allí es una versión reducida de esta. */
+var nbMira=false;
+function nbOlvida(k){[k,k.replace(/^mon-/,"")].forEach(function(x){delete picCache[x]});if(imgCache[k]){URL.revokeObjectURL(imgCache[k]);delete imgCache[k]}Object.keys(ambCache).forEach(function(x){if(x.split("|")[1]===k)delete ambCache[x]})}
+function nbTrae(x){var k=x.k;return idbGetN(k).then(function(v){if(!x.sello&&(!v||!(v.size>0)||v.size===nbHay[k]||v.size>NB.MAX)){if(v)nbSella(k,nbT[k]);return 0}
+  return nbBaja(k).then(function(b){if(!b)return 0;nbOlvida(k);return 1})}).catch(function(){return 0})}
+function nbAlDia(){if(!nbOn()||nbMira)return;nbMira=true;
+  nbClaves().then(function(){return idbKeys()}).then(function(K){return Promise.all(NB.viejas(K,nbT,nbSel,NB.versiones(S.maps,S.party)).map(nbTrae))}).then(function(R){nbMira=false;
+    if(R.some(Boolean)){lbAusK="";if(typing())pendingDraw=true;else{draw();if(!$("#tab-mapa").hidden)drawMapUI()}}},function(){nbMira=false})}
+/* la historia que llega de otro dispositivo puede traer imágenes nuevas, que suben justo después que ella */
+var fromRemoteN=fromRemote;fromRemote=function(o){fromRemoteN(o);if(nbOn()){setTimeout(nbAlDia,5000);setTimeout(nbAlDia,45000)}};
+var idbDelN=idbDel;idbDel=function(k){idbDelN(k);nbSella(k,0);if(!nbOn()||!NB.clave(k)||(nbLista&&!(k in nbHay)))return;delete nbHay[k];
   fetch(nbUrl(k),{method:"DELETE",headers:{authorization:"Bearer "+cu.tk},cache:"no-store"}).catch(function(){})};
 function nbTexto(){var K=Object.keys(nbHay),f=K.filter(function(k){return NB.esFigura(k)}).length,n=K.length-K.filter(function(k){return/^m3/.test(k)}).length,mb=Object.keys(nbHay).reduce(function(a,k){return a+(nbHay[k]|0)},0)/1048576;
   if(!nbLista)return"";return nbLleno?" Tu cuenta no tiene más espacio para imágenes.":n||f?" Tu cuenta guarda "+n+(n===1?" imagen":" imágenes")+(f?" y "+f+(f===1?" figura 3D":" figuras 3D"):"")+" ("+(mb<0.1?"menos de 0,1":mb<10?mb.toFixed(1).replace(".",","):Math.round(mb))+" MB).":""}
 var cuAttachN=cuAttach;cuAttach=function(push){cuAttachN(push);nbRepasa()};
-var cuDropN=cuDrop;cuDrop=function(t){nbLista=null;nbHay={};nbCola=[];nbTot=0;nbRep=0;nbLleno=false;cuDropN(t)};
+var cuDropN=cuDrop;cuDrop=function(t){nbLista=null;nbHay={};nbT={};nbCola=[];nbTot=0;nbRep=0;nbLleno=false;cuDropN(t)};
 var cuDrawN=cuDraw;cuDraw=function(){cuDrawN();var w=$("#cu-who");if(w&&cu&&w.textContent.indexOf("Has entrado")===0&&w.textContent.indexOf(" Tu cuenta guarda")<0)w.textContent+=nbTexto()};
 var drawCU=draw;draw=function(){drawCU();cuDraw();if(!inArtifact&&!PS.id){var sm=sjMesa(story());if(sm)sjChat(sm);else if(CH.dm)chStop()}};
 
