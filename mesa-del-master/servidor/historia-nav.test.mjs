@@ -56,3 +56,10 @@ test("todo bloque de la historia está en una página y ningún atajo escribe la
   const a_mano = h.match(/sdTab="(?!res")[a-z0-9]+"/g) || [];
   assert.deepEqual(a_mano, []);
 });
+
+test("resumir y borrar lo narrado están en el Diario de la historia, no en el Máster IA", () => {
+  assert.ok(N.BLOQUES.dia.includes("sd-narr"));
+  const h = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const ficha = h.slice(h.indexOf('id="sd-narr"'));
+  for (const id of ["ia-sum", "ia-clear"]) assert.ok(ficha.slice(0, 900).includes(`id="${id}"`), id);
+});

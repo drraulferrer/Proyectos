@@ -102,11 +102,11 @@ No cambia en estos pasos: su ficha, Tirar, Dados sueltos, el chat, Quién viene,
 ## Estado
 
 - **Paso 1, Mesa:** hecho. Ventana limpia con mapa, rótulo, franja de turnos, portada y lo enseñado.
-- **Paso 2, Dirigir:** hecho dentro de `#mesa`, todavía sin dirección propia `/jugar`. Menú de juego con "Volver a preparar", "En la mesa" con grupo, PNJ del capítulo, misiones y notas, y la edición de mapas en "Mapas".
+- **Paso 2, Dirigir:** hecho dentro de `#mesa`, y se abre también con `/jugar`. Menú de juego con "Volver a preparar", "En la mesa" con grupo, PNJ del capítulo, misiones y notas, y la edición de mapas en "Mapas".
 - **Paso 3, Crear:** hecho en parte. El menú empieza por "Jugar" e "Inicio", y la historia se reparte en Resumen, Escenas, Fichas y Diario, con el menú fijo arriba. Ajustes ya reunía la cuenta, la IA, la voz, la copia y el modo +18.
 - **Escenas:** hecho. Cada capítulo muestra sus PNJ (los asignados y los que nombra su texto), sus criaturas y sus objetos (los que nombra su texto, o cuyo sitio nombra el capítulo), sus lugares (los que nombra o comparten su mapa) y sus misiones abiertas (las que nombra o encarga su gente), con "Enseñar" en PNJ y criaturas. Se deduce del texto: no hay campos nuevos.
 - **Tablero:** el mapa va encajado y fijo; "Mover el mapa" lo suelta para acercar, alejar o desplazar. En "Ajustes de este mapa" cada mapa elige cuadrados o hexágonos y el grosor de la cuadrícula (`cuadricula.js`). La vista 3D solo trabaja con cuadrados.
-- **Pendiente:** llevar "Explicaciones" a Ajustes, sacar "Resumir la historia antigua" y "Borrar la historia" del Máster IA y dar a Dirigir su dirección `/jugar`.
+- **Menú cerrado:** "Explicaciones" está en Ajustes › Contenido; resumir y borrar lo narrado con la IA, en el Diario de la historia; `/jugar` abre la mesa de juego (`_redirects`).
 
 ## Lo que queda abierto
 

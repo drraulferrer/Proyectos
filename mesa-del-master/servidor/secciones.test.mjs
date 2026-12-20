@@ -46,3 +46,15 @@ test("secIr se puede llamar desde cualquier bloque de la página y siempre a una
   assert.ok(usos.length >= 6);
   for (const [, s, p] of usos) assert.equal(X.pagina(s, p), p, `${s}/${p}`);
 });
+
+test("las explicaciones se encienden y se apagan en Ajustes, no en el menú lateral", () => {
+  assert.deepEqual(X.donde("aj-help"), { seccion: "ajustes", pagina: "cont" });
+  const lateral = html.slice(html.indexOf('<aside class="side"'), html.indexOf("</aside>"));
+  assert.ok(lateral.length > 100);
+  assert.ok(!lateral.includes("btn-help"));
+});
+
+test("/jugar abre la mesa de juego sin tocar el enlace de los jugadores", () => {
+  const r = readFileSync(new URL("../_redirects", import.meta.url), "utf8").split("\n").filter(Boolean);
+  assert.deepEqual(r, ["/jugar /#mesa 302", "/jugar/ /#mesa 302"]);
+});

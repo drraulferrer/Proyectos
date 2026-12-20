@@ -39,6 +39,11 @@ createServer(async (req, res) => {
       res.end(Buffer.from(await r.arrayBuffer()));
       return;
     }
+    if (/^\/jugar\/?$/.test(url.pathname)) { // lo mismo que hace _redirects en producción
+      res.writeHead(302, { location: "/#mesa" });
+      res.end();
+      return;
+    }
     const ruta = normalize(join(RAIZ, decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname)));
     if (!ruta.startsWith(RAIZ.endsWith(sep) ? RAIZ : RAIZ + sep)) throw Object.assign(new Error("fuera"), { code: "ENOENT" });
     const datos = await readFile(ruta);
