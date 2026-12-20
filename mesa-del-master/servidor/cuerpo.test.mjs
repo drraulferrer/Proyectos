@@ -56,3 +56,12 @@ test("con imagen de partida el encargo pide el mismo personaje y no inventa otro
   const r = C.encargoDesde({ look: "" }, false);
   assert.ok(/head and shoulders/i.test(r) && !/head to boots/i.test(r));
 });
+
+test("una criatura con imagen de partida sale entera y sin hablar de botas ni de ropa", () => {
+  const t = C.encargoDesde({ look: "seis patas" }, true, true);
+  assert.ok(/same creature as in the reference image/i.test(t) && /feet or tail/i.test(t));
+  assert.ok(!/boots|clothing/i.test(t) && t.endsWith("seis patas"));
+  const r = C.encargoDesde({}, false, true);
+  assert.ok(/same creature/i.test(r) && /portrait/i.test(r) && !/feet or tail/i.test(r));
+  assert.ok(/same character/i.test(C.encargoDesde({}, true)), "los personajes siguen igual");
+});
