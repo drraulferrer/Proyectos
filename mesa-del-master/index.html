@@ -261,6 +261,7 @@ body.more-open #dice-fab{display:none}
 .spot{display:flex;flex-direction:column;gap:6px}
 .spot-c{display:flex;flex-wrap:wrap;gap:6px}
 .spot-b{min-height:32px;padding:2px 12px;border-radius:999px;font-weight:600;font-size:.88rem}
+.spot-g{display:inline-flex}.spot-g .spot-b:first-child{border-radius:999px 0 0 999px;border-right:0;min-width:36px;padding:2px 10px}.spot-g .spot-b:last-child{border-radius:0 999px 999px 0}
 .spot-b b{color:var(--brass);margin-left:4px}
 .spot-b.low{border-color:var(--warn);color:var(--warn)}
 /* objetos para jugadores */
@@ -4502,7 +4503,7 @@ function hpAnim(){[].forEach.call(document.querySelectorAll("#order .hpbar i[dat
   i.style.transition="none";i.style.width=p;void i.offsetWidth;i.style.transition="";i.style.width=w})}
 var drawOrder0=drawOrder;drawOrder=function(){drawOrder0();hpAnim()};
 /* ---- auditoría: deshacer al borrar ---- */
-var RMK={"data-chap-rm":"Capítulo eliminado","data-place-rm":"Lugar eliminado","data-quest-rm":"Misión eliminada","data-npc-rm":"PNJ eliminado","data-loot-rm":"Objeto quitado del botín","data-mon-rm":"Criatura eliminada","data-note-rm":"Nota eliminada","data-ses-rm":"Sesión eliminada","data-arte-rm":"Ilustración quitada","data-rmpc":"Personaje eliminado"},undoSnap=null,undoT=null;
+var RMK={"data-chap-rm":"Capítulo eliminado","data-place-rm":"Lugar eliminado","data-quest-rm":"Misión eliminada","data-npc-rm":"PNJ eliminado","data-loot-rm":"Objeto quitado del botín","data-mon-rm":"Criatura eliminada","data-note-rm":"Nota eliminada","data-ses-rm":"Sesión eliminada","data-arte-rm":"Ilustración quitada","data-spot-cero":"Protagonismo a cero","data-rmpc":"Personaje eliminado"},undoSnap=null,undoT=null;
 (function(){var t=document.createElement("div");t.id="undo";t.hidden=true;t.setAttribute("role","status");t.innerHTML='<span></span><button type="button">Deshacer</button>';document.body.appendChild(t);
   t.querySelector("button").onclick=function(){if(!undoSnap)return;try{S=norm(JSON.parse(undoSnap))}catch(e){return}undoSnap=null;t.hidden=true;touch();draw()}})();
 function undoShow(msg){var t=$("#undo");t.querySelector("span").textContent=msg;t.hidden=false;clearTimeout(undoT);undoT=setTimeout(function(){t.hidden=true;undoSnap=null},7000)}
@@ -4665,7 +4666,7 @@ var route0=route;route=function(){mesa=location.hash==="#mesa";document.body.cla
 var drawAutoM=drawAuto;drawAuto=function(){drawAutoM();if(mesa)mesaDraw()};
 var AMBK=[[/taberna|posada|meson|cantina|fonda/,"taberna"],[/cripta|mazmorra|tumba|catacumba|sotano|cueva|caverna|mina/,"mazmorra"],[/bosque|selva|arboleda|claro/,"bosque"],[/puerto|muelle|playa|costa|barco|mar\b/,"puerto"],[/hoguera|campamento|fogata/,"hoguera"],[/montana|cumbre|paso|colina|paramo/,"viento"],[/templo|faro|torre|castillo|ruina|santuario/,"misterio"]];
 function sceneGo(id){var s=story();if(!s)return;var pl=null;(s.places||[]).forEach(function(p){if(p.id===id)pl=p});if(!pl)return;needMap(pl.title);var k=flat(pl.title+" "+(pl.note||"")),a=null;AMBK.forEach(function(x){if(!a&&x[0].test(k))a=x[1]});if(a&&a!==ambCur){ambPrev=null;ambPlay(a)}
-  logAct("Escena: "+pl.title);touch();mapMsg("Escena: «"+pl.title+"». Grupo y PNJ del lugar colocados"+(a?", ambiente «"+AMB[a]+"»":"")+".");if(mesa)route()}
+  spotCero();logAct("Escena: "+pl.title);touch();mapMsg("Escena: «"+pl.title+"». Grupo y PNJ del lugar colocados"+(a?", ambiente «"+AMB[a]+"»":"")+".");if(mesa)route()}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-mesa],[data-mesa-left]");if(!b)return;var s=story();
   if(b.dataset.mesaLeft){mesaLeft=b.dataset.mesaLeft;mesaDraw();return}
   var k=b.dataset.mesa;if(!s)return;
@@ -4738,11 +4739,12 @@ function tvHayMapa(){var m=null;S.maps.forEach(function(x){if(x.id===S.mapId)m=x
 
 /* ---- protagonismo por escena ---- */
 function spot(){var k=S.mapId||"";if(!S.spot||S.spot.k!==k)S.spot={k:k,c:{}};return S.spot}
-function spotAdd(id){var sp=spot();sp.c[id]=(sp.c[id]||0)+1;touch(false)}
+function spotAdd(id,n){var sp=spot();sp.c[id]=Math.max(0,(sp.c[id]||0)+(n||1));touch(false)}
+function spotCero(){S.spot={k:S.mapId||"",c:{}};touch(false)}
 function spotLow(){var R=roster();if(R.length<2)return null;var sp=spot(),lo=null;R.forEach(function(p){var n=sp.c[p.id]||0;if(!lo||n<(sp.c[lo.id]||0))lo=p});var mx=0;R.forEach(function(p){mx=Math.max(mx,sp.c[p.id]||0)});return mx-(sp.c[lo.id]||0)>=2||(mx>=2&&!(sp.c[lo.id]))?lo:null}
 function spotHtml(){var R=roster();if(R.length<2)return"";var sp=spot(),lo=spotLow();
-  return'<div class="spot"><span class="eyebrow">Protagonismo en esta escena</span><div class="spot-c">'+R.map(function(p){var n=sp.c[p.id]||0;return'<button type="button" class="spot-b'+(lo&&lo.id===p.id?" low":"")+'" data-spot="'+p.id+'" title="Pulsa si ha hecho algo fuera del máster IA">'+esc((p.name||"?").replace(/\s*\(.*?\)/,""))+' <b>'+n+'</b></button>'}).join("")+'</div>'+(lo?'<p class="sub warn">'+esc(lo.name)+' apenas ha actuado aquí: pregúntale qué hace.</p>':"")+'</div>'}
-document.addEventListener("click",function(e){var b=e.target.closest("[data-spot]");if(!b)return;spotAdd(b.dataset.spot);draw()});
+  return'<div class="spot"><span class="eyebrow">Protagonismo en esta escena</span><div class="spot-c">'+R.map(function(p){var n=sp.c[p.id]||0;var nm=esc((p.name||"?").replace(/\s*\(.*?\)/,""));return'<span class="spot-g" role="group" aria-label="'+nm+'"><button type="button" class="spot-b" data-spot="'+p.id+'" data-spot-n="-1" aria-label="Restar a '+nm+'"'+(n?"":" disabled")+'>−</button><button type="button" class="spot-b'+(lo&&lo.id===p.id?" low":"")+'" data-spot="'+p.id+'" title="Pulsa si ha hecho algo fuera del máster IA">'+nm+' <b>'+n+'</b></button></span>'}).join("")+(R.some(function(p){return sp.c[p.id]>0})?'<button type="button" class="spot-b ghost" data-spot-cero>Reiniciar</button>':"")+'</div>'+(lo?'<p class="sub warn">'+esc(lo.name)+' apenas ha actuado aquí: pregúntale qué hace.</p>':"")+'</div>'}
+document.addEventListener("click",function(e){if(e.target.closest("[data-spot-cero]")){spotCero();draw();return}var b=e.target.closest("[data-spot]");if(!b)return;spotAdd(b.dataset.spot,+b.dataset.spotN||1);draw()});
 var whoWrapS=whoWrap;whoWrap=function(q){var id=$("#ia-who").value,r=whoWrapS(q);if(pc(id))spotAdd(id);return r};
 var iaCtxS=iaCtx;iaCtx=function(){var t=iaCtxS(),R=roster(),sp=spot();if(R.length<2||!S.ia.log.length)return t;var lo=spotLow();
   return t+"\n\nPROTAGONISMO EN ESTA ESCENA, veces que ha actuado cada personaje: "+R.map(function(p){return(p.name||"?")+" "+(sp.c[p.id]||0)}).join(", ")+"."+(lo?" "+lo.name+" apenas ha actuado: dale una ocasión clara de intervenir y dirígete a él por su nombre.":"")};
