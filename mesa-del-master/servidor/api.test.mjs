@@ -1040,6 +1040,21 @@ test("la imagen de ambientación del tablero: la sube el máster y la ven los de
   assert.equal((await api("GET", "mesas/" + id + "/tablero/amb", undefined, jtk)).estado, 404);
 });
 
+test("retratos de los personajes: los sube el máster y los ven los de la mesa", async () => {
+  const { api, id, clave, jtk } = await conJugador();
+  const ruta = "mesas/" + id + "/retratos/p1-123";
+  assert.equal((await api("GET", ruta, undefined, jtk)).estado, 404);
+  assert.equal((await api("PUT", ruta, { img: PNG }, jtk)).estado, 403);
+  assert.equal((await api("PUT", ruta, { img: "no es imagen" }, clave)).estado, 400);
+  assert.equal((await api("PUT", "mesas/" + id + "/retratos/mal%20nombre", { img: PNG }, clave)).estado, 404);
+  assert.equal((await api("PUT", ruta, { img: PNG }, clave)).estado, 200);
+  assert.deepEqual((await api("GET", ruta, undefined, jtk)).data, { img: PNG });
+  assert.equal((await api("GET", ruta)).estado, 401);
+  // cerrar la mesa se los lleva
+  await api("DELETE", "mesas/" + id, undefined, clave);
+  assert.equal((await api("GET", ruta, undefined, clave)).estado, 404);
+});
+
 test("Meshy: cada mesa solo consulta y descarga las figuras que ha pedido ella", async () => {
   const f = meshyFalso();
   const env = { DB: d1(), CLAVE_MESHY: "k", FETCH: f.FETCH };

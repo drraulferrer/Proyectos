@@ -263,6 +263,7 @@ body.more-open #dice-fab{display:none}
 .tb-cb{margin-bottom:12px}.tb-cb.toca{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass)}.tb-cb h3{margin:0}.tb-cb label{display:block;margin:8px 0}
 .tb-hp{height:8px;border-radius:4px;background:#0006;overflow:hidden;margin:8px 0 6px}.tb-hp i{display:block;height:100%;background:#4fa36b}.tb-st{margin:0 0 6px}
 .tb-mapd>summary{cursor:pointer;font-weight:700;padding:2px 0 8px}.ps-tabs .ps-toca{color:var(--brass);font-weight:800}.ps-tabs .ps-toca::after{content:" ●"}
+.ps-ret{margin:-4px 0 12px;text-align:center}.ps-ret img{max-width:100%;max-height:62vh;border-radius:10px;object-fit:contain}.ps-cambia{margin:0 0 10px}.ps-cambia>summary{cursor:pointer;color:var(--muted,#aaa);font-size:.92rem}.ps-cambia .ps-rsvp{margin-top:8px}
 /* protagonismo */
 .spot{display:flex;flex-direction:column;gap:6px}
 .spot-c{display:flex;flex-wrap:wrap;gap:6px}
@@ -7298,7 +7299,7 @@ function psSnap(s){var inv=s.invite||{},c=coverOf(s),nx=s.next||{};
   var o={v:1,title:cut(s.title,120),system:cut(s.system,80),cover:PS_IMG.test(c)?c:"img/castillo.jpg",
     next:{date:psStr(nx.date,10),time:psStr(nx.time,5)},
     inv:{lugar:psStr(inv.lugar,120),texto:psStr(inv.texto,1200),firma:psStr(inv.firma,60)},
-    party:djParty(s).map(function(p){var o={name:psStr(p.name,60),info:[p.race,p.cls,p.level?"nivel "+p.level:""].filter(Boolean).join(", ").slice(0,90)};if(HJ){o.f=HJ.publica(p);if(!p.full)o.f.bas=1}return o}),
+    party:djParty(s).map(function(p){var o={name:psStr(p.name,60),info:[p.race,p.cls,p.level?"nivel "+p.level:""].filter(Boolean).join(", ").slice(0,90)},im=p.body||p.pic;if(im)o.cu=psRetK(p);if(HJ){o.f=HJ.publica(p);if(!p.full)o.f.bas=1}return o}),
     pages:djPagesOf(s).map(function(p){return{tab:p.tab,html:psSafe(p.html)}})};
   var lv=INV?INV.paraJugadores(s.franja,s.lvl):"";if(lv)o.lvl=psStr(lv,240);return o}
 function psHash(o){var t=JSON.stringify(o),h=5381;for(var i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+"."+t.length}
@@ -7411,8 +7412,15 @@ function sjFichas(m,ya){if(!HJ||(!ya&&sjSheetsFor===m.id&&Date.now()-sjSheetsT<2
 var sjSheetsSeen="";
 function sjSheetOf(jid){for(var i=0;i<sjSheets.length;i++)if(sjSheets[i].id===jid)return sjSheets[i];return null}
 function sjInParty(s,n){n=String(n||"").toLowerCase();return djParty(s).some(function(p){return String(p.name||"").toLowerCase()===n})}
+/* El retrato de cada personaje (cuerpo entero, o su cara si no tiene) se sube aparte, una vez por versión de la imagen. */
+function psRetK(p){return(String(p.id).replace(/[^A-Za-z0-9_]/g,"").slice(0,24)||"pj")+"-"+String(p.body||p.pic||0).replace(/\D/g,"").slice(-12)}
+function psRetratos(s,m){var P=djParty(s).filter(function(p){return p.body||p.pic});m.ret=m.ret&&typeof m.ret==="object"?m.ret:{};
+  return P.reduce(function(cad,p){var k=psRetK(p);if(m.ret[p.id]===k)return cad;return cad.then(function(){return idbGet((p.body?"pcf-":"pc-")+p.id)}).then(function(b){if(!b)return null;
+    return new Promise(function(res){var u=URL.createObjectURL(b),im=new Image();im.onload=function(){try{var q=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(im.naturalWidth*q));cv.height=Math.max(1,Math.round(im.naturalHeight*q));
+      cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);var d=cv.toDataURL("image/jpeg",.75);if(d.length>690000)d=cv.toDataURL("image/jpeg",.45);res(d.length>690000?null:d)}catch(e){res(null)}URL.revokeObjectURL(u)};im.onerror=function(){URL.revokeObjectURL(u);res(null)};im.src=u})})
+    .then(function(d){if(!d)return;return psApi("PUT","mesas/"+m.id+"/retratos/"+k,{img:d},m.clave).then(function(){m.ret[p.id]=k;psSave()})}).catch(function(){})},Promise.resolve())}
 function sjPublish(){var s=story(),m=sjMesa(s);if(!s||!m)return;var snap=psSnap(s),b=$("#sj-publish");b.disabled=true;$("#sj-pub").textContent="Publicando…";
-  psApi("PUT","mesas/"+m.id,{snap:snap},m.clave).then(function(d){m.h=psHash(snap);m.t=+d.t||Date.now();psSave();msg("Publicado. Los jugadores lo verán al momento.");sjDraw()},
+  psRetratos(s,m).then(function(){var R=m.ret||{};djParty(s).forEach(function(p,i){var e=snap.party[i];if(e&&e.cu&&R[p.id]!==e.cu)delete e.cu});return psApi("PUT","mesas/"+m.id,{snap:snap},m.clave)}).then(function(d){m.h=psHash(snap);m.t=+d.t||Date.now();psSave();msg("Publicado. Los jugadores lo verán al momento.");sjDraw()},
     function(e){b.disabled=false;$("#sj-pub").textContent="No se ha publicado: "+e.message})}
 (function(){
   $("#sj-check").onclick=function(){var u=$("#sj-url").value.trim().replace(/\/+$/,""),el=$("#sj-srv-msg");
@@ -8158,8 +8166,9 @@ function psSiteBuild(){var root=$("#ps");PS.built=true;if(TB.v3){TB.v3.cerrar();
     '<p class="ps-hint"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p><p class="ps-hint"><button type="button" class="ghost" id="ps-leave">Salir de esta mesa en este navegador</button></p>';
   root.querySelector(".ps-tabs").addEventListener("click",function(e){var b=e.target.closest("[data-ps-tab]");if(!b)return;PS.tab=b.getAttribute("data-ps-tab");if(PS.tab==="chat")PS.unread=false;psSite();
     if(PS.tab==="chat"){var l=$("#ps-chat .ch-list");if(l)l.scrollTop=l.scrollHeight}});
-  $("#ps-myrsvp").addEventListener("click",function(e){var b=e.target.closest("[data-ps-rsvp]");if(!b||!PS.me)return;var mine=psMine(),v=b.getAttribute("data-ps-rsvp");if(mine&&mine.rsvp===v)v="";
-    psApi("PATCH","mesas/"+PS.id+"/yo",{rsvp:v},PS.me.token).then(function(){if(mine)mine.rsvp=v;psSite();chPoll()},function(er){alert(er.message)})});
+  function rsvpClick(e){var b=e.target.closest("[data-ps-rsvp]");if(!b||!PS.me)return;var mine=psMine(),v=b.getAttribute("data-ps-rsvp");if(mine&&mine.rsvp===v)v="";
+    psApi("PATCH","mesas/"+PS.id+"/yo",{rsvp:v},PS.me.token).then(function(){if(mine)mine.rsvp=v;psSite();chPoll()},function(er){alert(er.message)})}
+  $("#ps-myrsvp").addEventListener("click",rsvpClick);$("#ps-p-mesa").addEventListener("click",rsvpClick);
   function go(n){var one=djOne.matches;PS.pg+=n*(one?1:2);psBook(true)}
   $("#ps-prev").onclick=function(){go(-1)};$("#ps-next-pg").onclick=function(){go(1)};
   $("#ps-dtabs").addEventListener("click",function(e){var b=e.target.closest("[data-dj-tab]");if(!b)return;var P=psPages(),k=b.getAttribute("data-dj-tab");for(var i=0;i<P.length;i++)if(P[i].tab===k){PS.pg=i;break}psBook(true)});
@@ -8186,26 +8195,31 @@ function psSite(){if(!PS.built)psSiteBuild();var sn=PS.snap||{},inv=sn.inv||{},m
   $("#ps-title").textContent=psStr(sn.title,120)||"Mesa de juego";
   $("#ps-next").textContent=when?"Próxima sesión: "+when+(inv.lugar?" · "+psStr(inv.lugar,120):""):"La próxima sesión está por decidir.";
   $("#ps-iam").textContent=mine?"Eres "+mine.nombre+(mine.pj?" y llevas a "+mine.pj:"")+"."+(mine.pide?" El máster tiene que aprobar que lleves a "+mine.pide+".":""):"";
-  var box=$("#ps-myrsvp"),cur=mine?mine.rsvp:"";if(box.getAttribute("data-v")!==cur){box.setAttribute("data-v",cur);box.innerHTML=psRsvpBtns(cur)}
+  var box=$("#ps-myrsvp"),cur=mine?mine.rsvp:"";if(box.getAttribute("data-v")!==cur){box.setAttribute("data-v",cur);box.innerHTML=cur==="si"?"":psRsvpBtns(cur)}
   if(PS.tab==="tablero"&&!TB.st)PS.tab="mesa";$("#ps-tab-tb").hidden=!TB.st;
   ["mesa","pj","tablero","diario","chat"].forEach(function(k){$("#ps-p-"+k).hidden=PS.tab!==k;$('[data-ps-tab="'+k+'"]').setAttribute("aria-pressed",PS.tab===k)});
   $("#ps-dot").hidden=!PS.unread;
   if(PS.tab==="mesa"){var party=Array.isArray(sn.party)?sn.party.slice(0,20):[];
     $("#ps-p-mesa").innerHTML=(inv.texto?'<div class="ps-box"><h2>Del máster</h2><p style="white-space:pre-wrap;margin:0;overflow-wrap:anywhere">'+esc(psStr(inv.texto,1200))+'</p>'+(inv.firma?'<p class="sub" style="text-align:right">'+esc(psStr(inv.firma,60))+'</p>':"")+'</div>':"")+
-      '<div class="ps-box"><h2>Quién viene</h2>'+(PS.players.length?PS.players.map(function(j){return'<div class="sj-who"><div><b>'+esc(j.nombre)+'</b>'+(j.pj?' <span class="sub">lleva a '+esc(j.pj)+'</span>':"")+'</div>'+psRsvpTag(j.rsvp)+'</div>'}).join(""):'<p class="sub">Aún no ha entrado nadie más.</p>')+'</div>'+
+      '<div class="ps-box"><h2>Quién viene</h2>'+(mine&&mine.rsvp==="si"?'<details class="ps-cambia"><summary>Cambiar mi respuesta</summary>'+psRsvpBtns("si")+'</details>':"")+(PS.players.length?PS.players.map(function(j){return'<div class="sj-who"><div><b>'+esc(j.nombre)+'</b>'+(j.pj?' <span class="sub">lleva a '+esc(j.pj)+'</span>':"")+'</div>'+psRsvpTag(j.rsvp)+'</div>'}).join(""):'<p class="sub">Aún no ha entrado nadie más.</p>')+'</div>'+
       '<div class="ps-box"><h2>El grupo</h2>'+(party.length?party.map(function(p){return'<div class="sj-who"><div><b>'+esc(psStr(p&&p.name,60))+'</b> <span class="sub">'+esc(psStr(p&&p.info,90))+'</span></div></div>'}).join(""):'<p class="sub">El máster todavía no ha añadido personajes a esta historia.</p>')+'</div>'}
   if(PS.tab==="pj")psPj();if(PS.tab==="diario")psBook();if(PS.tab==="tablero")tbDraw();TB.cbKey="";tbArriba()}
 /* ---- pestaña «Personaje»: la hoja que publica el máster, o la que envió el jugador, y sus tiradas ---- */
 function psHoja(){var sn=PS.snap||{},mine=psMine(),P=Array.isArray(sn.party)?sn.party:[],k=mine&&mine.pj?String(mine.pj).toLowerCase():"";
   for(var i=0;k&&i<P.length;i++)if(P[i]&&P[i].f&&psStr(P[i].name,60).toLowerCase()===k)return{h:P[i].f,de:"dm"};
   return PS.ficha&&HJ?{h:HJ.deEnviada(PS.ficha),de:"yo"}:null}
+/* La ilustración del personaje asignado, encima de sus estadísticas. Se pide una vez y se guarda en la sesión. */
+function psRetrato(){var sn=PS.snap||{},mine=psMine(),k=mine&&mine.pj?String(mine.pj).toLowerCase():"",P=Array.isArray(sn.party)?sn.party:[],e=null;
+  for(var i=0;k&&i<P.length;i++)if(P[i]&&psStr(P[i].name,60).toLowerCase()===k)e=P[i];var c=e&&/^[A-Za-z0-9_-]{1,40}$/.test(e.cu||"")?e.cu:"";if(!c)return"";
+  PS.ret=PS.ret||{};var d=PS.ret[c];if(d===undefined){PS.ret[c]=null;psApi("GET","mesas/"+PS.id+"/retratos/"+c,undefined,PS.me.token).then(function(r){PS.ret[c]=typeof r.img==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(r.img)?r.img:"";PS.pjKey="";psPj()},function(){PS.ret[c]=""})}
+  return d?'<figure class="ps-ret"><img src="'+esc(d)+'" alt="'+esc(psStr(e.name,60))+', cuerpo entero"></figure>':""}
 function psNum(v,d){v=+v;return isFinite(v)?v:d}
 function psPj(){var el=$("#ps-p-pj");if(!el||!HJ)return;var X=psHoja(),key=JSON.stringify([X,PS.modo,PS.pjForm,PS.pjMsg,!!PS.ficha]);if(key===PS.pjKey)return;PS.pjKey=key;
   var h=X&&X.h,o="";
   function b(n,m,c,w){return'<button type="button" class="ps-rb'+(c?" on":"")+'" data-ps-roll="'+(m|0)+'" data-ps-why="'+esc(w||n)+'"><span>'+esc(n)+'</span><b>'+sgn(m|0)+'</b></button>'}
   if(h){var ab=h.ab&&typeof h.ab==="object"?h.ab:{},hh={niv:psNum(h.niv,1),bono:psNum(h.bono,2),ini:psNum(h.ini,0),ab:{},sv:Array.isArray(h.sv)?h.sv.slice(0,6).map(String):[],sk:Array.isArray(h.sk)?h.sk.slice(0,40).map(String):[]};
     HJ.ABK.forEach(function(k){hh.ab[k]=psNum(ab[k],10)});if(h.atk!=null)hh.atk=psNum(h.atk,0);if(h.satk!=null)hh.satk=psNum(h.satk,0);var T=HJ.tiradas(hh,SKL);
-    o+='<div class="ps-box"><h2>'+esc(psStr(h.n,60)||"Tu personaje")+'</h2>'+(h.sub?'<p class="sub" style="margin:0">'+esc(psStr(h.sub,200))+'</p>':"")+
+    o+='<div class="ps-box">'+psRetrato()+'<h2>'+esc(psStr(h.n,60)||"Tu personaje")+'</h2>'+(h.sub?'<p class="sub" style="margin:0">'+esc(psStr(h.sub,200))+'</p>':"")+
       (X.de==="yo"?'<p class="sub">El máster todavía no ha añadido este personaje al grupo. Mientras tanto ves lo que enviaste.</p>':h.bas?'<p class="sub">El máster no ha rellenado las características de este personaje: las tiradas salen sin modificador hasta que lo haga y publique.</p>':"")+
       '<div class="tiles"><div><span>CA</span><b>'+(psNum(h.ca,10)|0)+'</b></div><div><span>PG máx</span><b>'+(psNum(h.pg,0)|0)+'</b></div><div><span>Velocidad</span><b>'+esc(fmt(psNum(h.vel,9)))+' m</b></div><div><span>Iniciativa</span><b>'+sgn(hh.ini|0)+'</b></div><div><span>Percepción pasiva</span><b>'+(psNum(h.pp,10)|0)+'</b></div><div><span>Competencia</span><b>'+sgn(hh.bono|0)+'</b></div></div>'+
       (h.dmg||h.sdc!=null?'<p class="sub" style="margin:0">'+[h.dmg?"Daño del arma: "+esc(psStr(h.dmg,30)):"",h.sdc!=null?"CD de conjuros: "+(psNum(h.sdc,8)|0):""].filter(Boolean).join(" · ")+'</p>':"")+'</div>'+
