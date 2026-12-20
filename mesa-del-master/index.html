@@ -258,6 +258,7 @@ body.more-open #dice-fab{display:none}
 .mb-coach{flex:1 1 100%;min-width:0}
 .mb-steps{display:none!important}
 .mb-spot{flex:1 1 100%;min-width:0}
+.sj-who label.sj-asig{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:8px;margin:6px 0 0;font-size:.9rem}.sj-asig select{width:auto;min-width:12em;margin:0}
 /* protagonismo */
 .spot{display:flex;flex-direction:column;gap:6px}
 .spot-c{display:flex;flex-wrap:wrap;gap:6px}
@@ -7367,7 +7368,11 @@ function sjPing(){sjSrv="…";psApi("GET","ping").then(function(d){sjSrv=d&&d.db
 function sjSheetHtml(j){var x=sjSheetOf(String(j.id)),s=story();if(!x||!s||!HJ)return"";var ya=sjInParty(s,x.ficha.nombre);
   return'<p class="sub" style="margin:4px 0 0">Ha enviado a '+esc(HJ.resumen(x.ficha))+(ya?". Ya está en el grupo.":'. <button type="button" data-sj-pc="'+esc(x.id)+'">Añadir al grupo</button>')+'</p>'}
 function sjPeople(){var el=$("#sj-players");if(!el)return;
-  el.innerHTML=sjPlayers.length?sjPlayers.map(function(j){return'<div class="sj-who"><div><b>'+esc(j.nombre)+'</b>'+(j.pj?' <span class="sub">lleva a '+esc(j.pj)+'</span>':"")+psRsvpTag(j.rsvp)+(j.pide?'<div class="bar"><span class="sub">Pide llevar a '+esc(j.pide)+'</span><button type="button" data-sj-pj="'+esc(j.id)+'" data-sj-ok="1">Aprobar</button><button type="button" class="ghost" data-sj-pj="'+esc(j.id)+'" data-sj-ok="0">Rechazar</button></div>':"")+sjSheetHtml(j)+'</div><button type="button" class="ghost" data-sj-out="'+esc(j.id)+'" aria-label="Sacar a '+esc(j.nombre)+' de la mesa">Sacar</button></div>'}).join(""):'<p class="sub">Todavía nadie. Pásales el enlace.</p>'}
+  el.innerHTML=sjPlayers.length?sjPlayers.map(function(j){return'<div class="sj-who"><div><b>'+esc(j.nombre)+'</b>'+psRsvpTag(j.rsvp)+sjAsigna(j)+(j.pide?'<div class="bar"><span class="sub">Pide llevar a '+esc(j.pide)+'</span><button type="button" data-sj-pj="'+esc(j.id)+'" data-sj-ok="1">Aprobar</button><button type="button" class="ghost" data-sj-pj="'+esc(j.id)+'" data-sj-ok="0">Rechazar</button></div>':"")+sjSheetHtml(j)+'</div><button type="button" class="ghost" data-sj-out="'+esc(j.id)+'" aria-label="Sacar a '+esc(j.nombre)+' de la mesa">Sacar</button></div>'}).join(""):'<p class="sub">Todavía nadie. Pásales el enlace.</p>'}
+/* El máster elige el personaje de cada jugador entre los del grupo de la historia; los que ya lleva otro salen desactivados. */
+function sjAsigna(j){var s=story(),N=s?djParty(s).map(function(p){return String(p.name||"").trim()}).filter(Boolean):[],ot=sjPlayers.filter(function(x){return x.id!==j.id&&x.pj}).map(function(x){return x.pj.toLowerCase()});
+  if(j.pj&&N.map(function(n){return n.toLowerCase()}).indexOf(j.pj.toLowerCase())<0)N.unshift(j.pj);
+  return'<label class="sj-asig">Lleva a <select data-sj-asig="'+esc(j.id)+'" aria-label="Personaje de '+esc(j.nombre)+'"><option value="">Sin personaje</option>'+N.map(function(n){var su=j.pj&&n.toLowerCase()===j.pj.toLowerCase(),ya=!su&&ot.indexOf(n.toLowerCase())>=0;return'<option value="'+esc(n)+'"'+(su?" selected":"")+(ya?" disabled":"")+'>'+esc(n)+(ya?" (lo lleva otro)":"")+'</option>'}).join("")+'</select></label>'}
 function sjPara(){var m=sjMesa(story()),f=$("#sj-para-link");if(!m||!f)return;f.value=INV?INV.enlace(psLink(m.id),$("#sj-para").value):psLink(m.id)}
 function sjDraw(){var tab=$("#tab-sitio");if(!tab||tab.hidden)return;var s=story(),m=sjMesa(s);
   $("#sj-art").hidden=!inArtifact;if(inArtifact){["none","wait","srv","new","on"].forEach(function(k){$("#sj-"+k).hidden=true});return}
@@ -7434,6 +7439,8 @@ function sjPublish(){var s=story(),m=sjMesa(s);if(!s||!m)return;var snap=psSnap(
     msg(p.name+" ya está en el grupo. Revisa su ficha en «Personajes» y publica para que su jugador la vea completa.");sjPeople()});
   $("#sj-players").addEventListener("click",function(e){var b=e.target.closest("[data-sj-pj]"),m=sjMesa(story());if(!b||!m)return;b.disabled=true;
     psApi("POST","mesas/"+m.id+"/jugadores/"+encodeURIComponent(b.getAttribute("data-sj-pj"))+"/pj",{ok:b.getAttribute("data-sj-ok")==="1"},m.clave).then(function(){chPoll(true)},function(er){b.disabled=false;msg(er.message)})});
+  $("#sj-players").addEventListener("change",function(e){var c=e.target.closest("[data-sj-asig]"),m=sjMesa(story());if(!c||!m)return;var jid=c.getAttribute("data-sj-asig"),v=c.value,j=sjPlayers.filter(function(x){return x.id===jid})[0];c.disabled=true;
+    psApi("POST","mesas/"+m.id+"/jugadores/"+encodeURIComponent(jid)+"/pj",{pj:v},m.clave).then(function(){if(j){j.pj=v;j.pide=""}logAct((j?j.nombre:"Un jugador")+(v?" lleva a "+v:" queda sin personaje"));sjPeople();chPoll(true)},function(er){c.disabled=false;if(j)c.value=j.pj||"";msg(er.message)})});
   $("#sj-players").addEventListener("click",function(e){var b=e.target.closest("[data-sj-out]"),m=sjMesa(story());if(!b||!m)return;
     if(!confirm("¿Sacar a esta persona de la mesa? Podrá volver a entrar si conserva el enlace."))return;
     psApi("DELETE","mesas/"+m.id+"/jugadores/"+encodeURIComponent(b.getAttribute("data-sj-out")),undefined,m.clave).then(function(){chPoll(true)},function(er){msg(er.message)})});

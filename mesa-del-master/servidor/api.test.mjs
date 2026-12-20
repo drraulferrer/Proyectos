@@ -955,6 +955,37 @@ test("el máster puede rechazar el cambio de personaje y dejarlo sin personaje n
   assert.equal((await api("POST", "mesas/" + id + "/jugadores/" + b.id + "/pj", { ok: true }, clave)).estado, 404);
 });
 
+test("el máster asigna personaje a un jugador que no lo ha elegido, y se lo puede quitar", async () => {
+  const { api, id, clave } = await montar();
+  const b = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Blas" })).data;
+  const c = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Cris", pj: "Dara" })).data;
+  const ruta = "mesas/" + id + "/jugadores/" + b.id + "/pj";
+  // solo el máster
+  assert.equal((await api("POST", ruta, { pj: "Brom" }, b.token)).estado, 403);
+  const r = await api("POST", ruta, { pj: "Brom" }, clave);
+  assert.equal(r.estado, 200);
+  assert.equal(r.data.pj, "Brom");
+  const quien = () => api("GET", "mesas/" + id).then((x) => x.data.jugadores.find((j) => j.id === b.id));
+  assert.deepEqual([(await quien()).pj, (await quien()).pide], ["Brom", ""]);
+  // ya puede mover la ficha de su personaje
+  await api("PUT", "mesas/" + id + "/tablero", { estado: { ...TAB, tk: [...TAB.tk, { i: "t3", x: 5, y: 5, n: "Brom", pj: true }] } }, clave);
+  assert.equal((await api("POST", "mesas/" + id + "/tablero/jugadas", { tipo: "mover", tok: "t3", x: 2, y: 2 }, b.token)).estado, 200);
+  // un personaje que ya lleva otro no se asigna
+  assert.equal((await api("POST", ruta, { pj: "Dara" }, clave)).estado, 409);
+  assert.equal((await quien()).pj, "Brom");
+  // asignar borra la petición que tuviera pendiente
+  await api("PATCH", "mesas/" + id + "/yo", { pj: "Lía" }, b.token);
+  assert.equal((await quien()).pide, "Lía");
+  await api("POST", ruta, { pj: "Eon" }, clave);
+  assert.deepEqual([(await quien()).pj, (await quien()).pide], ["Eon", ""]);
+  // y se le puede dejar sin personaje
+  assert.equal((await api("POST", ruta, { pj: "" }, clave)).estado, 200);
+  assert.equal((await quien()).pj, "");
+  // un jugador que no existe
+  assert.equal((await api("POST", "mesas/" + id + "/jugadores/nadie/pj", { pj: "Brom" }, clave)).estado, 404);
+  assert.ok(c.token);
+});
+
 test("Meshy: cada mesa solo consulta y descarga las figuras que ha pedido ella", async () => {
   const f = meshyFalso();
   const env = { DB: d1(), CLAVE_MESHY: "k", FETCH: f.FETCH };
