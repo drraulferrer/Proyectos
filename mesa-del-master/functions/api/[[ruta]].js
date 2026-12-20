@@ -9,9 +9,11 @@
 
 import "../../hoja.js";
 import "../../nube.js";
+import "../../turno.js";
 
 const HOJA = globalThis.HOJA;
 const NUBE = globalThis.NUBE;
+const TURNO = globalThis.TURNO;
 
 export const LIM = {
   snap: 300000, // bytes de lo publicado
@@ -38,6 +40,7 @@ export const LIM = {
   vueltas: 100000, // PBKDF2
   tablero: 200000, // bytes del estado del tablero
   tableroImg: 1400000, // caracteres de la imagen del mapa
+  ambImg: 700000, // caracteres de la imagen de ambientación del tablero
   jugadasPorMinuto: 40, // por jugador
   meshyImg: 1400000, meshyDia: 20, meshyDiaTotal: 60, meshyArchivo: 80000000,
   jugadasPorJugador: 30, jugadasPendientes: 300, // por mesa, hasta que la app del máster las recoge
@@ -439,6 +442,11 @@ async function crearMesa(db, env, req) {
   } catch (e) {
     console.error("limpieza de mesas caducadas:", e && e.message); // la limpieza no impide crear la mesa
   }
+  try {
+    await conAmbientes(db, () => db.prepare("DELETE FROM ambientes WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+  } catch (e) {
+    console.error("limpieza de ambientaciones:", e && e.message);
+  }
   const n = await db.prepare("SELECT COUNT(*) AS n FROM mesas").first();
   if (n && n.n >= LIM.mesas) throw new Fallo(429, "Este servidor ya no admite más mesas.");
   const id = codigo();
@@ -473,6 +481,7 @@ async function borrarMesa(db, mesa) {
   await conPedidos(db, () => db.prepare("DELETE FROM pedidos_pj WHERE mesa=?").bind(mesa.id).run());
   await conTareas(db, () => db.prepare("DELETE FROM tareas_meshy WHERE mesa=?").bind(mesa.id).run());
   await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE mesa=?").bind(mesa.id).run());
+  await conAmbientes(db, () => db.prepare("DELETE FROM ambientes WHERE mesa=?").bind(mesa.id).run());
   await db.batch([
     db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id),
@@ -679,6 +688,10 @@ async function escribir(db, mesa, q, req) {
     secreta = b.secreta === true;
     texto = deMesa(b.mesa, motivo);
   }
+  return bien(await ponerMensaje(db, mesa, q, texto, secreta));
+}
+/* Escribe un mensaje (o una tirada) en el chat de la mesa, con los frenos de siempre. */
+async function ponerMensaje(db, mesa, q, texto, secreta) {
   const de = q.dm ? "dm" : q.j.id;
   const ahora = Date.now();
   const rec = await db.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE mesa=? AND de=? AND t>?").bind(mesa.id, de, ahora - 60000).first();
@@ -694,7 +707,7 @@ async function escribir(db, mesa, q, req) {
     .bind(mesa.id, mesa.id, LIM.mensajes)
     .run();
   if (!q.dm) await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE jugador=?").bind(q.j.id).run());
-  return bien({ id: r && r.meta ? r.meta.last_row_id : 0, t: ahora });
+  return { id: r && r.meta ? r.meta.last_row_id : 0, t: ahora };
 }
 
 /* ---- el personaje que envía cada jugador ----
@@ -740,8 +753,15 @@ async function verFichas(db, mesa, q) {
 
 /* ---- tablero en vivo ---- */
 const IMG_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+const AMBIENTES = "CREATE TABLE IF NOT EXISTS ambientes (mesa TEXT PRIMARY KEY, img TEXT NOT NULL, k TEXT NOT NULL, t INTEGER NOT NULL)";
+const conAmbientes = (db, fn) => conTabla(db, "ambientes", AMBIENTES, fn);
 async function publicarTablero(db, mesa, req) {
-  const b = await cuerpo(req, LIM.tablero + LIM.tableroImg + 4000);
+  const b = await cuerpo(req, LIM.tablero + LIM.tableroImg + LIM.ambImg + 4000);
+  if (b.amb !== undefined) {
+    if (typeof b.amb !== "string" || b.amb.length > LIM.ambImg || !IMG_OK.test(b.amb)) throw new Fallo(400, "La imagen de ambientación no es válida o pesa demasiado.");
+    const ak = b.estado && typeof b.estado.ak === "string" ? b.estado.ak.slice(0, 80) : "";
+    await conAmbientes(db, () => db.prepare("INSERT INTO ambientes(mesa,img,k,t) VALUES(?,?,?,?) ON CONFLICT(mesa) DO UPDATE SET img=excluded.img,k=excluded.k,t=excluded.t").bind(mesa.id, b.amb, ak, Date.now()).run());
+  }
   if (!b.estado || typeof b.estado !== "object" || Array.isArray(b.estado)) throw new Fallo(400, "Falta el tablero.");
   const s = JSON.stringify(b.estado);
   if (bytes(s) > LIM.tablero) throw new Fallo(413, "El tablero ocupa demasiado. Quita fichas o dibujos.");
@@ -788,6 +808,12 @@ async function verTablero(db, mesa, q, url) {
     estado = null;
   }
   return bien({ estado, v: f.v, imgk: f.imgk, jugadas });
+}
+async function verAmbiente(db, mesa, q) {
+  miembro(q);
+  const f = await conAmbientes(db, () => db.prepare("SELECT img,k FROM ambientes WHERE mesa=?").bind(mesa.id).first());
+  if (!f || !f.img) throw new Fallo(404, "Este tablero no tiene ambientación.");
+  return bien({ img: f.img, k: f.k });
 }
 async function verImagen(db, mesa, q) {
   miembro(q);
@@ -840,6 +866,8 @@ async function jugar(db, mesa, q, req) {
     const y = Number(b.y);
     if (!isFinite(x) || !isFinite(y) || x < 0 || y < 0 || x > w || y > h) throw new Fallo(400, "Ese punto queda fuera del mapa.");
     datos = { x: Math.round(x), y: Math.round(y) };
+  } else if (b.tipo === "ataque" || b.tipo === "danio") {
+    datos = await jugadaCombate(db, mesa, q, b, e);
   } else throw new Fallo(400, "Jugada desconocida.");
   const ahora = Date.now();
   const mias = await db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=? AND de=? AND t>?").bind(mesa.id, q.j.id, ahora - 60000).first();
@@ -852,6 +880,29 @@ async function jugar(db, mesa, q, req) {
   if (todas && todas.n >= LIM.jugadasPendientes) throw new Fallo(429, "El máster no tiene la app abierta: el tablero no admite más cambios hasta que vuelva.");
   await db.prepare("INSERT INTO jugadas(mesa,de,tipo,datos,t) VALUES(?,?,?,?,?)").bind(mesa.id, q.j.id, b.tipo, JSON.stringify(datos), ahora).run();
   return bien({});
+}
+
+/* Ataque o daño pedido desde el móvil durante un combate. Tira el servidor, con el bono y el daño que publicó el máster
+   para ese personaje, y deja la tirada en el chat para que la vea toda la mesa. La app del máster la resuelve en el motor. */
+async function jugadaCombate(db, mesa, q, b, e) {
+  const cb = TURNO.limpia(e.cb);
+  if (!cb) throw new Fallo(409, "Ahora no hay ningún combate en el tablero.");
+  const yo = TURNO.mio(cb, q.j.pj);
+  if (!yo) throw new Fallo(403, "Tu personaje no está en este combate.");
+  if (b.tipo === "ataque") {
+    if (!yo.toca) throw new Fallo(403, yo.danio ? "Primero tira el daño de tu ataque." : "Todavía no es tu turno.");
+    const obj = cb.obj.find((x) => x.i === b.obj);
+    if (!obj) throw new Fallo(400, "Ese objetivo ya no está en el combate.");
+    const texto = tirar(TURNO.d20(yo.pc.atk), undefined, HOJA.motivo("Ataque a " + obj.n));
+    const t = TURNO.lee(texto);
+    await ponerMensaje(db, mesa, q, texto, false);
+    return { obj: obj.i, pj: yo.pc.n, nat: t.nat, total: t.total };
+  }
+  if (!yo.danio) throw new Fallo(403, "No tienes ningún daño pendiente de tirar.");
+  const obj = cb.obj.find((x) => x.i === cb.pd.i);
+  const texto = tirar(TURNO.danio(yo.pc.dmg, cb.pd.c), undefined, HOJA.motivo("Daño a " + obj.n));
+  await ponerMensaje(db, mesa, q, texto, false);
+  return { obj: obj.i, pj: yo.pc.n, total: TURNO.lee(texto).total };
 }
 
 /* ---- figuras 3D ---- */
@@ -1047,9 +1098,11 @@ export async function atender(req, env) {
       if (p.length === 3 && M === "DELETE") {
         soloDm(q);
         await db.batch([db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id), db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id)]);
+        await conAmbientes(db, () => db.prepare("DELETE FROM ambientes WHERE mesa=?").bind(mesa.id).run());
         return bien({});
       }
       if (p.length === 4 && p[3] === "img" && M === "GET") return await verImagen(db, mesa, q);
+      if (p.length === 4 && p[3] === "amb" && M === "GET") return await verAmbiente(db, mesa, q);
       if (p.length === 4 && p[3] === "jugadas" && M === "POST") return await jugar(db, mesa, q, req);
       if (p.length === 4 && p[3] === "jugadas" && M === "DELETE") {
         soloDm(q);
