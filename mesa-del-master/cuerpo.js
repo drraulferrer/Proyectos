@@ -34,9 +34,12 @@
   var MISMO = "The same character as in the reference image. Keep the species, face, skin or scales, hair or horns, eye color, body shape, clothing, armor and accessories exactly as they are, and the same painting style. ";
   var PLANO_CUERPO = "Redraw it as a full body character art, one single character standing, seen from head to boots, nothing cut off by the frame, arms slightly away from the body, the head near the top of the frame and centered, the feet near the bottom, simple misty dark background, vertical 2:3 format, no text, no frame.";
   var PLANO_RETRATO = "Redraw it as a portrait, head and shoulders, centered, looking at the viewer, simple misty dark background, square format, no text, no frame.";
-  function encargoDesde(p, entero) {
+  var MISMA = "The same creature as in the reference image. Keep the body shape, size, number of limbs, head, skin, fur or scales, colors, weapons and markings exactly as they are, and the same painting style. ";
+  var BICHO_CUERPO = "Redraw it as a full body creature art, one single creature, its whole body visible from head to feet or tail, nothing cut off by the frame, standing on the ground in a natural pose, centered, simple misty dark background, vertical 2:3 format, no text, no frame.";
+  var BICHO_RETRATO = "Redraw it as a portrait of its head, centered, simple misty dark background, square format, no text, no frame.";
+  function encargoDesde(p, entero, criatura) {
     var d = txt(p && p.look);
-    return MISMO + (entero ? PLANO_CUERPO : PLANO_RETRATO) + (d ? " Details: " + d : "");
+    return (criatura ? MISMA + (entero ? BICHO_CUERPO : BICHO_RETRATO) : MISMO + (entero ? PLANO_CUERPO : PLANO_RETRATO)) + (d ? " Details: " + d : "");
   }
 
   function encargoCriatura(nombre, aspecto, descripcion) {
