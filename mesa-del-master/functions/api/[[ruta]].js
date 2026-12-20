@@ -444,6 +444,7 @@ async function crearMesa(db, env, req) {
   }
   try {
     await conAmbientes(db, () => db.prepare("DELETE FROM ambientes WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await conRetratos(db, () => db.prepare("DELETE FROM retratos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
   } catch (e) {
     console.error("limpieza de ambientaciones:", e && e.message);
   }
@@ -482,6 +483,7 @@ async function borrarMesa(db, mesa) {
   await conTareas(db, () => db.prepare("DELETE FROM tareas_meshy WHERE mesa=?").bind(mesa.id).run());
   await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE mesa=?").bind(mesa.id).run());
   await conAmbientes(db, () => db.prepare("DELETE FROM ambientes WHERE mesa=?").bind(mesa.id).run());
+  await conRetratos(db, () => db.prepare("DELETE FROM retratos WHERE mesa=?").bind(mesa.id).run());
   await db.batch([
     db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id),
@@ -809,6 +811,26 @@ async function verTablero(db, mesa, q, url) {
   }
   return bien({ estado, v: f.v, imgk: f.imgk, jugadas });
 }
+/* La ilustración de cuerpo entero de cada personaje, para la pestaña «Personaje» del móvil. */
+const RETRATOS = "CREATE TABLE IF NOT EXISTS retratos (mesa TEXT NOT NULL, k TEXT NOT NULL, img TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (mesa, k))";
+const conRetratos = (db, fn) => conTabla(db, "retratos", RETRATOS, fn);
+async function subirRetrato(db, mesa, k, req) {
+  const b = await cuerpo(req, LIM.ambImg + 2000);
+  if (typeof b.img !== "string" || b.img.length > LIM.ambImg || !IMG_OK.test(b.img)) throw new Fallo(400, "La imagen del personaje no es válida o pesa demasiado.");
+  const pj = k.split("-")[0];
+  // un retrato por personaje: el nuevo sustituye a los anteriores
+  await conRetratos(db, () => db.prepare("DELETE FROM retratos WHERE mesa=? AND (k=? OR k LIKE ?)").bind(mesa.id, k, pj + "-%").run());
+  const n = await db.prepare("SELECT COUNT(*) AS n FROM retratos WHERE mesa=?").bind(mesa.id).first();
+  if (n && n.n >= LIM.jugadores * 3) throw new Fallo(429, "Esta mesa ya tiene demasiados retratos.");
+  await db.prepare("INSERT INTO retratos(mesa,k,img,t) VALUES(?,?,?,?)").bind(mesa.id, k, b.img, Date.now()).run();
+  return bien({});
+}
+async function verRetrato(db, mesa, q, k) {
+  miembro(q);
+  const f = await conRetratos(db, () => db.prepare("SELECT img FROM retratos WHERE mesa=? AND k=?").bind(mesa.id, k).first());
+  if (!f) throw new Fallo(404, "Ese retrato no existe.");
+  return bien({ img: f.img });
+}
 async function verAmbiente(db, mesa, q) {
   miembro(q);
   const f = await conAmbientes(db, () => db.prepare("SELECT img,k FROM ambientes WHERE mesa=?").bind(mesa.id).first());
@@ -1091,6 +1113,12 @@ export async function atender(req, env) {
         await db.prepare("DELETE FROM modelos WHERE mesa=? AND id=?").bind(mesa.id, idModelo(p[3])).run();
         return bien({});
       }
+    }
+    if (p[2] === "retratos" && p.length === 4) {
+      const k = String(p[3]);
+      if (!/^[A-Za-z0-9_-]{1,40}$/.test(k)) throw new Fallo(404, "Ese retrato no existe.");
+      if (M === "PUT") return soloDm(q), await subirRetrato(db, mesa, k, req);
+      if (M === "GET") return await verRetrato(db, mesa, q, k);
     }
     if (p[2] === "tablero") {
       if (p.length === 3 && M === "PUT") return soloDm(q), await publicarTablero(db, mesa, req);
