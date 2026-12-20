@@ -5755,8 +5755,8 @@ function ccExtra(p,sh){var lv=p.level,L=ccLin(),a=ccArma(),sp=ccSPs()[CC.sp],lc=
   p.spells=p.spells.concat(lc.filter(function(x){return p.spells.indexOf(x)<0}));if(L&&CC.lin==="Elfo de los bosques")p.speed=10.5;
   p.dmg=a.d+(ccM(sh.A[a.k])?sgn(ccM(sh.A[a.k])):"");p.lin=L?CC.lin:"";return p}
 /* ---- tus libros: opciones de otros manuales que tenga el máster ---- */
-var LB={tipo:"subclase",msg:""};
-function lbForm(){var t=LB.tipo,o=function(L){return L.map(function(x){return'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>'}).join("")},abo=o(ABK.map(function(k){return[k,ABL[k]]})),sko=o(ALLSK.map(function(k){return[k,k]}));
+var LBF={tipo:"subclase",msg:""};
+function lbForm(){var t=LBF.tipo,o=function(L){return L.map(function(x){return'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>'}).join("")},abo=o(ABK.map(function(k){return[k,ABL[k]]})),sko=o(ALLSK.map(function(k){return[k,k]}));
   var f='<div class="fgrid"><label>Tipo'+ccSel("lb-tipo",[["subclase","Subclase"],["dote","Dote"],["especie","Especie"],["trasfondo","Trasfondo"]],t)+'</label><label>Nombre<input id="lb-n" maxlength="60" placeholder="'+(t==="subclase"?"Senda de la bestia":t==="dote"?"Afortunado":t==="especie"?"Aasimar":"Ermitaño")+'"></label><label>Manual<input id="lb-libro" maxlength="60" placeholder="El caldero de Tasha para todo"></label>';
   if(t==="subclase")f+='<label>Clase<select id="lb-clase">'+o(Object.keys(CC_CL).map(function(k){return[k,k]}))+'</select></label>';
   if(t==="dote")f+='<label>Categoría<select id="lb-cat">'+o([["origen","De origen"],["general","General (nivel 4 o más)"],["estilo","Estilo de combate"],["epico","Don épico (nivel 19)"]])+'</select></label><label>Sube una característica<select id="lb-ab"><option value="">No</option><option value="*">Cualquiera</option>'+abo+'</select></label>';
@@ -5826,7 +5826,7 @@ function lbHtml(){if(!PG)return"";var L=librosTodos();
   return'<summary>Tus libros y expansiones <b>'+manuales().length+' manuales, '+L.length+' opciones</b></summary><p class="sub">Tu biblioteca: subclases, dotes, especies y trasfondos de los manuales que tengas, una a una o importando tu hoja de cálculo. Se guardan solo en tu panel. Qué manuales vale en cada partida se elige en su historia, con «Cambiar» y «Aplicar»; cada personaje puede llevar los suyos.</p>'+
     (EX?'<label>Importar hoja de cálculo (.xlsx)<input type="file" id="lb-xlsx" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>':"")+
     (L.length?lbLista(L):'<p class="sub">Todavía no hay ninguna.</p>')+
-    '<details class="cc-sk" id="lb-mano"'+(LB.mano?" open":"")+'><summary>Añadir una opción a mano</summary>'+lbForm()+'<div class="bar"><button type="button" class="pri" id="lb-add">Añadir</button></div></details><p class="sub" role="status">'+esc(LB.msg)+'</p>'}
+    '<details class="cc-sk" id="lb-mano"'+(LBF.mano?" open":"")+'><summary>Añadir una opción a mano</summary>'+lbForm()+'<div class="bar"><button type="button" class="pri" id="lb-add">Añadir</button></div></details><p class="sub" role="status">'+esc(LBF.msg)+'</p>'}
 /* la biblioteca, plegada por manual: cada uno muestra cuántas opciones trae y se abre si hace falta */
 function lbLista(L){var G={},orden=[],T={subclase:"subclases",dote:"dotes",especie:"especies",trasfondo:"trasfondos"};
   L.forEach(function(x,i){var k=x.libro||"Sin manual";if(!G[k]){G[k]=[];orden.push(k)}G[k].push(i)});
@@ -5835,7 +5835,7 @@ function lbLista(L){var G={},orden=[],T={subclase:"subclases",dote:"dotes",espec
       I.map(function(i){var x=L[i];return'<li><span><b>'+esc(x.n)+'</b> <span class="sub">'+esc({subclase:"Subclase de "+(x.clase||"").toLowerCase(),dote:"Dote",especie:"Especie",trasfondo:"Trasfondo"}[x.tipo])+'</span></span><button type="button" class="ghost" data-lb-del="'+i+'" aria-label="Quitar '+esc(x.n)+'">Quitar</button></li>'}).join("")+
       '</ul><div class="bar"><button type="button" class="ghost" data-lb-delbook="'+esc(k)+'">Quitar las '+I.length+' de este manual</button></div></details>'}).join("")}
 function lbDraw(){var el=$("#lb");if(el)el.innerHTML=lbHtml()}
-function lbRead(){var v=function(id){var e=$("#"+id);return e?e.value:""},t=LB.tipo,e={tipo:t,n:v("lb-n"),libro:v("lb-libro"),r:v("lb-r")};
+function lbRead(){var v=function(id){var e=$("#"+id);return e?e.value:""},t=LBF.tipo,e={tipo:t,n:v("lb-n"),libro:v("lb-libro"),r:v("lb-r")};
   if(t==="subclase"){e.clase=v("lb-clase");e.rasgos=v("lb-rasgos").split("\n").map(function(l){var m=l.trim().match(/^(\d{1,2})\s*[:.\-]?\s*(.+)$/);return m?[+m[1],m[2]]:null}).filter(Boolean)}
   if(t==="dote"){e.cat=v("lb-cat");if(v("lb-ab"))e.ab=[v("lb-ab")]}
   if(t==="especie"){e.t=v("lb-t");e.v=parseFloat(v("lb-v"))}
@@ -5848,20 +5848,20 @@ function lbErr(e){if(!String(e.n||"").trim())return"Falta el nombre.";if(e.tipo=
 function ccDraw(){var el=$("#cc");if(!el)return;var open=el.open,f=document.activeElement&&document.activeElement.id,v=f==="cc-free"?$("#cc-free").value:null;el.innerHTML=ccHtml();el.open=open;if(f&&$("#"+f)){var x=$("#"+f);x.focus();if(v!=null)x.value=v}}
 (function(){var r=$("#rest-box")||$("#ch-msg");if(r)r.insertAdjacentHTML("beforebegin",'<details class="card dm" id="cc"></details><details class="card dm" id="lb"></details>');})();
 $("#cc-open").onclick=function(){ccLoad();ccDraw();secIr("personajes","ayuda")};
-$("#lb").addEventListener("toggle",function(e){if(e.target.id==="lb-mano"){LB.mano=e.target.open;return}if(e.target===this&&this.open)lbDraw()},true);
-$("#lb").addEventListener("change",function(e){var t=e.target;if(t.id==="lb-tipo"){LB.tipo=t.value;LB.msg="";lbDraw();return}
-  if(t.id==="lb-xlsx"&&t.files&&t.files[0]&&EX){var f=t.files[0];LB.msg="Leyendo "+f.name+"…";lbDraw();
+$("#lb").addEventListener("toggle",function(e){if(e.target.id==="lb-mano"){LBF.mano=e.target.open;return}if(e.target===this&&this.open)lbDraw()},true);
+$("#lb").addEventListener("change",function(e){var t=e.target;if(t.id==="lb-tipo"){LBF.tipo=t.value;LBF.msg="";lbDraw();return}
+  if(t.id==="lb-xlsx"&&t.files&&t.files[0]&&EX){var f=t.files[0];LBF.msg="Leyendo "+f.name+"…";lbDraw();
     f.arrayBuffer().then(EX.leeXlsx).then(function(H){var r=EX.dePlanilla(H),prev=Array.isArray(S.manuales)?S.manuales:[],ids=r.libros.map(function(m){return m.id}),nuevos=r.entradas.map(function(e){return e.libro}).filter(Boolean);
       S.manuales=prev.filter(function(m){return ids.indexOf(m.id)<0}).concat(r.libros).slice(0,300);S.libros=EX.fusiona(librosTodos(),r.entradas).slice(0,600);
       var o=r.omitidas,sal=[o.srd?o.srd+" filas de la SRD, que ya trae el panel":"",o.pendientes?o.pendientes+" pendientes":"",o.invalidas?o.invalidas+" que no se entienden (revisa clase, características y habilidades)":""].filter(Boolean);
-      LB.msg="Importados "+r.libros.length+" manuales y "+r.entradas.length+" opciones de personaje. Elige en cada historia qué manuales acepta."+(sal.length?" Saltadas: "+sal.join(", ")+".":"");touch();lbDraw();ccDraw()})
-    .catch(function(err){LB.msg=err&&err.message?err.message:"No se pudo leer la hoja.";lbDraw()})}});
+      LBF.msg="Importados "+r.libros.length+" manuales y "+r.entradas.length+" opciones de personaje. Elige en cada historia qué manuales acepta."+(sal.length?" Saltadas: "+sal.join(", ")+".":"");touch();lbDraw();ccDraw()})
+    .catch(function(err){LBF.msg=err&&err.message?err.message:"No se pudo leer la hoja.";lbDraw()})}});
 $("#lb").addEventListener("click",function(e){var t=e.target,b=t.closest("[data-lb-del]");
-  var bb=t.closest("[data-lb-delbook]");if(bb){var k=bb.dataset.lbDelbook,n0=librosTodos().length;S.libros=librosTodos().filter(function(y){return(y.libro||"Sin manual")!==k});LB.msg="Quitadas "+(n0-S.libros.length)+" opciones de «"+k+"».";touch();lbDraw();ccDraw();return}
-  if(b){var i=int(b.dataset.lbDel,-1),x=librosTodos()[i];if(!x)return;S.libros=librosTodos().filter(function(y,j){return j!==i});LB.msg="Quitado: "+x.n+".";touch();lbDraw();ccDraw();return}
-  if(!t.closest("#lb-add")||!PG)return;var raw=lbRead(),en=PG.limpiaLibro(raw);if(!en){LB.msg=lbErr(raw);lbDraw();return}
-  if(librosTodos().some(function(y){return y.tipo===en.tipo&&flat(y.n)===flat(en.n)})){LB.msg="Ya tienes "+en.n+" en tus libros.";lbDraw();return}
-  S.libros=librosTodos().concat([en]);LB.msg="Añadido: "+en.n+"."+(en.libro?" Sale en las historias que acepten «"+en.libro+"».":" Sale en todas las historias.");touch();lbDraw();ccDraw()});
+  var bb=t.closest("[data-lb-delbook]");if(bb){var k=bb.dataset.lbDelbook,n0=librosTodos().length;S.libros=librosTodos().filter(function(y){return(y.libro||"Sin manual")!==k});LBF.msg="Quitadas "+(n0-S.libros.length)+" opciones de «"+k+"».";touch();lbDraw();ccDraw();return}
+  if(b){var i=int(b.dataset.lbDel,-1),x=librosTodos()[i];if(!x)return;S.libros=librosTodos().filter(function(y,j){return j!==i});LBF.msg="Quitado: "+x.n+".";touch();lbDraw();ccDraw();return}
+  if(!t.closest("#lb-add")||!PG)return;var raw=lbRead(),en=PG.limpiaLibro(raw);if(!en){LBF.msg=lbErr(raw);lbDraw();return}
+  if(librosTodos().some(function(y){return y.tipo===en.tipo&&flat(y.n)===flat(en.n)})){LBF.msg="Ya tienes "+en.n+" en tus libros.";lbDraw();return}
+  S.libros=librosTodos().concat([en]);LBF.msg="Añadido: "+en.n+"."+(en.libro?" Sale en las historias que acepten «"+en.libro+"».":" Sale en todas las historias.");touch();lbDraw();ccDraw()});
 lbDraw();
 $("#cc").addEventListener("toggle",function(){if(this.open){ccLoad();if(!this.innerHTML.trim()||!$("#cc-sp"))ccDraw()}});
 $("#cc").addEventListener("change",function(e){var t=e.target,id=t.id;if(ccChange(t)){ccDraw();return}
@@ -6802,8 +6802,8 @@ $("#map-tools").addEventListener("click",function(e){var b=e.target.closest("[da
   var def={circulo:6,cono:4.5,linea:9,cubo:4.5}[TOOL];if(def)$("#fx-m").value=def;drawMapUI()});
 /* ---- la ficha de una miniatura: al pulsarla sin arrastrar se ve su imagen de cuerpo entero y, debajo, lo que puede hacer ----
    En las pantallas que ven los jugadores solo sale lo público: nada de secretos, y de un enemigo, solo cómo está de herido. */
-var PF={id:"",t:0,foco:null},PE=window.PERFIL||null;
-function pfTok(){return PF.id&&tokGet(PF.id)}
+var PFL={id:"",t:0,foco:null},PE=window.PERFIL||null;
+function pfTok(){return PFL.id&&tokGet(PFL.id)}
 function pfLista(t,L){return L.length?'<div><h3>'+t+'</h3><ul>'+L.map(function(x){return'<li>'+x+'</li>'}).join("")+'</ul></div>':""}
 function pfTiles(L){return'<div class="tiles">'+L.filter(function(x){return x[1]!=null&&x[1]!==""}).map(function(x){return'<div><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>'}).join("")+'</div>'}
 function pfBarra(n,v,pct,nota,hp){return'<div class="pf-fila"><div class="rowb"><span>'+esc(n)+'</span><b>'+esc(v)+'</b></div><div class="bar2'+(hp?" hp":"")+'"><i'+(hp?' class="'+(pct<=25?"low":pct<=50?"half":"")+'"':"")+' style="width:'+pct+'%"></i></div>'+(nota?'<small>'+esc(nota)+'</small>':"")+'</div>'}
@@ -6838,10 +6838,10 @@ function perfilDraw(){var el=$("#perfil"),t=pfTok();if(el.hidden)return;if(!t||!
   el.innerHTML='<div class="pf"><button type="button" class="pf-x" data-pf-x>Cerrar</button>'+(url?'<img class="pf-img" src="'+esc(url)+'" alt="'+esc(nom+(entera?", cuerpo entero":""))+'">':"")+
     '<div class="pf-in"'+(url?"":' style="padding-top:62px"')+'><div><h2 id="pf-n">'+esc(nom)+'</h2>'+(sub?'<p class="sub">'+esc(sub)+'</p>':"")+(!entera&&!pub&&(p||n||m)?'<p class="sub">Todavía no tiene imagen de cuerpo entero.</p>':"")+
     (C.length?'<p class="chips">'+C.map(function(x){return'<span class="chip">'+esc(x)+'</span>'}).join("")+'</p>':"")+'</div>'+h+'</div></div>';el.scrollTop=y}
-function perfilAbre(id){var t=tokGet(id),el=$("#perfil");if(!t||!PE||((players||solo)&&t.hidden))return;PF={id:id,t:Date.now(),foco:document.activeElement};el.hidden=false;perfilDraw();el.scrollTop=0;var b=el.querySelector("[data-pf-x]");if(b)b.focus({preventScroll:true})}
-function perfilCierra(){var el=$("#perfil"),f=PF.foco;if(el.hidden)return;el.hidden=true;el.innerHTML="";PF={id:"",t:0,foco:null};if(f&&f.focus&&document.contains(f))f.focus({preventScroll:true})}
+function perfilAbre(id){var t=tokGet(id),el=$("#perfil");if(!t||!PE||((players||solo)&&t.hidden))return;PFL={id:id,t:Date.now(),foco:document.activeElement};el.hidden=false;perfilDraw();el.scrollTop=0;var b=el.querySelector("[data-pf-x]");if(b)b.focus({preventScroll:true})}
+function perfilCierra(){var el=$("#perfil"),f=PFL.foco;if(el.hidden)return;el.hidden=true;el.innerHTML="";PFL={id:"",t:0,foco:null};if(f&&f.focus&&document.contains(f))f.focus({preventScroll:true})}
 /* el segundo clic de un doble clic cae ya sobre la ficha: no la cierra */
-$("#perfil").addEventListener("click",function(e){if(Date.now()-PF.t<450)return;if(e.target.closest("[data-pf-x]")||!e.target.closest(".pf"))perfilCierra()});
+$("#perfil").addEventListener("click",function(e){if(Date.now()-PFL.t<450)return;if(e.target.closest("[data-pf-x]")||!e.target.closest(".pf"))perfilCierra()});
 document.addEventListener("keydown",function(e){if($("#perfil").hidden)return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();perfilCierra()}else if(e.key==="Tab"){e.preventDefault();var b=$("#perfil [data-pf-x]");if(b)b.focus()}},true);
 $("#tk-perfil").onclick=function(){if(selTok)perfilAbre(selTok)};
 $("#fx-undo").onclick=function(){var m=curMap();if(m.fx.length){m.fx.pop();touch(false);drawSvg()}};
