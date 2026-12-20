@@ -537,9 +537,18 @@ async function cambiarYo(db, mesa, q, req) {
   return bien({ id: q.j.id, nombre, pj: queda, pide, rsvp });
 }
 
-/* El máster aprueba o rechaza el personaje que ha pedido un jugador. */
+/* El máster aprueba o rechaza el personaje que ha pedido un jugador, o le asigna uno directamente ({ pj }; "" lo deja sin personaje). */
 async function decidirPj(db, mesa, jid, req) {
   const b = await cuerpo(req, 200);
+  if (typeof b.pj === "string") {
+    const j = await db.prepare("SELECT id FROM jugadores WHERE id=? AND mesa=?").bind(jid, mesa.id).first();
+    if (!j) throw new Fallo(404, "Ese jugador ya no está en la mesa.");
+    const pj = limpio(b.pj, LIM.nombre);
+    await pjLibre(db, mesa, pj, jid);
+    await db.prepare("UPDATE jugadores SET pj=? WHERE id=? AND mesa=?").bind(pj, jid, mesa.id).run();
+    await conPedidos(db, () => db.prepare("DELETE FROM pedidos_pj WHERE jugador=? AND mesa=?").bind(jid, mesa.id).run());
+    return bien({ pj });
+  }
   const p = await conPedidos(db, () => db.prepare("SELECT pj FROM pedidos_pj WHERE jugador=? AND mesa=?").bind(jid, mesa.id).first());
   if (!p) throw new Fallo(404, "Ese jugador no ha pedido ningún personaje.");
   if (b.ok === true) {
