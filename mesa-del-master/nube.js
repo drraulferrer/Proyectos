@@ -53,11 +53,12 @@
     return esImagen(v);
   }
 
-  /* Las claves válidas de este navegador que el servidor todavía no tiene. */
-  function faltan(locales, remotas) {
-    var hay = {};
+  /* Las claves válidas de este navegador que el servidor todavía no tiene, más las rehechas aquí que no han llegado
+     a subir (sello -1). */
+  function faltan(locales, remotas, sellos) {
+    var hay = {}, S = sellos || {};
     (Array.isArray(remotas) ? remotas : []).forEach(function (x) {
-      if (x && typeof x.k === "string") hay[x.k] = true;
+      if (x && typeof x.k === "string" && S[x.k] !== -1) hay[x.k] = true;
     });
     var out = [];
     (locales || []).forEach(function (k) {
@@ -69,5 +70,36 @@
     return out;
   }
 
-  g.NUBE = { MAX: MAX, clave: clave, esFigura: esFigura, tipo: tipo, esImagen: esImagen, guardable: guardable, faltan: faltan };
+  /* Cuándo se hizo cada imagen, según la historia: los mapas y los personajes guardan esa fecha junto a la imagen. */
+  function versiones(maps, party) {
+    var V = {};
+    function pon(k, v) { var n = +String(v == null ? "" : v).replace(/^2:/, ""); if (n > 1e12) V[k] = n; }
+    (Array.isArray(maps) ? maps : []).forEach(function (m) {
+      if (!m || !m.id) return;
+      if (m.src && m.src.t === "idb") pon(m.id, m.src.v);
+      pon("amb-" + m.id, m.amb);
+      pon("plan-" + m.id, m.plan);
+    });
+    (Array.isArray(party) ? party : []).forEach(function (p) {
+      if (!p || !p.id) return;
+      pon("pc-" + p.id, p.pic);
+      pon("pcf-" + p.id, p.body);
+    });
+    return V;
+  }
+
+  /* Las copias de este navegador que se han quedado atrás. El sello es la fecha que tenía en la cuenta la copia de aquí;
+     -1 es una imagen rehecha aquí y pendiente de subir, que no se pisa nunca. Las copias anteriores a los sellos se
+     miran con la fecha que les da la historia (fechas), y si no la tienen se dejan como están. */
+  function viejas(locales, remotas, sellos, fechas) {
+    var T = remotas || {}, S = sellos || {}, V = fechas || {}, out = [];
+    (locales || []).forEach(function (k) {
+      if (!clave(k) || !(T[k] > 0) || S[k] === -1) return;
+      if (S[k] > 0) { if (T[k] > S[k]) out.push({ k: k, sello: true }); }
+      else if (V[k] > 0 && T[k] >= V[k]) out.push({ k: k, sello: false });
+    });
+    return out;
+  }
+
+  g.NUBE = { MAX: MAX, clave: clave, esFigura: esFigura, tipo: tipo, esImagen: esImagen, guardable: guardable, faltan: faltan, viejas: viejas, versiones: versiones };
 })(typeof window !== "undefined" ? window : globalThis);
