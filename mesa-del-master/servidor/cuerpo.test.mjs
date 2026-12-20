@@ -48,3 +48,11 @@ test("el encargo de una criatura pide su cuerpo entero, sola y en vertical", () 
   assert.ok(C.encargoCriatura("Ghoul", "", "a gaunt grey ghoul with long claws").endsWith("a gaunt grey ghoul with long claws"));
   assert.ok(C.encargoCriatura("Ghoul").endsWith("Ghoul, a fantasy monster"));
 });
+
+test("con imagen de partida el encargo pide el mismo personaje y no inventa otro aspecto", () => {
+  const t = C.encargoDesde({ race: "Dracónido", cls: "Pícaro", look: "capa negra" }, true);
+  assert.ok(/same character as in the reference image/i.test(t) && /head to boots/i.test(t));
+  assert.ok(t.endsWith("capa negra"));
+  const r = C.encargoDesde({ look: "" }, false);
+  assert.ok(/head and shoulders/i.test(r) && !/head to boots/i.test(r));
+});
