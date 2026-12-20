@@ -64,3 +64,16 @@ test("el pacto de sesión cero se explica a la mesa en una frase por nivel", () 
   assert.ok(T.pacto(0).length > 20 && T.pacto(1).length > 20 && T.pacto(0) !== T.pacto(1));
   assert.equal(T.pacto(9), T.pacto(0));
 });
+
+test("una tirada propia que vuelve por el chat se reconoce una sola vez", () => {
+  const T = globalThis.TIRADAS, d20 = [{ s: 20, v: 14 }], t = 1000;
+  let L = T.apunta([], d20, t);
+  const a = T.repetida(L, [{ s: 20, v: 14, c: "" }], t + 6000);
+  assert.equal(a.si, true);
+  assert.equal(T.repetida(a.lista, d20, t + 6500).si, false); // otra tirada igual, pero nueva
+  assert.equal(T.repetida(L, [{ s: 20, v: 15 }], t).si, false);
+  assert.equal(T.repetida(L, [{ s: 12, v: 14 }], t).si, false);
+  assert.equal(T.repetida(L, d20, t + 60000).si, false); // ya ha pasado demasiado
+  assert.equal(T.apunta(L, null, t).length, 1);
+  assert.equal(T.repetida(null, null, t).si, false);
+});

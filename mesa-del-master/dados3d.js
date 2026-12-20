@@ -8,7 +8,7 @@ import { trapezoedro, caras, numerar, vertices, piezas, valida, rotulo, rejilla,
 const ARRIBA = new THREE.Vector3(0, 0, 1);
 const TAM = { 4: 1.22, 6: 1, 8: 1.08, 10: 1.08, 12: 1.02, 20: 1.08 };
 const COLOR = { cuerpo: 0xd9862f, decenas: 0x9c5a24, tinta: "#17120c", descartado: 0x67625a, critico: 0x72c49a, pifia: 0xf16d64 };
-const FOV = 28, ESPERA = 2100, FUNDIDO = 350;
+const FOV = 28, ESPERA = 3800, FUNDIDO = 350;
 const MOLDES = new Map(), TEXTOS = new Map();
 let E = null, tanda = null;
 
