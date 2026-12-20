@@ -166,8 +166,8 @@ export function desempaquetar(texto) {
   return { pos, idx };
 }
 
-/* De triángulos sueltos al texto que se guarda y se envía a la mesa. */
-export function deSopa(sopa) {
-  const malla = reducir(sopa);
+/* De triángulos sueltos al texto que se guarda y se envía a la mesa. «fina» es la malla de figura-fina.js, si la hay. */
+export function deSopa(sopa, fina) {
+  const malla = fina || reducir(sopa);
   return { datos: empaquetar(malla), tris: malla.idx.length / 3, verts: malla.pos.length / 3, antes: sopa.length / 9 };
 }

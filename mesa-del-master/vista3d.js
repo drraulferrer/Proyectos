@@ -4,7 +4,7 @@
    Una casilla mide una unidad. */
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { leerStl, deSopa, desempaquetar, MAX_ARCHIVO } from "./figura3d.js?v=2";
+import { leerStl, deSopa, desempaquetar, MAX_ARCHIVO } from "./figura3d.js?v=3";
 import { alturasDe, muestra, rejillaPara } from "./relieve3d.js?v=1";
 import * as esc from "./escenario-calc.js?v=4";
 import * as ter from "./escenario-terrenos.js?v=2";
@@ -51,6 +51,20 @@ async function leerGlb(buf) {
   return sopa;
 }
 
+/* meshoptimizer solo se descarga si la figura no cabe entera. Sin él, la figura se reduce por rejilla. */
+async function fina(sopa) {
+  try {
+    const F = await import("./figura-fina.js?v=1");
+    if (!F.haceFalta(sopa)) return null;
+    const { MeshoptSimplifier } = await import("./terceros/meshoptimizer/meshopt_simplifier.js?v=1.3.0");
+    await MeshoptSimplifier.ready;
+    return F.reducirFino(sopa, MeshoptSimplifier);
+  } catch (e) {
+    console.warn("No se ha podido cargar la reducción fina:", e);
+    return null;
+  }
+}
+
 /* Lee un .stl o un .glb y devuelve la figura ya reducida: { datos, tris, verts, antes }. */
 export async function leerFigura(archivo) {
   if (!archivo || !archivo.size) throw new Error("El archivo está vacío.");
@@ -58,7 +72,8 @@ export async function leerFigura(archivo) {
   const buf = await archivo.arrayBuffer();
   if (buf.byteLength < 84) throw new Error("El archivo es demasiado pequeño para ser una figura.");
   const glb = /\.glb$/i.test(archivo.name) || new DataView(buf).getUint32(0, true) === 0x46546c67;
-  return deSopa(glb ? await leerGlb(buf) : leerStl(buf));
+  const sopa = glb ? await leerGlb(buf) : leerStl(buf);
+  return deSopa(sopa, await fina(sopa));
 }
 
 /* eje: 0 tal cual, 1 y 2 tumban la figura hacia un lado u otro, para las que llegan acostadas. */
