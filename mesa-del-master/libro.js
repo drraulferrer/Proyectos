@@ -65,7 +65,7 @@
       arr(o.pnj).length ? "PNJ DE LA HISTORIA: " + arr(o.pnj).join("; ") + "." : "",
       o.previo ? "ASÍ TERMINABA LA ESCENA ANTERIOR, para que enlaces sin repetirla: " + txt(o.previo).slice(-600) : "Es la primera escena: abre situando el lugar y la situación que encuentran los personajes.",
       arr(T.tir).length ? "TIRADAS QUE SE PIDIERON EN ESTE TRAMO (úsalas en la guía de tiradas, con su CD, sin nombrar al personaje): " + T.tir.join("; ") + "." : "",
-      arr(T.cmb).length ? "COMBATES DE ESTE TRAMO: " + T.cmb.join("; ") + "." : "",
+      arr(T.cmb).length ? "COMBATES DE ESTE TRAMO: " + T.cmb.join("; ") + ". Cuenta en «## Tácticas de combate» cómo se desarrollan, con los momentos que traiga su crónica." : "",
       "NORMAS: escribe en español de España y en presente, dirigiéndote al máster. Cuenta solo lo que hay en el tramo: no inventes personajes, lugares, objetos ni desenlaces. Lo que hicieron los jugadores se convierte en el camino previsto de la escena; puedes añadir qué pasa si el grupo hace lo contrario solo cuando el tramo lo deja claro. Recoge el botín, las pistas y las decisiones abiertas. Nada de puntos de golpe de los personajes ni menciones a la partida original. Entre 350 y 700 palabras.",
       FORMATO,
       "TRAMO DE LA PARTIDA:\n" + guion
@@ -81,7 +81,9 @@
   /* Sin motor: lo que narró el máster, con la guía de tiradas y los combates que constan en las marcas. */
   function sinIA(trozo, n) {
     var T = trozo || {}, x = arr(T.e).filter(function (e) { return e.r === "a"; }).map(function (e) { return e.t; }).join("\n\n");
-    if (x && arr(T.cmb).length) x += "\n\n## Combate\n\n" + T.cmb.map(function (c) { return "- " + c; }).join("\n");
+    /* el resultado que el panel pasó a la historia es parte de lo ocurrido, aunque conste como mensaje de la mesa */
+    var R = arr(T.e).filter(function (e) { return e.r === "u" && /^El combate (ha terminado con la|se interrumpe sin terminar)/.test(e.t); }).map(function (e) { return e.t; });
+    if (x && (arr(T.cmb).length || R.length)) x += "\n\n## Combate\n\n" + arr(T.cmb).map(function (c) { return "- " + c; }).concat(R.length ? ["\n" + R.join("\n\n")] : []).join("\n");
     if (x && arr(T.tir).length) x += "\n\n## Guía de tiradas\n\n" + T.tir.map(function (c) { return "- " + c; }).join("\n");
     return { t: "Escena " + n, x: x };
   }

@@ -21,6 +21,15 @@
     return C.over ? "" : "mapa"; /* terminado y visto el desenlace, ya no hay nada que alternar */
   }
 
+  /* Lo que se ve en la tele: la vista del máster, salvo que allí se haya pedido otra. loc: { de, cid, v }. */
+  function elige(v, cid, loc) { return v && loc && loc.de === v && loc.cid === cid ? loc.v : v; }
+  /* La ilustración de fondo: la de este combate o, a falta de ella, la última contra alguno de los mismos rivales. */
+  function fondo(arte, art, foes) {
+    if (art) return art;
+    var F = arr(foes).map(plano), L = arr(arte).filter(function (a) { return arr(a.foes).some(function (f) { return F.indexOf(plano(f)) >= 0; }); });
+    return L.length ? L[L.length - 1].id : "";
+  }
+
   /* ---------- combates que la IA narra sin dar la orden ---------- */
   var ABRE = /\b(tirad|tiren|tira|tiramos) (por )?(la |vuestra )?iniciativa\b|\b(comienza|empieza|estalla|arranca) (el combate|la pelea|la batalla|la lucha)\b|\bse (abalanzan?|lanzan?|arrojan?) (sobre|contra) (vosotros|el grupo)\b|\bos atacan?\b/;
   var DUDA = /\b(si|no|aun|todavia|antes de que|podria|podrian|cuando|casi)\b|\?/;
@@ -92,6 +101,70 @@
     return { secs: out, resto: resto };
   }
 
+  /* ---------- la narración en voz: A quien ataca, B quien recibe, W con qué ---------- */
+  /* Sin adjetivos que concuerden con A o B (su género no consta) y sin cifras: los PG de los monstruos no se dicen. */
+  var FRASES = {
+    hit: ["¡A alcanza a BW!", "A encuentra un hueco y golpea a BW.", "B intenta cubrirse, pero A llega antes y golpeaW.", "A aciertaW y B retrocede.", "¡Impacto! A hiere a BW."],
+    crit: ["¡Golpe demoledor! A descarga toda su fuerza contra BW.", "¡A ve el punto débil y lo aprovecha! B se tambalea.", "¡Directo! A destroza la defensa de B."],
+    miss: ["A atacaW, pero B lo esquiva en el último instante.", "¡Falla! El ataque de A pasa rozando a B.", "B detiene el golpe de A y aguanta la posición.", "A se lanza contra BW y solo corta el aire."],
+    down: ["¡A golpeaW y B se desploma!", "A remataW. B cae al suelo.", "¡Se acabó! B cae ante A."],
+    spHit: ["A pronuncia las palabras de S y la magia alcanza a B.", "¡S! El conjuro de A golpea de lleno a B.", "El aire se enciende: A lanza S y B lo recibe."],
+    spMiss: ["A lanza S, pero la magia se pierde junto a B.", "S brota de las manos de A y B se aparta a tiempo."],
+    spDown: ["A lanza S y B se desploma bajo la magia.", "¡S! El conjuro de A derriba a B."],
+    heal: ["A cura a B, que recupera el aliento.", "Las manos de A cierran las heridas de B."],
+    healYo: ["B respira hondo y recobra fuerzas.", "B se recompone y vuelve a la pelea."],
+    solo: ["B sufre y aprieta los dientes.", "B acusa el daño."], soloDown: ["B no aguanta más y se desploma."]
+  };
+  var MAL = ["Apenas se sostiene en pie.", "Un golpe más y caerá.", "Le flaquean las piernas."];
+  function una(L, s) { return L[Math.abs(Math.round(num(s))) % L.length]; }
+  function narra(e, q) {
+    if (!e || !q || !q.b) return "";
+    var yo = !q.a || q.a === q.b, baja = !!e.down, k = e.k === "heal" ? (yo ? "healYo" : "heal") : yo ? (baja ? "soloDown" : "solo") :
+      e.sp ? (baja ? "spDown" : e.k === "miss" ? "spMiss" : "spHit") : baja ? "down" : FRASES[e.k] ? e.k : "hit";
+    var V = { A: txt(q.a, 60), B: txt(q.b, 60), S: txt(e.sp, 60), W: q.arma && !e.sp ? " con " + txt(q.arma, 60) : "" };
+    var t = una(FRASES[k], e.s).replace(/\b[ABS](?=\b|W)|W/g, function (c) { return V[c]; });
+    if (!baja && k !== "heal" && k !== "healYo" && e.k !== "miss" && e.mx > 0 && e.h1 > 0 && e.h1 / e.mx <= 0.25) t += " " + una(MAL, e.s);
+    return t;
+  }
+  function llama(n, s) { return n ? una(["N, te toca. ¿Qué haces?", "Turno de N.", "N, es tu momento.", "Todas las miradas van a N. ¿Qué haces?"], s).replace("N", function () { return txt(n, 60); }) : ""; }
+  function desenlace(o, s) {
+    return o === "win" ? una(["Cae el último enemigo. ¡Victoria!", "El ruido del combate se apaga. ¡Habéis vencido!"], s) : o ? una(["El grupo ha caído. Se hace el silencio.", "No queda nadie en pie. La oscuridad se cierra sobre vosotros."], s) : "";
+  }
+
+  /* El registro del tablero, contado: fuera las ayudas y los pasos, y de cada golpe, lo que pasó y no la cuenta de los dados.
+     Si no cabe todo, se quedan las caídas, los críticos, los conjuros y lo demás que cambia la pelea, en su orden. */
+  var SOBRA = /↳|^—|^Pronóstico|Pulsa «|no llega a nadie|avanza [\d,]+ m|se mueve [\d,]+ m|Pueden subir de nivel|no ve a |no tiene espacios|no llega cuerpo a cuerpo|pasa su turno/;
+  var PESA = /\bcaen?\b|crítico|[Mm]uere|muerte|rinde|huye|lanza|cura|furia|concentración|Victoria|Derrota|[Oo]bjetivo|Aparece/;
+  function cronica(log, max) {
+    max = max > 0 ? max : 24;
+    var L = arr(log).filter(function (l) { return typeof l === "string" && l.trim() && !SOBRA.test(l.trim()); }).map(function (l) {
+      return l.trim().replace(/ Se tira iniciativa\.$/, "").replace(/\. Tira [^.]*?contra C[AD] \d+: /g, ": ").replace(/ \([\dd+−\- ]+\)/g, "").replace(/ (Le quedan|Queda con) \d+( PG)?\./g, "").slice(0, 260);
+    });
+    if (L.length <= max) return L;
+    var fin = L.length - 1, I = L.map(function (l, i) { return i; }), P = I.filter(function (i) { return i === fin || PESA.test(L[i]); });
+    if (P.length > max) P = P.slice(0, Math.floor(max / 3)).concat(P.slice(-(max - Math.floor(max / 3))));
+    var quedan = max - P.length, otros = I.filter(function (i) { return P.indexOf(i) < 0; }).sort(function (a, b) { return (/falla/.test(L[a]) ? 1 : 0) - (/falla/.test(L[b]) ? 1 : 0) || a - b; }).slice(0, Math.max(0, quedan));
+    return P.concat(otros).sort(function (a, b) { return a - b; }).map(function (i) { return L[i]; });
+  }
+  function esResultado(t) { return /^El combate (ha terminado con la (victoria|derrota) del grupo|se interrumpe sin terminar) tras /.test(txt(t, 200)); }
+  /* Lo que se le pide al motor cuando el último mensaje es el resultado de un combate. */
+  var REGLA = "RESULTADO DE COMBATE: el último mensaje es lo que ha pasado en el tablero, y son hechos. Empieza contando el desenlace en tres o cuatro frases con al menos dos momentos concretos de su crónica (quién derribó a quién, un crítico, un conjuro, una caída) y nombra a los heridos, los caídos, los que huyeron o se rindieron y el botín que consten. Después sigue la historia con las consecuencias de ese resultado. No cambies quién vive, muere, huye o se rinde, no digas cifras de tiradas ni de puntos de golpe, y no vuelvas a abrir este combate.";
+
+  /* Lo que la historia sabe de un combate al cerrarlo. o: { over, ronda, lista: [{ n, pc, hp, max, huyo, muerto }], log } */
+  function resultado(o) {
+    if (!o || !(o.ronda > 0)) return "";
+    var L = arr(o.lista), R = L.filter(function (c) { return !c.pc; }), G = L.filter(function (c) { return c.pc; });
+    function di(t, F) { return F.length ? t + ": " + F.map(function (c) { return txt(c.n, 60); }).join(", ") + "." : ""; }
+    function est(c) { return c.huyo === "rinde" ? "rinde" : c.huyo ? "huye" : c.hp > 0 ? "pie" : "cae"; }
+    function de(F, k) { return F.filter(function (c) { return est(c) === k; }); }
+    var caidos = de(G, "cae"), H = cronica(o.log);
+    return [(o.over === "win" ? "El combate ha terminado con la victoria del grupo" : o.over ? "El combate ha terminado con la derrota del grupo" : "El combate se interrumpe sin terminar") + " tras " + (o.ronda === 1 ? "1 ronda" : o.ronda + " rondas") + ".",
+      di("Enemigos derrotados", de(R, "cae")), di("Enemigos que huyeron", de(R, "huye")), di("Enemigos que se rindieron", de(R, "rinde")), di("Enemigos que siguen en pie", de(R, "pie")),
+      di("Del grupo siguen en pie", de(G, "pie").filter(function (c) { return !(c.max > 0 && c.hp / c.max <= 0.5); })), di("Con heridas serias", de(G, "pie").filter(function (c) { return c.max > 0 && c.hp / c.max <= 0.5; })),
+      di("Inconscientes", caidos.filter(function (c) { return !c.muerto; })), di("Muertos", caidos.filter(function (c) { return c.muerto; })),
+      H.length ? "Crónica: " + H.join(" ") : ""].filter(Boolean).join(" ");
+  }
+
   /* ---------- marcas sobre el plano ---------- */
   var CLASE = { hit: 1, crit: 1, miss: 1, heal: 1, dmg: 1 };
   function metros(d) { return String(Math.round(d * 10) / 10).replace(".", ",") + " m"; }
@@ -110,5 +183,5 @@
     return h + "</g>";
   }
 
-  g.PELEA = { vista: vista, sospecha: sospecha, momento: momento, encargo: encargo, limpia: limpia, reparte: reparte, efecto: efecto, metros: metros };
+  g.PELEA = { vista: vista, elige: elige, fondo: fondo, sospecha: sospecha, momento: momento, encargo: encargo, limpia: limpia, reparte: reparte, narra: narra, llama: llama, desenlace: desenlace, cronica: cronica, esResultado: esResultado, REGLA: REGLA, resultado: resultado, efecto: efecto, metros: metros };
 })(typeof window !== "undefined" ? window : globalThis);
