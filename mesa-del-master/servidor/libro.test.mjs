@@ -229,3 +229,16 @@ test("los objetos de la historia salen en su apéndice con imagen, tipo, qué ha
   assert.match(h, /2 objetos/);
   assert.doesNotMatch(L.html({ title: "T", secs: [], maps: [] }), /<h2>Objetos<\/h2>/);
 });
+
+test("trozos apunta hasta qué entrada llega cada tramo", () => {
+  const E = L.entradas([], [{ r: "a", t: "a".repeat(600) }, { r: "u", t: "b".repeat(300) }, { r: "a", t: "c".repeat(600) }]);
+  assert.deepEqual(L.trozos(E, 1000).map((x) => x.hasta), [2, 3]);
+});
+
+test("las ilustraciones de combate van en su escena y las sueltas, al final", () => {
+  const h = L.html({ title: "T", secs: [{ t: "Uno", x: "Llegan.\n\n## Combate\n\nAtacan los lobos.\n\n## Después\n\nCalma.", arte: [{ src: "data:a", t: "Contra <lobos>", lugar: "Vado" }] }, { t: "Dos", x: "Nada." }], arte: [{ src: "data:b", t: "Suelta" }, { src: "", t: "Sin imagen" }] });
+  assert.ok(h.indexOf("Atacan los lobos") < h.indexOf("data:a") && h.indexOf("data:a") < h.indexOf("Después"));
+  assert.match(h, /Contra &lt;lobos&gt;/);
+  assert.ok(h.indexOf("data:b") > h.indexOf("Nada."));
+  assert.doesNotMatch(h, /Sin imagen/);
+});

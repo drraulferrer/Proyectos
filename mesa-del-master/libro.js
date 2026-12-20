@@ -35,9 +35,9 @@
   function trozos(E, max) {
     var T = [], cur = null, n = 0; max = max > 0 ? max : TOPE;
     function suma(a, b) { arr(b).forEach(function (m) { if (a.indexOf(m) < 0) a.push(m); }); }
-    arr(E).forEach(function (e) {
+    arr(E).forEach(function (e, i) {
       if (!cur || (n + e.t.length > max && cur.e.length)) { cur = { e: [], maps: [], tir: [], cmb: [] }; T.push(cur); n = 0; }
-      cur.e.push(e); n += e.t.length; suma(cur.maps, e.maps); suma(cur.tir, e.tir); suma(cur.cmb, e.cmb);
+      cur.e.push(e); cur.hasta = i + 1; n += e.t.length; suma(cur.maps, e.maps); suma(cur.tir, e.tir); suma(cur.cmb, e.cmb);
     });
     return T;
   }
@@ -262,6 +262,18 @@
     var q = /<\/(p|blockquote|ul|aside)>/.exec(h), i = q ? q.index + q[0].length : h.length;
     return h.slice(0, i) + figs + h.slice(i);
   }
+  /* Las ilustraciones de los combates: detrás del apartado que cuenta la pelea y, si no lo hay, al final de la escena. */
+  function figArte(L) {
+    return arr(L).filter(function (a) { return a && a.src; }).map(function (a) {
+      return '<figure class="lb-ilu"><img src="' + esc(a.src) + '" alt="' + esc("Ilustración del combate: " + txt(a.t)) + '"><figcaption>' + esc([a.t, a.lugar].filter(Boolean).join(". ")) + "</figcaption></figure>";
+    }).join("");
+  }
+  function conArte(h, L) {
+    var f = figArte(L), q = /<h3>[^<]*(?:combate|pelea|batalla|lucha)[^<]*<\/h3>/i.exec(h); if (!f) return h;
+    if (!q) return h + f;
+    var d = q.index + q[0].length, j = h.indexOf("<h3>", d); if (j < 0) j = h.length;
+    return h.slice(0, j) + f + h.slice(j);
+  }
   function retrato(src) { return src ? '<img class="lb-pic" src="' + esc(src) + '" alt="">' : ""; }
   function sgn(n) { n = num(n, 0); return (n >= 0 ? "+" : "") + n; }
 
@@ -285,7 +297,7 @@
       var tit = "Escena " + (i + 1) + (/^Escena \d+$/.test(txt(s.t)) || !s.t ? "" : ": " + esc(s.t)), cab = N.filter(function (m) { return m.src; })[0];
       /* la primera imagen de ambientación abre la escena, fundida con la página y con el título encima; las demás van en el texto */
       o.push('<section class="lb-sec">' + (cab ? '<figure class="lb-amb"><img src="' + esc(cab.src) + '" alt="' + esc("Ilustración de " + txt(cab.name)) + '"><h2>' + tit + "</h2><figcaption>" + esc(cab.name) + (cab.read ? ". " + esc(cab.read) : "") + "</figcaption></figure>" : "<h2>" + tit + "</h2>") +
-        '<div class="lb-txt">' + intercala(cuerpo(s.x), N.map(function (m) { return (m === cab ? "" : figIlu(m)) + figPlano(m); }).join("")) + "</div></section>");
+        '<div class="lb-txt">' + intercala(conArte(cuerpo(s.x), s.arte), N.map(function (m) { return (m === cab ? "" : figIlu(m)) + figPlano(m); }).join("")) + "</div></section>");
     });
     if (arr(b.pnj).length) o.push('<section class="lb-per"><h2>Personajes</h2><div class="lb-txt">' + arr(b.pnj).map(function (n) {
       return '<div class="lb-pnj"><h3>' + esc(n.name) + "</h3>" + retrato(n.src) + (n.role || n.where ? '<p class="lb-rol">' + esc([n.role, n.where ? "se le encuentra en " + n.where : ""].filter(Boolean).join(" · ")) + "</p>" : "") +
@@ -301,6 +313,8 @@
     }).join("") + "</div></section>");
     var resto = maps.filter(function (m) { return !vistos[m.id]; });
     if (resto.length) o.push('<section class="lb-atlas"><h2>Otros mapas</h2><div class="lb-txt">' + resto.map(figMapa).join("") + "</div></section>");
+    var sueltas = figArte(b.arte);
+    if (sueltas) o.push('<section class="lb-atlas"><h2>Otras ilustraciones</h2><div class="lb-txt">' + sueltas + "</div></section>");
     var S = sinopsis(b.resumen, 90), hay = [arr(b.secs).length ? cuantos(arr(b.secs).length, "escena", "escenas") : "", maps.length ? cuantos(maps.length, "mapa con su plano", "mapas con su plano") : "",
       arr(b.pnj).length ? cuantos(arr(b.pnj).length, "personaje", "personajes") : "", arr(b.mons).length ? cuantos(arr(b.mons).length, "criatura", "criaturas") : "", arr(b.objs).length ? cuantos(arr(b.objs).length, "objeto", "objetos") : ""].filter(Boolean);
     o.push('<footer class="lb-contra' + (portada ? " lb-foto" : "") + '">' + (portada ? '<img class="lb-portada" src="' + esc(portada) + '" alt="">' : "") + '<div class="lb-tit"><h2>' + esc(b.title) + "</h2>" +
