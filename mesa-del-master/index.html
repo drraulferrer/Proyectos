@@ -8242,12 +8242,12 @@ function psKey(){return LS+"-ps-"+PS.id}
 function psForget(){PS.me=null;PS.built=false;PS.ficha=null;PS.pjKey="";PS.pjForm=false;TB.st=null;TB.v=0;if(TB.v3){TB.v3.cerrar();TB.v3=null}TB.d3=false;try{localStorage.removeItem(psKey())}catch(e){}}
 function psMine(){for(var i=0;i<PS.players.length;i++)if(PS.me&&PS.players[i].id===PS.me.id)return PS.players[i];return null}
 function psPages(){var P=PS.snap&&Array.isArray(PS.snap.pages)?PS.snap.pages:[];return P.slice(0,200).map(function(p){return{tab:psStr(p&&p.tab,8),html:psSafe(p&&p.html)}})}
-function psCover(){var po=PS.me&&(PS.rec&&PS.rec.po||PS.snap&&PS.snap.po)||"";
+function psCover(){var po=(PS.rec&&PS.rec.po||PS.snap&&PS.snap.po)||"";
   // la portada propia de la historia se pide al servidor; mientras llega, la que venga en lo publicado
   if(/^[A-Za-z0-9_-]{1,40}$/.test(po)){PS.ret=PS.ret||{};var d=PS.ret[po];if(d)return d;
-    if(d===undefined){PS.ret[po]=null;psApi("GET","mesas/"+PS.id+"/retratos/"+po,undefined,PS.me.token).then(function(r){PS.ret[po]=typeof r.img==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(r.img)?r.img:"";psCabecera()},function(){PS.ret[po]=""})}}
+    if(d===undefined){PS.ret[po]=null;psApi("GET","mesas/"+PS.id+"/retratos/"+po,undefined,PS.me&&PS.me.token).then(function(r){PS.ret[po]=typeof r.img==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(r.img)?r.img:"";psCabecera()},function(){PS.ret[po]=""})}}
   var c=PS.snap&&PS.snap.cover;return typeof c==="string"&&PS_IMG.test(c)?c:"img/castillo.jpg"}
-function psCabecera(){var h=$("#ps-hd");if(h)h.style.backgroundImage='url("'+psCover()+'")'}
+function psCabecera(){var h=$("#ps-hd"),c=$("#ps-cov"),u=psCover();if(h)h.style.backgroundImage='url("'+u+'")';if(c&&c.getAttribute("src")!==u)c.src=u}
 var psExtra={};
 function psFichaForm(pre,f){f=f||{};var ab=f.ab||{};function i(k,l,v,x){return'<label>'+l+'<input id="'+pre+k+'" value="'+esc(v==null?"":v)+'" '+(x||'maxlength="60"')+'></label>'}
   psExtra[pre]=f.sv||f.sk||f.vel!=null?{sv:f.sv,sk:f.sk,vel:f.vel}:null;
@@ -8279,7 +8279,7 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
       [["rompe",0],["abre",380],["tras",720],["sale",1150],["fuera",2050]].forEach(function(x){setTimeout(function(){b.classList.add(x[0])},x[1])});setTimeout(abre,2500)};return}
   var party=Array.isArray(sn.party)?sn.party.slice(0,20):[];
   root.innerHTML='<article class="ps-letter"><p class="ps-hi">'+(PS.para?esc(PS.para)+", hay":"Hay")+' un sitio para ti en la mesa de</p><h1>'+esc(psStr(sn.title,120)||"Una nueva aventura")+'</h1>'+
-    (sn.system?'<p class="dj-m">'+esc(psStr(sn.system,80))+'</p>':"")+'<img src="'+esc(psCover())+'" alt="">'+
+    (sn.system?'<p class="dj-m">'+esc(psStr(sn.system,80))+'</p>':"")+'<img id="ps-cov" src="'+esc(psCover())+'" alt="">'+
     (when?'<p class="ps-when">'+esc(when)+'</p>':'<p class="dj-m">La fecha de la próxima sesión está por decidir.</p>')+
     (inv.lugar?'<p>'+esc(psStr(inv.lugar,120))+'</p>':"")+(sn.lvl?'<p class="ps-lvl">'+esc(psStr(sn.lvl,240))+'</p>':"")+(inv.texto?'<p class="ps-tx">'+esc(psStr(inv.texto,1200))+'</p>':"")+(inv.firma?'<p class="ps-sig">'+esc(psStr(inv.firma,60))+'</p>':"")+
     '<form id="ps-join" autocomplete="off"><label>Tu nombre<input id="ps-name" maxlength="40" required autocomplete="given-name" value="'+esc(PS.para)+'"></label>'+

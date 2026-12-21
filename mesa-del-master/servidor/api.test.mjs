@@ -1140,6 +1140,15 @@ test("retratos de los personajes: los sube el máster y los ven los de la mesa",
   assert.equal((await api("GET", ruta, undefined, clave)).estado, 404);
 });
 
+test("la portada de la historia la ve quien tiene el enlace, antes de entrar; los retratos no", async () => {
+  const { api, id, clave } = await conJugador();
+  assert.equal((await api("PUT", "mesas/" + id + "/retratos/portada-3", { img: PNG }, clave)).estado, 200);
+  assert.equal((await api("PUT", "mesas/" + id + "/retratos/p1-123", { img: PNG }, clave)).estado, 200);
+  assert.deepEqual((await api("GET", "mesas/" + id + "/retratos/portada-3")).data, { img: PNG });
+  assert.equal((await api("GET", "mesas/" + id + "/retratos/p1-123")).estado, 401);
+  assert.equal((await api("GET", "mesas/" + id + "/retratos/portada-9")).estado, 404);
+});
+
 test("Meshy: cada mesa solo consulta y descarga las figuras que ha pedido ella", async () => {
   const f = meshyFalso();
   const env = { DB: d1(), CLAVE_MESHY: "k", FETCH: f.FETCH };

@@ -63,3 +63,18 @@ test("las cifras alineadas solo cubren los dígitos", () => {
   assert.equal(caras.length, 3);
   for (const c of caras) assert.ok(c.includes("unicode-range:U+30-39"));
 });
+
+test("la carta pide la portada propia de la historia aunque el jugador aún no haya entrado", () => {
+  const h = lee("index.html");
+  const f = h.slice(h.indexOf("function psCover(){"), h.indexOf("function psCabecera("));
+  assert.ok(!/var po=PS\.me&&/.test(f), "no debe exigir estar dentro de la mesa");
+  assert.ok(/PS\.snap&&PS\.snap\.po/.test(f));
+  assert.ok(/PS\.me&&PS\.me\.token/.test(f), "el token, solo si lo hay");
+});
+
+test("cuando llega la portada se cambia también la imagen de la carta, no solo la cabecera", () => {
+  const h = lee("index.html");
+  assert.ok(h.includes('<img id="ps-cov" src="'));
+  const f = h.slice(h.indexOf("function psCabecera("), h.indexOf("var psExtra="));
+  assert.ok(f.includes('$("#ps-cov")'));
+});
