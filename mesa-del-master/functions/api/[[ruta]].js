@@ -941,7 +941,7 @@ async function subirRetrato(db, mesa, k, req) {
 }
 async function verRetrato(db, mesa, q, k) {
   // la portada de la historia ya es pública como el resto de la invitación; los retratos, solo para la mesa
-  if (!/^portada-\d{1,12}$/.test(k)) miembro(q);
+  if (!/^portada-\d{1,16}$/.test(k)) miembro(q); // la versión es Date.now(): 13 cifras
   const f = await conRetratos(db, () => db.prepare("SELECT img FROM retratos WHERE mesa=? AND k=?").bind(mesa.id, k).first());
   if (!f) throw new Fallo(404, "Ese retrato no existe.");
   return bien({ img: f.img });
