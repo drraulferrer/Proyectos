@@ -2,7 +2,7 @@
 <title>Crónicas D&amp;D</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="fuentes/fuentes.css?v=1">
+<link rel="stylesheet" href="fuentes/fuentes.css?v=2">
 <style>
 p{margin:0}
 .num{font-variant-numeric:tabular-nums}
@@ -1882,24 +1882,44 @@ label{display:flex;flex-direction:column;gap:3px}
   #ps{min-height:100dvh;background:radial-gradient(120% 80% at 50% 0%,#231b2e 0%,var(--bg) 60%);color:var(--ink);font-family:var(--body);padding:max(18px,env(safe-area-inset-top,0px)) 14px 40px;display:flex;flex-direction:column;align-items:center;gap:18px}
   #ps h1,#ps h2{font-family:var(--display);font-weight:500;letter-spacing:.02em;margin:0;overflow-wrap:anywhere}
   .ps-box{width:min(720px,100%);background:var(--surface);border:1px solid var(--line);border-radius:var(--rc);padding:20px;display:flex;flex-direction:column;gap:12px}
-  /* el sobre es una foto (img/app/sobre.jpg, Kie con el logo de referencia); el lacre, recortado de la misma foto, va encima
-     en su sitio para poder romperse al abrirlo */
-  .ps-env{position:relative;width:min(460px,100%);aspect-ratio:2227/1410;margin-top:min(12vh,80px);border:0;border-radius:4px;padding:0;cursor:pointer;color:#3b2a12;overflow:visible;
-    background:#e9dcc0 url("img/app/sobre.jpg") center/cover no-repeat;box-shadow:0 24px 60px rgba(0,0,0,.6);transition:opacity .5s .12s ease-in,transform .6s .12s ease-in}
-  .ps-seal{position:absolute;left:36.42%;top:34.11%;width:26.94%;height:auto;z-index:2;pointer-events:none;transform-origin:50% 35%;transition:transform .35s cubic-bezier(.3,1.6,.6,1),opacity .35s .12s;filter:drop-shadow(0 2px 2px rgba(40,10,5,.25))}
-  .ps-to{position:absolute;left:8%;right:8%;bottom:7%;z-index:1;text-align:center;font:italic 1.75rem/1.15 "Snell Roundhand","Apple Chancery","Segoe Script","Brush Script MT",cursive;color:#3b2a12;overflow-wrap:anywhere}
+  /* El sobre es una foto (img/app/sobre.jpg, Kie con el logo de referencia) partida en capas: el interior, la carta, el cuerpo
+     y la solapa, que gira hacia arriba. El lacre, recortado de la misma foto, se parte: la mitad de arriba se va con la solapa. */
+  .ps-env{--solapa:polygon(0 0,100% 0,97.5% 9.6%,49.6% 60%,2.9% 8.5%);position:relative;width:min(460px,100%);aspect-ratio:2227/1410;margin-top:max(150px,18vh);border:0;border-radius:4px;padding:0;cursor:pointer;color:#3b2a12;background:none;perspective:1400px;transition:opacity .5s ease-in,transform .6s ease-in}
+  .ps-env>span:not(.ps-to),.ps-env .ps-cara{position:absolute;inset:0;border-radius:4px}
+  .ps-dentro{z-index:1;clip-path:var(--solapa);background:linear-gradient(180deg,rgba(55,35,15,.55),rgba(55,35,15,.2)),url("img/app/papel.jpg") center/cover}
+  .ps-env .ps-carta{z-index:2;left:7%!important;right:7%!important;top:5%!important;bottom:8%!important;background:url("img/app/papel.jpg") center/100% 100%;box-shadow:0 -2px 10px rgba(40,25,10,.35);transition:transform .9s cubic-bezier(.25,.8,.3,1)}
+  .ps-cuerpo{z-index:3;background:url("img/app/sobre.jpg") center/cover;clip-path:polygon(0 0,2.9% 8.5%,49.6% 60%,97.5% 9.6%,100% 0,100% 100%,0 100%);box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .ps-solapa{z-index:4;transform-origin:50% 0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.5,0,.3,1)}
+  .ps-cara{backface-visibility:hidden;-webkit-backface-visibility:hidden;clip-path:var(--solapa)}
+  .ps-cara.fr{background:url("img/app/sobre.jpg") center/cover}
+  /* la cara de dentro ya está girada: su recorte va reflejado para que, al abrir, la punta quede arriba y pegada al borde */
+  .ps-cara.tr{transform:rotateX(180deg);clip-path:polygon(0 100%,100% 100%,97.5% 90.4%,49.6% 40%,2.9% 91.5%);background:linear-gradient(0deg,rgba(70,45,20,.35),rgba(70,45,20,.1)),url("img/app/papel.jpg") center/cover}
+  .ps-seal{position:absolute;left:36.42%;top:34.11%;width:26.94%;height:auto;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.6,.6,1)}
+  /* la línea del corte sigue la punta de la solapa (y = 61 % del lacre) con un quiebro */
+  .ps-seal.ar{transform:translateZ(1px);backface-visibility:hidden;-webkit-backface-visibility:hidden;clip-path:polygon(0 0,100% 0,100% 58%,72% 61%,55% 57%,40% 63%,22% 59%,0 62%);filter:drop-shadow(0 2px 2px rgba(40,10,5,.25))}
+  .ps-seal.ab{z-index:3;clip-path:polygon(0 62%,22% 59%,40% 63%,55% 57%,72% 61%,100% 58%,100% 100%,0 100%)}
+  .ps-to{position:absolute;left:8%;right:8%;bottom:7%;z-index:3;text-align:center;font:italic 1.75rem/1.15 "Snell Roundhand","Apple Chancery","Segoe Script","Brush Script MT",cursive;color:#3b2a12;overflow-wrap:anywhere}
   .ps-to.lg{font-size:1.25rem;bottom:5%}
-  .ps-env:hover .ps-seal,.ps-env:focus-visible .ps-seal{transform:rotate(-4deg) scale(1.05)}
+  .ps-env:hover .ps-seal.ab,.ps-env:focus-visible .ps-seal.ab{transform:scale(1.03)}.ps-env:hover .ps-seal.ar,.ps-env:focus-visible .ps-seal.ar{transform:translateZ(1px) scale(1.03)}
   .ps-env:focus-visible{outline:2px solid var(--brass);outline-offset:4px}
-  .ps-env.go .ps-seal{transform:rotate(-6deg) scale(1.18);opacity:0}
-  .ps-env.go{opacity:0;transform:translateY(-12px) scale(.97)}
+  /* 1, se parte el lacre; 2, la solapa sube y queda detrás de la carta; 3, la carta sale; 4, el sobre se va */
+  .ps-env.rompe .ps-seal.ar{transform:translateZ(1px) translate(-2%,-4%) rotate(-5deg)}
+  .ps-env.rompe .ps-seal.ab{transform:translate(1%,3%) rotate(3deg)}
+  .ps-env.abre .ps-solapa{transform:rotateX(178deg)}
+  .ps-env.tras .ps-solapa{z-index:1}
+  .ps-env.sale .ps-carta{transform:translateY(-72%)}
+  .ps-env.fuera{opacity:0;transform:translateY(30px) scale(.94)}
   .ps-hi{font-style:italic;color:#5d4a22}
   .ps-lvl{font-size:.95rem;color:#5d4a22}
   .ps-hint{color:var(--muted);font-size:.9rem;text-align:center}
-  .ps-letter{width:min(620px,100%);background:#efe2c2;color:#2a1d0c;border-radius:6px;padding:28px 26px;font-family:var(--read);line-height:1.55;box-shadow:0 22px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:10px;animation:ps-rise .5s ease-out}
+  .ps-letter{width:min(620px,100%);background:#efe2c2 url("img/app/papel.jpg") center/100% 100%;color:#2a1d0c;border-radius:3px;padding:34px 30px;font-family:"Caveat",var(--read);font-size:1.45rem;line-height:1.55;box-shadow:0 22px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:10px;animation:ps-rise .5s ease-out}
   @keyframes ps-rise{from{opacity:0;transform:translateY(28px)}}
-  @media (prefers-reduced-motion:reduce){.ps-letter{animation:none}.ps-env,.ps-seal{transition:none}}
-  .ps-letter h1{color:#4a2c12;font-weight:600!important;font-size:1.7rem}
+  @media (prefers-reduced-motion:reduce){.ps-letter{animation:none}.ps-env,.ps-seal,.ps-solapa,.ps-env .ps-carta{transition:none}}
+  .ps-letter h1{color:#4a2c12;font-family:"Caveat",var(--display)!important;font-weight:700!important;font-size:2.6rem;line-height:1.05;letter-spacing:0!important}
+  .ps-letter .ps-when{font-weight:700;color:#4a2c12}
+  /* lo que se rellena o se pulsa sigue en la letra de la app, que se lee mejor en un campo */
+  .ps-letter button,.ps-letter .dj-k,.ps-letter .ps-hint{font-family:var(--body);font-size:1rem}
+  .ps-letter .dj-m{font-family:"Caveat",var(--read);font-size:1.3rem;color:#5d4a22}
   .ps-letter p{margin:0;overflow-wrap:anywhere}
   .ps-letter .ps-tx{white-space:pre-wrap}
   .ps-letter .ps-sig{text-align:right;font-style:italic}
@@ -2174,7 +2194,7 @@ h1,#ps h1{font-family:var(--title);letter-spacing:.03em}
 }
 @media (max-width:640px){
   .ticks{display:flex;justify-content:space-between;gap:8px;height:auto}.ticks span{position:static;transform:none}
-  .ps-env{margin-top:max(24px,calc(50dvh - 33vw - 48px))}
+  .ps-env{margin-top:max(150px,calc(50dvh - 33vw - 20px))}
 }
 </style>
 <style id="orden">
@@ -8249,8 +8269,13 @@ document.addEventListener("change",function(e){var i=e.target;if(!i||!i.id||!/^p
 function psFichaSend(f){return psApi("PUT","mesas/"+PS.id+"/ficha",{ficha:f},PS.me.token).then(function(d){PS.ficha=HJ.limpia(d.ficha)||f;PS.pjKey="";return PS.ficha})}
 function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(sn.next);
   if(!PS.open){
-    root.innerHTML='<button type="button" class="ps-env" id="ps-env" aria-label="Abrir la invitación'+(PS.para?" para "+esc(PS.para):"")+'"><img class="ps-seal" src="img/app/lacre.webp" alt=""><span class="ps-to'+(PS.para.length>18?" lg":"")+'">Para '+(PS.para?esc(PS.para):"quien se atreva")+'</span></button><p class="ps-hint">Toca el sello para abrir la invitación.</p>'+(PS.note?'<p class="ps-hint" role="status">'+esc(PS.note)+'</p>':"");
-    $("#ps-env").onclick=function(){this.classList.add("go");var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;setTimeout(function(){PS.open=true;psRender()},reduce?0:900)};return}
+    root.innerHTML='<button type="button" class="ps-env" id="ps-env" aria-label="Abrir la invitación'+(PS.para?" para "+esc(PS.para):"")+'"><span class="ps-dentro"></span><span class="ps-carta"></span><span class="ps-cuerpo"></span>'+
+      '<img class="ps-seal ab" src="img/app/lacre.webp" alt=""><span class="ps-solapa"><span class="ps-cara fr"></span><span class="ps-cara tr"></span><img class="ps-seal ar" src="img/app/lacre.webp" alt=""></span>'+
+      '<span class="ps-to'+(PS.para.length>18?" lg":"")+'">Para '+(PS.para?esc(PS.para):"quien se atreva")+'</span></button><p class="ps-hint">Toca el sello para abrir la invitación.</p>'+(PS.note?'<p class="ps-hint" role="status">'+esc(PS.note)+'</p>':"");
+    $("#ps-env").onclick=function(){var b=this,reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;if(b.classList.contains("rompe"))return;
+      function abre(){PS.open=true;psRender()}if(reduce){abre();return}
+      // lacre partido, solapa arriba (a medio giro pasa detrás de la carta), carta fuera y el sobre se aparta
+      [["rompe",0],["abre",380],["tras",720],["sale",1150],["fuera",2050]].forEach(function(x){setTimeout(function(){b.classList.add(x[0])},x[1])});setTimeout(abre,2500)};return}
   var party=Array.isArray(sn.party)?sn.party.slice(0,20):[];
   root.innerHTML='<article class="ps-letter"><p class="ps-hi">'+(PS.para?esc(PS.para)+", hay":"Hay")+' un sitio para ti en la mesa de</p><h1>'+esc(psStr(sn.title,120)||"Una nueva aventura")+'</h1>'+
     (sn.system?'<p class="dj-m">'+esc(psStr(sn.system,80))+'</p>':"")+'<img src="'+esc(psCover())+'" alt="">'+

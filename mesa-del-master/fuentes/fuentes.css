@@ -13,3 +13,5 @@
 @font-face{font-family:"Cifras";src:url("bookinsanity.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap;unicode-range:U+30-39}
 @font-face{font-family:"Cifras";src:url("bookinsanity-bold.otf") format("opentype");font-weight:700;font-style:normal;font-display:swap;unicode-range:U+30-39}
 @font-face{font-family:"Cifras Titulo";src:url("nodesto-caps-condensed.otf") format("opentype");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+30-39}
+/* Caveat (Google Fonts, OFL 1.1, fuentes/caveat-OFL.txt): letra manuscrita de la carta de invitación. Fuente variable 400-700. */
+@font-face{font-family:"Caveat";src:url("caveat.ttf") format("truetype");font-weight:400 700;font-style:normal;font-display:swap}

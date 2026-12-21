@@ -14,3 +14,9 @@ solo se han renombrado los ficheros para quitar los espacios.
 
 La licencia obliga a citar a los autores y a compartir con la misma licencia cualquier versión
 modificada de las fuentes. No alcanza al resto del código del panel.
+
+## Caveat
+
+`caveat.ttf` es Caveat, de The Caveat Project Authors (<https://github.com/googlefonts/caveat>), descargada de
+<https://github.com/google/fonts/tree/main/ofl/caveat> y servida sin modificar. Licencia SIL Open Font License 1.1, cuyo
+texto va en `caveat-OFL.txt`. Se usa en la carta de invitación del sitio de jugadores.
