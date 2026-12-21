@@ -83,7 +83,7 @@ test("una portada propia nueva cuenta como cambio sin publicar y solo se anuncia
   const h = lee("index.html");
   const snap = h.slice(h.indexOf("function psSnap(s){"), h.indexOf("function psHash("));
   assert.ok(/var pk=psPoK\(s\);if\(pk\)o\.po=pk;/.test(snap), "psSnap lleva la clave de la portada");
-  const pub = h.slice(h.indexOf("function sjPublish(){"), h.indexOf("function sjPublish(){") + 1500);
+  const pub = h.slice(h.indexOf("function sjEnviar("), h.indexOf("function psAuto("));
   assert.ok(pub.includes("if(snap.po&&m.po!==snap.po)delete snap.po"), "si la subida falla, no se publica la clave");
   assert.ok(pub.includes("la portada no se ha podido subir"), "y se avisa al máster");
 });

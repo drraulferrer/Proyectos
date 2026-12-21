@@ -7478,8 +7478,8 @@ function sjDraw(){var tab=$("#tab-sitio");if(!tab||tab.hidden)return;var s=story
   var link=psLink(m.id);$("#sj-link").value=link;$("#sj-open").href=link;sjPara();sjNotas(m);
   $("#sj-franja").value=INV&&INV.franja(s.franja)?s.franja:"";$("#sj-nivel").textContent=INV&&INV.franja(s.franja)?"En la invitación se leerá: "+INV.paraJugadores(s.franja,s.lvl):"Sin franja, la invitación no dice para qué nivel es la historia.";$("#sj-key").value=m.clave;
   var inv=s.invite||{};[["lugar",inv.lugar],["texto",inv.texto],["firma",inv.firma]].forEach(function(x){var f=$("#sj-"+x[0]);if(document.activeElement!==f)f.value=x[1]||""});
-  var dirty=m.h!==psHash(psSnap(s));
-  $("#sj-pub").textContent=!m.t?"Todavía no has publicado nada: los jugadores verán la invitación vacía.":dirty?"Hay cambios sin publicar. Última publicación: "+ago(m.t).toLowerCase()+".":"Todo publicado. Última vez: "+ago(m.t).toLowerCase()+".";
+  var sn=psSnap(s),dirty=m.h!==psHash(sn),diario=!m.hp||psHash(sn.pages)!==m.hp;
+  $("#sj-pub").textContent=!m.t?"Todavía no has publicado nada: los jugadores verán la invitación vacía.":dirty?"Hay cambios sin publicar. "+(diario?"Los cambios del diario se publican con el botón.":"La invitación se publicará sola en unos segundos.")+" Última publicación: "+ago(m.t).toLowerCase()+".":"Todo publicado. Última vez: "+ago(m.t).toLowerCase()+".";
   $("#sj-publish").disabled=!dirty&&!!m.t;
   var tb=m.tab||{};$("#sj-tb-on").checked=!!tb.on;$("#sj-tb-mv").checked=!!tb.mv;$("#sj-tb-dr").checked=!!tb.dr;$("#sj-tb-mv").disabled=$("#sj-tb-dr").disabled=!tb.on;tbNote();
   if(sjFor!==m.id){sjFor=m.id;sjPlayers=[];sjPeople()}
@@ -7538,7 +7538,7 @@ function recTick(){var s=story(),m=s&&sjMesa(s);if(!m||!window.RECURSOS||RCD.bus
     U.forEach(function(u){max=Math.max(max,u.id|0);var t=recGasta(s,u);if(t)dice.push(t)});if(dice.length){touch();msg(dice.join(" "))}
     return psApi("DELETE","mesas/"+m.id+"/recursos/usos?hasta="+max,undefined,m.clave)}).then(function(){return recNotas(m)}).then(function(){return psRetratos(s,m)}).then(function(){return psPortada(s,m)}).then(function(){
     var r={},R=m.ret||{},pk=psPoK(s);djParty(s).forEach(function(p){if(p.name){r[p.name]=recDe(p,s);if(R[p.id]&&(p.body||p.pic)&&R[p.id]===psRetK(p))r[p.name].cu=R[p.id];if(pk&&m.po===pk)r[p.name].po=pk}});var h=psHash(r)+"|"+m.id;if(h===RCD.h)return;
-    return psApi("PUT","mesas/"+m.id+"/recursos",{r:r},m.clave).then(function(){RCD.h=h})}).catch(function(){}).then(function(){RCD.busy=false})}
+    return psApi("PUT","mesas/"+m.id+"/recursos",{r:r},m.clave).then(function(){RCD.h=h})}).catch(function(){}).then(function(){return psAuto(s,m)}).catch(function(){}).then(function(){RCD.busy=false})}
 setInterval(recTick,6000);
 /* El retrato de cada personaje (cuerpo entero, o su cara si no tiene) se sube aparte, una vez por versión de la imagen. */
 function psRetK(p){return(String(p.id).replace(/[^A-Za-z0-9_]/g,"").slice(0,24)||"pj")+"-"+String(p.body||p.pic||0).replace(/\D/g,"").slice(-12)}
@@ -7552,9 +7552,20 @@ function psRetratos(s,m){var P=djParty(s).filter(function(p){return p.body||p.pi
 function psPoK(s){return s&&s.cover==="propia"?"portada-"+(int(s.cv,0)||0):""}
 function psPortada(s,m){var k=psPoK(s);if(!k||m.po===k)return Promise.resolve();
   return idbGet("cover-"+s.id).then(function(b){return b?psEncoge(b,1400):null}).then(function(d){if(!d)return;return psApi("PUT","mesas/"+m.id+"/retratos/"+k,{img:d},m.clave).then(function(){m.po=k;psSave()})}).catch(function(){})}
-function sjPublish(){var s=story(),m=sjMesa(s);if(!s||!m)return;var snap=psSnap(s),b=$("#sj-publish");b.disabled=true;$("#sj-pub").textContent="Publicando…";
-  psRetratos(s,m).then(function(){return psPortada(s,m)}).then(function(){var R=m.ret||{};if(snap.po&&m.po!==snap.po)delete snap.po;djParty(s).forEach(function(p,i){var e=snap.party[i];if(e&&e.cu&&R[p.id]!==e.cu)delete e.cu});return psApi("PUT","mesas/"+m.id,{snap:snap},m.clave)}).then(function(d){m.h=psHash(snap);m.t=+d.t||Date.now();psSave();msg(psPoK(s)&&m.po!==psPoK(s)?"Publicado, pero la portada no se ha podido subir: los jugadores verán la imagen genérica. Prueba otra vez.":"Publicado. Los jugadores lo verán al momento.");sjDraw()},
+/* Un envío de lo publicable. m.hp guarda la huella de las páginas del diario: la publicación automática solo sale si no cambiaron. */
+var PSA={h:"",busy:false};
+function sjEnviar(s,m,auto){var snap=psSnap(s);PSA.busy=true;
+  return psRetratos(s,m).then(function(){return psPortada(s,m)}).then(function(){var R=m.ret||{};if(snap.po&&m.po!==snap.po)delete snap.po;djParty(s).forEach(function(p,i){var e=snap.party[i];if(e&&e.cu&&R[p.id]!==e.cu)delete e.cu});return psApi("PUT","mesas/"+m.id,{snap:snap},m.clave)})
+    .then(function(d){m.h=psHash(snap);m.hp=psHash(snap.pages);m.t=+d.t||Date.now();psSave();PSA.busy=false;var pk=psPoK(s);return !(pk&&m.po!==pk)},function(e){PSA.busy=false;throw e})}
+var PS_SIN_PORTADA="Publicado, pero la portada no se ha podido subir: los jugadores verán la imagen genérica. Prueba otra vez.";
+function sjPublish(){var s=story(),m=sjMesa(s);if(!s||!m||PSA.busy)return;var b=$("#sj-publish");b.disabled=true;$("#sj-pub").textContent="Publicando…";
+  sjEnviar(s,m,false).then(function(ok){msg(ok?"Publicado. Los jugadores lo verán al momento.":PS_SIN_PORTADA);sjDraw()},
     function(e){b.disabled=false;$("#sj-pub").textContent="No se ha publicado: "+e.message})}
+/* Cada 6 s, desde recTick: si la invitación cambió y lleva un ciclo sin cambiar, se publica sola. El diario espera al botón. */
+function psAuto(s,m){if(!m.t||!m.hp||PSA.busy)return;var snap=psSnap(s),h=psHash(snap);
+  if(h===m.h||psHash(snap.pages)!==m.hp){PSA.h="";return}
+  if(PSA.h!==h){PSA.h=h;return}
+  PSA.h="";return sjEnviar(s,m,true).then(function(ok){if(!ok)msg(PS_SIN_PORTADA);sjDraw()},function(){})}
 (function(){
   $("#sj-check").onclick=function(){var u=$("#sj-url").value.trim().replace(/\/+$/,""),el=$("#sj-srv-msg");
     if(u&&!psSrvOk(u)){el.textContent="La dirección tiene que empezar por https://";return}
