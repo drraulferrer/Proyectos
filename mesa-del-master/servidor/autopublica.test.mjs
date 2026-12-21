@@ -29,3 +29,8 @@ test("el botón usa el mismo envío y la pestaña explica qué se publica solo",
   assert.ok(h.includes("La invitación se publicará sola en unos segundos."));
   assert.ok(h.includes("Los cambios del diario se publican con el botón."));
 });
+
+test("la pestaña del máster ya no dice que nada llega sin publicar", () => {
+  assert.ok(!h.includes("no llega a los jugadores hasta que publicas"));
+  assert.ok(h.includes("se publica sola unos segundos después de cada cambio"));
+});

@@ -32,3 +32,7 @@ test("las pestañas de ensayo son las mismas que las del móvil", () => {
 test("cuenta cómo llegan los cambios y qué hacer si algo no aparece", () => {
   for (const t of ["Hay una versión nueva", "www.cronicasdnd.com", "Me han invitado", "se publica sola", "Publicar cambios"]) assert.ok(h.includes(t), t);
 });
+
+test("dice dónde está el código de la mesa", () => {
+  assert.ok(h.includes("salen en la carta y al pie de la mesa"));
+});

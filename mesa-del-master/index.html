@@ -1919,6 +1919,10 @@ label{display:flex;flex-direction:column;gap:3px}
   .ps-letter .ps-when{font-weight:700;color:#4a2c12}
   .ps-cal{align-self:flex-start;min-height:36px;padding:4px 12px;font-size:.9rem;margin:2px 0 4px}
   .ps-letter .ps-cal{background:#fbf4e0;color:#2a1d0c;border:1px solid #b9a678}
+  .ps-codigo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:8px 0}.ps-codigo .sub{flex-basis:100%;margin:0}
+  .ps-codigo b{font-family:ui-monospace,Menlo,Consolas,monospace;font-style:normal;font-weight:700;letter-spacing:.06em;font-size:1.1rem}.ps-codigo button{min-height:36px;padding:4px 12px}
+  .ps-letter .ps-codigo{border-top:1px solid #d2c198;padding-top:12px;font-style:normal}.ps-letter .ps-codigo .sub{font-family:var(--body);font-size:.85rem;color:#5d4a22}
+  .ps-letter .ps-codigo button{background:#fbf4e0;color:#2a1d0c;border:1px solid #b9a678}
   /* lo que se rellena o se pulsa sigue en la letra de la app, que se lee mejor en un campo */
   .ps-letter button,.ps-letter .dj-k,.ps-letter .ps-hint{font-family:var(--body);font-size:1rem}
   .ps-letter form,.ps-letter button,.ps-letter input,.ps-letter select,.ps-letter textarea{font-style:normal}
@@ -2068,9 +2072,9 @@ label{display:flex;flex-direction:column;gap:3px}
     <div id="sj-on" class="stack" hidden>
       <div class="card">
         <h3>Enlace para los jugadores</h3>
-        <div class="sj-link"><input id="sj-link" readonly aria-label="Enlace del sitio"><button type="button" id="sj-copy">Copiar</button><a class="btn" id="sj-open" target="_blank" rel="noopener">Abrir</a></div>
+        <div class="sj-link"><input id="sj-link" readonly aria-label="Enlace del sitio"><button type="button" id="sj-copy">Copiar</button><a class="btn" id="sj-open" target="_blank" rel="noopener">Abrir</a></div><div id="sj-codigo"></div>
         <div class="bar"><button type="button" class="pri" id="sj-publish">Publicar cambios</button><span class="sub" id="sj-pub" role="status"></span></div>
-        <p class="sub">Lo que cambies en la historia no llega a los jugadores hasta que publicas. Qué personas, lugares y sesiones se enseñan se elige en «Diario».</p>
+        <p class="sub">La invitación (portada, fecha, lugar, mensaje y grupo) se publica sola unos segundos después de cada cambio. Las páginas del diario llegan a los jugadores cuando pulsas «Publicar cambios». Qué personas, lugares y sesiones se enseñan se elige en «Diario».</p>
       </div>
       <div class="card">
         <h3>Invitación</h3>
@@ -7393,6 +7397,12 @@ function psCalBtn(sn){var nx=sn&&sn.next||{};return window.CALENDARIO&&CALENDARI
 function psCal(){var sn=PS.snap||{},nx=sn.next||{},inv=sn.inv||{},t=window.CALENDARIO?CALENDARIO.ics({titulo:psStr(sn.title,120),fecha:nx.date,hora:nx.time,lugar:psStr(inv.lugar,120),enlace:location.origin+location.pathname+"?m="+encodeURIComponent(PS.id||""),uid:(PS.id||"mesa")+"-"+(nx.date||"")}):"";if(!t)return;
   var u=URL.createObjectURL(new Blob([t],{type:"text/calendar;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download=CALENDARIO.nombre(sn.title);document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-ps-cal]");if(b)psCal()});
+/* El código de la mesa, para entrar desde www.cronicasdnd.com («Me han invitado») si se pierde el enlace. */
+function psCodigo(id){id=String(id||"");if(!/^[a-z0-9]{12}$/.test(id))return"";var g=id.replace(/(.{4})(?=.)/g,"$1 ");
+  return'<div class="ps-codigo"><span class="sub">Código de la mesa</span><b translate="no">'+g+'</b><button type="button" data-ps-copia="'+id+'">Copiar</button><span class="sub">Con él se entra en www.cronicasdnd.com, en «Me han invitado», si se pierde el enlace.</span></div>'}
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-ps-copia]");if(!b)return;var c=b.getAttribute("data-ps-copia");
+  function fin(t){b.textContent=t;setTimeout(function(){b.textContent="Copiar"},2000)}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(function(){fin("Copiado")},function(){fin("Cópialo a mano")});else fin("Cópialo a mano")});
 function psWhen(nx){var d=nx&&/^\d{4}-\d\d-\d\d$/.test(nx.date||"")?fdate(nx.date):"";return d?d+(/^\d\d:\d\d$/.test(nx.time||"")?", a las "+nx.time:""):""}
 var RSV=[["si","Voy"],["quiza","Quizá"],["no","No puedo"]];
 function psRsvpBtns(cur){return'<div class="ps-rsvp" role="group" aria-label="¿Vienes a la sesión?">'+RSV.map(function(r){return'<button type="button" data-ps-rsvp="'+r[0]+'" aria-pressed="'+(cur===r[0])+'">'+r[1]+'</button>'}).join("")+'</div>'}
@@ -7482,7 +7492,7 @@ function sjDraw(){var tab=$("#tab-sitio");if(!tab||tab.hidden)return;var s=story
   if(ok&&!m){$("#sj-new-t").textContent="Crear el sitio de «"+s.title+"»";$("#sj-alta-l").hidden=!sjAlta||!!cu}
   if(!m){if(CH.el===$("#sj-chat"))chStop();return}
   if(!ok)return;
-  var link=psLink(m.id);$("#sj-link").value=link;$("#sj-open").href=link;sjPara();sjNotas(m);
+  var link=psLink(m.id);$("#sj-link").value=link;$("#sj-codigo").innerHTML=psCodigo(m.id);$("#sj-open").href=link;sjPara();sjNotas(m);
   $("#sj-franja").value=INV&&INV.franja(s.franja)?s.franja:"";$("#sj-nivel").textContent=INV&&INV.franja(s.franja)?"En la invitación se leerá: "+INV.paraJugadores(s.franja,s.lvl):"Sin franja, la invitación no dice para qué nivel es la historia.";$("#sj-key").value=m.clave;
   var inv=s.invite||{};[["lugar",inv.lugar],["texto",inv.texto],["firma",inv.firma]].forEach(function(x){var f=$("#sj-"+x[0]);if(document.activeElement!==f)f.value=x[1]||""});
   var sn=psSnap(s),dirty=m.h!==psHash(sn),diario=!m.hp||psHash(sn.pages)!==m.hp;
@@ -8307,7 +8317,7 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
     '<div id="ps-mio" hidden><p class="dj-m">Rellena lo que sepas: el máster recibe la ficha, la revisa y la añade al grupo. Podrás cambiarla después en la pestaña «Personaje».</p>'+psFichaForm("psm-",null)+'</div>'+
     '<p class="dj-k" style="margin:0">¿Vienes?</p>'+psRsvpBtns(PS.rsvp)+
     '<button type="submit" class="pri">Entrar en la mesa</button><p class="ps-err" id="ps-jmsg" role="alert"></p>'+
-    '<p class="dj-m"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p>'+
+    ''+psCodigo(PS.id)+'<p class="dj-m"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p>'+
     '<p class="dj-m">Tu nombre y tu respuesta los ven el máster y el resto del grupo. No hace falta cuenta ni contraseña: este navegador recordará quién eres.</p></form></article>';
   root.querySelector(".ps-rsvp").addEventListener("click",function(e){var b=e.target.closest("[data-ps-rsvp]");if(!b)return;var v=b.getAttribute("data-ps-rsvp");PS.rsvp=PS.rsvp===v?"":v;
     [].forEach.call(this.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x.getAttribute("data-ps-rsvp")===PS.rsvp)})});
@@ -8329,7 +8339,7 @@ function psSiteBuild(){var root=$("#ps");PS.built=true;if(TB.v3){TB.v3.cerrar();
       '<div id="ps-libro"><div class="dj-tabs" id="ps-dtabs" role="group" aria-label="Secciones del diario"></div><div class="dj-book" id="ps-book"></div><div class="dj-nav"><button type="button" id="ps-prev">← Anterior</button><span id="ps-pos" role="status"></span><button type="button" id="ps-next-pg">Siguiente →</button></div></div></div>'+
     '<div class="ps-pane" id="ps-p-tablero"><figure class="tb-amb" id="tb-amb" hidden><img alt="La escena"></figure><div id="tb-cb"></div><details class="ps-box tb-mapd" id="tb-mapd" open><summary>Mapa</summary><div class="tb-bar" id="tb-bar"></div><div id="tb-3d" hidden></div><div class="tb-wrap" id="tb-wrap"><div class="tb-stage" id="tb-stage"><img id="tb-img" alt="" hidden><svg id="tb-svg" xmlns="http://www.w3.org/2000/svg"></svg></div></div><p class="sub" id="tb-msg" role="status"></p></details></div>'+
     '<div class="ps-pane" id="ps-p-chat"><div class="ps-box"><div id="ps-chat"></div></div></div>'+
-    '<p class="ps-hint"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p><p class="ps-hint"><button type="button" class="ghost" id="ps-leave">Salir de esta mesa en este navegador</button></p>';
+    '<div id="ps-codigo" class="ps-box"></div><p class="ps-hint"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p><p class="ps-hint"><button type="button" class="ghost" id="ps-leave">Salir de esta mesa en este navegador</button></p>';
   root.querySelector(".ps-tabs").addEventListener("click",function(e){var b=e.target.closest("[data-ps-tab]");if(!b)return;var antes=PS.tab;PS.tab=b.getAttribute("data-ps-tab");if(PS.tab==="chat")PS.unread=false;psSite();if(antes!==PS.tab)window.scrollTo(0,0);
     if(PS.tab==="chat"){var l=$("#ps-chat .ch-list");if(l)l.scrollTop=l.scrollHeight}});
   function rsvpClick(e){var b=e.target.closest("[data-ps-rsvp]");if(!b||!PS.me)return;var mine=psMine(),v=b.getAttribute("data-ps-rsvp");if(mine&&mine.rsvp===v)v="";
@@ -8362,7 +8372,7 @@ function psSite(){if(!PS.built)psSiteBuild();var sn=PS.snap||{},inv=sn.inv||{},m
   document.title=(psStr(sn.title,120)||"Mesa de juego")+" · Crónicas";
   $("#ps-hd").style.backgroundImage='url("'+psCover()+'")';
   $("#ps-title").textContent=psStr(sn.title,120)||"Mesa de juego";
-  $("#ps-cal").innerHTML=psCalBtn(sn);
+  $("#ps-cal").innerHTML=psCalBtn(sn);$("#ps-codigo").innerHTML=psCodigo(PS.id);
   $("#ps-next").textContent=when?"Próxima sesión: "+when+(inv.lugar?" · "+psStr(inv.lugar,120):""):"La próxima sesión está por decidir.";
   $("#ps-iam").textContent=mine?"Eres "+mine.nombre+(mine.pj?" y llevas a "+mine.pj:"")+"."+(mine.pide?" El máster tiene que aprobar que lleves a "+mine.pide+".":""):"";
   var box=$("#ps-myrsvp"),cur=mine?mine.rsvp:"";if(box.getAttribute("data-v")!==cur){box.setAttribute("data-v",cur);box.innerHTML=cur==="si"?"":psRsvpBtns(cur)}
