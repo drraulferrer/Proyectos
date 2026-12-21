@@ -40,11 +40,21 @@ test("la licencia de las fuentes va citada junto a ellas y en el manual", () => 
   assert.ok(lee("manual.html").includes("CC BY-SA 4.0"));
 });
 
-test("la letra manuscrita de la carta lleva su licencia OFL al lado y en el manual", () => {
-  assert.ok(lee("fuentes/fuentes.css").includes('font-family:"Caveat"'));
-  assert.ok(lee("fuentes/caveat-OFL.txt").includes("SIL Open Font License, Version 1.1"));
-  assert.ok(lee("fuentes/LEEME.md").includes("Caveat"));
-  assert.ok(/Caveat[^<]*<a href="https:\/\/openfontlicense\.org\/">SIL Open Font License<\/a>/.test(lee("manual.html")));
+test("la carta usa Cormorant Garamond en cursiva, con su licencia OFL al lado y en el manual", () => {
+  const css = lee("fuentes/fuentes.css");
+  assert.ok(css.includes('font-family:"Cormorant Garamond"'));
+  assert.ok(/font-family:"Cormorant Garamond";src:url\("cormorant-garamond-italic\.ttf"\)[^}]*font-style:italic/.test(css));
+  assert.ok(!css.includes("Caveat"));
+  assert.ok(lee("fuentes/cormorant-OFL.txt").includes("SIL Open Font License, Version 1.1"));
+  assert.ok(lee("fuentes/LEEME.md").includes("Cormorant Garamond"));
+  assert.ok(/Cormorant Garamond[^<]*<a href="https:\/\/openfontlicense\.org\/">SIL Open Font License<\/a>/.test(lee("manual.html")));
+});
+
+test("en la carta el texto va en Cormorant cursiva y el título en la letra de títulos de la app", () => {
+  const h = lee("index.html");
+  assert.ok(!h.includes("Caveat"));
+  assert.ok(/\.ps-letter\{[^}]*font-family:"Cormorant Garamond"[^}]*font-style:italic/.test(h));
+  assert.ok(/\.ps-letter h1\{[^}]*font-family:var\(--title\)/.test(h));
 });
 
 test("las cifras alineadas solo cubren los dígitos", () => {

@@ -15,8 +15,9 @@ solo se han renombrado los ficheros para quitar los espacios.
 La licencia obliga a citar a los autores y a compartir con la misma licencia cualquier versión
 modificada de las fuentes. No alcanza al resto del código del panel.
 
-## Caveat
+## Cormorant Garamond
 
-`caveat.ttf` es Caveat, de The Caveat Project Authors (<https://github.com/googlefonts/caveat>), descargada de
-<https://github.com/google/fonts/tree/main/ofl/caveat> y servida sin modificar. Licencia SIL Open Font License 1.1, cuyo
-texto va en `caveat-OFL.txt`. Se usa en la carta de invitación del sitio de jugadores.
+`cormorant-garamond-italic.ttf` es la cursiva de Cormorant Garamond, de The Cormorant Project Authors
+(<https://github.com/CatharsisFonts/Cormorant>), descargada de <https://github.com/google/fonts/tree/main/ofl/cormorantgaramond>
+y servida sin modificar. Licencia SIL Open Font License 1.1, cuyo texto va en `cormorant-OFL.txt`. Se usa en el texto de la
+carta de invitación del sitio de jugadores; el título de la carta va en Nodesto, como los del resto de la app.
