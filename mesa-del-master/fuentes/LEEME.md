@@ -17,7 +17,7 @@ modificada de las fuentes. No alcanza al resto del código del panel.
 
 ## Cormorant Garamond
 
-`cormorant-garamond-italic.ttf` es la cursiva de Cormorant Garamond, de The Cormorant Project Authors
+`cormorant-garamond-italic.woff2` es la cursiva de Cormorant Garamond, de The Cormorant Project Authors
 (<https://github.com/CatharsisFonts/Cormorant>), descargada de <https://github.com/google/fonts/tree/main/ofl/cormorantgaramond>
-y servida sin modificar. Licencia SIL Open Font License 1.1, cuyo texto va en `cormorant-OFL.txt`. Se usa en el texto de la
+y recortada con fontTools (`pyftsubset`) a los caracteres latinos, las letras del español y la puntuación habitual, conservando el eje de grosor 300-700: pasa de 716 KB a 32 KB. La licencia OFL permite esta modificación, y Cormorant no declara nombre reservado. Licencia SIL Open Font License 1.1, cuyo texto va en `cormorant-OFL.txt`. Se usa en el texto de la
 carta de invitación del sitio de jugadores; el título de la carta va en Nodesto, como los del resto de la app.

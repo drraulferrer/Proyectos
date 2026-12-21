@@ -43,7 +43,7 @@ test("la licencia de las fuentes va citada junto a ellas y en el manual", () => 
 test("la carta usa Cormorant Garamond en cursiva, con su licencia OFL al lado y en el manual", () => {
   const css = lee("fuentes/fuentes.css");
   assert.ok(css.includes('font-family:"Cormorant Garamond"'));
-  assert.ok(/font-family:"Cormorant Garamond";src:url\("cormorant-garamond-italic\.ttf"\)[^}]*font-style:italic/.test(css));
+  assert.ok(/font-family:"Cormorant Garamond";src:url\("cormorant-garamond-italic\.woff2"\) format\("woff2"\)[^}]*font-style:italic/.test(css));
   assert.ok(!css.includes("Caveat"));
   assert.ok(lee("fuentes/cormorant-OFL.txt").includes("SIL Open Font License, Version 1.1"));
   assert.ok(lee("fuentes/LEEME.md").includes("Cormorant Garamond"));
@@ -86,4 +86,23 @@ test("una portada propia nueva cuenta como cambio sin publicar y solo se anuncia
   const pub = h.slice(h.indexOf("function sjEnviar("), h.indexOf("function psAuto("));
   assert.ok(pub.includes("if(snap.po&&m.po!==snap.po)delete snap.po"), "si la subida falla, no se publica la clave");
   assert.ok(pub.includes("la portada no se ha podido subir"), "y se avisa al máster");
+});
+
+test("Cormorant va recortada al español en WOFF2 y pesa poco", async () => {
+  const { statSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const t = statSync(join(raiz, "fuentes", "cormorant-garamond-italic.woff2")).size;
+  assert.ok(t < 60000, "pesa " + t);
+  assert.ok(!existsSync(join(raiz, "fuentes", "cormorant-garamond-italic.ttf")));
+  assert.ok(lee("fuentes/LEEME.md").includes("recortada"));
+});
+
+test("toda hoja de estilos que use fuentes de la carpeta apunta a ficheros que existen", async () => {
+  const { join, dirname } = await import("node:path");
+  for (const f of ["fuentes/fuentes.css", "portada/portada.css"]) {
+    if (!existsSync(join(raiz, f))) continue;
+    for (const m of lee(f).matchAll(/url\("([^"]+\.(?:otf|ttf|woff2?))"\)/g)) {
+      assert.ok(existsSync(join(raiz, dirname(f), m[1])), f + " → " + m[1]);
+    }
+  }
 });
