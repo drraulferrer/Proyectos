@@ -18,7 +18,7 @@ $("#invitado").addEventListener("submit", (e) => {
 /* ---- dados 3D (los de la app); si no se pueden dibujar, el resultado sale igual en el texto ---- */
 let dados = null;
 function cargaDados() {
-  if (!dados) dados = import("./dados3d.js?v=1").then(() => window.D3D || null, () => null);
+  if (!dados) dados = import("../dados3d.js?v=2").then(() => window.D3D || null, () => null);
   return dados;
 }
 function tira20(fin) {

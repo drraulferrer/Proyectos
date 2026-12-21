@@ -1,7 +1,7 @@
 # Portada de cronicasdnd.com
 
-Página de entrada a la app de Crónicas (que vive en `../mesa-del-master/` y se sirve en
-`app.cronicasdnd.com`). Es un sitio estático aparte, sin servidor ni base de datos.
+Página de entrada a la app de Crónicas. Vive dentro de la app y usa sus dados 3D (`../dados3d.js`) y sus
+fuentes (`../fuentes/`), pero no comparte nada más: no tiene servidor ni base de datos.
 
 Tiene tres partes:
 
@@ -20,21 +20,22 @@ Tiene tres partes:
 | `index.html`, `portada.css` | La página y su estilo (colores y fuentes de la app) |
 | `portada.js` | Puerta del invitado, tirada y las tres escenas |
 | `entrada.js` | Lo que se prueba en Node: leer el código, montar el enlace, elegir escena, resolver un ataque |
-| `dados3d.js`, `dados-calc.js` | Copia de los de `mesa-del-master/`; si cambian allí, se vuelven a copiar |
-| `fuentes/` | Copia de las fuentes de la app (Solbera, CC BY-SA 4.0; Caveat, OFL 1.1) |
 | `img/` | `portada`, `mesa`, `movil` y `diario` generadas con Kie (nano-banana-2) para esta página; el resto, de la app |
 
 ## Pruebas
 
 ```bash
-node --test portada/pruebas/*.test.mjs
+node --test servidor/portada.test.mjs   (desde mesa-del-master/)
 ```
 
-En local: `python3 -m http.server 8795` dentro de esta carpeta y abrir `http://127.0.0.1:8795/`.
+En local: `node servidor/local.mjs 8791` desde `mesa-del-master/` y abrir `http://127.0.0.1:8791/portada/`.
 
 ## Publicación
 
-Va como un segundo proyecto de Cloudflare Pages conectado a este repositorio, con `portada` como
-directorio raíz y sin orden de compilación. Después, en el panel de Cloudflare, se añaden
-`cronicasdnd.com` y `www.cronicasdnd.com` como dominios de ese proyecto y se quita la regla que hoy los
-redirige a `app.cronicasdnd.com`. La app no cambia.
+Se publica con la app, en el mismo proyecto de Cloudflare Pages (`cronicas`). `functions/_middleware.js`
+sirve esta carpeta en la raíz de `www.cronicasdnd.com` (y de `cronicasdnd.com` si algún día pasa a
+Cloudflare); en `app.cronicasdnd.com` la raíz sigue siendo la app. Por eso `index.html` pide sus ficheros
+con rutas `/portada/...`: así salen estáticos y solo la raíz gasta una invocación de función.
+
+El DNS está en Hostinger: `www` es un CNAME a `cronicas-60f.pages.dev` y el dominio raíz redirige a
+`https://www.cronicasdnd.com/`.
