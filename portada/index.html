@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crónicas · rol de mesa con el móvil de cada jugador</title>
+<meta name="description" content="Prepara la historia, invita a tu grupo y jugad con el mapa en el centro de la mesa y la ficha de cada personaje en su móvil.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" type="image/png" href="img/icono-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="portada.css?v=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="./"><img src="img/icono-192.png" alt="" width="32" height="32"><span>Crónicas</span></a>
+  <a class="btn fino" href="https://app.cronicasdnd.com/">Abrir la app</a>
+</header>
+
+<main>
+  <section class="portada" id="arriba">
+    <div class="portada-txt">
+      <h1>Crónicas</h1>
+      <p class="entrada">Prepara la historia, invita a tu grupo y jugad con el mapa en el centro de la mesa y la ficha de cada personaje en su móvil.</p>
+      <div class="puertas">
+        <a class="puerta" href="https://app.cronicasdnd.com/">
+          <b>Soy máster</b>
+          <span>Abre la app: historias, personajes, mapas, combate y el narrador.</span>
+        </a>
+        <form class="puerta" id="invitado" novalidate>
+          <label for="codigo"><b>Me han invitado</b></label>
+          <span>Pega el enlace que te mandaron o el código de la mesa.</span>
+          <div class="fila"><input id="codigo" name="codigo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="app.cronicasdnd.com/?m=…" aria-describedby="codigo-msg"><button type="submit">Entrar</button></div>
+          <p class="aviso" id="codigo-msg" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloque" id="escena" aria-labelledby="escena-h">
+    <h2 id="escena-h">Tira el dado y juega una escena</h2>
+    <p class="sub">Tres momentos de una partida, con las mismas piezas que usa la app. No hace falta cuenta.</p>
+    <div class="tirada">
+      <button type="button" class="btn grande" id="tirar">Tirar el d20</button>
+      <p class="resultado" id="resultado" role="status"></p>
+    </div>
+    <div class="pestanas" role="tablist" aria-label="Escenas" id="pestanas" hidden>
+      <button type="button" role="tab" data-escena="mapa" aria-selected="false">El mapa</button>
+      <button type="button" role="tab" data-escena="combate" aria-selected="false">El combate</button>
+      <button type="button" role="tab" data-escena="movil" aria-selected="false">El móvil</button>
+    </div>
+
+    <div class="escena" id="esc-mapa" role="tabpanel" hidden>
+      <div class="esc-txt">
+        <h3>La niebla del mapa</h3>
+        <p>El máster enseña en la mesa solo lo que el grupo ha visto. Pasa el dedo o el ratón por el mapa para despejar la niebla.</p>
+        <p class="sub" id="mapa-pc" role="status"></p>
+        <button type="button" class="btn fino" id="mapa-otra">Volver a cubrirlo</button>
+      </div>
+      <div class="mapa" id="mapa"><img src="img/oreval.jpg" alt="Mapa de la ciudad de Oreval"><canvas id="niebla" aria-hidden="true"></canvas></div>
+    </div>
+
+    <div class="escena" id="esc-combate" role="tabpanel" hidden>
+      <div class="esc-txt">
+        <h3>Un goblin en el camino</h3>
+        <p>Juegas con Zyra, hechicera de nivel 3. Te toca: la app tira, suma y resta los puntos de golpe.</p>
+        <div class="vs">
+          <div class="ficha"><b>Zyra</b><small>CA 12 · Rayo de fuego +5, 1d10</small><div class="pg"><i id="zyra-pg-b"></i></div><span id="zyra-pg">18 de 18 PG</span></div>
+          <div class="ficha"><img src="img/goblin-guerrero.jpg" alt="" width="56" height="56"><b>Goblin guerrero</b><small>CA 15 · Cimitarra +4, 1d6+2</small><div class="pg"><i id="gob-pg-b"></i></div><span id="gob-pg">10 de 10 PG</span></div>
+        </div>
+        <div class="acciones" id="cb-acciones"></div>
+        <ol class="registro" id="cb-log" aria-live="polite"></ol>
+      </div>
+    </div>
+
+    <div class="escena" id="esc-movil" role="tabpanel" hidden>
+      <div class="esc-txt">
+        <h3>La ficha en el móvil</h3>
+        <p>Cada jugador lleva a su personaje en el teléfono: lo que le queda, lo que sabe hacer y la mochila. Lo que gasta lo ve toda la mesa y la app del máster lo apunta.</p>
+        <p class="sub">Prueba a lanzar Escudo o a beber una poción.</p>
+      </div>
+      <div class="telefono" aria-label="Ejemplo de la pantalla del jugador">
+        <div class="tel-pant">
+          <p class="tel-k">Personaje</p>
+          <h4>Zyra</h4>
+          <div class="tel-fila"><span>Puntos de golpe</span><b id="tel-pg">11 de 18</b></div>
+          <div class="pg"><i id="tel-pg-b" style="width:61%"></i></div>
+          <div class="tel-fila"><span>Espacios de nivel 1</span><b id="tel-esp">●●●○</b></div>
+          <div class="tel-caja">
+            <b>Escudo</b> <small>Reacción · nivel 1</small>
+            <p>+5 a la CA hasta tu próximo turno.</p>
+            <button type="button" id="tel-escudo">Lanzar con un espacio de nivel 1</button>
+          </div>
+          <div class="tel-caja">
+            <b>Poción de curación</b> <small id="tel-poc-n">×2</small>
+            <p>Recupera 2d4+2 PG.</p>
+            <button type="button" id="tel-pocion">Usar 1</button>
+          </div>
+          <p class="tel-chat" id="tel-chat" role="status"></p>
+          <div class="tel-nota" id="tel-nota" hidden><small>Nota del máster</small><p>Brom, el herrero, os debe 20 po.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloque" id="noche" aria-labelledby="noche-h">
+    <h2 id="noche-h">Una noche de juego</h2>
+    <ol class="noche">
+      <li><img src="img/sobre.jpg" alt="Sobre lacrado de la invitación" loading="lazy"><div><h3>Llega la invitación</h3><p>Cada jugador recibe un enlace con un sobre lacrado. Dentro, la fecha, el lugar y la historia.</p></div></li>
+      <li><img src="img/movil.jpg" alt="Un jugador con el móvil sobre la mesa de juego" loading="lazy"><div><h3>Elige su personaje</h3><p>Desde el móvil, sin cuenta ni contraseña. El máster ve quién viene y con quién.</p></div></li>
+      <li><img src="img/mesa.jpg" alt="La mesa de juego con el mapa en una tableta" loading="lazy"><div><h3>El máster narra</h3><p>El mapa va en el centro de la mesa y se mueve con la historia. El narrador de la app puede llevar la partida o ayudarte a llevarla.</p></div></li>
+      <li><img src="img/cripta.jpg" alt="Una cripta iluminada por antorchas" loading="lazy"><div><h3>El combate</h3><p>Turnos, tiradas y puntos de golpe en el mapa. Cada uno tira su ataque desde el teléfono.</p></div></li>
+      <li><img src="img/diario.jpg" alt="Un diario de cuero abierto con notas y un mapa" loading="lazy"><div><h3>La crónica</h3><p>Lo jugado queda en el diario de campaña, y cada personaje guarda sus notas: lo que le dijeron, lo que debe y lo que busca.</p></div></li>
+    </ol>
+    <p class="cierre"><a class="btn grande" href="https://app.cronicasdnd.com/">Abrir la app</a></p>
+  </section>
+</main>
+
+<footer class="pie">
+  <p>Crónicas es un proyecto independiente, sin relación con Wizards of the Coast. Dungeons &amp; Dragons y D&amp;D son marcas de Wizards of the Coast LLC.</p>
+  <p>Reglas, conjuros y criaturas del SRD 5.2.1 de Wizards of the Coast LLC, con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>. Fuentes de Solbera (CC BY-SA 4.0) y Caveat (OFL 1.1). Las ilustraciones se han generado con IA para este proyecto.</p>
+  <p><a href="https://app.cronicasdnd.com/manual.html">Cómo se usa la app</a></p>
+</footer>
+
+<script type="module" src="portada.js?v=1"></script>
+</body>
+</html>

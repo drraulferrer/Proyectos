@@ -1,0 +1,36 @@
+/* Lo que la portada tiene que acertar sin depender de la página: el código de la mesa que pega
+   un jugador, adónde se le manda, qué escena sale con cada tirada y si un ataque acierta. */
+
+export const APP = "https://app.cronicasdnd.com/";
+const CODIGO = /^[a-z0-9]{12}$/;
+// solo se aceptan enlaces de la propia app, para no mandar a nadie a otra web
+const HOSTS = ["app.cronicasdnd.com", "cronicasdnd.com", "www.cronicasdnd.com", "cronicas-60f.pages.dev", "drraulferrer.github.io"];
+
+/* Un código de 12 letras y cifras, o un enlace de invitación entero (con o sin https://). */
+export function codigoDe(texto) {
+  const t = String(texto || "").trim();
+  if (!t) return null;
+  if (CODIGO.test(t.toLowerCase())) return { m: t.toLowerCase(), para: "" };
+  let u;
+  try { u = new URL(/^https?:\/\//i.test(t) ? t : "https://" + t); } catch (e) { return null; }
+  if (HOSTS.indexOf(u.hostname.toLowerCase()) < 0) return null;
+  const m = (u.searchParams.get("m") || "").toLowerCase();
+  if (!CODIGO.test(m)) return null;
+  return { m, para: (u.searchParams.get("para") || "").trim().slice(0, 40) };
+}
+
+export function enlaceDe(c) {
+  return APP + "?m=" + c.m + (c.para ? "&para=" + encodeURIComponent(c.para) : "");
+}
+
+/* 1-7 el mapa, 8-14 el combate, 15-20 el móvil. */
+export function escenaDe(d20) {
+  return d20 <= 7 ? "mapa" : d20 <= 14 ? "combate" : "movil";
+}
+
+/* Reglas del SRD 5.2.1: se acierta si el total iguala o supera la CA; un 20 natural siempre acierta y es crítico,
+   un 1 natural siempre falla. */
+export function ataque(d20, bono, ca) {
+  const total = d20 + bono;
+  return { total, acierta: d20 === 20 || (d20 !== 1 && total >= ca), critico: d20 === 20 };
+}
