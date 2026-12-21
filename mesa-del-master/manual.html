@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0b0d">
 <title>Cómo se usa · Crónicas D&amp;D</title>
 <link rel="icon" type="image/png" href="img/app/icono-192.png">
-<link rel="stylesheet" href="fuentes/fuentes.css?v=1">
+<link rel="stylesheet" href="fuentes/fuentes.css?v=4">
 <style>
 :root{color-scheme:dark;--bg:#0b0b0d;--surface:#141419;--raised:#1c1c23;--sunk:#08080a;--line:#26262b;--divider:#1d1d22;--ink:#f1e9da;--muted:#9b968d;--brass:#e9a65b;--brass-ink:#17120c;--heal:#72c49a;--hurt:#f16d64;--display:"Cifras Titulo","Mr Eaves Small Caps",Georgia,serif;--body:"Cifras","Scaly Sans",system-ui,sans-serif;--r:10px;--rc:16px}
 *{box-sizing:border-box}
@@ -42,12 +42,18 @@ label{display:flex;flex-direction:column;gap:6px;font-size:.9rem;color:var(--mut
 input,select{min-height:44px;padding:0 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--sunk);color:var(--ink);font-size:16px;width:100%}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .out{min-height:1.6em;color:var(--heal)}
-/* sobre */
-.env{align-self:center;width:min(100%,320px);aspect-ratio:3/2;border-radius:12px;background:#2a2118;border:1px solid #4a3a26;position:relative;display:grid;place-items:center;overflow:hidden}
-.env::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49.6%,#4a3a26 50%,transparent 50.4%),linear-gradient(to bottom left,transparent 49.6%,#4a3a26 50%,transparent 50.4%)}
-.seal{position:relative;width:72px;height:72px;min-height:0;padding:0;border-radius:50%;background:#8a2f25;border-color:#b5483b;color:#f6d9c9;font-family:var(--display);font-size:1.5rem}
-.letter{display:flex;flex-direction:column;gap:12px}
-.letter .k{color:var(--muted);font-size:.85rem}
+/* sobre: la misma foto y el mismo lacre que la invitación de verdad */
+.env{align-self:center;position:relative;width:min(100%,340px);aspect-ratio:2227/1410;border:0;padding:0;border-radius:4px;background:#e9dcc0 url("img/app/sobre.jpg") center/cover;box-shadow:0 14px 34px rgba(0,0,0,.5);cursor:pointer;transition:opacity .45s ease-in,transform .5s ease-in}
+.env img{position:absolute;left:36.42%;top:34.11%;width:26.94%;height:auto;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.6,.6,1),opacity .35s .1s}
+.env.go{opacity:0;transform:translateY(-10px) scale(.97)}.env.go img{transform:scale(1.18) rotate(-6deg);opacity:0}
+@media (prefers-reduced-motion:reduce){.env,.env img{transition:none}}
+.letter{display:flex;flex-direction:column;gap:12px;background:#efe2c2 url("img/app/papel.jpg") center/100% 100%;color:#2a1d0c;border-radius:3px;padding:24px 22px;font-family:"Cormorant Garamond","Bookinsanity",Georgia,serif;font-style:italic;font-weight:500;font-size:1.15rem}
+.letter h3{font-family:"Nodesto Caps Condensed","Mr Eaves Small Caps",Georgia,serif;font-style:normal;color:#4a2c12;font-size:1.9rem;margin:0}
+.letter .k{color:#5d4a22;font-size:1.05rem}
+.letter label,.letter button,.letter input,.letter select,.letter .out{font-family:var(--body);font-style:normal;font-size:.95rem}
+.letter label{color:#5d4a22;font-weight:700}
+.letter input,.letter select,.letter .row button,.letter .cal{background:#fbf4e0;color:#2a1d0c;border:1px solid #b9a678}
+.letter .cal{align-self:flex-start;min-height:36px;padding:4px 12px}
 /* pestañas */
 .tabs{display:flex;gap:6px;overflow-x:auto}
 .tabs button{flex:1 0 auto}
@@ -86,14 +92,16 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--divider);colo
 
   <section id="entrar">
     <h2>Entrar por primera vez</h2>
-    <p>Al abrir el enlace aparece un sobre. Dentro está la invitación, con la fecha, el lugar y el mensaje del máster si los ha puesto. Pruébalo con esta mesa de ejemplo (me la invento).</p>
+    <p>Al abrir el enlace aparece un sobre cerrado con el lacre de la mesa. Al tocar el lacre se parte, la solapa se abre y sale la carta: lleva la portada de la historia, la fecha y la hora, el lugar y el mensaje del máster, si los ha puesto. Si el móvil tiene activado «Reducir movimiento» en sus ajustes de accesibilidad, la carta aparece directamente, sin animación. Pruébalo con esta mesa de ejemplo (me la invento).</p>
     <div class="demo" id="d-env">
-      <div class="env" id="env"><button type="button" class="seal" id="seal" aria-label="Abrir la invitación">C</button></div>
+      <button type="button" class="env" id="env" aria-label="Abrir la invitación"><img src="img/app/lacre.webp" alt=""></button>
       <p class="note" id="env-hint">Toca el sello para abrir la invitación.</p>
       <div class="letter" id="letter" hidden>
-        <p class="k">Estás invitado a la mesa de</p>
+        <p class="k">Hay un sitio para ti en la mesa de</p>
         <h3>La cripta de Vael</h3>
-        <p>Viernes, 20:00 · En casa de Marta</p>
+        <p><b>Viernes, a las 20:00</b></p>
+        <button type="button" class="cal" id="e-cal">Añadir al calendario</button>
+        <p>En casa de Marta</p>
         <label>Tu nombre<input id="e-name" maxlength="40" autocomplete="off"></label>
         <label>Tu personaje<select id="e-pc"><option value="">Todavía no lo sé</option><option>Brenna · Guerrera</option><option>Tobías · Mago</option></select></label>
         <p class="k">¿Vienes?</p>
@@ -108,22 +116,25 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--divider);colo
       <li>Responde «Voy», «Quizá» o «No puedo», ahora o más tarde.</li>
       <li>Toca «Entrar en la mesa». Ese navegador te recordará la próxima vez.</li>
     </ol>
+    <p>«Añadir al calendario», debajo de la fecha, descarga la sesión como un evento: el móvil lo abre con su calendario, con la hora, el lugar y el enlace de la mesa. Si el máster cambia la fecha, vuelve a añadirla.</p>
     <p>Guarda el enlace y pásalo solo a quien juegue: quien lo tiene puede entrar.</p>
   </section>
 
   <section id="pestanas">
     <h2>Las pestañas</h2>
-    <p>Una vez dentro hay cuatro. Arriba quedan siempre el nombre de la mesa, la próxima sesión y tus botones de asistencia.</p>
+    <p>Una vez dentro hay cinco. Arriba quedan siempre el nombre de la mesa, la próxima sesión con su «Añadir al calendario» y tus botones de asistencia. En el móvil, las pestañas están en la barra de abajo, con su icono.</p>
     <div class="demo">
       <div class="tabs" role="tablist" aria-label="Pestañas de la mesa" id="tabs">
         <button type="button" role="tab" aria-selected="true" aria-controls="p-mesa" id="t-mesa">La mesa</button>
         <button type="button" role="tab" aria-selected="false" aria-controls="p-tablero" id="t-tablero" tabindex="-1">Tablero</button>
         <button type="button" role="tab" aria-selected="false" aria-controls="p-diario" id="t-diario" tabindex="-1">Diario</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="p-pj" id="t-pj" tabindex="-1">Personaje</button>
         <button type="button" role="tab" aria-selected="false" aria-controls="p-chat" id="t-chat" tabindex="-1">Chat</button>
       </div>
       <div class="pane" role="tabpanel" id="p-mesa" aria-labelledby="t-mesa"><h3>La mesa</h3><p>El mensaje del máster, quién ha entrado, qué ha respondido cada persona y los personajes del grupo con su especie, clase o nivel.</p></div>
       <div class="pane" role="tabpanel" id="p-tablero" aria-labelledby="t-tablero" hidden><h3>Tablero</h3><p>Solo aparece cuando el máster comparte un mapa en vivo. Ves el mapa y las figuras que no están ocultas. Cuando la historia avanza, las figuras andan solas hasta donde va la escena. Si el máster deja de compartirlo, la pestaña desaparece.</p><p>Si la escena tiene ilustración, sale arriba y el mapa queda plegado debajo: tócalo para abrirlo.</p><p>En un combate, debajo de la ilustración tienes la ficha de tu personaje con sus puntos de golpe, su CA, su ataque y su daño. Cuando te toca, la pestaña se marca con un punto: eliges a quién atacas y pulsas «Tirar ataque». El dado lo ve toda la mesa y el máster lo apunta solo. Si impactas, te pide el daño. Para moverte, lanzar un conjuro o cualquier otra cosa, díselo al máster.</p></div>
-      <div class="pane" role="tabpanel" id="p-diario" aria-labelledby="t-diario" hidden><h3>Diario</h3><p>Lo que el máster ha publicado de la historia: crónica de las sesiones, gente, lugares y misiones. Se pasa de página con «← Anterior» y «Siguiente →». No incluye sus notas privadas ni los secretos de los personajes que él interpreta.</p></div>
+      <div class="pane" role="tabpanel" id="p-diario" aria-labelledby="t-diario" hidden><h3>Diario</h3><p>Tiene dos partes. «Diario de campaña» es lo que el máster ha publicado de la historia: crónica de las sesiones, gente, lugares y misiones, página a página. No incluye sus notas privadas ni los secretos de los personajes que él interpreta. «Notas» es lo que tu personaje debe recordar: se apunta solo lo que sale en la partida, el máster añade las suyas y tú escribes las tuyas.</p></div>
+      <div class="pane" role="tabpanel" id="p-pj" aria-labelledby="t-pj" hidden><h3>Personaje</h3><p>La ilustración de tu personaje, cómo está (puntos de golpe, experiencia, cansancio, espacios de conjuro y usos de sus rasgos), lo que sabe hacer con la explicación de cada cosa y su mochila. Desde aquí gastas conjuros, rasgos y objetos, y el máster lo ve apuntado.</p></div>
       <div class="pane" role="tabpanel" id="p-chat" aria-labelledby="t-chat" hidden><h3>Chat</h3><p>Mensajes y tiradas de todo el grupo. Se actualiza mientras tienes la página abierta; con la página cerrada no avisa. El máster puede borrar mensajes.</p></div>
     </div>
   </section>
@@ -154,13 +165,15 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--divider);colo
     <p>Abre el mismo enlace para leer el «Diario» y repasar lo ocurrido. Lo que el máster prepara no aparece hasta que lo publica.</p>
     <p>Para la próxima sesión, toca «Voy», «Quizá» o «No puedo» arriba. Puedes cambiar de respuesta cuando quieras, y si tocas otra vez la que tenías marcada se queda sin responder. Cuando dices «Voy», los botones dejan de salir arriba; si al final no puedes, cámbialo en «La mesa», con «Cambiar mi respuesta».</p>
     <p>En «Personaje» tienes cómo está tu personaje (puntos de golpe, experiencia, dados de golpe, cansancio, espacios de conjuro y usos de sus rasgos), lo que sabe hacer ordenado por cuándo se usa, con la explicación de cada cosa, y su mochila. «Usar 1» gasta uno de lo que se cuenta, como una poción: lo ve toda la mesa en el chat y el máster lo tiene apuntado.</p>
-    <p>Al abrir un conjuro puedes lanzarlo con un espacio de su nivel o de uno superior, y los rasgos que se agotan tienen su «Usar 1». En «Diario», la parte «Notas» guarda lo que tu personaje debe recordar: las misiones, los hitos y lo que un PNJ os dice se apuntan solos en cuanto salen en la partida, y con «Añadir anotación» escribes las tuyas, que solo ves tú. En el móvil, las secciones están en la barra de abajo.</p>
+    <p>Al abrir un conjuro puedes lanzarlo con un espacio de su nivel o de uno superior, y los rasgos que se agotan tienen su «Usar 1». En «Diario», la parte «Notas» guarda lo que tu personaje debe recordar: las misiones, los hitos y lo que un PNJ os dice se apuntan solos en cuanto salen en la partida, y con «Añadir anotación» escribes las tuyas, que solo ves tú.</p>
     <p>Como máster, en «Sitio de jugadores», página «Notas», ves todas las notas, añades las tuyas para un personaje o para todo el grupo y borras las que sobren. Llegan al móvil en unos segundos.</p>
+    <p>La invitación se publica sola: unos segundos después de cambiar la portada, la fecha, el lugar, el mensaje o el grupo, los jugadores ya la ven así. Las páginas del diario esperan a que pulses «Publicar cambios», para que nadie lea una página a medio escribir. La primera publicación de cada mesa también se hace con ese botón.</p>
   </section>
 
   <section id="fallos">
     <h2>Si algo falla</h2>
-    <details><summary>He perdido el enlace</summary><p>Pídeselo otra vez al máster. Si lo abres en el mismo navegador, vuelves con tu nombre y tu personaje.</p></details>
+    <details><summary>He perdido el enlace</summary><p>Pídeselo otra vez al máster. Basta con el código de la mesa, lo que va detrás de «?m=» en el enlace: pégalo en www.cronicasdnd.com, en «Me han invitado». Si lo abres en el mismo navegador, vuelves con tu nombre y tu personaje.</p></details>
+    <details><summary>No veo lo último que ha cambiado el máster</summary><p>Con conexión, la mesa se abre siempre en su última versión. Si la red va lenta, el móvil abre la copia que guarda y, cuando llega la nueva, avisa con «Hay una versión nueva»: toca «Actualizar». La invitación del máster se actualiza sola en unos segundos; las páginas del «Diario» aparecen cuando él las publica.</p></details>
     <details><summary>He cambiado de móvil o de navegador</summary><p>Tu acceso vive en el navegador anterior, no en una cuenta. Abre el enlace y entra de nuevo. Si tu personaje sigue ocupado por tu entrada antigua, pide al máster que la retire.</p></details>
     <details><summary>No se abre la mesa</summary><p>Comprueba la conexión y toca «Reintentar». Si sigue igual, pregunta al máster si el enlace es el bueno y la mesa sigue abierta.</p></details>
     <details><summary>No veo el tablero, o no puedo mover ni dibujar</summary><p>El máster tiene que estar compartiendo el tablero y dar permiso para cada cosa. Comprueba también que elegiste personaje al entrar.</p></details>
@@ -190,7 +203,9 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--divider);colo
   var m=/[?&]m=([a-z0-9]{12})(?:&|$)/.exec(location.search),back=$("#back");
   if(m){back.href="./?m="+m[1];back.hidden=false}
   /* sobre e invitación */
-  $("#seal").onclick=function(){$("#env").hidden=true;$("#env-hint").hidden=true;$("#letter").hidden=false;$("#e-name").focus()};
+  $("#env").onclick=function(){var b=this,rm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;b.classList.add("go");
+    setTimeout(function(){b.hidden=true;$("#env-hint").hidden=true;$("#letter").hidden=false;$("#e-name").focus()},rm?0:600)};
+  $("#e-cal").onclick=function(){var o=$("#e-out");o.style.color="";o.textContent="En tu mesa, este botón descarga la sesión para tu calendario."};
   $("#e-rsvp").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var was=b.getAttribute("aria-pressed")==="true";
     [].forEach.call(this.children,function(x){x.setAttribute("aria-pressed","false")});if(!was)b.setAttribute("aria-pressed","true")});
   $("#e-go").onclick=function(){var n=$("#e-name").value.trim(),o=$("#e-out");
