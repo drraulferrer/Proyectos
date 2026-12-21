@@ -7382,7 +7382,9 @@ function psSnap(s){var inv=s.invite||{},c=coverOf(s),nx=s.next||{};
     inv:{lugar:psStr(inv.lugar,120),texto:psStr(inv.texto,1200),firma:psStr(inv.firma,60)},
     party:djParty(s).map(function(p){var o={name:psStr(p.name,60),info:[p.race,p.cls,p.level?"nivel "+p.level:""].filter(Boolean).join(", ").slice(0,90)},im=p.body||p.pic;if(im)o.cu=psRetK(p);if(HJ){o.f=HJ.publica(p);if(!p.full)o.f.bas=1}return o}),
     pages:djPagesOf(s).map(function(p){return{tab:p.tab,html:psSafe(p.html)}})};
-  var lv=INV?INV.paraJugadores(s.franja,s.lvl):"";if(lv)o.lvl=psStr(lv,240);return o}
+  var lv=INV?INV.paraJugadores(s.franja,s.lvl):"";if(lv)o.lvl=psStr(lv,240);
+  // la portada propia cuenta como cambio: si no, cambiarla no activaba «Publicar»
+  var pk=psPoK(s);if(pk)o.po=pk;return o}
 function psHash(o){var t=JSON.stringify(o),h=5381;for(var i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+"."+t.length}
 function psWhen(nx){var d=nx&&/^\d{4}-\d\d-\d\d$/.test(nx.date||"")?fdate(nx.date):"";return d?d+(/^\d\d:\d\d$/.test(nx.time||"")?", a las "+nx.time:""):""}
 var RSV=[["si","Voy"],["quiza","Quizá"],["no","No puedo"]];
@@ -7551,7 +7553,7 @@ function psPoK(s){return s&&s.cover==="propia"?"portada-"+(int(s.cv,0)||0):""}
 function psPortada(s,m){var k=psPoK(s);if(!k||m.po===k)return Promise.resolve();
   return idbGet("cover-"+s.id).then(function(b){return b?psEncoge(b,1400):null}).then(function(d){if(!d)return;return psApi("PUT","mesas/"+m.id+"/retratos/"+k,{img:d},m.clave).then(function(){m.po=k;psSave()})}).catch(function(){})}
 function sjPublish(){var s=story(),m=sjMesa(s);if(!s||!m)return;var snap=psSnap(s),b=$("#sj-publish");b.disabled=true;$("#sj-pub").textContent="Publicando…";
-  psRetratos(s,m).then(function(){return psPortada(s,m)}).then(function(){var R=m.ret||{},pk=psPoK(s);if(pk&&m.po===pk)snap.po=pk;djParty(s).forEach(function(p,i){var e=snap.party[i];if(e&&e.cu&&R[p.id]!==e.cu)delete e.cu});return psApi("PUT","mesas/"+m.id,{snap:snap},m.clave)}).then(function(d){m.h=psHash(snap);m.t=+d.t||Date.now();psSave();msg("Publicado. Los jugadores lo verán al momento.");sjDraw()},
+  psRetratos(s,m).then(function(){return psPortada(s,m)}).then(function(){var R=m.ret||{};if(snap.po&&m.po!==snap.po)delete snap.po;djParty(s).forEach(function(p,i){var e=snap.party[i];if(e&&e.cu&&R[p.id]!==e.cu)delete e.cu});return psApi("PUT","mesas/"+m.id,{snap:snap},m.clave)}).then(function(d){m.h=psHash(snap);m.t=+d.t||Date.now();psSave();msg(psPoK(s)&&m.po!==psPoK(s)?"Publicado, pero la portada no se ha podido subir: los jugadores verán la imagen genérica. Prueba otra vez.":"Publicado. Los jugadores lo verán al momento.");sjDraw()},
     function(e){b.disabled=false;$("#sj-pub").textContent="No se ha publicado: "+e.message})}
 (function(){
   $("#sj-check").onclick=function(){var u=$("#sj-url").value.trim().replace(/\/+$/,""),el=$("#sj-srv-msg");
