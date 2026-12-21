@@ -448,6 +448,7 @@ async function crearMesa(db, env, req) {
     await conAmbientes(db, () => db.prepare("DELETE FROM ambientes WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conRetratos(db, () => db.prepare("DELETE FROM retratos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conRecursos(db, () => db.batch([db.prepare("DELETE FROM recursos WHERE mesa NOT IN (SELECT id FROM mesas)"), db.prepare("DELETE FROM usos WHERE mesa NOT IN (SELECT id FROM mesas)")]));
+    await conNotas(db, () => db.prepare("DELETE FROM notas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
   } catch (e) {
     console.error("limpieza de ambientaciones:", e && e.message);
   }
@@ -488,6 +489,7 @@ async function borrarMesa(db, mesa) {
   await conAmbientes(db, () => db.prepare("DELETE FROM ambientes WHERE mesa=?").bind(mesa.id).run());
   await conRetratos(db, () => db.prepare("DELETE FROM retratos WHERE mesa=?").bind(mesa.id).run());
   await conRecursos(db, () => db.batch([db.prepare("DELETE FROM recursos WHERE mesa=?").bind(mesa.id), db.prepare("DELETE FROM usos WHERE mesa=?").bind(mesa.id)]));
+  await conNotas(db, () => db.prepare("DELETE FROM notas WHERE mesa=?").bind(mesa.id).run());
   await db.batch([
     db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id),
@@ -847,26 +849,80 @@ async function verRecursos(db, mesa, q) {
   const k = String((q.j && q.j.pj) || "").toLowerCase();
   return bien({ r: (k && r[k]) || null });
 }
+/* Lo que el jugador gasta desde el móvil: un objeto de la mochila, un espacio de conjuro o un uso de un rasgo.
+   Baja al momento, lo cuenta en el chat y queda en «usos» como «esp:N», «ras:Nombre» o el nombre del objeto. */
+function gastoDe(rec, b) {
+  const quedan = (c, uno, cero) => (c === 0 ? cero : c === 1 ? uno : "Le quedan " + c + ".");
+  if (b.k === "esp") {
+    const h = REC.lanza(rec, b.nivel);
+    if (!h) return { no: "No te quedan espacios de ese nivel." };
+    const con = REC.objeto({ n: b.con }).n;
+    return { rec: h.rec, n: "esp:" + h.nivel, texto: "✨ {pj} " + (con ? "lanza " + con + " con" : "gasta") + " un espacio de nivel " + h.nivel + ". " + quedan(h.q, "Le queda 1 de ese nivel.", "Ya no le quedan de ese nivel.").replace(/^Le quedan (\d+)\.$/, "Le quedan $1 de ese nivel.") };
+  }
+  if (b.k === "ras") {
+    const h = REC.usaRasgo(rec, b.n);
+    if (!h) return { no: "No te quedan usos de eso." };
+    return { rec: h.rec, n: "ras:" + h.ras.n, texto: "⚡ {pj} usa " + h.ras.n + ". " + quedan(h.ras.q, "Le queda 1 uso.", "Ya no le quedan usos.").replace(/^Le quedan (\d+)\.$/, "Le quedan $1 usos.") };
+  }
+  const h = REC.gasta(rec, b.n);
+  if (!h) return { no: "No te queda de eso en la mochila." };
+  return { rec: h.rec, n: h.obj.n, texto: "🎒 {pj} gasta 1 " + h.obj.n + ". " + quedan(h.obj.c, "Le queda 1.", "Ya no le quedan."), obj: h.obj };
+}
 async function gastarObjeto(db, mesa, q, req) {
   if (!q || !q.j) throw new Fallo(403, "Esto es para los jugadores de la mesa.");
   if (!q.j.pj) throw new Fallo(403, "Todavía no llevas ningún personaje.");
   const b = await cuerpo(req, 2000);
   const r = await leerRecursos(db, mesa);
   const k = String(q.j.pj).toLowerCase();
-  const hecho = r && r[k] ? REC.gasta(r[k], b.n) : null;
-  if (!hecho) throw new Fallo(409, "No te queda de eso en la mochila.");
+  const g = r && r[k] ? gastoDe(r[k], b) : { no: "El máster todavía no ha publicado tus recursos." };
+  if (g.no) throw new Fallo(409, g.no);
   const n = await conRecursos(db, () => db.prepare("SELECT COUNT(*) AS n FROM usos WHERE mesa=?").bind(mesa.id).first());
   if (n && n.n >= 100) throw new Fallo(429, "Hay demasiados gastos sin apuntar. Espera a que el máster abra su app.");
-  r[k] = hecho.rec;
+  r[k] = g.rec;
   await guardarRecursos(db, mesa, r);
-  await db.prepare("INSERT INTO usos(mesa,jugador,pj,n,t) VALUES(?,?,?,?,?)").bind(mesa.id, q.j.id, q.j.pj, hecho.obj.n, Date.now()).run();
+  await db.prepare("INSERT INTO usos(mesa,jugador,pj,n,t) VALUES(?,?,?,?,?)").bind(mesa.id, q.j.id, q.j.pj, g.n, Date.now()).run();
   // si el chat va cargado, el gasto vale igual
-  await ponerMensaje(db, mesa, q, "🎒 " + q.j.pj + " gasta 1 " + hecho.obj.n + ". " + (hecho.obj.c === 0 ? "Ya no le quedan." : hecho.obj.c === 1 ? "Le queda 1." : "Le quedan " + hecho.obj.c + "."), false).catch(() => null);
-  return bien({ obj: hecho.obj });
+  await ponerMensaje(db, mesa, q, g.texto.replace("{pj}", q.j.pj), false).catch(() => null);
+  return bien({ obj: g.obj || null, rec: g.rec });
 }
 async function verUsos(db, mesa) {
   const f = await conRecursos(db, () => db.prepare("SELECT id,pj,n,t FROM usos WHERE mesa=? ORDER BY id LIMIT 100").bind(mesa.id).all());
   return bien({ usos: (f.results || []).map((u) => ({ id: u.id, pj: u.pj, n: u.n, t: u.t })) });
+}
+/* Las notas del diario de cada personaje. «auto» las manda la app del máster en cuanto salen en la partida
+   (misiones, hitos, hechos y lo que un PNJ le dice a alguien); «mano», las escribe el jugador. pj vacío es para todo el grupo.
+   Cada jugador ve las del grupo, las que el máster deja a su personaje y las suyas; el máster, todas. */
+const NOTAS = "CREATE TABLE IF NOT EXISTS notas (id INTEGER PRIMARY KEY AUTOINCREMENT, mesa TEXT NOT NULL, pj TEXT NOT NULL, autor TEXT NOT NULL, x TEXT NOT NULL, o TEXT NOT NULL, t INTEGER NOT NULL)";
+const conNotas = (db, fn) => conTabla(db, "notas", NOTAS, fn);
+const NOTAS_MAX = 3000;
+async function verNotas(db, mesa, q, url) {
+  miembro(q);
+  const desde = parseInt(url.searchParams.get("desde"), 10) || 0;
+  const f = q.dm
+    ? await conNotas(db, () => db.prepare("SELECT id,pj,autor,x,o,t FROM notas WHERE mesa=? AND id>? ORDER BY id LIMIT 500").bind(mesa.id, desde).all())
+    : await conNotas(db, () => db.prepare("SELECT id,pj,autor,x,o,t FROM notas WHERE mesa=? AND id>? AND (pj='' OR lower(pj)=lower(?)) AND (autor='dm' OR autor=?) ORDER BY id LIMIT 500").bind(mesa.id, desde, String(q.j.pj || ""), q.j.id).all());
+  return bien({ notas: (f.results || []).map((n) => REC.nota({ id: n.id, pj: n.pj, x: n.x, o: n.o, t: n.t, mia: !q.dm && n.autor === q.j.id })).filter(Boolean) });
+}
+async function ponerNotas(db, mesa, q, req) {
+  miembro(q);
+  const b = await cuerpo(req, 30000);
+  let L;
+  if (q.dm) L = (Array.isArray(b.notas) ? b.notas.slice(0, 30) : []).map((n) => REC.nota({ pj: n && n.pj, x: n && n.x, o: "auto" })).filter(Boolean);
+  else L = b.notas !== undefined ? [] : [REC.nota({ pj: q.j.pj || "", x: b.x, o: "mano" })].filter(Boolean);
+  if (!L.length) throw new Fallo(400, "Escribe la nota.");
+  const n = await conNotas(db, () => db.prepare("SELECT COUNT(*) AS n FROM notas WHERE mesa=?").bind(mesa.id).first());
+  if (n && n.n + L.length > NOTAS_MAX) throw new Fallo(409, "El diario de esta mesa está lleno. Borra notas antiguas.");
+  const de = q.dm ? "dm" : q.j.id, ahora = Date.now();
+  await db.batch(L.map((x) => db.prepare("INSERT INTO notas(mesa,pj,autor,x,o,t) VALUES(?,?,?,?,?,?)").bind(mesa.id, x.pj, de, x.x, x.o, ahora)));
+  return bien({ n: L.length });
+}
+async function borrarNota(db, mesa, q, nid) {
+  miembro(q);
+  const f = await conNotas(db, () => db.prepare("SELECT autor FROM notas WHERE mesa=? AND id=?").bind(mesa.id, nid).first());
+  if (!f) throw new Fallo(404, "Esa nota ya no está.");
+  if (!q.dm && f.autor !== q.j.id) throw new Fallo(403, "Solo puedes borrar tus notas.");
+  await db.prepare("DELETE FROM notas WHERE mesa=? AND id=?").bind(mesa.id, nid).run();
+  return bien({});
 }
 /* La ilustración de cuerpo entero de cada personaje, para la pestaña «Personaje» del móvil. */
 const RETRATOS = "CREATE TABLE IF NOT EXISTS retratos (mesa TEXT NOT NULL, k TEXT NOT NULL, img TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (mesa, k))";
@@ -1181,6 +1237,11 @@ export async function atender(req, env) {
         await conRecursos(db, () => db.prepare("DELETE FROM usos WHERE mesa=? AND id<=?").bind(mesa.id, parseInt(url.searchParams.get("hasta"), 10) || 0).run());
         return bien({});
       }
+    }
+    if (p[2] === "notas") {
+      if (p.length === 3 && M === "GET") return await verNotas(db, mesa, q, url);
+      if (p.length === 3 && M === "POST") return await ponerNotas(db, mesa, q, req);
+      if (p.length === 4 && M === "DELETE") return await borrarNota(db, mesa, q, parseInt(p[3], 10) || 0);
     }
     if (p[2] === "retratos" && p.length === 4) {
       const k = String(p[3]);

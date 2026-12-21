@@ -1072,6 +1072,52 @@ test("recursos y mochila: el máster los publica, el jugador ve los suyos y gast
   assert.equal((await api("GET", "mesas/" + id + "/recursos", undefined, clave)).estado, 404);
 });
 
+test("conjuros y rasgos: el jugador gasta espacios y usos desde el móvil", async () => {
+  const { api, id, clave, jtk } = await conJugador("Lía");
+  const R = { "Lía": { esp: [[1, 2], [0, 1]], ras: [{ n: "Furia", q: 1, max: 2, d: "l" }] } };
+  assert.equal((await api("PUT", "mesas/" + id + "/recursos", { r: R }, clave)).estado, 200);
+  const usa = (b) => api("POST", "mesas/" + id + "/recursos/usos", b, jtk);
+  assert.equal((await usa({ k: "esp", nivel: 2, con: "Escudo" })).estado, 409);
+  assert.equal((await usa({ k: "esp", nivel: 1, con: "Proyectil <b>mágico</b>" })).estado, 200);
+  assert.equal((await usa({ k: "esp", nivel: 1 })).estado, 409, "ya no quedan de nivel 1");
+  assert.equal((await usa({ k: "ras", n: "furia" })).estado, 200);
+  assert.equal((await usa({ k: "ras", n: "Furia" })).estado, 409);
+  const yo = (await api("GET", "mesas/" + id + "/recursos", undefined, jtk)).data.r;
+  assert.deepEqual(yo.esp, [[0, 2], [0, 1]]);
+  assert.equal(yo.ras[0].q, 0);
+  const chat = (await api("GET", "mesas/" + id + "/chat", undefined, clave)).data.mensajes.map((m) => m.texto);
+  assert.ok(chat.includes("✨ Lía lanza Proyectil bmágico/b con un espacio de nivel 1. Ya no le quedan de ese nivel."), chat.join("|"));
+  assert.ok(chat.includes("⚡ Lía usa Furia. Ya no le quedan usos."), chat.join("|"));
+  const usos = (await api("GET", "mesas/" + id + "/recursos/usos", undefined, clave)).data.usos;
+  assert.deepEqual(usos.map((u) => u.n), ["esp:1", "ras:Furia"]);
+});
+
+test("notas del personaje: automáticas del máster y a mano del jugador, cada uno ve las suyas", async () => {
+  const { api, id, clave, jtk } = await conJugador("Lía");
+  const otro = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Bea", pj: "Brom" })).data.token;
+  const ver = async (tk, desde) => (await api("GET", "mesas/" + id + "/notas" + (desde ? "?desde=" + desde : ""), undefined, tk)).data.notas;
+  assert.equal((await api("GET", "mesas/" + id + "/notas")).estado, 401);
+  assert.deepEqual(await ver(jtk), []);
+  // el máster las manda en lote: para el grupo (pj vacío) o para un personaje
+  assert.equal((await api("POST", "mesas/" + id + "/notas", { notas: [{ pj: "", x: "Nueva misión: El faro" }, { pj: "Lía", x: "Brom le debe 20 po" }, { pj: "Brom", x: "Le han robado el anillo" }] }, clave)).estado, 200);
+  assert.equal((await api("POST", "mesas/" + id + "/notas", { notas: [{ pj: "Brom", x: "x" }] }, jtk)).estado, 400, "el jugador no escribe por otros");
+  assert.equal((await api("POST", "mesas/" + id + "/notas", { x: "" }, jtk)).estado, 400);
+  assert.equal((await api("POST", "mesas/" + id + "/notas", { x: "El faro abre a medianoche" }, jtk)).estado, 200);
+  const lia = await ver(jtk);
+  assert.deepEqual(lia.map((n) => [n.pj, n.x, n.o, !!n.mia]), [["", "Nueva misión: El faro", "auto", false], ["Lía", "Brom le debe 20 po", "auto", false], ["Lía", "El faro abre a medianoche", "mano", true]]);
+  const brom = await ver(otro);
+  assert.deepEqual(brom.map((n) => n.x), ["Nueva misión: El faro", "Le han robado el anillo"]);
+  assert.equal((await ver(clave)).length, 4, "el máster las ve todas");
+  assert.deepEqual((await ver(jtk, lia[1].id)).map((n) => n.x), ["El faro abre a medianoche"]);
+  // cada jugador borra solo las suyas
+  assert.equal((await api("DELETE", "mesas/" + id + "/notas/" + lia[0].id, undefined, jtk)).estado, 403);
+  assert.equal((await api("DELETE", "mesas/" + id + "/notas/" + lia[2].id, undefined, otro)).estado, 403);
+  assert.equal((await api("DELETE", "mesas/" + id + "/notas/" + lia[2].id, undefined, jtk)).estado, 200);
+  assert.equal((await ver(jtk)).length, 2);
+  await api("DELETE", "mesas/" + id, undefined, clave);
+  assert.equal((await api("GET", "mesas/" + id + "/notas", undefined, clave)).estado, 404);
+});
+
 test("retratos de los personajes: los sube el máster y los ven los de la mesa", async () => {
   const { api, id, clave, jtk } = await conJugador();
   const ruta = "mesas/" + id + "/retratos/p1-123";

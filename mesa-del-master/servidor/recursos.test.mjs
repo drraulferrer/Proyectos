@@ -58,3 +58,47 @@ test("gasta: quita uno de la mochila si queda, y dice cuántos quedan", () => {
   assert.equal(REC.gasta(r, "Espada"), null);
   assert.equal(REC.gasta(null, "Cuerda"), null);
 });
+
+test("lanza: gasta un espacio del nivel pedido, sin tocar el original", () => {
+  const rec = REC.limpia({ esp: [[2, 4], [0, 2], [1, 1]] });
+  const a = REC.lanza(rec, 1);
+  assert.deepEqual(a.rec.esp, [[1, 4], [0, 2], [1, 1]]);
+  assert.deepEqual(rec.esp, [[2, 4], [0, 2], [1, 1]]);
+  assert.equal(a.nivel, 1);
+  assert.equal(a.q, 1);
+  assert.equal(REC.lanza(rec, 2), null);
+  assert.equal(REC.lanza(rec, 0), null);
+  assert.equal(REC.lanza(rec, 9), null);
+  assert.equal(REC.lanza(rec, "3").q, 0);
+  assert.equal(REC.lanza(null, 1), null);
+});
+
+test("usaRasgo: gasta un uso del rasgo por su nombre", () => {
+  const rec = REC.limpia({ ras: [{ n: "Furia", q: 1, max: 2, d: "l" }, { n: "Segundo aliento", q: 0, max: 1, d: "c" }] });
+  const a = REC.usaRasgo(rec, "furia");
+  assert.equal(a.ras.q, 0);
+  assert.equal(a.rec.ras[0].q, 0);
+  assert.equal(rec.ras[0].q, 1);
+  assert.equal(REC.usaRasgo(rec, "Segundo aliento"), null);
+  assert.equal(REC.usaRasgo(rec, "Nada"), null);
+});
+
+test("limpia: guarda la clave del retrato solo si es válida", () => {
+  assert.equal(REC.limpia({ cu: "pj1-1734000000000" }).cu, "pj1-1734000000000");
+  assert.equal(REC.limpia({ cu: "../x" }).cu, undefined);
+});
+
+test("nota: limpia una anotación del diario del personaje", () => {
+  assert.deepEqual(REC.nota({ id: 7, pj: "Zyra", x: "  El herrero <b>Brom</b> debe 20 po  ", o: "auto", t: 5, mia: true }),
+    { id: 7, pj: "Zyra", x: "El herrero bBrom/b debe 20 po", o: "auto", t: 5, mia: true });
+  assert.equal(REC.nota({ x: "" }), null);
+  assert.equal(REC.nota({ x: "a".repeat(900) }).x.length, REC.LIM.nota);
+  assert.equal(REC.nota({ x: "hola", o: "raro" }).o, "mano");
+  assert.equal(REC.nota({ x: "hola" }).pj, "");
+});
+
+test("notasDe: saca las [NOTA: …] de la narración", () => {
+  const t = "Brom os mira. [NOTA: Zyra | Brom le debe 20 po] [NOTA: grupo | La puerta norte se abre con luna llena] [NOTA: Zyra |  ]";
+  assert.deepEqual(REC.notasDe(t), [{ pj: "Zyra", x: "Brom le debe 20 po" }, { pj: "", x: "La puerta norte se abre con luna llena" }]);
+  assert.deepEqual(REC.notasDe("sin nada"), []);
+});
