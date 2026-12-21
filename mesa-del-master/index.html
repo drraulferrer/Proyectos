@@ -1917,6 +1917,8 @@ label{display:flex;flex-direction:column;gap:3px}
   @media (prefers-reduced-motion:reduce){.ps-letter{animation:none}.ps-env,.ps-seal,.ps-solapa,.ps-env .ps-carta{transition:none}}
   .ps-letter h1{color:#4a2c12;font-family:var(--title);font-style:normal;font-weight:400!important;font-size:2.4rem;line-height:1.05}
   .ps-letter .ps-when{font-weight:700;color:#4a2c12}
+  .ps-cal{align-self:flex-start;min-height:36px;padding:4px 12px;font-size:.9rem;margin:2px 0 4px}
+  .ps-letter .ps-cal{background:#fbf4e0;color:#2a1d0c;border:1px solid #b9a678}
   /* lo que se rellena o se pulsa sigue en la letra de la app, que se lee mejor en un campo */
   .ps-letter button,.ps-letter .dj-k,.ps-letter .ps-hint{font-family:var(--body);font-size:1rem}
   .ps-letter form,.ps-letter button,.ps-letter input,.ps-letter select,.ps-letter textarea{font-style:normal}
@@ -2276,7 +2278,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="recursos.js?v=3"></script>
+<script src="tiradas.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="calendario.js?v=1"></script><script src="recursos.js?v=3"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=4"></script><script src="invitacion.js?v=1"></script><script src="hoja.js?v=4"></script>
 <script>
 (function(){
@@ -7386,6 +7388,11 @@ function psSnap(s){var inv=s.invite||{},c=coverOf(s),nx=s.next||{};
   // la portada propia cuenta como cambio: si no, cambiarla no activaba «Publicar»
   var pk=psPoK(s);if(pk)o.po=pk;return o}
 function psHash(o){var t=JSON.stringify(o),h=5381;for(var i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+"."+t.length}
+/* «Añadir al calendario»: el .ics se arma en la página (calendario.js) y se descarga sin pasar por ningún servidor. */
+function psCalBtn(sn){var nx=sn&&sn.next||{};return window.CALENDARIO&&CALENDARIO.ics({fecha:nx.date})?'<button type="button" class="ps-cal" data-ps-cal="1">Añadir al calendario</button>':""}
+function psCal(){var sn=PS.snap||{},nx=sn.next||{},inv=sn.inv||{},t=window.CALENDARIO?CALENDARIO.ics({titulo:psStr(sn.title,120),fecha:nx.date,hora:nx.time,lugar:psStr(inv.lugar,120),enlace:location.origin+location.pathname+"?m="+encodeURIComponent(PS.id||""),uid:(PS.id||"mesa")+"-"+(nx.date||"")}):"";if(!t)return;
+  var u=URL.createObjectURL(new Blob([t],{type:"text/calendar;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download=CALENDARIO.nombre(sn.title);document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-ps-cal]");if(b)psCal()});
 function psWhen(nx){var d=nx&&/^\d{4}-\d\d-\d\d$/.test(nx.date||"")?fdate(nx.date):"";return d?d+(/^\d\d:\d\d$/.test(nx.time||"")?", a las "+nx.time:""):""}
 var RSV=[["si","Voy"],["quiza","Quizá"],["no","No puedo"]];
 function psRsvpBtns(cur){return'<div class="ps-rsvp" role="group" aria-label="¿Vienes a la sesión?">'+RSV.map(function(r){return'<button type="button" data-ps-rsvp="'+r[0]+'" aria-pressed="'+(cur===r[0])+'">'+r[1]+'</button>'}).join("")+'</div>'}
@@ -8293,7 +8300,7 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
   var party=Array.isArray(sn.party)?sn.party.slice(0,20):[];
   root.innerHTML='<article class="ps-letter"><p class="ps-hi">'+(PS.para?esc(PS.para)+", hay":"Hay")+' un sitio para ti en la mesa de</p><h1>'+esc(psStr(sn.title,120)||"Una nueva aventura")+'</h1>'+
     (sn.system?'<p class="dj-m">'+esc(psStr(sn.system,80))+'</p>':"")+'<img id="ps-cov" src="'+esc(psCover())+'" alt="">'+
-    (when?'<p class="ps-when">'+esc(when)+'</p>':'<p class="dj-m">La fecha de la próxima sesión está por decidir.</p>')+
+    (when?'<p class="ps-when">'+esc(when)+'</p>'+psCalBtn(sn):'<p class="dj-m">La fecha de la próxima sesión está por decidir.</p>')+
     (inv.lugar?'<p>'+esc(psStr(inv.lugar,120))+'</p>':"")+(sn.lvl?'<p class="ps-lvl">'+esc(psStr(sn.lvl,240))+'</p>':"")+(inv.texto?'<p class="ps-tx">'+esc(psStr(inv.texto,1200))+'</p>':"")+(inv.firma?'<p class="ps-sig">'+esc(psStr(inv.firma,60))+'</p>':"")+
     '<form id="ps-join" autocomplete="off"><label>Tu nombre<input id="ps-name" maxlength="40" required autocomplete="given-name" value="'+esc(PS.para)+'"></label>'+
     '<label>Tu personaje<select id="ps-pc"><option value="">Todavía no lo sé</option>'+party.map(function(p){var n=psStr(p&&p.name,60);return n?'<option value="'+esc(n)+'">'+esc(n)+(p.info?" · "+esc(psStr(p.info,90)):"")+'</option>':""}).join("")+(HJ?'<option value="\u0001mio">Traigo mi propio personaje</option>':"")+'</select></label>'+
@@ -8311,7 +8318,7 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
     psApi("POST","mesas/"+PS.id+"/jugadores",{nombre:name,pj:pj}).then(function(d){if(!/^[0-9a-f]{12}$/.test(d.id)||!/^j_[0-9a-f]{48}$/.test(d.token))throw new Error("El servidor ha devuelto un acceso que no es válido.");PS.me={id:d.id,token:d.token};try{localStorage.setItem(psKey(),JSON.stringify(PS.me))}catch(er){}if(mio){PS.ficha=mio;psFichaSend(mio).then(null,function(){PS.pjMsg="La ficha no ha llegado al máster. Vuelve a enviarla desde la pestaña «Personaje»."})}
       return PS.rsvp?psApi("PATCH","mesas/"+PS.id+"/yo",{rsvp:PS.rsvp},PS.me.token).then(null,function(){}):null}).then(function(){PS.note="";psLoad()},function(er){bt.disabled=false;el.textContent=er.message})})}
 function psSiteBuild(){var root=$("#ps");PS.built=true;if(TB.v3){TB.v3.cerrar();TB.v3=null}TB.d3=false;
-  root.innerHTML='<header class="ps-hd" id="ps-hd"><div><p class="dj-k" style="color:var(--brass)">Mesa de juego</p><h1 id="ps-title"></h1><p id="ps-next"></p><p id="ps-iam" class="sub"></p><div id="ps-myrsvp"></div></div></header>'+
+  root.innerHTML='<header class="ps-hd" id="ps-hd"><div><p class="dj-k" style="color:var(--brass)">Mesa de juego</p><h1 id="ps-title"></h1><p id="ps-next"></p><div id="ps-cal"></div><p id="ps-iam" class="sub"></p><div id="ps-myrsvp"></div></div></header>'+
     '<nav class="ps-tabs" aria-label="Secciones">'+psTabB("mesa","La mesa",'<circle cx="7" cy="7" r="2.6"/><circle cx="15" cy="7" r="2.6"/><path d="M2.5 17c.4-3 2.2-4.6 4.5-4.6s4.1 1.6 4.5 4.6M10.5 17c.4-3 2.2-4.6 4.5-4.6s4.1 1.6 4.5 4.6"/>')+psTabB("pj","Personaje",'<circle cx="11" cy="6.5" r="3.2"/><path d="M4.5 19c.6-4.3 3.1-6.6 6.5-6.6s5.9 2.3 6.5 6.6"/>')+
       psTabB("tablero","Tablero",'<rect x="3" y="3" width="16" height="16" rx="1.5"/><path d="M3 8.3h16M3 13.7h16M8.3 3v16M13.7 3v16"/>',' id="ps-tab-tb" hidden')+psTabB("diario","Diario",'<path d="M11 5.5C9 4 6.3 3.5 3.5 4v12c2.8-.5 5.5 0 7.5 1.500 2-1.500 4.700-2 7.500-1.500V4C15.700 3.500 13 4 11 5.500zM11 5.500V17"/>',"",'<span class="ps-dot" id="ps-dot-n" hidden></span>')+
       psTabB("chat","Chat",'<path d="M4 4.5h14v10H9l-4 3.5v-3.5H4z"/>',"",'<span class="ps-dot" id="ps-dot" hidden></span>')+'</nav>'+
@@ -8355,6 +8362,7 @@ function psSite(){if(!PS.built)psSiteBuild();var sn=PS.snap||{},inv=sn.inv||{},m
   document.title=(psStr(sn.title,120)||"Mesa de juego")+" · Crónicas";
   $("#ps-hd").style.backgroundImage='url("'+psCover()+'")';
   $("#ps-title").textContent=psStr(sn.title,120)||"Mesa de juego";
+  $("#ps-cal").innerHTML=psCalBtn(sn);
   $("#ps-next").textContent=when?"Próxima sesión: "+when+(inv.lugar?" · "+psStr(inv.lugar,120):""):"La próxima sesión está por decidir.";
   $("#ps-iam").textContent=mine?"Eres "+mine.nombre+(mine.pj?" y llevas a "+mine.pj:"")+"."+(mine.pide?" El máster tiene que aprobar que lleves a "+mine.pide+".":""):"";
   var box=$("#ps-myrsvp"),cur=mine?mine.rsvp:"";if(box.getAttribute("data-v")!==cur){box.setAttribute("data-v",cur);box.innerHTML=cur==="si"?"":psRsvpBtns(cur)}
