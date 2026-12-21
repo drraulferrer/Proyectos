@@ -12,6 +12,10 @@ test("codigoDe: entiende el código suelto y el enlace entero", () => {
   assert.equal(codigoDe("hola"), null);
   assert.equal(codigoDe("https://evil.example/?m=hvgm56q45cat"), null, "solo enlaces de la app");
   assert.equal(codigoDe("hvgm56q45ca!"), null);
+  // el código se enseña en grupos de cuatro: se acepta tal cual se copia o se dicta
+  assert.deepEqual(codigoDe("hvgm 56q4 5cat"), { m: "hvgm56q45cat", para: "" });
+  assert.deepEqual(codigoDe("HVGM-56Q4-5CAT"), { m: "hvgm56q45cat", para: "" });
+  assert.equal(codigoDe("hvgm 56q4 5ca"), null);
 });
 
 test("enlaceDe: siempre lleva a la app, con el nombre si venía", () => {

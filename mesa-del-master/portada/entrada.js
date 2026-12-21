@@ -10,7 +10,9 @@ const HOSTS = ["app.cronicasdnd.com", "cronicasdnd.com", "www.cronicasdnd.com", 
 export function codigoDe(texto) {
   const t = String(texto || "").trim();
   if (!t) return null;
-  if (CODIGO.test(t.toLowerCase())) return { m: t.toLowerCase(), para: "" };
+  // el código se enseña en grupos de cuatro («hvgm 56q4 5cat»): se aceptan espacios y guiones entre medias
+  const junto = /^[a-z0-9\s-]+$/i.test(t) ? t.replace(/[\s-]/g, "").toLowerCase() : "";
+  if (CODIGO.test(junto)) return { m: junto, para: "" };
   let u;
   try { u = new URL(/^https?:\/\//i.test(t) ? t : "https://" + t); } catch (e) { return null; }
   if (HOSTS.indexOf(u.hostname.toLowerCase()) < 0) return null;
