@@ -102,3 +102,12 @@ test("notasDe: saca las [NOTA: …] de la narración", () => {
   assert.deepEqual(REC.notasDe(t), [{ pj: "Zyra", x: "Brom le debe 20 po" }, { pj: "", x: "La puerta norte se abre con luna llena" }]);
   assert.deepEqual(REC.notasDe("sin nada"), []);
 });
+
+test("limpia: guarda la clave de la portada de la historia", () => {
+  assert.equal(REC.limpia({ po: "portada-3" }).po, "portada-3");
+  assert.equal(REC.limpia({ po: "a b" }).po, undefined);
+});
+
+test("nota: las del máster escritas a mano se marcan aparte", () => {
+  assert.equal(REC.nota({ x: "Recordad la contraseña", o: "dm" }).o, "dm");
+});

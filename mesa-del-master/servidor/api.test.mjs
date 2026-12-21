@@ -1109,6 +1109,13 @@ test("notas del personaje: automáticas del máster y a mano del jugador, cada u
   assert.deepEqual(brom.map((n) => n.x), ["Nueva misión: El faro", "Le han robado el anillo"]);
   assert.equal((await ver(clave)).length, 4, "el máster las ve todas");
   assert.deepEqual((await ver(jtk, lia[1].id)).map((n) => n.x), ["El faro abre a medianoche"]);
+  // el máster también escribe a mano, para un personaje o para el grupo
+  assert.equal((await api("POST", "mesas/" + id + "/notas", { x: "La contraseña es «marea»", pj: "Lía" }, clave)).estado, 200);
+  assert.equal((await api("POST", "mesas/" + id + "/notas", { x: "" }, clave)).estado, 400);
+  const dm = (await ver(jtk)).at(-1);
+  assert.deepEqual([dm.pj, dm.x, dm.o, !!dm.mia], ["Lía", "La contraseña es «marea»", "dm", false]);
+  assert.equal((await ver(otro)).length, 2, "Brom no ve la de Lía");
+  assert.equal((await api("DELETE", "mesas/" + id + "/notas/" + dm.id, undefined, clave)).estado, 200);
   // cada jugador borra solo las suyas
   assert.equal((await api("DELETE", "mesas/" + id + "/notas/" + lia[0].id, undefined, jtk)).estado, 403);
   assert.equal((await api("DELETE", "mesas/" + id + "/notas/" + lia[2].id, undefined, otro)).estado, 403);

@@ -54,6 +54,8 @@
     o.moch = (Array.isArray(r.moch) ? r.moch : []).slice(0, LIM.moch).map(objeto).filter(function (x) { return x.n; });
     // la versión del retrato de cuerpo entero, para que el móvil lo cambie sin esperar a «Publicar cambios»
     if (typeof r.cu === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(r.cu)) o.cu = r.cu;
+    // y la de la portada propia de la historia, que la cabecera del móvil usa en vez de la genérica
+    if (typeof r.po === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(r.po)) o.po = r.po;
     return o;
   }
 
@@ -111,12 +113,13 @@
     return { rec: copia(rec, "ras", rec.ras.map(function (x, j) { return j === i ? ras : x; })), ras: ras };
   }
 
-  /* Una anotación del diario del personaje: «auto» la saca la app del máster de lo narrado, «mano» la escribe alguien. */
+  /* Una anotación del diario del personaje: «auto» la saca la app del máster de lo narrado, «dm» la escribe el máster
+     y «mano», el jugador. */
   function nota(x) {
     x = esObj(x) ? x : {};
     var t = txt(x.x, LIM.nota);
     if (!t) return null;
-    var o = { id: ent(x.id, 0, 1e12, 0), pj: txt(x.pj, LIM.nombre), x: t, o: x.o === "auto" ? "auto" : "mano", t: ent(x.t, 0, 1e14, 0) };
+    var o = { id: ent(x.id, 0, 1e12, 0), pj: txt(x.pj, LIM.nombre), x: t, o: x.o === "auto" || x.o === "dm" ? x.o : "mano", t: ent(x.t, 0, 1e14, 0) };
     if (x.mia) o.mia = true;
     return o;
   }

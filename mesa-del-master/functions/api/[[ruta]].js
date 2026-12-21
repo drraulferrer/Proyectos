@@ -890,7 +890,7 @@ async function verUsos(db, mesa) {
   return bien({ usos: (f.results || []).map((u) => ({ id: u.id, pj: u.pj, n: u.n, t: u.t })) });
 }
 /* Las notas del diario de cada personaje. «auto» las manda la app del máster en cuanto salen en la partida
-   (misiones, hitos, hechos y lo que un PNJ le dice a alguien); «mano», las escribe el jugador. pj vacío es para todo el grupo.
+   (misiones, hitos, hechos y lo que un PNJ le dice a alguien); «dm», las escribe el máster; «mano», el jugador. pj vacío es para todo el grupo.
    Cada jugador ve las del grupo, las que el máster deja a su personaje y las suyas; el máster, todas. */
 const NOTAS = "CREATE TABLE IF NOT EXISTS notas (id INTEGER PRIMARY KEY AUTOINCREMENT, mesa TEXT NOT NULL, pj TEXT NOT NULL, autor TEXT NOT NULL, x TEXT NOT NULL, o TEXT NOT NULL, t INTEGER NOT NULL)";
 const conNotas = (db, fn) => conTabla(db, "notas", NOTAS, fn);
@@ -907,7 +907,8 @@ async function ponerNotas(db, mesa, q, req) {
   miembro(q);
   const b = await cuerpo(req, 30000);
   let L;
-  if (q.dm) L = (Array.isArray(b.notas) ? b.notas.slice(0, 30) : []).map((n) => REC.nota({ pj: n && n.pj, x: n && n.x, o: "auto" })).filter(Boolean);
+  if (q.dm && b.notas === undefined) L = [REC.nota({ pj: b.pj, x: b.x, o: "dm" })].filter(Boolean);
+  else if (q.dm) L = (Array.isArray(b.notas) ? b.notas.slice(0, 30) : []).map((n) => REC.nota({ pj: n && n.pj, x: n && n.x, o: "auto" })).filter(Boolean);
   else L = b.notas !== undefined ? [] : [REC.nota({ pj: q.j.pj || "", x: b.x, o: "mano" })].filter(Boolean);
   if (!L.length) throw new Fallo(400, "Escribe la nota.");
   const n = await conNotas(db, () => db.prepare("SELECT COUNT(*) AS n FROM notas WHERE mesa=?").bind(mesa.id).first());

@@ -13,9 +13,9 @@
       bloques: { lista: ["ch-filters", "ch-cards"], desc: ["rest-box"], rep: ["cast"], ayuda: ["cc"] },
     },
     sitio: {
-      menu: [["enlaces", "Enlaces"], ["inv", "Invitación"], ["jug", "Jugadores"], ["tab", "Tablero"], ["chat", "Chat"], ["clave", "Clave y cierre"]],
+      menu: [["enlaces", "Enlaces"], ["inv", "Invitación"], ["jug", "Jugadores"], ["tab", "Tablero"], ["chat", "Chat"], ["notas", "Notas"], ["clave", "Clave y cierre"]],
       dentro: {},
-      bloques: { enlaces: ["sj-link", "sj-para"], inv: ["sj-lugar"], jug: ["sj-players"], tab: ["sj-tb-on"], chat: ["sj-chat"], clave: ["sj-key"] },
+      bloques: { enlaces: ["sj-link", "sj-para"], inv: ["sj-lugar"], jug: ["sj-players"], tab: ["sj-tb-on"], chat: ["sj-chat"], notas: ["sj-notas"], clave: ["sj-key"] },
     },
     ajustes: {
       menu: [["cuenta", "Cuenta"], ["ia", "IA y voz"], ["libros", "Libros"], ["copia", "Copia de seguridad"], ["cont", "Contenido"]],
