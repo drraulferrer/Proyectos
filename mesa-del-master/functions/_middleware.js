@@ -15,7 +15,18 @@ export function oculto(ruta) {
   return OCULTOS.some((x) => x.test(r));
 }
 
+/* La portada (carpeta portada/) se sirve en la raíz de www.cronicasdnd.com y cronicasdnd.com. Solo la raíz pasa
+   por aquí: la portada pide sus ficheros con rutas /portada/..., que salen estáticos desde cualquier dominio. */
+const PORTADA = ["www.cronicasdnd.com", "cronicasdnd.com"];
+
+export function portadaDe(host, ruta) {
+  return ruta === "/" && PORTADA.includes(String(host || "").toLowerCase()) ? "/portada/" : null;
+}
+
 export async function onRequest(context) {
-  if (oculto(new URL(context.request.url).pathname)) return new Response("No existe.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+  const url = new URL(context.request.url);
+  if (oculto(url.pathname)) return new Response("No existe.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+  const p = portadaDe(url.hostname, url.pathname);
+  if (p && context.env && context.env.ASSETS) return context.env.ASSETS.fetch(new Request(new URL(p, url), context.request));
   return context.next();
 }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { codigoDe, enlaceDe, escenaDe, ataque } from "../entrada.js";
+import { codigoDe, enlaceDe, escenaDe, ataque } from "../portada/entrada.js";
 
 test("codigoDe: entiende el código suelto y el enlace entero", () => {
   assert.deepEqual(codigoDe("hvgm56q45cat"), { m: "hvgm56q45cat", para: "" });
@@ -33,4 +33,17 @@ test("ataque: compara con la CA, el 20 siempre acierta y el 1 siempre falla", ()
   assert.deepEqual(ataque(9, 5, 15), { total: 14, acierta: false, critico: false });
   assert.deepEqual(ataque(20, -9, 30), { total: 11, acierta: true, critico: true });
   assert.deepEqual(ataque(1, 30, 10), { total: 31, acierta: false, critico: false });
+});
+
+import { portadaDe } from "../functions/_middleware.js";
+
+test("portadaDe: la raíz de www y del dominio raíz sirve la portada; el resto sigue igual", () => {
+  assert.equal(portadaDe("www.cronicasdnd.com", "/"), "/portada/");
+  assert.equal(portadaDe("WWW.cronicasdnd.com", "/"), "/portada/");
+  assert.equal(portadaDe("cronicasdnd.com", "/"), "/portada/");
+  assert.equal(portadaDe("app.cronicasdnd.com", "/"), null, "la app no cambia");
+  assert.equal(portadaDe("cronicas-60f.pages.dev", "/"), null);
+  assert.equal(portadaDe("www.cronicasdnd.com", "/api/ping"), null, "solo la raíz");
+  assert.equal(portadaDe("www.cronicasdnd.com", "/portada/portada.js"), null);
+  assert.equal(portadaDe("", "/"), null);
 });

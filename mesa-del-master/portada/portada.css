@@ -1,11 +1,11 @@
 /* Portada de cronicasdnd.com: los mismos colores y fuentes que la app. */
-@font-face{font-family:"Nodesto";src:url("fuentes/nodesto-caps-condensed.otf") format("opentype");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Scaly Sans";src:url("fuentes/scaly-sans.otf") format("opentype");font-weight:400;font-display:swap}
-@font-face{font-family:"Scaly Sans";src:url("fuentes/scaly-sans-bold.otf") format("opentype");font-weight:700;font-display:swap}
-@font-face{font-family:"Bookinsanity";src:url("fuentes/bookinsanity.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:"Bookinsanity";src:url("fuentes/bookinsanity-italic.otf") format("opentype");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:"Cifras";src:url("fuentes/bookinsanity.otf") format("opentype");font-weight:400 700;font-display:swap;unicode-range:U+30-39}
-@font-face{font-family:"Caveat";src:url("fuentes/caveat.ttf") format("truetype");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Nodesto";src:url("../fuentes/nodesto-caps-condensed.otf") format("opentype");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Scaly Sans";src:url("../fuentes/scaly-sans.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"Scaly Sans";src:url("../fuentes/scaly-sans-bold.otf") format("opentype");font-weight:700;font-display:swap}
+@font-face{font-family:"Bookinsanity";src:url("../fuentes/bookinsanity.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Bookinsanity";src:url("../fuentes/bookinsanity-italic.otf") format("opentype");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Cifras";src:url("../fuentes/bookinsanity.otf") format("opentype");font-weight:400 700;font-display:swap;unicode-range:U+30-39}
+@font-face{font-family:"Cormorant Garamond";src:url("../fuentes/cormorant-garamond-italic.ttf") format("truetype");font-weight:300 700;font-style:italic;font-display:swap}
 
 :root{--bg:#0b0b0d;--surface:#141419;--raised:#1c1c23;--line:#26262b;--ink:#f1e9da;--muted:#9b968d;--brass:#e9a65b;--brass-ink:#17120c;--hurt:#c65d3b;--ok:#72c49a;
   --display:"Nodesto",Georgia,serif;--ui:"Cifras","Scaly Sans",system-ui,sans-serif;--read:"Bookinsanity",Georgia,serif;--r:12px}
@@ -95,7 +95,7 @@ a.puerta:hover{border-color:var(--brass)}
 .tel-nota{border-radius:12px;padding:10px 12px;background:rgba(233,166,91,.12);border:1px solid rgba(233,166,91,.45);animation:sube .4s ease-out}
 .tel-nota[hidden]{display:none}
 .tel-nota small{color:var(--brass);font-weight:700}
-.tel-nota p{margin:2px 0 0;font:600 1.25rem/1.2 "Caveat",cursive}
+.tel-nota p{margin:2px 0 0;font:italic 600 1.2rem/1.25 "Cormorant Garamond",Georgia,serif}
 @keyframes sube{from{opacity:0;transform:translateY(8px)}}
 
 .noche{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:34px;counter-reset:paso}
