@@ -2,8 +2,8 @@
    La página se abre desde la última copia guardada y se refresca por detrás; si cambia, la página avisa.
    Imágenes, sonidos y datos se guardan la primera vez que se usan y se refrescan en segundo plano.
    Las llamadas a motores de IA y a Kie.ai nunca pasan por aquí. */
-var V = "cronicas-v4";
-var BASE = ["manifest.webmanifest", "img/app/icono-192.png", "img/app/icono-512.png", "img/app/sobre.jpg", "img/app/lacre.webp"];
+var V = "cronicas-v5";
+var BASE = ["manifest.webmanifest", "img/app/icono-192.png", "img/app/icono-512.png", "img/app/sobre.jpg", "img/app/lacre.webp", "img/app/papel.jpg"];
 /* El servidor redirige /index.html a /. Una respuesta que llega tras una redirección lleva la marca «redirected», y el navegador
    se niega a abrir una página con ella si se la entrega el service worker: la carga fallaba una vez hasta que la copia se renovaba.
    Por eso la página se guarda y se entrega siempre como una respuesta nueva, sin esa marca. */
