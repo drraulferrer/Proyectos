@@ -1948,6 +1948,38 @@ label{display:flex;flex-direction:column;gap:3px}
   .ps-pane[hidden]{display:none}
   .ps-pane .ps-box{width:100%}
   #ps .dj-who .mpic{width:42px;height:42px;border-radius:50%;object-fit:cover}
+  .ps-tabs button{display:inline-flex;align-items:center;gap:6px}
+  .ps-tabs button[hidden]{display:none}
+  .ps-tabs svg{flex:none}
+  .ps-seg{display:flex;gap:6px;width:100%}
+  .ps-seg button{flex:1;min-height:44px}
+  .ps-seg button[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:var(--brass-ink);font-weight:700}
+  #ps-libro{width:100%;display:flex;flex-direction:column;gap:14px;align-items:center}
+  #ps-libro[hidden],#ps-notas[hidden]{display:none}
+  .ps-nota-f{display:flex;flex-direction:column;gap:6px}
+  .ps-nota-f label{font-weight:700;font-size:.88rem}
+  .ps-nota-f button{align-self:flex-start;min-height:44px}
+  .ps-notas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .ps-notas li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,.02)}
+  .ps-notas li.mia{border-color:rgba(201,164,92,.45)}
+  .ps-notas li.vacia{border-style:dashed}
+  .ps-notas p{margin:0 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .ps-notas small{color:var(--muted)}
+  .ps-notas .rowb{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .ps-notas .rowb button{min-height:36px;padding:0 10px}
+  .ps-gasta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+  .ps-gasta button{min-height:40px}
+  .ps-gasta small{color:inherit;opacity:.75;font-weight:400}
+  .ps-gt{margin:6px 0 0}
+  @media (max-width:820px){
+    #ps{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+    .ps-tabs{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;gap:0;justify-content:space-around;border-bottom:0;border-top:1px solid var(--line);background:rgba(14,12,20,.97);padding:0 4px env(safe-area-inset-bottom,0px);overflow:visible;z-index:60}
+    .ps-tabs button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:6px 2px 4px;font-size:.72rem}
+    .ps-tabs button[aria-pressed="true"]{box-shadow:none;color:var(--brass)}
+    .ps-tabs button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+    .ps-tabs .ps-dot{top:6px;right:calc(50% - 18px)}
+    .ps-tabs .ps-toca::after{content:"";position:absolute;top:6px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:var(--brass)}
+  }
   </style>
   <section class="tab" id="tab-sitio" hidden>
     <div class="head"><div class="ttl"><h1>Sitio de jugadores</h1><p class="sub" id="sj-sub">Una página para tu grupo, desde el móvil de cada uno: invitación a la sesión, diario de campaña y chat.</p></div></div>
@@ -2218,7 +2250,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="recursos.js?v=1"></script>
+<script src="tiradas.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="recursos.js?v=2"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=4"></script><script src="invitacion.js?v=1"></script><script src="hoja.js?v=4"></script>
 <script>
 (function(){
@@ -4849,18 +4881,21 @@ function qOrder(s){var L=s.quests.slice();L.sort(function(a,b){return(b.main?2:0
 function qReward(s,q){if(!q.reward)return;s.loot=(s.loot||[]).concat([{id:uid(),x:"Recompensa de «"+q.title+"»: "+q.reward,t:Date.now()}])}
 function factAdd(s,x,src){x=str(x,220);if(!x)return false;s.facts=s.facts||[];var k=nmz(x);if(s.facts.some(function(f){return nmz(f.x)===k}))return false;s.facts.push({id:uid(),x:x,t:Date.now(),src:src||"ia"});if(s.facts.length>120)s.facts.splice(0,s.facts.length-120);return true}
 var qFlash=[];
+/* lo que sale en la partida va también a las notas del móvil (la cola vive junto al sitio de jugadores) */
+function notaAuto(s,pj,x){document.dispatchEvent(new CustomEvent("nota-auto",{detail:{s:s,pj:pj,x:x}}))}
 function questsFromText(t){var s=story();if(!s)return;var re,m,ch=0,msgs=[];t=String(t||"");
   re=/\[MISI[OÓ]N(?:\s+(CUMPLIDA|HECHA|COMPLETADA|FALLIDA))?\s*:\s*([^\]]+)\]/gi;
   while((m=re.exec(t))){var P=m[2].split("|").map(function(x){return x.trim()}),q;
-    if(m[1]){q=qFind(s,P[0]);if(q&&q.st==="abierta"){q.st=/FALL/i.test(m[1])?"fallida":"hecha";if(q.st==="hecha"){qSteps(q).forEach(function(x){x.done=true});qReward(s,q)}factAdd(s,"Misión "+(q.st==="hecha"?"cumplida":"fallida")+": "+q.title,"panel");logAct("Misión "+(q.st==="hecha"?"cumplida":"fallida")+": "+q.title);msgs.push("Misión "+(q.st==="hecha"?"cumplida":"fallida")+": «"+q.title+"»"+(q.st==="hecha"&&q.reward?". Recompensa al botín.":"."));qFlash.push(q.id);ch++}continue}
+    if(m[1]){q=qFind(s,P[0]);if(q&&q.st==="abierta"){q.st=/FALL/i.test(m[1])?"fallida":"hecha";if(q.st==="hecha"){qSteps(q).forEach(function(x){x.done=true});qReward(s,q)}factAdd(s,"Misión "+(q.st==="hecha"?"cumplida":"fallida")+": "+q.title,"panel");notaAuto(s,"","Misión "+(q.st==="hecha"?"cumplida":"fallida")+": "+q.title+(q.st==="hecha"&&q.reward?". Recompensa: "+q.reward:""));logAct("Misión "+(q.st==="hecha"?"cumplida":"fallida")+": "+q.title);msgs.push("Misión "+(q.st==="hecha"?"cumplida":"fallida")+": «"+q.title+"»"+(q.st==="hecha"&&q.reward?". Recompensa al botín.":"."));qFlash.push(q.id);ch++}continue}
     if(!P[0]||qFind(s,P[0],true))continue;var par=null;P.slice(1).forEach(function(x){var g=/^sirve\s+a\s*:?\s*(.+)$/i.exec(x);if(g)par=qFind(s,g[1])});
     q={id:uid(),title:str(P[0],90),giver:str((P[1]||"").replace(/^sirve.*$/i,""),80),reward:str((P[2]||"").replace(/^sirve.*$/i,""),80),st:"abierta",src:"sesion",parent:par?par.id:null,steps:[],t:Date.now()};
-    var cc=curChap(s);if(cc>=0)q.chap=s.chapters[cc].id;s.quests.push(q);logAct("Nueva misión en la partida: "+q.title);msgs.push("Nueva misión: «"+q.title+"»"+(par?", sirve a «"+par.title+"»":", sin relación con las planteadas"));qFlash.push(q.id);ch++}
+    var cc=curChap(s);if(cc>=0)q.chap=s.chapters[cc].id;s.quests.push(q);notaAuto(s,"","Nueva misión: "+q.title+(q.giver?", encargo de "+q.giver:"")+(q.reward?". Recompensa: "+q.reward:""));logAct("Nueva misión en la partida: "+q.title);msgs.push("Nueva misión: «"+q.title+"»"+(par?", sirve a «"+par.title+"»":", sin relación con las planteadas"));qFlash.push(q.id);ch++}
   re=/\[HITO\s*:\s*([^\]|]+)\|([^\]]+)\]/gi;
   while((m=re.exec(t))){var q2=qFind(s,m[1]),x=str(m[2],160);if(!q2||!x)continue;var L=qSteps(q2),hit=null;L.forEach(function(st){if(!hit&&!st.done&&(sameName(st.x,x)||lev(nmz(st.x),nmz(x))<=6))hit=st});
-    if(!hit){hit=qNext(q2);if(hit&&!(sameName(hit.x,x)))hit=null}if(hit)hit.done=true;else L.push({id:uid(),x:x,done:true});factAdd(s,"Hito de «"+q2.title+"»: "+x,"panel");msgs.push("Hito logrado en «"+q2.title+"»: "+x);qFlash.push(q2.id);ch++;
+    if(!hit){hit=qNext(q2);if(hit&&!(sameName(hit.x,x)))hit=null}if(hit)hit.done=true;else L.push({id:uid(),x:x,done:true});factAdd(s,"Hito de «"+q2.title+"»: "+x,"panel");notaAuto(s,"","Hito de «"+q2.title+"»: "+x);msgs.push("Hito logrado en «"+q2.title+"»: "+x);qFlash.push(q2.id);ch++;
     if(L.length&&L.every(function(st){return st.done})&&q2.st==="abierta")msgs.push("Todos los hitos de «"+q2.title+"» están logrados: el máster debería cerrarla.")}
-  re=/\[HECHOS?\s*:\s*([^\]]+)\]/gi;while((m=re.exec(t))){m[1].split(/;|\n/).forEach(function(x){if(factAdd(s,x.trim(),"ia"))ch++})}
+  re=/\[HECHOS?\s*:\s*([^\]]+)\]/gi;while((m=re.exec(t))){m[1].split(/;|\n/).forEach(function(x){if(factAdd(s,x.trim(),"ia")){ch++;notaAuto(s,"",x.trim())}})}
+  if(window.RECURSOS)RECURSOS.notasDe(t).forEach(function(n){notaAuto(s,n.pj,n.x)});
   if(ch){touch(false);if(msgs.length)undoShowMsg(msgs.join(" · "));setTimeout(function(){qFlash=[];qLiveDraw()},6000)}}
 function qObjectives(s){var O=qOrder(s).filter(function(q){return q.st==="abierta"});if(!O.length)return"OBJETIVOS DEL JUEGO: la historia no tiene misiones abiertas. Si el grupo ha cumplido las planteadas, prepara un cierre satisfactorio del capítulo.";
   var m=qMain(s),ln=function(q){var L=qSteps(q),nx=qNext(q);return"- "+(q.main?"[PRINCIPAL] ":q.src==="sesion"?"[surgida en la partida] ":"")+q.title+(q.giver?", encargo de "+q.giver:"")+(q.parent&&!q.main?", sirve a «"+((s.quests.filter(function(x){return x.id===q.parent})[0]||{}).title||"")+"»":"")+(L.length?". Hitos: "+L.map(function(x){return(x.done?"(hecho) ":"")+x.x+(x.d?" [dificultad "+x.d+"/5]":"")}).join(" / ")+(nx?". SIGUIENTE HITO: "+nx.x:""):". Sin hitos definidos: propón pasos claros hacia ella.")};
@@ -4868,12 +4903,13 @@ function qObjectives(s){var O=qOrder(s).filter(function(q){return q.st==="abiert
    "\nCómo usarlas: cada escena debe acercar al grupo al siguiente hito de una misión abierta, empezando por la principal. Usa los hitos como puntos de giro: pistas, PNJ, lugares y obstáculos que lleven hasta ellos. Si el grupo se desvía, déjale actuar pero reconduce con un gancho claro hacia el siguiente hito, sin obligar. "+
    "Cuando el grupo logre un hito, añade al final una línea exactamente así: [HITO: título de la misión | lo que han conseguido]. Cuando una misión se cumpla o fracase: [MISION CUMPLIDA: título] o [MISION FALLIDA: título]. "+
    "Solo crea misiones nuevas si sirven a una de las planteadas, con: [MISION: título | quién la encarga | recompensa | sirve a: título de la misión planteada]. No inventes objetivos que compitan con ellas. "+
-   "Si estableces hechos importantes (muertes, objetos entregados o perdidos, promesas, descubrimientos, nombres nuevos), añádelos al final así: [HECHOS: hecho; hecho]."}
+   "Si estableces hechos importantes (muertes, objetos entregados o perdidos, promesas, descubrimientos, nombres nuevos), añádelos al final así: [HECHOS: hecho; hecho]. "+
+   "Cuando un PNJ le diga a un personaje o al grupo algo que deban recordar (una pista, un nombre, una cita, un precio, una advertencia, una deuda), añade al final una línea por cada cosa: [NOTA: nombre del personaje, o grupo | lo que debe recordar y quién se lo dijo]."}
 var leadX=lead;lead=function(m){var t=leadX(m),s=story();if(m==="copiloto"||!s)return t;var f=(s.facts||[]).slice(-40);
   var add=qObjectives(s)+(f.length?"\n\nHECHOS ESTABLECIDOS, que no puedes contradecir:\n"+f.map(function(x){return"- "+x.x}).join("\n"):"");
   var dead=s.npcs.filter(function(n){return n.st==="muerto"}).map(function(n){return n.name});if(dead.length)add+="\nPNJ muertos, que no pueden hablar ni actuar: "+dead.join(", ")+".";
   return t.replace("\n\nESTADO DE LA MESA\n\n","\n\n"+add+"\n\nESTADO DE LA MESA\n\n")};
-var cleanX=clean;clean=function(t){return cleanX(String(t||"").replace(/\[(MISI[OÓ]N|HITO|HECHOS?)[^\]]*\]/gi,""))};
+var cleanX=clean;clean=function(t){return cleanX(String(t||"").replace(/\[(MISI[OÓ]N|HITO|HECHOS?|NOTA)[^\]]*\]/gi,""))};
 
 /* ---- panel de misiones en juego ---- */
 (function(){var d=document.createElement("div");d.id="q-live";d.className="qlive";var log=$("#ia-log");log.parentNode.insertBefore(d,log);
@@ -7440,14 +7476,27 @@ function recDe(p,s){var F=featList(p),sl=p.full||Array.isArray(p.slots),lv=int(p
     ras:F.map(function(f){return{n:f.n,q:Math.max(0,f.max-featUsed(p,f.k)),max:f.max,d:f.rest==="s"?"c":"l",t:f.t}}),pas:passives(p),moch:M}}
 /* Cada pocos segundos: recoge lo que han gastado los jugadores y publica los recursos si han cambiado. */
 var RCD={h:"",busy:false};
-function recGasta(s,u){var k=String(u.pj||"").toLowerCase(),n=String(u.n||"").toLowerCase(),hecho=null;
-  djParty(s).forEach(function(p){if(hecho||String(p.name||"").toLowerCase()!==k)return;var L=mochOf(p),i=-1;L.forEach(function(o,j){if(i<0&&String(o.n).toLowerCase()===n&&o.c!=null&&o.c>0)i=j});
+function recGasta(s,u){var k=String(u.pj||"").toLowerCase(),raw=String(u.n||""),n=raw.toLowerCase(),hecho=null,m;
+  djParty(s).forEach(function(p){if(hecho||String(p.name||"").toLowerCase()!==k)return;
+    if((m=/^esp:(\d)$/.exec(raw))){var lv=+m[1];slotsOf(p);if(!(p.slots[lv-1]-p.used[lv-1]>0))return;p.used=p.used.map(function(x,i){return i===lv-1?x+1:x});hecho=p.name+" gasta un espacio de nivel "+lv+".";return}
+    if(n.indexOf("ras:")===0){var f=featList(p).filter(function(x){return String(x.n).toLowerCase()===n.slice(4)})[0];if(!f||featUsed(p,f.k)>=f.max)return;var F={};Object.keys(p.feat||{}).forEach(function(x){F[x]=p.feat[x]});F[f.k]=featUsed(p,f.k)+1;p.feat=F;hecho=p.name+" usa "+f.n+".";return}
+    var L=mochOf(p),i=-1;L.forEach(function(o,j){if(i<0&&String(o.n).toLowerCase()===n&&o.c!=null&&o.c>0)i=j});
     if(i<0)return;p.mochila=L.map(function(o,j){return j===i?{n:o.n,c:o.c-1,u:o.u||""}:o});hecho=p.name+" gasta 1 "+L[i].n+"."});return hecho}
+/* Las notas que salen en la partida (misiones, hitos, hechos y lo que un PNJ le dice a alguien) van al diario de
+   cada personaje en el móvil en cuanto la app del máster las ve, sin esperar a «Publicar cambios». */
+var NOTQ=[],NOTV={};
+document.addEventListener("nota-auto",function(e){var d=e.detail||{};notaCola(d.s,d.pj,d.x)});
+function notaCola(s,pj,x){if(!s||!sjMesa(s)||!window.RECURSOS)return;var n=String(pj||""),hit="";
+  var nz=function(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()};
+  if(n){djParty(s).forEach(function(p){var a=nz(p.name),b=nz(n);if(!hit&&a&&(a===b||a.split(" ")[0]===b.split(" ")[0]))hit=p.name});if(!hit)n=""}
+  var o=RECURSOS.nota({pj:hit,x:x,o:"auto"});if(!o)return;var k=sjMesa(s).id+"|"+o.pj+"|"+nz(o.x);if(NOTV[k])return;NOTV[k]=1;NOTQ.push({pj:o.pj,x:o.x});if(NOTQ.length>60)NOTQ.splice(0,NOTQ.length-60)}
+function recNotas(m){if(!NOTQ.length)return Promise.resolve();var L=NOTQ.slice(0,30);
+  return psApi("POST","mesas/"+m.id+"/notas",{notas:L},m.clave).then(function(){NOTQ=NOTQ.slice(L.length)})}
 function recTick(){var s=story(),m=s&&sjMesa(s);if(!m||!window.RECURSOS||RCD.busy||document.hidden)return;RCD.busy=true;
   psApi("GET","mesas/"+m.id+"/recursos/usos",undefined,m.clave).then(function(d){var U=d&&Array.isArray(d.usos)?d.usos:[],max=0,dice=[];if(!U.length)return;
     U.forEach(function(u){max=Math.max(max,u.id|0);var t=recGasta(s,u);if(t)dice.push(t)});if(dice.length){touch();msg(dice.join(" "))}
-    return psApi("DELETE","mesas/"+m.id+"/recursos/usos?hasta="+max,undefined,m.clave)}).then(function(){
-    var r={};djParty(s).forEach(function(p){if(p.name)r[p.name]=recDe(p,s)});var h=psHash(r)+"|"+m.id;if(h===RCD.h)return;
+    return psApi("DELETE","mesas/"+m.id+"/recursos/usos?hasta="+max,undefined,m.clave)}).then(function(){return recNotas(m)}).then(function(){return psRetratos(s,m)}).then(function(){
+    var r={},R=m.ret||{};djParty(s).forEach(function(p){if(p.name){r[p.name]=recDe(p,s);if(R[p.id]&&(p.body||p.pic)&&R[p.id]===psRetK(p))r[p.name].cu=R[p.id]}});var h=psHash(r)+"|"+m.id;if(h===RCD.h)return;
     return psApi("PUT","mesas/"+m.id+"/recursos",{r:r},m.clave).then(function(){RCD.h=h})}).catch(function(){}).then(function(){RCD.busy=false})}
 setInterval(recTick,6000);
 /* El retrato de cada personaje (cuerpo entero, o su cara si no tiene) se sube aparte, una vez por versión de la imagen. */
@@ -8196,13 +8245,18 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
       return PS.rsvp?psApi("PATCH","mesas/"+PS.id+"/yo",{rsvp:PS.rsvp},PS.me.token).then(null,function(){}):null}).then(function(){PS.note="";psLoad()},function(er){bt.disabled=false;el.textContent=er.message})})}
 function psSiteBuild(){var root=$("#ps");PS.built=true;if(TB.v3){TB.v3.cerrar();TB.v3=null}TB.d3=false;
   root.innerHTML='<header class="ps-hd" id="ps-hd"><div><p class="dj-k" style="color:var(--brass)">Mesa de juego</p><h1 id="ps-title"></h1><p id="ps-next"></p><p id="ps-iam" class="sub"></p><div id="ps-myrsvp"></div></div></header>'+
-    '<nav class="ps-tabs" aria-label="Secciones"><button type="button" data-ps-tab="mesa">La mesa</button><button type="button" data-ps-tab="pj">Personaje</button><button type="button" data-ps-tab="tablero" id="ps-tab-tb" hidden>Tablero</button><button type="button" data-ps-tab="diario">Diario</button><button type="button" data-ps-tab="chat">Chat<span class="ps-dot" id="ps-dot" hidden></span></button></nav>'+
+    '<nav class="ps-tabs" aria-label="Secciones">'+psTabB("mesa","La mesa",'<circle cx="7" cy="7" r="2.6"/><circle cx="15" cy="7" r="2.6"/><path d="M2.5 17c.4-3 2.2-4.6 4.5-4.6s4.1 1.6 4.5 4.6M10.5 17c.4-3 2.2-4.6 4.5-4.6s4.1 1.6 4.5 4.6"/>')+psTabB("pj","Personaje",'<circle cx="11" cy="6.5" r="3.2"/><path d="M4.5 19c.6-4.3 3.1-6.6 6.5-6.6s5.9 2.3 6.5 6.6"/>')+
+      psTabB("tablero","Tablero",'<rect x="3" y="3" width="16" height="16" rx="1.5"/><path d="M3 8.3h16M3 13.7h16M8.3 3v16M13.7 3v16"/>',' id="ps-tab-tb" hidden')+psTabB("diario","Diario",'<path d="M11 5.5C9 4 6.3 3.5 3.5 4v12c2.8-.5 5.5 0 7.5 1.500 2-1.500 4.700-2 7.500-1.500V4C15.700 3.500 13 4 11 5.500zM11 5.500V17"/>',"",'<span class="ps-dot" id="ps-dot-n" hidden></span>')+
+      psTabB("chat","Chat",'<path d="M4 4.5h14v10H9l-4 3.5v-3.5H4z"/>',"",'<span class="ps-dot" id="ps-dot" hidden></span>')+'</nav>'+
     '<div class="ps-pane" id="ps-p-mesa"></div><div class="ps-pane" id="ps-p-pj"></div>'+
-    '<div class="ps-pane" id="ps-p-diario"><div class="dj-tabs" id="ps-dtabs" role="group" aria-label="Secciones del diario"></div><div class="dj-book" id="ps-book"></div><div class="dj-nav"><button type="button" id="ps-prev">← Anterior</button><span id="ps-pos" role="status"></span><button type="button" id="ps-next-pg">Siguiente →</button></div></div>'+
+    '<div class="ps-pane" id="ps-p-diario"><div class="ps-seg" role="group" aria-label="Qué ver del diario"><button type="button" data-ps-dv="notas">Notas</button><button type="button" data-ps-dv="libro">Diario de campaña</button></div>'+
+      '<div class="ps-box" id="ps-notas"><h2 id="ps-notas-h">Notas</h2><p class="sub">Lo que tu personaje debe recordar. Las misiones, los hitos, los hechos y lo que un PNJ os dice se apuntan aquí en cuanto salen en la partida. Las que escribes tú solo las ves tú.</p>'+
+      '<form id="ps-nota-f" class="ps-nota-f"><label for="ps-nota-x">Añadir anotación</label><textarea id="ps-nota-x" rows="3" maxlength="500" placeholder="El herrero de Oreval nos debe 20 po"></textarea><button type="submit">Guardar la nota</button><p class="sub" id="ps-nota-msg" role="status"></p></form><ul class="ps-notas" id="ps-nota-l"></ul></div>'+
+      '<div id="ps-libro"><div class="dj-tabs" id="ps-dtabs" role="group" aria-label="Secciones del diario"></div><div class="dj-book" id="ps-book"></div><div class="dj-nav"><button type="button" id="ps-prev">← Anterior</button><span id="ps-pos" role="status"></span><button type="button" id="ps-next-pg">Siguiente →</button></div></div></div>'+
     '<div class="ps-pane" id="ps-p-tablero"><figure class="tb-amb" id="tb-amb" hidden><img alt="La escena"></figure><div id="tb-cb"></div><details class="ps-box tb-mapd" id="tb-mapd" open><summary>Mapa</summary><div class="tb-bar" id="tb-bar"></div><div id="tb-3d" hidden></div><div class="tb-wrap" id="tb-wrap"><div class="tb-stage" id="tb-stage"><img id="tb-img" alt="" hidden><svg id="tb-svg" xmlns="http://www.w3.org/2000/svg"></svg></div></div><p class="sub" id="tb-msg" role="status"></p></details></div>'+
     '<div class="ps-pane" id="ps-p-chat"><div class="ps-box"><div id="ps-chat"></div></div></div>'+
     '<p class="ps-hint"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p><p class="ps-hint"><button type="button" class="ghost" id="ps-leave">Salir de esta mesa en este navegador</button></p>';
-  root.querySelector(".ps-tabs").addEventListener("click",function(e){var b=e.target.closest("[data-ps-tab]");if(!b)return;PS.tab=b.getAttribute("data-ps-tab");if(PS.tab==="chat")PS.unread=false;psSite();
+  root.querySelector(".ps-tabs").addEventListener("click",function(e){var b=e.target.closest("[data-ps-tab]");if(!b)return;var antes=PS.tab;PS.tab=b.getAttribute("data-ps-tab");if(PS.tab==="chat")PS.unread=false;psSite();if(antes!==PS.tab)window.scrollTo(0,0);
     if(PS.tab==="chat"){var l=$("#ps-chat .ch-list");if(l)l.scrollTop=l.scrollHeight}});
   function rsvpClick(e){var b=e.target.closest("[data-ps-rsvp]");if(!b||!PS.me)return;var mine=psMine(),v=b.getAttribute("data-ps-rsvp");if(mine&&mine.rsvp===v)v="";
     psApi("PATCH","mesas/"+PS.id+"/yo",{rsvp:v},PS.me.token).then(function(){if(mine)mine.rsvp=v;psSite();chPoll()},function(er){alert(er.message)})}
@@ -8212,7 +8266,10 @@ function psSiteBuild(){var root=$("#ps");PS.built=true;if(TB.v3){TB.v3.cerrar();
   $("#ps-dtabs").addEventListener("click",function(e){var b=e.target.closest("[data-dj-tab]");if(!b)return;var P=psPages(),k=b.getAttribute("data-dj-tab");for(var i=0;i<P.length;i++)if(P[i].tab===k){PS.pg=i;break}psBook(true)});
   if(djOne.addEventListener)djOne.addEventListener("change",function(){if(PS.built)psBook()});
   $("#ps-leave").onclick=function(){if(!confirm("Este navegador olvidará quién eres en esta mesa. Tu nombre seguirá en la lista hasta que el máster lo quite. ¿Salir?"))return;chStop();psForget();PS.open=false;psRender()};
-  tbBind();psPjBind();PS.pjKey="";recPoll();if(!PS.recT)PS.recT=setInterval(function(){if(!document.hidden)recPoll()},8000);
+  $("#ps-p-diario").addEventListener("click",function(e){var b=e.target.closest("[data-ps-dv]");if(b){PS.dv=b.getAttribute("data-ps-dv");psSite();return}
+    var d=e.target.closest("[data-ps-nota-rm]");if(d)psNotaRm(+d.getAttribute("data-ps-nota-rm"))});
+  $("#ps-nota-f").addEventListener("submit",function(e){e.preventDefault();psNotaAdd()});
+  tbBind();psPjBind();PS.pjKey="";recPoll();psNotasPoll();if(!PS.recT)PS.recT=setInterval(function(){if(!document.hidden){recPoll();psNotasPoll()}},8000);
   if(HJ)psApi("GET","mesas/"+PS.id+"/ficha",undefined,PS.me.token).then(function(d){var f=HJ.limpia(d&&d.ficha);if(f){PS.ficha=f;PS.pjKey="";if(PS.built)psSite()}},function(){});
   chStart($("#ps-chat"),{id:PS.id,tk:PS.me.token,always:true,onInfo:function(d,err,fresh){
     if(err){chStop();psForget();PS.open=false;PS.note=err.status===404?"Esta mesa ya no existe.":"El máster te ha sacado de la mesa, o este navegador ha perdido tu acceso. Puedes volver a entrar.";if(err.status===404)psFail(PS.note);else psRender();return}
@@ -8236,12 +8293,29 @@ function psSite(){if(!PS.built)psSiteBuild();var sn=PS.snap||{},inv=sn.inv||{},m
   var box=$("#ps-myrsvp"),cur=mine?mine.rsvp:"";if(box.getAttribute("data-v")!==cur){box.setAttribute("data-v",cur);box.innerHTML=cur==="si"?"":psRsvpBtns(cur)}
   if(PS.tab==="tablero"&&!TB.st)PS.tab="mesa";$("#ps-tab-tb").hidden=!TB.st;
   ["mesa","pj","tablero","diario","chat"].forEach(function(k){$("#ps-p-"+k).hidden=PS.tab!==k;$('[data-ps-tab="'+k+'"]').setAttribute("aria-pressed",PS.tab===k)});
-  $("#ps-dot").hidden=!PS.unread;
+  $("#ps-dot").hidden=!PS.unread;if(PS.tab==="diario"&&(PS.dv||"notas")==="notas")PS.notaNueva=false;$("#ps-dot-n").hidden=!PS.notaNueva;
+  var dv=PS.dv||"notas";$("#ps-notas").hidden=dv!=="notas";$("#ps-libro").hidden=dv!=="libro";[].forEach.call(document.querySelectorAll("[data-ps-dv]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-ps-dv")===dv)});
   if(PS.tab==="mesa"){var party=Array.isArray(sn.party)?sn.party.slice(0,20):[];
     $("#ps-p-mesa").innerHTML=(inv.texto?'<div class="ps-box"><h2>Del máster</h2><p style="white-space:pre-wrap;margin:0;overflow-wrap:anywhere">'+esc(psStr(inv.texto,1200))+'</p>'+(inv.firma?'<p class="sub" style="text-align:right">'+esc(psStr(inv.firma,60))+'</p>':"")+'</div>':"")+
       '<div class="ps-box"><h2>Quién viene</h2>'+(mine&&mine.rsvp==="si"?'<details class="ps-cambia"><summary>Cambiar mi respuesta</summary>'+psRsvpBtns("si")+'</details>':"")+(PS.players.length?PS.players.map(function(j){return'<div class="sj-who"><div><b>'+esc(j.nombre)+'</b>'+(j.pj?' <span class="sub">lleva a '+esc(j.pj)+'</span>':"")+'</div>'+psRsvpTag(j.rsvp)+'</div>'}).join(""):'<p class="sub">Aún no ha entrado nadie más.</p>')+'</div>'+
       '<div class="ps-box"><h2>El grupo</h2>'+(party.length?party.map(function(p){return'<div class="sj-who"><div><b>'+esc(psStr(p&&p.name,60))+'</b> <span class="sub">'+esc(psStr(p&&p.info,90))+'</span></div></div>'}).join(""):'<p class="sub">El máster todavía no ha añadido personajes a esta historia.</p>')+'</div>'}
-  if(PS.tab==="pj")psPj();if(PS.tab==="diario")psBook();if(PS.tab==="tablero")tbDraw();TB.cbKey="";tbArriba()}
+  if(PS.tab==="pj")psPj();if(PS.tab==="diario"){if(dv==="libro")psBook();else psNotas()}if(PS.tab==="tablero")tbDraw();TB.cbKey="";tbArriba()}
+function psTabB(k,t,svg,extra,dot){return'<button type="button" data-ps-tab="'+k+'"'+(extra||"")+'><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+svg+'</svg><span>'+t+'</span>'+(dot||"")+'</button>'}
+/* ---- notas del diario del personaje: las automáticas que manda la app del máster y las que escribe el jugador ---- */
+function psNotasPoll(){if(!PS.me||!PS.built||PS.notaBusy)return;PS.notaBusy=true;PS.notas=PS.notas||[];
+  psApi("GET","mesas/"+PS.id+"/notas"+(PS.notaId?"?desde="+PS.notaId:""),undefined,PS.me.token).then(function(d){
+    var L=(d&&Array.isArray(d.notas)?d.notas:[]).map(function(n){return window.RECURSOS?RECURSOS.nota(n):null}).filter(Boolean),primera=!PS.notaYa;PS.notaYa=true;if(!L.length)return;L.forEach(function(n){PS.notaId=Math.max(PS.notaId||0,n.id)});PS.notas=PS.notas.concat(L).slice(-400);
+    if(!primera&&L.some(function(n){return!n.mia})&&!(PS.tab==="diario"&&(PS.dv||"notas")==="notas"))PS.notaNueva=true;psSite()},function(){}).then(function(){PS.notaBusy=false})}
+function psNotaHora(t){try{return new Date(t).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return""}}
+function psNotas(){var el=$("#ps-nota-l");if(!el)return;var mine=psMine(),pj=mine&&mine.pj||"",L=(PS.notas||[]).slice().reverse();
+  $("#ps-notas-h").textContent=pj?"Notas de "+pj:"Notas";
+  var key=JSON.stringify([L.length,L[0]&&L[0].id,pj]);if(key===PS.notaKey)return;PS.notaKey=key;
+  el.innerHTML=L.length?L.map(function(n){return'<li class="'+(n.mia?"mia":"auto")+'"><p>'+esc(n.x)+'</p><div class="rowb"><small>'+(n.mia?"Tuya":"Automática")+' · '+(n.pj?"Para "+esc(n.pj):"Para el grupo")+' · '+esc(psNotaHora(n.t))+'</small>'+
+    (n.mia?'<button type="button" class="ghost" data-ps-nota-rm="'+n.id+'">Borrar</button>':"")+'</div></li>'}).join(""):'<li class="vacia"><p class="sub">Aún no hay notas. Aparecen al jugar con el máster, o escribe la primera.</p></li>'}
+function psNotaAdd(){var ta=$("#ps-nota-x"),x=ta.value.trim(),msg=$("#ps-nota-msg"),bt=$("#ps-nota-f button");if(!x){msg.textContent="Escribe la nota.";return}if(!PS.me)return;bt.disabled=true;msg.textContent="Guardando…";
+  psApi("POST","mesas/"+PS.id+"/notas",{x:x},PS.me.token).then(function(){ta.value="";msg.textContent="Nota guardada.";bt.disabled=false;psNotasPoll()},function(er){msg.textContent=er.message;bt.disabled=false})}
+function psNotaRm(id){if(!PS.me||!confirm("¿Borrar esta nota?"))return;
+  psApi("DELETE","mesas/"+PS.id+"/notas/"+id,undefined,PS.me.token).then(function(){PS.notas=(PS.notas||[]).filter(function(n){return n.id!==id});PS.notaKey="";psNotas()},function(er){$("#ps-nota-msg").textContent=er.message})}
 /* ---- pestaña «Personaje»: la hoja que publica el máster, o la que envió el jugador, y sus tiradas ---- */
 function psHoja(){var sn=PS.snap||{},mine=psMine(),P=Array.isArray(sn.party)?sn.party:[],k=mine&&mine.pj?String(mine.pj).toLowerCase():"";
   for(var i=0;k&&i<P.length;i++)if(P[i]&&P[i].f&&psStr(P[i].name,60).toLowerCase()===k)return{h:P[i].f,de:"dm"};
@@ -8277,7 +8351,7 @@ function psSabe(h){var R=PS.rec||{},L=[],srd=PS.srd,uso={},vistos={};(R.ras||[])
   function usoDe(n){var k=psLlave(n),u=uso[k];if(!u)Object.keys(uso).forEach(function(m){if(!u&&(m.indexOf(k)===0||k.indexOf(m)===0))u=uso[m]});if(u)vistos[psLlave(u.n)]=1;return u}
   (Array.isArray(h.conj)?h.conj:[]).forEach(function(n){var x=srd&&busca(n,srd.c),lv=x?+x[1]||0:-1;
     L.push({n:psStr(n,60),w:x?RECURSOS.cuando(x[4]):"accion",m:x?[(lv?"Conjuro de nivel "+lv:"Truco"),x[4],x[5]&&"alcance "+psMin(x[5]),x[7]&&"dura "+psMin(x[7])].filter(Boolean).join(" · "):"Conjuro",
-      d:x?String(x[8]||""):"",g:x?(lv?"Gasta un espacio de nivel "+lv+" o superior.":"No gasta nada: puedes lanzarlo cuantas veces quieras."):""})});
+      d:x?String(x[8]||""):"",g:x?(lv?"Gasta un espacio de nivel "+lv+" o superior.":"No gasta nada: puedes lanzarlo cuantas veces quieras."):"",lv:lv})});
   var cl=srd&&h.cls?srd.r[Object.keys(srd.r).filter(function(k){return psLlave(k)===psLlave(h.cls)})[0]]||{}:{},mapa={};Object.keys(cl).forEach(function(k){mapa[psLlave(k)]=[k,cl[k]]});
   (Array.isArray(h.clsf)?h.clsf:[]).forEach(function(n){var x=busca(n,mapa),u=usoDe(n),t=x?String(x[1]):u?u.t:"";L.push({n:psStr(n,60),w:RECURSOS.cuando(t),m:"Rasgo de clase",d:t,u:u})});
   (R.ras||[]).forEach(function(u){if(!vistos[psLlave(u.n)])L.push({n:u.n,w:RECURSOS.cuando(u.t),m:"Rasgo de clase",d:u.t,u:u})});
@@ -8287,23 +8361,30 @@ function psSabe(h){var R=PS.rec||{},L=[],srd=PS.srd,uso={},vistos={};(R.ras||[])
   if(!L.length)return"";
   return'<div class="ps-box ps-sabe"><h2>Lo que sabe hacer</h2>'+PS_CUANDO.map(function(c){var G=L.filter(function(x){return x.w===c[0]});if(!G.length)return"";
     return'<h3>'+c[1]+'</h3><p class="sub">'+c[2]+'</p>'+G.map(function(x){var u=x.u&&x.u.max?'<span class="ps-bolas" aria-label="'+x.u.q+' de '+x.u.max+'">'+psBolas(x.u.q,x.u.max)+'</span>':"";
-      return x.d||x.g||u?'<details><summary><b>'+esc(x.n)+'</b> '+u+'<small>'+esc(x.m)+'</small></summary>'+(x.g?'<p class="sub">'+esc(x.g)+'</p>':"")+(x.u&&x.u.max?'<p class="sub">Te quedan '+x.u.q+' de '+x.u.max+'. Vuelven con un descanso '+(x.u.d==="c"?"corto":"largo")+'.</p>':"")+(x.d?'<p class="ps-txt">'+esc(x.d)+'</p>':"")+'</details>':
+      return x.d||x.g||u?'<details><summary><b>'+esc(x.n)+'</b> '+u+'<small>'+esc(x.m)+'</small></summary>'+(x.g?'<p class="sub">'+esc(x.g)+'</p>':"")+(x.u&&x.u.max?'<p class="sub">Te quedan '+x.u.q+' de '+x.u.max+'. Vuelven con un descanso '+(x.u.d==="c"?"corto":"largo")+'.</p><div class="ps-gasta"><button type="button" data-ps-ras="'+esc(x.u.n)+'"'+(x.u.q>0?"":" disabled")+'>'+(x.u.q>0?"Usar 1":"Sin usos")+'</button></div>':"")+psLanzar(x,R)+(x.d?'<p class="ps-txt">'+esc(x.d)+'</p>':"")+'</details>':
         '<p class="ps-sin"><b>'+esc(x.n)+'</b> <small>'+esc(x.m)+'</small></p>'}).join("")}).join("")+
-    (srd?'<p class="sub ps-srd">Textos del SRD 5.2.1 de Wizards of the Coast, licencia CC BY 4.0.</p>':'<p class="sub">Cargando las explicaciones…</p>')+'</div>'}
+    '<p class="sub" id="ps-sabe-msg" role="status">'+esc(PS.sabeMsg||"")+'</p>'+(srd?'<p class="sub ps-srd">Textos del SRD 5.2.1 de Wizards of the Coast, licencia CC BY 4.0.</p>':'<p class="sub">Cargando las explicaciones…</p>')+'</div>'}
+/* Los espacios con los que se puede lanzar un conjuro: los de su nivel y los superiores que queden. */
+function psLanzar(x,R){if(!(x.lv>0)||!R||!Array.isArray(R.esp)||!R.esp.length)return"";var B=[];
+  R.esp.forEach(function(e,i){var L=i+1;if(L>=x.lv&&e[1])B.push('<button type="button" data-ps-lanza="'+L+'" data-ps-con="'+esc(x.n)+'"'+(e[0]>0?"":" disabled")+'>Nivel '+L+' <small>'+(e[0]>0?"quedan "+e[0]:"agotados")+'</small></button>')});
+  if(!B.length)return'<p class="sub">No tiene espacios de nivel '+x.lv+' o superior.</p>';
+  return'<p class="sub ps-gt">Lanzarlo con un espacio de:</p><div class="ps-gasta">'+B.join("")+'</div>'}
+/* Gastar algo desde el móvil: lo apunta el servidor, sale en el chat y la app del máster lo recoge. */
+function psGasto(b,dice,donde){if(!PS.me||PS.gBusy)return;PS.gBusy=true;PS[donde]="Gastando…";PS.pjKey="";psPj();
+  psApi("POST","mesas/"+PS.id+"/recursos/usos",b,PS.me.token).then(function(d){var r=d&&d.rec&&window.RECURSOS?RECURSOS.limpia(d.rec):null;if(r){if(PS.rec&&PS.rec.cu&&!r.cu)r.cu=PS.rec.cu;PS.rec=r}PS[donde]=dice+" Lo ve toda la mesa en el chat.";PS.gBusy=false;PS.pjKey="";psPj();chPoll()},
+    function(er){PS[donde]=er.message;PS.gBusy=false;PS.pjKey="";psPj();recPoll()})}
 function psMochila(){var R=PS.rec;if(!R)return"";var M=R.moch||[];
   return'<div class="ps-box"><h2>Mochila</h2>'+(M.length?'<ul class="ps-moch">'+M.map(function(o,i){var c=o.c!=null;return'<li><div><b>'+esc(o.n)+'</b>'+(c?' <span class="moch-c">×'+o.c+'</span>':"")+(o.u?'<small>'+esc(o.u)+'</small>':"")+'</div>'+
     (c?'<button type="button" data-ps-usa="'+i+'"'+(o.c>0?"":" disabled")+'>'+(o.c>0?"Usar 1":"Agotado")+'</button>':"")+'</li>'}).join("")+'</ul>':'<p class="sub">Vacía. El máster la llena desde la tarjeta del personaje.</p>')+
     '<p class="sub" id="ps-moch-msg" role="status">'+esc(PS.mochMsg||"")+'</p></div>'}
-function psUsa(i){var R=PS.rec,o=R&&R.moch&&R.moch[i];if(!o||o.c==null||o.c<1)return;PS.mochMsg="Gastando…";psPj();
-  psApi("POST","mesas/"+PS.id+"/recursos/usos",{n:o.n},PS.me.token).then(function(d){var g=window.RECURSOS&&RECURSOS.gasta(PS.rec,o.n);if(g)PS.rec=g.rec;PS.mochMsg="Gastado: "+o.n+". Lo ve toda la mesa en el chat.";PS.pjKey="";psPj();chPoll()},
-    function(er){PS.mochMsg=er.message;PS.pjKey="";psPj();recPoll()})}
+function psUsa(i){var R=PS.rec,o=R&&R.moch&&R.moch[i];if(!o||o.c==null||o.c<1)return;psGasto({n:o.n},"Gastado: "+o.n+".","mochMsg")}
 /* La ilustración del personaje asignado, encima de sus estadísticas. Se pide una vez y se guarda en la sesión. */
 function psRetrato(){var sn=PS.snap||{},mine=psMine(),k=mine&&mine.pj?String(mine.pj).toLowerCase():"",P=Array.isArray(sn.party)?sn.party:[],e=null;
-  for(var i=0;k&&i<P.length;i++)if(P[i]&&psStr(P[i].name,60).toLowerCase()===k)e=P[i];var c=e&&/^[A-Za-z0-9_-]{1,40}$/.test(e.cu||"")?e.cu:"";if(!c)return"";
+  for(var i=0;k&&i<P.length;i++)if(P[i]&&psStr(P[i].name,60).toLowerCase()===k)e=P[i];var cu=PS.rec&&PS.rec.cu||e&&e.cu||"",c=/^[A-Za-z0-9_-]{1,40}$/.test(cu)?cu:"";if(!c)return"";
   PS.ret=PS.ret||{};var d=PS.ret[c];if(d===undefined){PS.ret[c]=null;psApi("GET","mesas/"+PS.id+"/retratos/"+c,undefined,PS.me.token).then(function(r){PS.ret[c]=typeof r.img==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(r.img)?r.img:"";PS.pjKey="";psPj()},function(){PS.ret[c]=""})}
-  return d?'<figure class="ps-ret"><img src="'+esc(d)+'" alt="'+esc(psStr(e.name,60))+', cuerpo entero"></figure>':""}
+  return d?'<figure class="ps-ret"><img src="'+esc(d)+'" alt="'+esc(psStr(e?e.name:mine.pj,60))+', cuerpo entero"></figure>':""}
 function psNum(v,d){v=+v;return isFinite(v)?v:d}
-function psPj(){var el=$("#ps-p-pj");if(!el||!HJ)return;var X=psHoja(),key=JSON.stringify([X,PS.modo,PS.pjForm,PS.pjMsg,!!PS.ficha,PS.rec,PS.recMsg,!!PS.srd]);if(key===PS.pjKey)return;PS.pjKey=key;
+function psPj(){var el=$("#ps-p-pj");if(!el||!HJ)return;var X=psHoja(),key=JSON.stringify([X,PS.modo,PS.pjForm,PS.pjMsg,!!PS.ficha,PS.rec,PS.recMsg,!!PS.srd,PS.sabeMsg,PS.mochMsg]);if(key===PS.pjKey)return;PS.pjKey=key;
   var h=X&&X.h,o="";
   function b(n,m,c,w){return'<button type="button" class="ps-rb'+(c?" on":"")+'" data-ps-roll="'+(m|0)+'" data-ps-why="'+esc(w||n)+'"><span>'+esc(n)+'</span><b>'+sgn(m|0)+'</b></button>'}
   if(h){var ab=h.ab&&typeof h.ab==="object"?h.ab:{},hh={niv:psNum(h.niv,1),bono:psNum(h.bono,2),ini:psNum(h.ini,0),ab:{},sv:Array.isArray(h.sv)?h.sv.slice(0,6).map(String):[],sk:Array.isArray(h.sk)?h.sk.slice(0,40).map(String):[]};
@@ -8324,7 +8405,9 @@ function psPj(){var el=$("#ps-p-pj");if(!el||!HJ)return;var X=psHoja(),key=JSON.
     '<form id="ps-free" class="ch-form" autocomplete="off"><input id="ps-free-x" maxlength="60" placeholder="2d6+3" aria-label="Tirada, por ejemplo 2d6+3"><button type="submit">Tirar</button></form>'+(h?"":'<p class="sub" id="ps-rmsg" role="status"></p>')+'</div>';
   if(!X||X.de==="yo")o+='<div class="ps-box"><h2>'+(PS.ficha?"La ficha que enviaste":"Enviar tu personaje al máster")+'</h2>'+(PS.pjMsg?'<p class="sub" role="status">'+esc(PS.pjMsg)+'</p>':"")+
     (PS.pjForm||!PS.ficha?'<form id="ps-ficha" class="ps-ff" autocomplete="off">'+psFichaForm("psf-",PS.ficha)+'<div class="bar"><button type="submit" class="pri">'+(PS.ficha?"Enviar los cambios":"Enviar al máster")+'</button></div></form>':'<div class="bar"><button type="button" id="ps-ficha-ed">Cambiar la ficha</button></div>')+'</div>';
-  el.innerHTML=o}
+  var sk=function(x){var n=x.querySelector("b");return(n||x).textContent},ab={};[].forEach.call(el.querySelectorAll("details[open]>summary"),function(x){ab[sk(x)]=1});el.innerHTML=o;
+  // lo que estaba abierto sigue abierto tras gastar algo, para no perder el sitio
+  [].forEach.call(el.querySelectorAll("details>summary"),function(x){if(ab[sk(x)])x.parentNode.open=true})}
 function psTira(body,quien){var el=$("#ps-rmsg");if(!PS.me)return;if(el)el.textContent="Tirando…";
   psApi("POST","mesas/"+PS.id+"/chat",body,PS.me.token).then(function(){if(el)el.textContent=quien?"Tirada de "+quien+" enviada.":"Tirada enviada.";chPoll()},function(er){if(el)el.textContent=er.message})}
 function psPjBind(){var el=$("#ps-p-pj");
@@ -8333,6 +8416,8 @@ function psPjBind(){var el=$("#ps-p-pj");
     if(r&&HJ){var k=parseInt(r.getAttribute("data-ps-roll"),10)||0,why=HJ.motivo(r.getAttribute("data-ps-why"));psTira(PS.modo==="n"?{texto:"/roll "+HJ.expr(k),motivo:why}:{tirada:{modo:PS.modo,k:k},motivo:why},why);return}
     if(d){psTira({texto:"/roll 1d"+(parseInt(d.getAttribute("data-ps-die"),10)||20)});return}
     var us=e.target.closest("[data-ps-usa]");if(us){psUsa(+us.getAttribute("data-ps-usa"));return}
+    var la=e.target.closest("[data-ps-lanza]");if(la){var nv=+la.getAttribute("data-ps-lanza"),cn=la.getAttribute("data-ps-con")||"";psGasto({k:"esp",nivel:nv,con:cn},"Lanzado: "+cn+", con un espacio de nivel "+nv+".","sabeMsg");return}
+    var ra=e.target.closest("[data-ps-ras]");if(ra){var rn=ra.getAttribute("data-ps-ras");psGasto({k:"ras",n:rn},"Usado: "+rn+".","sabeMsg");return}
     if(e.target.closest("#ps-ficha-ed")){PS.pjForm=true;psPj()}});
   el.addEventListener("submit",function(e){e.preventDefault();
     if(e.target.id==="ps-free"){var x=$("#ps-free-x").value.trim();if(x)psTira({texto:"/roll "+x});return}

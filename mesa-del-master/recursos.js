@@ -3,7 +3,7 @@
    servidor y en el móvil del jugador. */
 (function (g) {
   "use strict";
-  var LIM = { nombre: 60, uso: 300, moch: 40, ras: 16, pas: 12, pjs: 12 };
+  var LIM = { nombre: 60, uso: 300, moch: 40, ras: 16, pas: 12, pjs: 12, nota: 500 };
 
   function txt(v, n) { return typeof v === "string" ? v.replace(/[<>&"`]/g, "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/[ \t]+/g, " ").trim().slice(0, n).trim() : ""; }
   function ent(v, a, b, d) { v = Math.round(Number(v)); return isFinite(v) ? Math.max(a, Math.min(b, v)) : d; }
@@ -52,6 +52,8 @@
     }).filter(function (x) { return x.n; });
     o.pas = (Array.isArray(r.pas) ? r.pas : []).map(function (x) { return txt(x, LIM.uso); }).filter(Boolean).slice(0, LIM.pas);
     o.moch = (Array.isArray(r.moch) ? r.moch : []).slice(0, LIM.moch).map(objeto).filter(function (x) { return x.n; });
+    // la versión del retrato de cuerpo entero, para que el móvil lo cambie sin esperar a «Publicar cambios»
+    if (typeof r.cu === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(r.cu)) o.cu = r.cu;
     return o;
   }
 
@@ -80,5 +82,57 @@
     return { rec: copia, obj: obj };
   }
 
-  g.RECURSOS = { LIM: LIM, cansancio: cansancio, cuando: cuando, limpia: limpia, todos: todos, gasta: gasta, objeto: objeto };
+  function copia(rec, campo, lista) {
+    var o = {};
+    Object.keys(rec).forEach(function (key) { o[key] = rec[key]; });
+    o[campo] = lista;
+    return o;
+  }
+
+  /* Lanzar un conjuro con un espacio de ese nivel: copia con uno menos, o null si no queda. */
+  function lanza(rec, nivel) {
+    var n = Math.round(Number(nivel));
+    if (!esObj(rec) || !Array.isArray(rec.esp) || !(n >= 1 && n <= rec.esp.length)) return null;
+    var e = rec.esp[n - 1];
+    if (!Array.isArray(e) || !(e[0] >= 1)) return null;
+    var esp = rec.esp.map(function (x, i) { return i === n - 1 ? [x[0] - 1, x[1]] : x; });
+    return { rec: copia(rec, "esp", esp), nivel: n, q: e[0] - 1 };
+  }
+
+  /* Gastar un uso de un rasgo de clase (Furia, Canalizar divinidad…), por su nombre. */
+  function usaRasgo(rec, nombre) {
+    if (!esObj(rec) || !Array.isArray(rec.ras)) return null;
+    var k = txt(nombre, LIM.nombre).toLowerCase(), i = -1;
+    rec.ras.forEach(function (x, j) { if (i < 0 && x && String(x.n).toLowerCase() === k) i = j; });
+    if (i < 0 || !(rec.ras[i].q >= 1)) return null;
+    var ras = {};
+    Object.keys(rec.ras[i]).forEach(function (key) { ras[key] = rec.ras[i][key]; });
+    ras.q -= 1;
+    return { rec: copia(rec, "ras", rec.ras.map(function (x, j) { return j === i ? ras : x; })), ras: ras };
+  }
+
+  /* Una anotación del diario del personaje: «auto» la saca la app del máster de lo narrado, «mano» la escribe alguien. */
+  function nota(x) {
+    x = esObj(x) ? x : {};
+    var t = txt(x.x, LIM.nota);
+    if (!t) return null;
+    var o = { id: ent(x.id, 0, 1e12, 0), pj: txt(x.pj, LIM.nombre), x: t, o: x.o === "auto" ? "auto" : "mano", t: ent(x.t, 0, 1e14, 0) };
+    if (x.mia) o.mia = true;
+    return o;
+  }
+
+  /* Las [NOTA: personaje | lo que debe recordar] que el narrador deja al final de su respuesta. «grupo» es para todos. */
+  function notasDe(t) {
+    var re = /\[NOTA\s*:\s*([^\]|]*)\|([^\]]+)\]/gi, m, L = [];
+    t = String(t || "");
+    while ((m = re.exec(t)) && L.length < 12) {
+      var x = txt(m[2], LIM.nota), pj = txt(m[1], LIM.nombre);
+      if (!x) continue;
+      if (/^(el |todo el )?grupo$|^todos$/i.test(pj)) pj = "";
+      L.push({ pj: pj, x: x });
+    }
+    return L;
+  }
+
+  g.RECURSOS = { LIM: LIM, cansancio: cansancio, cuando: cuando, limpia: limpia, todos: todos, gasta: gasta, objeto: objeto, lanza: lanza, usaRasgo: usaRasgo, nota: nota, notasDe: notasDe };
 })(typeof window !== "undefined" ? window : globalThis);
