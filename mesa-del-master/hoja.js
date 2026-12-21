@@ -50,6 +50,9 @@
     if (conj.length) h.conj = conj;
     if (dotes.length) h.dotes = dotes.slice(0, 8);
     if (rasgos) h.rasgos = rasgos;
+    // la clase y sus rasgos, para que el móvil busque qué hace cada uno
+    var cls = txt(p.cls, LIM.corto), clsf = lista(p.clsf, LIM.corto);
+    if (cls && clsf.length) { h.cls = cls; h.clsf = clsf; }
     return h;
   }
   /* La misma forma, a partir de la ficha que envió el jugador, para que la vea antes de que el máster la añada. */

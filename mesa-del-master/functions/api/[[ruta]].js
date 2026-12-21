@@ -10,10 +10,12 @@
 import "../../hoja.js";
 import "../../nube.js";
 import "../../turno.js";
+import "../../recursos.js";
 
 const HOJA = globalThis.HOJA;
 const NUBE = globalThis.NUBE;
 const TURNO = globalThis.TURNO;
+const REC = globalThis.RECURSOS;
 
 export const LIM = {
   snap: 300000, // bytes de lo publicado
@@ -445,6 +447,7 @@ async function crearMesa(db, env, req) {
   try {
     await conAmbientes(db, () => db.prepare("DELETE FROM ambientes WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conRetratos(db, () => db.prepare("DELETE FROM retratos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await conRecursos(db, () => db.batch([db.prepare("DELETE FROM recursos WHERE mesa NOT IN (SELECT id FROM mesas)"), db.prepare("DELETE FROM usos WHERE mesa NOT IN (SELECT id FROM mesas)")]));
   } catch (e) {
     console.error("limpieza de ambientaciones:", e && e.message);
   }
@@ -484,6 +487,7 @@ async function borrarMesa(db, mesa) {
   await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE mesa=?").bind(mesa.id).run());
   await conAmbientes(db, () => db.prepare("DELETE FROM ambientes WHERE mesa=?").bind(mesa.id).run());
   await conRetratos(db, () => db.prepare("DELETE FROM retratos WHERE mesa=?").bind(mesa.id).run());
+  await conRecursos(db, () => db.batch([db.prepare("DELETE FROM recursos WHERE mesa=?").bind(mesa.id), db.prepare("DELETE FROM usos WHERE mesa=?").bind(mesa.id)]));
   await db.batch([
     db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id),
@@ -811,6 +815,59 @@ async function verTablero(db, mesa, q, url) {
   }
   return bien({ estado, v: f.v, imgk: f.imgk, jugadas });
 }
+/* Recursos de los personajes (experiencia, cansancio, espacios, usos de rasgos y mochila): los publica la app del
+   máster cuando cambian y cada jugador lee los de su personaje. Lo que gasta el jugador baja aquí al momento y queda
+   apuntado en «usos» hasta que la app del máster lo recoge. */
+const RECURSOS = "CREATE TABLE IF NOT EXISTS recursos (mesa TEXT PRIMARY KEY, datos TEXT NOT NULL, t INTEGER NOT NULL)";
+const USOS = "CREATE TABLE IF NOT EXISTS usos (id INTEGER PRIMARY KEY AUTOINCREMENT, mesa TEXT NOT NULL, jugador TEXT NOT NULL, pj TEXT NOT NULL, n TEXT NOT NULL, t INTEGER NOT NULL)";
+const conRecursos = (db, fn) => conTabla(db, "recursos", RECURSOS, () => conTabla(db, "usos", USOS, fn));
+async function leerRecursos(db, mesa) {
+  const f = await conRecursos(db, () => db.prepare("SELECT datos FROM recursos WHERE mesa=?").bind(mesa.id).first());
+  if (!f) return null;
+  try {
+    return REC.todos(JSON.parse(f.datos));
+  } catch (e) {
+    return null;
+  }
+}
+async function guardarRecursos(db, mesa, r) {
+  await conRecursos(db, () => db.prepare("INSERT INTO recursos(mesa,datos,t) VALUES(?,?,?) ON CONFLICT(mesa) DO UPDATE SET datos=excluded.datos, t=excluded.t").bind(mesa.id, JSON.stringify(r), Date.now()).run());
+}
+async function publicarRecursos(db, mesa, req) {
+  const b = await cuerpo(req, 90000);
+  if (!b.r || typeof b.r !== "object" || Array.isArray(b.r)) throw new Fallo(400, "Faltan los recursos de los personajes.");
+  await guardarRecursos(db, mesa, REC.todos(b.r));
+  return bien({});
+}
+async function verRecursos(db, mesa, q) {
+  miembro(q);
+  const r = await leerRecursos(db, mesa);
+  if (!r) throw new Fallo(404, "El máster todavía no ha publicado los recursos.");
+  if (q.dm) return bien({ r });
+  const k = String((q.j && q.j.pj) || "").toLowerCase();
+  return bien({ r: (k && r[k]) || null });
+}
+async function gastarObjeto(db, mesa, q, req) {
+  if (!q || !q.j) throw new Fallo(403, "Esto es para los jugadores de la mesa.");
+  if (!q.j.pj) throw new Fallo(403, "Todavía no llevas ningún personaje.");
+  const b = await cuerpo(req, 2000);
+  const r = await leerRecursos(db, mesa);
+  const k = String(q.j.pj).toLowerCase();
+  const hecho = r && r[k] ? REC.gasta(r[k], b.n) : null;
+  if (!hecho) throw new Fallo(409, "No te queda de eso en la mochila.");
+  const n = await conRecursos(db, () => db.prepare("SELECT COUNT(*) AS n FROM usos WHERE mesa=?").bind(mesa.id).first());
+  if (n && n.n >= 100) throw new Fallo(429, "Hay demasiados gastos sin apuntar. Espera a que el máster abra su app.");
+  r[k] = hecho.rec;
+  await guardarRecursos(db, mesa, r);
+  await db.prepare("INSERT INTO usos(mesa,jugador,pj,n,t) VALUES(?,?,?,?,?)").bind(mesa.id, q.j.id, q.j.pj, hecho.obj.n, Date.now()).run();
+  // si el chat va cargado, el gasto vale igual
+  await ponerMensaje(db, mesa, q, "🎒 " + q.j.pj + " gasta 1 " + hecho.obj.n + ". " + (hecho.obj.c === 0 ? "Ya no le quedan." : hecho.obj.c === 1 ? "Le queda 1." : "Le quedan " + hecho.obj.c + "."), false).catch(() => null);
+  return bien({ obj: hecho.obj });
+}
+async function verUsos(db, mesa) {
+  const f = await conRecursos(db, () => db.prepare("SELECT id,pj,n,t FROM usos WHERE mesa=? ORDER BY id LIMIT 100").bind(mesa.id).all());
+  return bien({ usos: (f.results || []).map((u) => ({ id: u.id, pj: u.pj, n: u.n, t: u.t })) });
+}
 /* La ilustración de cuerpo entero de cada personaje, para la pestaña «Personaje» del móvil. */
 const RETRATOS = "CREATE TABLE IF NOT EXISTS retratos (mesa TEXT NOT NULL, k TEXT NOT NULL, img TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (mesa, k))";
 const conRetratos = (db, fn) => conTabla(db, "retratos", RETRATOS, fn);
@@ -1111,6 +1168,17 @@ export async function atender(req, env) {
       if (p.length === 4 && M === "DELETE") {
         soloDm(q);
         await db.prepare("DELETE FROM modelos WHERE mesa=? AND id=?").bind(mesa.id, idModelo(p[3])).run();
+        return bien({});
+      }
+    }
+    if (p[2] === "recursos") {
+      if (p.length === 3 && M === "PUT") return soloDm(q), await publicarRecursos(db, mesa, req);
+      if (p.length === 3 && M === "GET") return await verRecursos(db, mesa, q);
+      if (p.length === 4 && p[3] === "usos" && M === "POST") return await gastarObjeto(db, mesa, q, req);
+      if (p.length === 4 && p[3] === "usos" && M === "GET") return soloDm(q), await verUsos(db, mesa);
+      if (p.length === 4 && p[3] === "usos" && M === "DELETE") {
+        soloDm(q);
+        await conRecursos(db, () => db.prepare("DELETE FROM usos WHERE mesa=? AND id<=?").bind(mesa.id, parseInt(url.searchParams.get("hasta"), 10) || 0).run());
         return bien({});
       }
     }
