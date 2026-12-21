@@ -31,6 +31,7 @@ function montar({ guardada, red, falla, tarda }) {
       respondWith: (p) => { respuesta = p; },
       waitUntil: (p) => { esperas.push(p); },
     });
+    if (tarda) { await new Promise((ok) => setImmediate(ok)); reloj.splice(0).forEach((f) => f()); }
     const r = await respuesta;
     if (tarda) { const leido = await r.text(); abrir(); await Promise.all(esperas); reloj.splice(0).forEach((f) => f()); await new Promise((ok) => setImmediate(ok)); return leido; }
     await Promise.all(esperas);
@@ -44,11 +45,11 @@ function montar({ guardada, red, falla, tarda }) {
 
 const pagina = (texto, etag) => new Response(texto, { status: 200, headers: etag ? { etag } : {} });
 
-test("con copia guardada, la página sale de la copia aunque la red traiga otra", async () => {
+test("con red, la página nueva se abre a la primera aunque haya copia guardada, y no hace falta avisar", async () => {
   const sw = montar({ guardada: pagina("vieja", "a"), red: pagina("nueva", "b") });
-  assert.equal(await (await sw.pedir("/")).text(), "vieja");
+  assert.equal(await (await sw.pedir("/")).text(), "nueva");
   assert.equal(await sw.almacen.get("index.html").text(), "nueva");
-  assert.deepEqual(sw.mensajes, [{ t: "version" }]);
+  assert.deepEqual(sw.mensajes, []);
 });
 
 test("si la versión es la misma no se avisa", async () => {
@@ -57,13 +58,17 @@ test("si la versión es la misma no se avisa", async () => {
   assert.deepEqual(sw.mensajes, []);
 });
 
-test("sin cabecera de versión se compara el contenido", async () => {
-  const cambia = montar({ guardada: pagina("uno"), red: pagina("dos") });
-  await cambia.pedir("/");
+test("si la red tarda, sale la copia y, sin cabecera de versión, se compara el contenido para avisar", async () => {
+  const cambia = montar({ guardada: pagina("uno"), red: pagina("dos"), tarda: true });
+  assert.equal(await cambia.pedir("/"), "uno");
   assert.deepEqual(cambia.mensajes, [{ t: "version" }]);
-  const igual = montar({ guardada: pagina("uno"), red: pagina("uno") });
+  const igual = montar({ guardada: pagina("uno"), red: pagina("uno"), tarda: true });
   await igual.pedir("/");
   assert.deepEqual(igual.mensajes, []);
+});
+
+test("la espera a la red está acotada a unos segundos", () => {
+  assert.match(CODIGO, /var ESPERA = 3000;/);
 });
 
 test("sin copia guardada se espera a la red y no se avisa", async () => {
