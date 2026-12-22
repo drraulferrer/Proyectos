@@ -9,7 +9,7 @@
 
   var ABK = ["fue", "des", "con", "int", "sab", "car"];
   var ABL = { fue: "Fuerza", des: "Destreza", con: "Constitución", int: "Inteligencia", sab: "Sabiduría", car: "Carisma" };
-  var LIM = { corto: 60, historia: 1200, lista: 24, linea: 400, motivo: 30 };
+  var LIM = { corto: 60, historia: 1200, lista: 24, linea: 400, motivo: 30, conj: 50, equipo: 30, uso: 200 };
 
   function txt(v, n) { return typeof v === "string" ? v.replace(/[<>&"`]/g, "").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").replace(/[ \t]+/g, " ").trim().slice(0, n).trim() : ""; }
   function ent(v, a, b, d) { var n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN; return isFinite(n) ? Math.max(a, Math.min(b, Math.round(n))) : d; }
@@ -19,7 +19,16 @@
   function bono(nivel) { return 2 + Math.floor((ent(nivel, 1, 20, 1) - 1) / 4); }
   function expr(m) { m = ent(m, -99, 99, 0); return "1d20" + (m > 0 ? "+" + m : m < 0 ? String(m) : ""); }
   function sub(a, b, n) { return [a, b, n ? "nivel " + n : ""].filter(Boolean).join(", "); }
+  function conSub(clase, s) { return clase && s ? clase + " (" + s + ")" : clase; }
   function lista(v, n) { return (Array.isArray(v) ? v : []).map(function (x) { return txt(x, n); }).filter(Boolean).slice(0, LIM.lista); }
+
+  function objeto(x) {
+    var o = { n: txt(x && x.n, LIM.corto) }, u = txt(x && x.u, LIM.uso);
+    if (!o.n) return null;
+    if (x.c != null) o.c = ent(x.c, 0, 9999, 0);
+    if (u) o.u = u;
+    return o;
+  }
 
   /* Lo que un jugador envía. Devuelve una ficha nueva o null si no hay nombre. */
   function limpia(v) {
@@ -33,6 +42,12 @@
     if (sv.length) f.sv = sv;
     if (sk.length) f.sk = sk;
     if (vel != null) f.vel = vel;
+    /* Y lo que trae un personaje hecho con ayuda (dotacion.js): subclase, conjuros, equipo y daño del arma. */
+    var su = txt(v.sub, LIM.corto), conj = (Array.isArray(v.conj) ? v.conj : []).map(function (x) { return txt(x, 50); }).filter(Boolean).slice(0, LIM.conj), eq = (Array.isArray(v.equipo) ? v.equipo : []).slice(0, LIM.equipo).map(objeto).filter(Boolean);
+    if (su) f.sub = su;
+    if (conj.length) f.conj = conj;
+    if (eq.length) f.equipo = eq;
+    if (typeof v.dmg === "string" && /^\d{1,2}d\d{1,2}([+-]\d{1,2})?$/.test(v.dmg)) f.dmg = v.dmg;
     return f;
   }
   function resumen(f) { return f ? f.nombre + (sub(f.especie, f.clase, f.nivel) ? " (" + sub(f.especie, f.clase, f.nivel) + ")" : "") : ""; }
@@ -40,7 +55,7 @@
   /* La hoja que se publica de un personaje del panel del máster (con sus campos ya calculados). */
   function publica(p) {
     p = esObj(p) ? p : {};
-    var niv = ent(p.level, 1, 20, 1), h = { n: txt(p.name, LIM.corto), sub: sub(txt(p.race, LIM.corto), txt(p.cls, LIM.corto), niv), niv: niv,
+    var niv = ent(p.level, 1, 20, 1), h = { n: txt(p.name, LIM.corto), sub: sub(txt(p.race, LIM.corto), conSub(txt(p.cls, LIM.corto), txt(p.sub, LIM.corto)), niv), niv: niv,
       ca: ent(p.ac, 0, 60, 10), pg: ent(p.max, 0, 9999, 0), vel: ent(p.speed, 0, 99, 9), ini: ent(p.init, -20, 40, 0), pp: ent(p.pp, 0, 60, 10), bono: bono(niv),
       ab: caracts(p.ab), sv: lista(p.sv, 3).filter(function (k) { return ABK.indexOf(k) >= 0; }), sk: lista(p.sk, 40) };
     if (p.atk != null) h.atk = ent(p.atk, -20, 60, 0);
@@ -56,9 +71,16 @@
     return h;
   }
   /* La misma forma, a partir de la ficha que envió el jugador, para que la vea antes de que el máster la añada. */
+  var LANZA = { "Bardo": "car", "Brujo": "car", "Clérigo": "sab", "Druida": "sab", "Explorador": "sab", "Hechicero": "car", "Mago": "int", "Paladín": "car" };
   function deEnviada(f) {
     if (!f) return null;
-    return { n: f.nombre, sub: sub(f.especie, f.clase, f.nivel), niv: f.nivel, ca: f.ca, pg: f.pg, vel: f.vel == null ? 9 : f.vel, ini: mod(f.ab.des), pp: 10 + mod(f.ab.sab) + ((f.sk || []).indexOf("Percepción") >= 0 ? bono(f.nivel) : 0), bono: bono(f.nivel), ab: caracts(f.ab), sv: (f.sv || []).slice(), sk: (f.sk || []).slice() };
+    var b = bono(f.nivel), h = { n: f.nombre, sub: sub(f.especie, conSub(f.clase, f.sub), f.nivel), niv: f.nivel, ca: f.ca, pg: f.pg, vel: f.vel == null ? 9 : f.vel, ini: mod(f.ab.des), pp: 10 + mod(f.ab.sab) + ((f.sk || []).indexOf("Percepción") >= 0 ? b : 0), bono: b, ab: caracts(f.ab), sv: (f.sv || []).slice(), sk: (f.sk || []).slice() };
+    if (f.dmg) { h.dmg = f.dmg; h.atk = b + Math.max(mod(f.ab.fue), mod(f.ab.des)); }
+    if (f.conj) {
+      h.conj = f.conj.slice();
+      if (Object.prototype.hasOwnProperty.call(LANZA, f.clase)) { h.satk = b + mod(f.ab[LANZA[f.clase]]); h.sdc = 8 + h.satk; }
+    }
+    return h;
   }
 
   /* Las tiradas que ofrece una hoja. SKL es la tabla de habilidades de la página: [[nombre, característica], …]. */
@@ -104,6 +126,10 @@
     if (f.sv) p.sv = f.sv.slice();
     if (f.sk) p.sk = f.sk.slice();
     if (f.vel != null) p.speed = f.vel;
+    if (f.sub) p.sub = f.sub;
+    if (f.conj) p.spells = f.conj.slice();
+    if (f.equipo) p.mochila = f.equipo.map(function (x) { return { n: x.n, c: x.c == null ? null : x.c, u: x.u || "" }; });
+    if (f.dmg) p.dmg = f.dmg;
     return p;
   }
 

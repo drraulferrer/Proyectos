@@ -1147,6 +1147,15 @@ label{display:flex;flex-direction:column;gap:3px}
         <nav class="mf-sub" id="sd-sub" aria-label="Dentro de esta sección" hidden></nav>
       </div>
       <div class="banner" id="sd-banner"></div>
+      <div class="card dm" id="sd-port" hidden>
+        <h2 id="port-t" tabindex="-1">Portada nueva</h2>
+        <label class="wide">Qué se tiene que ver<textarea id="port-tx" rows="6" maxlength="2500"></textarea></label>
+        <p class="sub">Los jugadores ven la portada en la invitación: no pongas aquí nada que deban descubrir jugando.</p>
+        <div class="bar"><button type="button" class="pri kie-only" id="port-kie">Generar con Kie.ai</button><button type="button" id="port-copy">Copiar el prompt</button><button type="button" class="ghost" id="port-x">Cerrar</button></div>
+        <p class="sub" id="port-nokie">Para generarla desde aquí, pon tu clave de Kie.ai en «Ajustes». También puedes copiar el prompt, usarlo en otro generador y subir la imagen.</p>
+      </div>
+      <div class="bar dm" id="sd-port-av" hidden><p class="sub" id="port-msg" role="status" style="margin:0"></p><button type="button" id="port-undo" hidden>Volver a la portada anterior</button></div>
+      <input id="port-file" type="file" accept="image/*" hidden>
       <div class="card" id="sd-zero" hidden>
         <span class="eyebrow">Sesión 0</span><h2 style="font-size:1.15rem">Antes de empezar a jugar</h2>
         <p class="sub">La sesión 0 es para poneros de acuerdo y entrar en la historia, sin tirar dados todavía. Leed la introducción, contestad las preguntas y hablad de qué tono queréis y qué temas preferís dejar fuera.</p>
@@ -1940,6 +1949,7 @@ label{display:flex;flex-direction:column;gap:3px}
   .ps-guia{display:flex;flex-direction:column;gap:10px}.ps-guia[hidden]{display:none}.ps-guia p,.ps-guia ul{margin:0}.ps-guia ul{padding-left:18px}
   .ps-guia .gu-q{font-size:1.05rem;font-weight:700;outline:0}.ps-guia .gu-ops{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))}
   .ps-guia button{min-height:44px;white-space:normal;text-align:left}.ps-guia .bar button{text-align:center}.ps-guia label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:700}
+  .gu-trae{font-size:.9rem;color:inherit}.gu-trae summary{padding:12px 0;font-size:.95rem;font-weight:700;font-family:inherit;cursor:pointer;color:inherit}.gu-trae ul{margin:0 0 8px;padding-left:18px;color:inherit}
   .ps-box .dj-m{color:var(--muted)}.ps-guia textarea{min-height:7em}.ps-guia button[aria-pressed="true"]{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
   .ps-letter .ps-guia button:not(.pri),.ps-letter .ps-guia textarea{background:#fbf4e0;color:#2a1d0c;border:1px solid #b9a678}.ps-letter .ps-guia button[aria-pressed="true"]{border-color:#6b4a1e;box-shadow:inset 0 0 0 1px #6b4a1e}
   .sj-gu{margin:6px 0 0}.sj-gu ul{margin:4px 0 8px;padding-left:18px}#sj-prop{border-top:1px solid var(--line);margin-top:14px;padding-top:14px;display:flex;flex-direction:column;gap:10px}#sj-prop[hidden]{display:none}#sj-prop p{margin:0}
@@ -2282,11 +2292,11 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 </style>
 <script src="saneo.js?v=4"></script><script src="cuadricula.js?v=1"></script><script src="marcha.js?v=1"></script>
 <script src="libro.js?v=9"></script>
-<script src="escena.js?v=5"></script>
-<script src="ritmo.js?v=6"></script><script src="avance.js?v=2"></script><script src="partes.js?v=1"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=1"></script><script src="trama.js?v=1"></script>
+<script src="escena.js?v=6"></script>
+<script src="ritmo.js?v=6"></script><script src="avance.js?v=2"></script><script src="partes.js?v=1"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=2"></script><script src="trama.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
-<script src="ficha.js?v=4"></script>
-<script src="progresion.js?v=2"></script>
+<script src="ficha.js?v=5"></script>
+<script src="progresion.js?v=2"></script><script src="dotacion.js?v=1"></script>
 <script src="expansiones.js?v=8"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
@@ -2297,7 +2307,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
 <script src="tiradas.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="calendario.js?v=1"></script><script src="recursos.js?v=3"></script>
-<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=4"></script><script src="invitacion.js?v=1"></script><script src="hoja.js?v=4"></script>
+<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=4"></script><script src="invitacion.js?v=1"></script><script src="hoja.js?v=5"></script>
 <script>
 (function(){
 "use strict";
@@ -2518,7 +2528,7 @@ function drawStories(){var act=S.stories.filter(function(x){return x.status==="a
 $("#st-ver").onchange=function(){stFilter=this.value;drawStories()};
 
 function drawStory(){var s=story();$("#sd-none").hidden=!!s;$("#sd").hidden=!s;if(!s)return;
-  $("#sd-banner").innerHTML='<img src="'+coverOf(s,1)+'" alt=""><div>'+badge(s.status)+'</div><h1>'+esc(s.title)+'</h1><p class="sub" style="color:var(--ink)">'+meta(s)+(roster().length?" | Nivel medio "+Math.round(roster().reduce(function(a,p){return a+int(p.level,1)},0)/roster().length):"")+'</p><div class="bar">'+startBtn(s)+'</div>';
+  $("#sd-banner").innerHTML='<img src="'+coverOf(s,1)+'" alt=""><div>'+badge(s.status)+'</div><h1>'+esc(s.title)+'</h1><p class="sub" style="color:var(--ink)">'+meta(s)+(roster().length?" | Nivel medio "+Math.round(roster().reduce(function(a,p){return a+int(p.level,1)},0)/roster().length):"")+'</p><div class="bar">'+startBtn(s)+'<button type="button" class="dm" data-port="sube">Subir portada</button><button type="button" class="dm" data-port="genera">Generar portada</button></div>';portDraw();
   drawZero();bfIdeasDraw();
   msDraw("sd");
   var ab=capAbierto(s);
@@ -2545,8 +2555,26 @@ function stFranja(v){stEdit(function(s){s.franja=INV&&INV.franja(v)?v:"";if(s.fr
 $("#st-franja").onchange=function(){stFranja(this.value)};
 $("#st-status").onchange=function(){var v=this.value;stEdit(function(s){s.status=v})};
 $("#st-cover").onchange=function(){var v=this.value;stEdit(function(s){s.cover=v})};
-$("#st-cover-file").onchange=function(){var f=this.files&&this.files[0],s=story();this.value="";if(!f||!s)return;
-  idbPut("cover-"+s.id,f).then(function(){stEdit(function(x){x.cover="propia";x.cv=Date.now()})},function(){$("#imp-msg").textContent="Este navegador no deja guardar la imagen."})};
+$("#st-cover-file").onchange=$("#port-file").onchange=function(){var f=this.files&&this.files[0],s=story();this.value="";if(!f||!s)return;if(f.type&&!/^image\//.test(f.type)){portAviso(s.id,"Ese archivo no es una imagen.");return}portPon(s.id,f,"Portada cambiada.")};
+/* La portada se cambia desde la cabecera de la historia: subir una imagen o generarla con Kie.ai. PORT guarda la anterior
+   de la última historia cambiada, para poder volver a ella mientras la página siga abierta. */
+var PORT={sid:"",abre:"",msg:"",antes:null,busy:false};
+function portAviso(sid,t){if(PORT.sid!==sid)PORT.antes=null;PORT.sid=sid;PORT.msg=t;portDraw()}
+function portPon(sid,blob,ok){var s=storyById(sid);if(!s)return Promise.resolve();var antes={cover:s.cover,cv:s.cv};
+  return(s.cover==="propia"?idbGet("cover-"+sid).catch(function(){return null}):Promise.resolve(null)).then(function(b){antes.b=b||null;return idbPut("cover-"+sid,blob)}).then(function(){
+    var x=storyById(sid);if(!x)return;x.cover="propia";x.cv=Date.now();touch(false);PORT.sid=sid;PORT.antes=antes.cover==="propia"&&!antes.b?null:antes;PORT.msg=ok;draw();portDraw()},
+    function(){portAviso(sid,"Este navegador no deja guardar la imagen.")})}
+function portVuelve(){var a=PORT.antes,sid=PORT.sid;if(!a)return;PORT.antes=null;
+  (a.b?idbPut("cover-"+sid,a.b):Promise.resolve()).then(function(){var x=storyById(sid);if(!x)return;x.cover=a.cover;if(a.b)x.cv=Date.now();touch(false);PORT.msg="Has vuelto a la portada anterior.";draw();portDraw()},function(){PORT.antes=a;portAviso(sid,"No se ha podido recuperar la portada anterior.")})}
+function portDraw(){var s=story(),sid=s?s.id:"",mia=!!sid&&PORT.sid===sid,on=!!sid&&sdTab==="res";$("#sd-port").hidden=!on||PORT.abre!==sid;$("#port-nokie").hidden=kieOn();$("#port-kie").disabled=PORT.busy;
+  $("#sd-port-av").hidden=!(on||sdTab==="edit")||!mia||!PORT.msg;$("#port-msg").textContent=mia?PORT.msg:"";$("#port-undo").hidden=!mia||!PORT.antes||PORT.busy}
+$("#sd-banner").addEventListener("click",function(e){var b=e.target.closest("[data-port]"),s=story();if(!b||!s)return;if(b.dataset.port==="sube"){$("#port-file").click();return}
+  if(PORT.abre!==s.id){PORT.abre=s.id;$("#port-tx").value=ES?ES.portada(s):""}portDraw();$("#port-t").focus({preventScroll:true});$("#sd-port").scrollIntoView({block:"nearest"})});
+$("#port-x").onclick=function(){PORT.abre="";portDraw()};
+$("#port-copy").onclick=function(){var s=story();psCopy($("#port-tx").value,function(){if(s)portAviso(s.id,"Prompt copiado.")})};
+$("#port-undo").onclick=portVuelve;
+$("#port-kie").onclick=function(){var s=story(),tx=$("#port-tx").value.trim();if(!s||!kieOn()||PORT.busy)return;var sid=s.id;if(!tx){portAviso(sid,"Escribe qué se tiene que ver.");return}
+  PORT.busy=true;kieGen(tx,"16:9",function(t){portAviso(sid,t)}).then(function(b){PORT.busy=false;if(PORT.abre===sid)PORT.abre="";return portPon(sid,b,"Portada nueva colocada.")},function(e){PORT.busy=false;portAviso(sid,kieErr(e))})};
 $("#st-date").onchange=function(){var v=this.value;stEdit(function(s){s.next.date=v})};
 $("#st-time").onchange=function(){var v=this.value;stEdit(function(s){s.next.time=v})};
 $("#st-desc").oninput=function(){var v=this.value;stEdit(function(s){s.desc=v},false)};
@@ -4684,7 +4712,7 @@ function sdApply(){var me=HN.menu(sdTab),sub=$("#sd-sub");
   if(HN.sub(me).length)sub.innerHTML=HN.sub(me).map(function(x){return'<button type="button" data-sdtab="'+x[0]+'"'+(x[0]===sdTab?' aria-current="page"':"")+'>'+x[1]+'</button>'}).join("");
   else sub.innerHTML=HN.TITULO[sdTab]?'<button type="button" data-sdtab="res">← Resumen</button><b>'+HN.TITULO[sdTab]+'</b>':"";
   sub.hidden=!sub.innerHTML;
-  var g=document.querySelector("#tab-historia .grid2");if(g){var C=[].map.call(g.children,function(st){var v=[].some.call(st.children,function(c){return!c.classList.contains("sdt-off")});st.classList.toggle("sdt-off",!v);return v});g.classList.toggle("una",C.filter(Boolean).length<2)}}
+  var g=document.querySelector("#tab-historia .grid2");if(g){var C=[].map.call(g.children,function(st){var v=[].some.call(st.children,function(c){return!c.classList.contains("sdt-off")});st.classList.toggle("sdt-off",!v);return v});g.classList.toggle("una",C.filter(Boolean).length<2)}portDraw()}
 sdApply();
 
 /* ---- resumen: lo que define la historia y lo que le falta ---- */
@@ -6026,7 +6054,7 @@ $("#cc").addEventListener("click",function(e){var t=e.target;
     var p={id:uid(),name:(CC.name||"").trim()||"Sin nombre",race:CC.sp,cls:CC.cl,bg:CC.bg,player:"",level:lv,ac:sh.ca,hp:sh.hp,max:sh.hp,pp:10,init:0,story:chFilter||(s?s.id:""),status:"activo",
       ab:A,sv:c.sv.slice(),sk:sh.sk.slice(),spells:CC.tr.concat(CC.cj),cast:c.c||"",speed:ccSPs()[CC.sp].v,dmg:c.w[1]+(ccM(A[c.w[2]])?sgn(ccM(A[c.w[2]])):""),
       bio:CC.bio,feats:[],traits:"",tool:ccBGs()[CC.bg].h,xp:LVX[lv-1]||0};
-    if(Array.isArray(CC.man))p.man=CC.man.slice();ccExtra(p,sh);sheetCalc(p);if(FI&&!FI.revisar(p,fiR(p)).I.some(fiErr))p.okf=FI.firma(p);S.party.push(p);logAct("Personaje creado con el asistente: "+p.name);touch();
+    if(Array.isArray(CC.man))p.man=CC.man.slice();ccExtra(p,sh);if(window.DOTACION)p.mochila=DOTACION.equipo(CC.cl,CC.bg).map(function(x){return{n:x.n,c:x.c==null?null:x.c,u:x.u||""}});sheetCalc(p);if(FI&&!FI.revisar(p,fiR(p)).I.some(fiErr))p.okf=FI.firma(p);S.party.push(p);logAct("Personaje creado con el asistente: "+p.name);touch();
     CC={sp:CC.sp,cl:CC.cl,bg:CC.bg,b2:"",b1:"",sk:[],ex:"",tr:[],cj:[],name:"",lv:1,met:CC.met,mae:[],mej:{},bio:"",chat:[],q:null,busy:false,msg:"Creado: "+p.name+", "+p.race+" "+p.cls.toLowerCase()+" de nivel "+lv+". "};var hecho=CC.msg;CC.msg="";ccDraw();chQ="";$("#ch-q").value="";secIr("personajes","lista");drawChars();$("#ch-msg").textContent=hecho+"Cámbialo cuando quieras con «Editar».";pcVer(p.id)}});
 /* ---- modelos con razonamiento (Qwen3, DeepSeek R1…): se quita el bloque <think> ---- */
 function stripThink(t){t=String(t||"");t=t.replace(/<think>[\s\S]*?<\/think>\s*/gi,"");var i=t.search(/<think>/i);if(i>=0)t=t.slice(0,i);return t.replace(/^\s+/,"")}
@@ -7623,6 +7651,10 @@ var GU=window.GUIA||null,sjGuL=[],sjGuT=0,sjGuFor="",SJG=null;
 /* El recién llegado empieza al nivel del grupo; si aún no hay grupo, al de la historia. */
 function guNivel(s){var L=djParty(s).map(function(p){return int(p.level,0)}).filter(function(n){return n>0});if(L.length)return Math.max(1,Math.min(20,Math.min.apply(null,L)));return INV?INV.nivel(s.franja,s.lvl):1}
 function guTablas(){var B=ccBGs(),b={};Object.keys(B).forEach(function(k){if(Array.isArray(B[k].ab)&&B[k].ab.length>1&&Array.isArray(B[k].sk))b[k]=B[k]});return{cl:CC_CL,sp:ccSPs(),bg:b}}
+function guRasgos(clase,nivel,sub,L){return PG.rasgos(clase,nivel,sub||"",L).map(function(x){return x.n}).filter(function(x,i,A){return A.indexOf(x)===i})}
+function guSub(f){return f.sub?f.clase+" ("+f.sub+")":f.clase}
+function guTrae(f){var L=function(t,x){return'<details class="gu-trae"><summary>'+t+' ('+x.length+')</summary><ul>'+x.join("")+'</ul></details>'};
+  return(f.conj?L("Conjuros",f.conj.map(function(n){return'<li>'+esc(n)+'</li>'})):"")+(f.equipo?L("Equipo",f.equipo.map(function(o){return'<li><b>'+esc(o.n)+'</b>'+(o.c!=null?" ×"+o.c:"")+(o.u?". "+esc(o.u):"")+'</li>'})):"")}
 function guNumeros(f){return"CA "+f.ca+", "+f.pg+" puntos de golpe. "+HJ.ABK.map(function(k){return HJ.ABL[k]+" "+f.ab[k]}).join(", ")+". Competente en "+(f.sk||[]).join(", ")+"."}
 function sjGuias(m,ya){if(!GU||!HJ||(!ya&&sjGuFor===m.id&&Date.now()-sjGuT<20000))return;var antes=sjGuFor===m.id?sjGuL:null;sjGuFor=m.id;sjGuT=Date.now();
   psApi("GET","mesas/"+m.id+"/guia",undefined,m.clave).then(function(d){if(sjGuFor!==m.id)return;
@@ -7635,23 +7667,23 @@ function sjGuHtml(j){if(!GU||!HJ)return"";var g=sjGuDe(String(j.id)),e=g?g.estad
   if(e!=="no"&&(j.pj||sjSheetOf(String(j.id))))return"";
   var T=g?GU.texto(g.gustos):[];
   return'<div class="sj-gu">'+(e==="no"&&g.propuesta?'<p class="sub">No se queda con '+esc(g.propuesta.nombre)+(g.nota?". Pide: «"+esc(g.nota)+"»":", y no dice por qué.")+'</p>':"")+(T.length?'<p class="sub">Busca personaje. Ha contestado:</p><ul class="sub">'+T.map(function(x){return'<li>'+esc(x)+'</li>'}).join("")+'</ul>':"")+b(e==="no"?"Proponerle otro":"Proponerle un personaje")+'</div>'}
-function sjPropFicha(){var o=SJG&&SJG.o;return o?GU.ficha({clase:o.clase,especie:o.especie,trasfondo:o.trasfondo,nombre:o.nombre,historia:o.historia,papel:SJG.r&&SJG.r.papel},o.nivel,guTablas()):null}
+function sjPropFicha(){var o=SJG&&SJG.o;return o?GU.ficha({clase:o.clase,especie:o.especie,trasfondo:o.trasfondo,nombre:o.nombre,historia:o.historia,papel:SJG.r&&SJG.r.papel,sub:o.sub},o.nivel,guTablas()):null}
 function sjPropDraw(){var el=$("#sj-prop");if(!el)return;el.hidden=!SJG;if(!SJG){el.innerHTML="";return}var o=SJG.o,f=sjPropFicha(),T=guTablas(),L=function(id,t,x,v){return'<label>'+t+ccSel(id,Object.keys(x),v)+'</label>'};
-  el.innerHTML='<h3>Personaje para '+esc(SJG.nombre)+'</h3>'+(o&&f?'<div class="fgrid"><label>Nombre<input id="sj-gu-n" maxlength="40" value="'+esc(o.nombre)+'"></label>'+L("sj-gu-cl","Clase",T.cl,o.clase)+L("sj-gu-sp","Especie",T.sp,o.especie)+L("sj-gu-bg","Trasfondo",T.bg,o.trasfondo)+'<label>Nivel<input id="sj-gu-lv" type="number" min="1" max="20" value="'+f.nivel+'"></label></div>'+
-    '<p class="sub" id="sj-gu-num">'+esc(guNumeros(f))+'</p><label class="wide">Su historia (la leerá '+esc(SJG.nombre)+')<textarea id="sj-gu-h" rows="5" maxlength="1200">'+esc(o.historia)+'</textarea></label>'+
+  el.innerHTML='<h3>Personaje para '+esc(SJG.nombre)+'</h3>'+(o&&f?'<div class="fgrid"><label>Nombre<input id="sj-gu-n" maxlength="40" value="'+esc(o.nombre)+'"></label>'+L("sj-gu-cl","Clase",T.cl,o.clase)+L("sj-gu-sp","Especie",T.sp,o.especie)+L("sj-gu-bg","Trasfondo",T.bg,o.trasfondo)+'<label>Nivel<input id="sj-gu-lv" type="number" min="1" max="20" value="'+f.nivel+'"></label>'+(f.sub?'<label>Subclase'+ccSel("sj-gu-sub",PG?PG.subclasesDe(o.clase,libros()):[f.sub],f.sub)+'</label>':"")+'</div>'+
+    '<p class="sub" id="sj-gu-num">'+esc(guNumeros(f))+'</p>'+guTrae(f)+'<label class="wide">Su historia (la leerá '+esc(SJG.nombre)+')<textarea id="sj-gu-h" rows="5" maxlength="1200">'+esc(o.historia)+'</textarea></label>'+
     '<div class="bar"><button type="button" class="pri" id="sj-gu-ok"'+(SJG.busy?" disabled":"")+'>Enviar a '+esc(SJG.nombre)+'</button><button type="button" id="sj-gu-otra"'+(SJG.busy?" disabled":"")+'>Otra propuesta</button><button type="button" class="ghost" id="sj-gu-no">Descartar</button></div>':"")+'<p class="sub" id="sj-gu-msg" role="status">'+esc(SJG.msg||"")+'</p>'}
-function sjPropPide(){var s=story(),m=sjMesa(s),yo=SJG;if(!s||!m||!yo||yo.busy)return;var T=guTablas(),nv=guNivel(s),usa=djParty(s).map(function(p){return p.name}).concat(sjPlayers.map(function(j){return j.pj}));
+function sjPropPide(){var s=story(),m=sjMesa(s),yo=SJG;if(!s||!m||!yo||yo.busy)return;var gz=sjGuDe(yo.jid);if(gz&&gz.gustos)yo.r=gz.gustos;var T=guTablas(),sus=GU.limpia(yo.r)?"Sale de sus respuestas, sin IA.":"No ha contestado a las preguntas: es una propuesta general, sin IA.",nv=guNivel(s),usa=djParty(s).map(function(p){return p.name}).concat(sjPlayers.map(function(j){return j.pj}));
   function pon(o,t){if(SJG!==yo)return;yo.busy=false;yo.o={clase:o.clase,especie:o.especie,trasfondo:o.trasfondo,nombre:o.nombre,historia:o.historia,nivel:nv};yo.msg=t;yo.ya.push(o.nombre+", "+o.especie+", "+o.clase);sjPropDraw()}
   function sola(t){pon(GU.propone(yo.r,nv,T,yo.n++,usa),t)}
-  if(!canAsk()){sola("Sale de sus respuestas, sin IA. Retócalo antes de enviarlo.");return}
+  if(!canAsk()){sola(sus+" Retócalo antes de enviarlo.");return}
   yo.busy=true;sjPropDraw();
   askJSON(GU.encargo(yo.r,{titulo:s.title,intro:s.zero,nivel:nv,grupo:djParty(s).map(function(p){return p.name+" ("+[p.race,p.cls].filter(Boolean).join(", ")+")"}),clases:Object.keys(T.cl),especies:Object.keys(T.sp),trasfondos:Object.keys(T.bg),evita:yo.ya,cambio:yo.nota}),$("#sj-gu-msg")).then(function(j){var o=GU.leer(j,T);
-    if(!o){sola("La IA no ha dado un personaje válido. Este sale de sus respuestas, sin IA.");return}if(!o.nombre)o.nombre=GU.propone(yo.r,nv,T,0,usa).nombre;pon(o,"Propuesta de la IA. Los números los calcula la app; retócala antes de enviarla.")},function(){sola("La IA ha fallado. Este sale de sus respuestas, sin IA.")})}
+    if(!o){sola("La IA no ha dado un personaje válido. "+sus);return}if(!o.nombre)o.nombre=GU.propone(yo.r,nv,T,0,usa).nombre;pon(o,"Propuesta de la IA. Los números los calcula la app; retócala antes de enviarla.")},function(){sola("La IA ha fallado. "+sus)})}
 function sjPropBind(){$("#sj-players").addEventListener("click",function(e){var b=e.target.closest("[data-sj-gu]");if(!b||!GU)return;var id=b.getAttribute("data-sj-gu"),j=sjPlayers.filter(function(x){return String(x.id)===id})[0],g=sjGuDe(id);if(!j)return;
     var f=g&&g.propuesta;SJG={jid:id,nombre:psStr(j.nombre,40),r:g&&g.gustos||{},n:0,o:null,busy:false,msg:"",nota:g&&g.estado==="no"?g.nota:"",ya:f?[HJ.resumen(f)]:[]};
-    if(g&&g.estado==="nueva"&&f&&GU.leer(f,guTablas()))SJG.o={clase:f.clase,especie:f.especie,trasfondo:f.trasfondo,nombre:f.nombre,historia:f.historia,nivel:f.nivel};if(SJG.o)sjPropDraw();else sjPropPide();$("#sj-prop").scrollIntoView({block:"nearest"})});
+    if(g&&g.estado==="nueva"&&f&&GU.leer(f,guTablas()))SJG.o={clase:f.clase,especie:f.especie,trasfondo:f.trasfondo,nombre:f.nombre,historia:f.historia,nivel:f.nivel,sub:f.sub||""};if(SJG.o)sjPropDraw();else sjPropPide();$("#sj-prop").scrollIntoView({block:"nearest"})});
   $("#sj-prop").addEventListener("input",function(e){if(!SJG||!SJG.o)return;if(e.target.id==="sj-gu-n")SJG.o.nombre=e.target.value;if(e.target.id==="sj-gu-h")SJG.o.historia=e.target.value});
-  $("#sj-prop").addEventListener("change",function(e){var k={"sj-gu-cl":"clase","sj-gu-sp":"especie","sj-gu-bg":"trasfondo","sj-gu-lv":"nivel"}[e.target.id];if(!k||!SJG||!SJG.o)return;SJG.o[k]=e.target.value;var f=sjPropFicha();if(f)$("#sj-gu-num").textContent=guNumeros(f)});
+  $("#sj-prop").addEventListener("change",function(e){var k={"sj-gu-cl":"clase","sj-gu-sp":"especie","sj-gu-bg":"trasfondo","sj-gu-lv":"nivel","sj-gu-sub":"sub"}[e.target.id];if(!k||!SJG||!SJG.o)return;SJG.o[k]=e.target.value;if(k==="clase")SJG.o.sub="";var id=e.target.id;sjPropDraw();var x=document.getElementById(id);if(x)x.focus({preventScroll:true})});
   $("#sj-prop").addEventListener("click",function(e){var b=e.target.closest("button"),m=sjMesa(story()),yo=SJG;if(!b||!yo)return;
     if(b.id==="sj-gu-no"){SJG=null;sjPropDraw();return}if(b.id==="sj-gu-otra"){sjPropPide();return}if(b.id!=="sj-gu-ok"||!m||yo.busy)return;
     if(!yo.o.nombre.trim()){$("#sj-gu-msg").textContent="Ponle nombre al personaje.";return}
@@ -7742,7 +7774,7 @@ function psAuto(s,m){if(!m.t||!m.hp||PSA.busy)return;var snap=psSnap(s),h=psHash
       el.textContent=(INV.primera(s0)?"Propuesta de primera sesión, escrita con la introducción para jugadores.":"Propuesta escrita con las últimas sesiones registradas.")+" Retócala y pulsa «Publicar cambios»."},function(){btn.disabled=false})};
   ["lugar","texto","firma"].forEach(function(k){$("#sj-"+k).onchange=function(){var v=this.value.trim();stEdit(function(s){var o=s.invite||{};s.invite={lugar:o.lugar||"",texto:o.texto||"",firma:o.firma||""};s.invite[k]=v},false);sjDraw()}});
   $("#sj-players").addEventListener("click",function(e){var a=e.target.closest("[data-sj-pc]"),s=story(),x=a&&sjSheetOf(a.getAttribute("data-sj-pc"));if(!a||!s||!x||!HJ||sjInParty(s,x.ficha.nombre))return;
-    var p=HJ.aPc(x.ficha,x.nombre);p.id=uid();p.story=s.id;p.status="activo";p.pp=10;p.init=0;p.rv=true;sheetCalc(p);S.party.push(p);logAct("Personaje recibido de "+x.nombre+": "+p.name);touch();draw();
+    var p=HJ.aPc(x.ficha,x.nombre);p.id=uid();p.story=s.id;p.status="activo";p.pp=10;p.init=0;p.rv=true;if(PG&&x.ficha.conj||PG&&x.ficha.equipo)p.clsf=guRasgos(p.cls,p.level,p.sub,libros());sheetCalc(p);S.party.push(p);logAct("Personaje recibido de "+x.nombre+": "+p.name);touch();draw();
     msg(p.name+" ya está en el grupo. Revisa su ficha en «Personajes» y publica para que su jugador la vea completa.");sjPeople()});
   $("#sj-players").addEventListener("click",function(e){var b=e.target.closest("[data-sj-pj]"),m=sjMesa(story());if(!b||!m)return;b.disabled=true;
     psApi("POST","mesas/"+m.id+"/jugadores/"+encodeURIComponent(b.getAttribute("data-sj-pj"))+"/pj",{ok:b.getAttribute("data-sj-ok")==="1"},m.clave).then(function(){chPoll(true)},function(er){b.disabled=false;msg(er.message)})});
@@ -8413,18 +8445,22 @@ function psCover(){var po=(PS.rec&&PS.rec.po||PS.snap&&PS.snap.po)||"";
     if(d===undefined){PS.ret[po]=null;psApi("GET","mesas/"+PS.id+"/retratos/"+po,undefined,PS.me&&PS.me.token).then(function(r){PS.ret[po]=typeof r.img==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(r.img)?r.img:"";psCabecera()},function(){PS.ret[po]=""})}}
   var c=PS.snap&&PS.snap.cover;return typeof c==="string"&&PS_IMG.test(c)?c:"img/castillo.jpg"}
 function psCabecera(){var h=$("#ps-hd"),c=$("#ps-cov"),u=psCover();if(h)h.style.backgroundImage='url("'+u+'")';if(c&&c.getAttribute("src")!==u)c.src=u}
+/* Lo que lleva una ficha y no tiene casilla en el formulario. Si cambian la clase, el nivel o el trasfondo de un personaje
+   hecho con ayuda, sus conjuros y su equipo se vuelven a calcular; una ficha escrita a mano no recibe nada que no traiga. */
 var psExtra={};
+function psExtraDe(f){return{sv:f.sv,sk:f.sk,vel:f.vel,sub:f.sub,conj:f.conj,equipo:f.equipo,dmg:f.dmg,de:[f.clase,f.nivel,f.trasfondo].join("|")}}
+function psExtraA(x,o){if(!x)return{};if(!(x.conj||x.equipo)||!window.DOTACION||x.de===[o.clase.trim(),int(o.nivel,1),o.trasfondo.trim()].join("|"))return x;var d=DOTACION.dota(o);return{sv:x.sv,sk:x.sk,vel:x.vel,sub:d.sub,conj:d.conj,equipo:d.equipo,dmg:d.dmg}}
 function psFichaForm(pre,f){f=f||{};var ab=f.ab||{};function i(k,l,v,x){return'<label>'+l+'<input id="'+pre+k+'" value="'+esc(v==null?"":v)+'" '+(x||'maxlength="60"')+'></label>'}
-  psExtra[pre]=f.sv||f.sk||f.vel!=null?{sv:f.sv,sk:f.sk,vel:f.vel}:null;
+  psExtra[pre]=psExtraDe(f);
   return'<div class="bar"><button type="button" data-ps-imp="'+pre+'">Importar de D&amp;D Beyond</button><input type="file" id="'+pre+'pdf" accept="application/pdf" hidden></div>'+
     '<p class="dj-m" id="'+pre+'imp" role="status">En D&amp;D Beyond, abre tu personaje y usa «Export to PDF». Elige aquí ese archivo y la ficha se rellena sola; el PDF no sale de tu navegador.</p><div class="ps-fg">'+i("nombre","Nombre del personaje",f.nombre)+i("especie","Especie",f.especie)+i("clase","Clase",f.clase)+i("trasfondo","Trasfondo",f.trasfondo)+
     i("nivel","Nivel",f.nivel||1,'type="number" min="1" max="20" inputmode="numeric"')+i("ca","Clase de armadura",f.ca||10,'type="number" min="1" max="40" inputmode="numeric"')+i("pg","Puntos de golpe",f.pg||10,'type="number" min="1" max="999" inputmode="numeric"')+'</div>'+
     '<div class="ps-fg ab">'+(HJ?HJ.ABK:[]).map(function(k){return i("ab-"+k,HJ.ABL[k],ab[k]||10,'type="number" min="1" max="30" inputmode="numeric"')}).join("")+'</div>'+
     '<label>Su historia, en unas líneas<textarea id="'+pre+'historia" maxlength="1200" rows="4">'+esc(f.historia||"")+'</textarea></label>'}
 function psFichaRead(pre){if(!HJ)return null;function v(k){var e=document.getElementById(pre+k);return e?e.value:""}var ab={};HJ.ABK.forEach(function(k){ab[k]=v("ab-"+k)});
-  var x=psExtra[pre]||{};return HJ.limpia({nombre:v("nombre"),especie:v("especie"),clase:v("clase"),trasfondo:v("trasfondo"),nivel:v("nivel"),ca:v("ca"),pg:v("pg"),ab:ab,historia:v("historia"),sv:x.sv,sk:x.sk,vel:x.vel})}
+  var x=psExtraA(psExtra[pre],{clase:v("clase"),nivel:v("nivel"),trasfondo:v("trasfondo"),ab:ab});return HJ.limpia({nombre:v("nombre"),especie:v("especie"),clase:v("clase"),trasfondo:v("trasfondo"),nivel:v("nivel"),ca:v("ca"),pg:v("pg"),ab:ab,historia:v("historia"),sv:x.sv,sk:x.sk,vel:x.vel,sub:x.sub,conj:x.conj,equipo:x.equipo,dmg:x.dmg})}
 function psFichaFill(pre,f){function w(k,v){var e=document.getElementById(pre+k);if(e)e.value=v==null?"":v}["nombre","especie","clase","trasfondo","nivel","ca","pg"].forEach(function(k){w(k,f[k])});HJ.ABK.forEach(function(k){w("ab-"+k,f.ab[k])});
-  psExtra[pre]={sv:f.sv,sk:f.sk,vel:f.vel}}
+  psExtra[pre]=psExtraDe(f)}
 /* un solo oyente para los dos formularios: el de la invitación y el de la pestaña «Personaje» */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-ps-imp]");if(!b)return;var i=document.getElementById(b.getAttribute("data-ps-imp")+"pdf");if(i)i.click()});
 document.addEventListener("change",function(e){var i=e.target;if(!i||!i.id||!/^ps[mf]-pdf$/.test(i.id))return;var pre=i.id.slice(0,4),f=i.files&&i.files[0],el=document.getElementById(pre+"imp");i.value="";if(!f||!el)return;
@@ -8437,7 +8473,7 @@ function psFichaSend(f){return psApi("PUT","mesas/"+PS.id+"/ficha",{ficha:f},PS.
    PS.gu: { modo: "yo" (lo crea aquí) | "dm" (se lo prepara el máster), r: respuestas, i: pregunta, n: opción, f: ficha }. PS.gd: lo guardado en el servidor. */
 function guEstado(){if(!PS.gu)PS.gu={modo:"",r:{},i:0,n:0,fin:false,f:null,msg:"",busy:false};return PS.gu}
 function guPropone(){var g=guEstado(),sn=PS.snap||{},usa=PS.players.map(function(j){return j.pj}).concat((Array.isArray(sn.party)?sn.party:[]).map(function(p){return p&&p.name}));g.f=GU.propone(g.r,GU.nivel(sn),{cl:CC_CL,sp:CC_SP,bg:CC_BG},g.n,usa)}
-function guFichaHtml(f){return'<p><b>'+esc([f.especie,f.clase,"nivel "+f.nivel].filter(Boolean).join(", "))+'</b>'+(CC_CL[f.clase]?": "+esc(CC_CL[f.clase].r)+".":"")+(f.trasfondo?" Trasfondo: "+esc(f.trasfondo)+".":"")+'</p><p class="dj-m">'+esc(guNumeros(f))+'</p>'}
+function guFichaHtml(f){return'<p><b>'+esc([f.especie,guSub(f),"nivel "+f.nivel].filter(Boolean).join(", "))+'</b>'+(CC_CL[f.clase]?": "+esc(CC_CL[f.clase].r)+".":"")+(f.trasfondo?" Trasfondo: "+esc(f.trasfondo)+".":"")+'</p><p class="dj-m">'+esc(guNumeros(f))+'</p>'+guTrae(f)}
 function guHtml(inv){var g=guEstado(),P=GU.PREGUNTAS,b=function(k,t,c){return'<button type="button" data-gu-do="'+k+'"'+(c?' class="'+c+'"':"")+(g.busy?" disabled":"")+'>'+t+'</button>'},m='<p class="ps-err" role="alert">'+esc(g.msg)+'</p>';
   if(!g.modo)return'<p>¿No tienes personaje? Contesta unas preguntas y crea uno ahora, o deja que el máster te lo prepare.</p><div class="gu-ops">'+b("yo","Crear uno con ayuda")+b("dm","Que me lo prepare el máster")+'</div>';
   if(!g.fin&&g.i<P.length){var p=P[g.i];return'<p class="dj-m">Pregunta '+(g.i+1)+' de '+(P.length+1)+'</p><p class="gu-q" tabindex="-1">'+esc(p.t)+'</p><div class="gu-ops">'+p.ops.map(function(o){return'<button type="button" data-gu-op="'+o[0]+'" aria-pressed="'+(g.r[p.k]===o[0])+'">'+esc(o[1])+'</button>'}).join("")+'</div><div class="bar">'+b("atras",g.i?"Anterior":"Volver")+b("salta","Me da igual")+'</div>'}
@@ -8592,7 +8628,7 @@ function psNotaRm(id){if(!PS.me||!confirm("¿Borrar esta nota?"))return;
 /* ---- pestaña «Personaje»: la hoja que publica el máster, o la que envió el jugador, y sus tiradas ---- */
 function psHoja(){var sn=PS.snap||{},mine=psMine(),P=Array.isArray(sn.party)?sn.party:[],k=mine&&mine.pj?String(mine.pj).toLowerCase():"";
   for(var i=0;k&&i<P.length;i++)if(P[i]&&P[i].f&&psStr(P[i].name,60).toLowerCase()===k)return{h:P[i].f,de:"dm"};
-  return PS.ficha&&HJ?{h:HJ.deEnviada(PS.ficha),de:"yo"}:null}
+  if(!PS.ficha||!HJ)return null;var h=HJ.deEnviada(PS.ficha);if(PG&&PS.ficha.equipo){h.cls=PS.ficha.clase;h.clsf=guRasgos(PS.ficha.clase,PS.ficha.nivel,PS.ficha.sub,[])}return{h:h,de:"yo"}}
 /* Lo que el personaje puede gastar, publicado por la app del máster (recursos.js), y los textos del SRD para explicar
    cuándo se usa cada cosa. */
 function recPoll(){if(!PS.me||!PS.built||!window.RECURSOS||PS.recBusy)return;PS.recBusy=true;
@@ -8672,7 +8708,7 @@ function psPj(){var el=$("#ps-p-pj");if(!el||!HJ)return;var X=psHoja(),key=JSON.
       '<h3>Salvaciones</h3><div class="ps-rg">'+T.sal.map(function(x){return b(x.n,x.m,x.c,"Salvación de "+x.n)}).join("")+'</div>'+
       '<h3>Combate</h3><div class="ps-rg">'+T.otras.map(function(x){return b(x.n,x.m)}).join("")+'</div>'+
       '<h3>Habilidades</h3><div class="ps-rg">'+T.hab.map(function(x){return b(x.n,x.m,x.c)}).join("")+'</div></div>'+
-      psEstado()+psSabe(h)+psMochila()}
+      psEstado()+psSabe(h)+(X.de==="yo"?PS.ficha.equipo&&!PS.rec?'<div class="ps-box"><h2>Equipo</h2><ul class="ps-moch">'+PS.ficha.equipo.map(function(q){return'<li><div><b>'+esc(q.n)+'</b>'+(q.c!=null?' <span class="moch-c">×'+q.c+'</span>':"")+(q.u?'<small>'+esc(q.u)+'</small>':"")+'</div></li>'}).join("")+'</ul></div>':"":psMochila())}
   else if(GU)o+=guPjHtml();else o+='<div class="ps-box"><h2>Tu personaje</h2><p class="sub">Todavía no llevas ningún personaje. Pide al máster que te asigne uno, o envíale la ficha del tuyo desde aquí.</p></div>';
   if(h&&GU&&guNueva())o=guPjHtml()+o;
   o+='<div class="ps-box"><h2>Dados sueltos</h2><div class="ps-rg">'+[4,6,8,10,12,20,100].map(function(n){return'<button type="button" class="ps-rb" data-ps-die="'+n+'"><span>d'+n+'</span></button>'}).join("")+'</div>'+

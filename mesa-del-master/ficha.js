@@ -116,7 +116,9 @@
     if (!Array.isArray(R.conj)) return;
     var F = {}; R.conj.forEach(function (s) { F[plano(s[0])] = s; });
     var tr = 0, cj = 0, ajenos = [], altos = [], raros = [], tope = nivelMaxConjuro(nombre, lv);
-    S.forEach(function (x) {
+    // los que la clase o la subclase dan siempre preparados no cuentan para el total (dotacion.js)
+    var fijos = g.DOTACION ? g.DOTACION.admite(nombre, lv, typeof p.sub === "string" ? p.sub : "").map(plano) : [];
+    S.filter(function (x) { return fijos.indexOf(plano(x)) < 0; }).forEach(function (x) {
       var s = F[plano(x)]; if (!s) { raros.push(x); return; }
       if (s[1] === 0) tr += 1; else cj += 1;
       if (!lista(s[3]).some(function (y) { return plano(y) === k; })) ajenos.push(x);
@@ -247,5 +249,6 @@
     return D;
   }
 
-  g.FICHA = { revisar: revisar, firma: firma, aprobada: aprobada, prompt: prompt, leer: leer, aplicar: aplicar, cambios: cambios, cuadraCompra: cuadraCompra, TRUCOS: TRUCOS, PREP: PREP };
+  g.FICHA = { revisar: revisar, firma: firma, aprobada: aprobada, prompt: prompt, leer: leer, aplicar: aplicar, cambios: cambios, cuadraCompra: cuadraCompra, TRUCOS: TRUCOS, PREP: PREP,
+    revConjuros: function (p, c, nombre, bg, raza, lv, R) { var I = []; revConjuros(p, c, nombre, bg, raza, lv, R, I); return I; } };
 })(typeof window !== "undefined" ? window : globalThis);

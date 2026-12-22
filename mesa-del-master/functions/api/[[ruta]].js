@@ -54,7 +54,7 @@ export const LIM = {
   modelo: 900000, // caracteres de una figura 3D ya reducida
   modelos: 16, // figuras por mesa
   notaGuia: 300, // caracteres de lo que pide cambiar quien rechaza una propuesta
-  ficha: 4000, // bytes del personaje que envía un jugador
+  ficha: 9000, // bytes del personaje que envía un jugador, con sus conjuros y su equipo
   imagen: NUBE.MAX, // bytes de una imagen guardada en la cuenta
   imagenesCuenta: 300000000, // bytes de imágenes por cuenta: la base gratuita de D1 llega a 500 MB
 };
