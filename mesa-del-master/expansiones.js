@@ -161,11 +161,11 @@
     var L = ["SRD 5.2.1"].concat(on.slice(0, on.length > 4 ? 3 : on.length)), resto = on.length > 4 ? on.length - 3 : 0;
     return resto ? L.join(", ") + " y " + resto + " más" : L.slice(0, -1).join(", ") + " y " + L[L.length - 1];
   }
-  function reglasIA(on, E) {
+  function reglasIA(on, E, M) {
     on = Array.isArray(on) ? on : [];
     if (!on.length) return "REGLAS DE LA PARTIDA: D&D 2024, SRD 5.2.1. Solo valen las opciones de la SRD 5.2.1; no propongas subclases, dotes, especies, trasfondos ni objetos mágicos de otros manuales.";
     var ops = activas(E, on).filter(function (e) { return e.libro; }).slice(0, 60).map(function (e) { return e.n + " (" + e.libro + ")"; });
-    return "REGLAS DE LA PARTIDA: D&D 2024, SRD 5.2.1 y estos manuales: " + on.join(", ") + ". Puedes usar sus opciones y sus objetos mágicos; los de manuales que no estén en esta lista no valen en esta partida." + (ops.length ? " Opciones disponibles de esos manuales: " + ops.join(", ") + "." : "");
+    return "REGLAS DE LA PARTIDA: D&D 2024, SRD 5.2.1 y estos manuales: " + on.join(", ") + ". Puedes usar sus opciones y sus objetos mágicos; los de manuales que no estén en esta lista no valen en esta partida." + (ops.length ? " Opciones disponibles de esos manuales: " + ops.join(", ") + "." : "") + ajustesIA(on, M);
   }
 
   /* Especie y subclase de un PNJ ({ sp, cl } en texto libre) que salen de un manual no aceptado en la historia.
@@ -211,16 +211,33 @@
 
   /* Libros de la línea 5e (2014) que se usan con las reglas de 2024. Lista cerrada, decidida por Raúl el 22-dic-2026:
      Xanathar, Tasha, Monstruos del Multiverso, Fizban, Bigby y el Libro de las Muchas Cosas. */
-  var AB55 = ["xge", "tce", "mpmm", "ftd", "bgg", "bmt"];
-  var T55 = /xanathars guide to everything|guia de xanathar|tashas cauldron|caldero de tasha|monsters of the multiverse|monstruos del multiverso|fizbans treasury|tesoro de (los )?dragones de fizban|glory of the giants|gloria de los gigantes|book of many things|libro de las muchas cosas/;
+  var L55 = [
+    { ab: "xge", t: /xanathars guide to everything|guia de xanathar/, aj: "subclases desde nivel 3 y sin las que ya trae el manual de 2024" },
+    { ab: "tce", t: /tashas cauldron|caldero de tasha/, aj: "sin lo que ya recogen los libros de 2024" },
+    { ab: "mpmm", t: /monsters of the multiverse|monstruos del multiverso/, aj: "especies sin bonos de característica" },
+    { ab: "ftd", t: /fizbans treasury|tesoro de (los )?dragones de fizban/, aj: "dracónidos de 2024, salvo el de gema" },
+    { ab: "bgg", t: /glory of the giants|gloria de los gigantes/, aj: "dotes antiguas, nunca en nivel 1" },
+    { ab: "bmt", t: /book of many things|libro de las muchas cosas/, aj: "se usa casi sin conversión" }
+  ];
   function es5e(m) { return !!m && /2014/.test(m.linea || ""); }
-  function compatible55(m) { return es5e(m) && (AB55.indexOf(plano(m.ab)) >= 0 || T55.test(plano(m.t).replace(/['’`´]/g, ""))); }
+  function ficha55(m) {
+    if (!es5e(m)) return null;
+    var ab = plano(m.ab), t = plano(m.t).replace(/['’`´]/g, "");
+    return L55.filter(function (x) { return x.ab === ab || x.t.test(t); })[0] || null;
+  }
+  function compatible55(m) { return !!ficha55(m); }
+  function ajuste55(m) { var f = ficha55(m); return f ? f.aj : ""; }
+  /* M = manuales de la biblioteca: hacen falta la edición y la abreviatura, que la lista de elegidos no lleva */
+  function ajustesIA(on, M) {
+    var L = (M || []).filter(function (m) { return on.indexOf(m.t) >= 0 && compatible55(m); }).map(function (m) { return m.t + ": " + ajuste55(m); });
+    return L.length ? " AJUSTES A 2024 de los libros de 2014 (aplícalos al usar sus opciones): " + L.join("; ") + "." : "";
+  }
   /* Deja marcados, de la línea 5e, solo los compatibles; lo marcado de otras líneas no se toca. */
   function marcar55(M, on) {
     var cinco = M.filter(es5e).map(function (m) { return m.t; });
     return on.filter(function (t) { return cinco.indexOf(t) < 0; }).concat(M.filter(compatible55).map(function (m) { return m.t; }));
   }
 
-  g.EXPANSIONES = { compatible55: compatible55, marcar55: marcar55, botinIA: botinIA, leeBotin: leeBotin, pnjFuera: pnjFuera, leeXlsx: leeXlsx, dePlanilla: dePlanilla, activas: activas, fusiona: fusiona, limpiaManual: limpiaManual,
+  g.EXPANSIONES = { compatible55: compatible55, ajuste55: ajuste55, marcar55: marcar55, botinIA: botinIA, leeBotin: leeBotin, pnjFuera: pnjFuera, leeXlsx: leeXlsx, dePlanilla: dePlanilla, activas: activas, fusiona: fusiona, limpiaManual: limpiaManual,
     usados: usados, choques: choques, librosDe: librosDe, resumen: resumen, reglasIA: reglasIA };
 })(typeof window !== "undefined" ? window : globalThis);
