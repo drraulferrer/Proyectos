@@ -4,7 +4,7 @@
   "use strict";
 
   /* Lo que se deja para la segunda parte. Título, resumen, tramo y tensión los fija el esquema. */
-  var DETALLE = ["leer", "tiradas", "desenlaces", "vias", "pistas", "interludio", "enemigos"];
+  var DETALLE = ["leer", "tiradas", "desenlaces", "vias", "pistas", "interludio", "enemigos", "picante"];
   var EN_CASA = /^https?:\/\/(?:localhost|127(?:\.\d+){3}|0\.0\.0\.0|\[::1\]|10(?:\.\d+){3}|192\.168(?:\.\d+){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d+){2}|[^\/:]+\.local)(?=[:\/]|$)/i;
 
   /* Un motor en el propio ordenador atiende las peticiones en fila: repartirlas solo añade trabajo. */
@@ -12,7 +12,7 @@
 
   var FORMA_ESQUEMA = '"lugar":"nombre exacto de uno de los lugares","hereda":"con qué llega el grupo","deja":"qué queda en marcha para el siguiente"';
   var ESQUEMA = "\nPRIMERA PARTE: ENTREGA SOLO EL ESQUEMA. Los capítulos se escribirán después, cada uno por separado y con este esquema delante. No escribas ahora " +
-    DETALLE.map(function (k) { return "«" + k + "»"; }).join(", ") + ", aunque se mencionen arriba. En «resumen» fija los hechos que los demás capítulos necesitan conocer, y en «hereda» y «deja», lo que enlaza cada capítulo con el anterior y con el siguiente.";
+    DETALLE.filter(function (k) { return k !== "picante"; }).map(function (k) { return "«" + k + "»"; }).join(", ") + ", aunque se mencionen arriba. En «resumen» fija los hechos que los demás capítulos necesitan conocer, y en «hereda» y «deja», lo que enlaza cada capítulo con el anterior y con el siguiente.";
 
   function capitulo(c) { return typeof c === "string" ? { titulo: c } : c && typeof c === "object" ? c : {}; }
   function limpio(t) { return String(t).replace(/<{2,}|>{2,}/g, " "); }

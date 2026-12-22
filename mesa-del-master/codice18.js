@@ -43,6 +43,9 @@
     [2, 1, "Rescoldo del solsticio", "Vaginitis", "save", "algo le arde a fuego lento y pierde el hilo", "Bálsamo de helecho nocturno. A los elfos varones también les pasa, a su manera."],
     [2, 8, "Marea baja", "Vaginosis bacteriana", "save", "las gaviotas le siguen y no le dejan pensar", "Perlas disueltas en vinagre. Las gaviotas se van solas."]];
 
+  // qué hace en combate cada tipo de enfermedad
+  var EFECTO = { dis: "ataca con desventaja", adv: "los ataques contra él tienen ventaja", ac: "−2 a la CA", save: "−2 a las tiradas de salvación" };
+
   var TIPOS = ["Abrazos", "Besos", "Posturas", "Riendas"];
   // tipo, nombre, nombre en la fuente, capítulo (parte II), descripción, bono, embarazo, ETS, extra
   var SAB = [
@@ -132,5 +135,5 @@
     return ((que === "pox" ? p.ets : p.pos) || []).filter(function (k) { return k !== n || (que === "pos" && k === "El misionero"); });
   }
   var TONO = " Cada pueblo arrastra sus propias enfermedades venéreas, como " + [0, 8, 9, 13].map(function (i) { return "«" + pox[i].n + "» (" + pox[i].pueblo.toLowerCase() + ")"; }).join(", ") + ".";
-  g.CODICE = { PUEBLOS: PUEBLOS, GRUPOS: GRUPOS, TIPOS: TIPOS, pox: pox, pos: pos, elige: elige, busca: busca, quita: quita, TONO: TONO };
+  g.CODICE = { PUEBLOS: PUEBLOS, GRUPOS: GRUPOS, EFECTO: EFECTO, TIPOS: TIPOS, pox: pox, pos: pos, elige: elige, busca: busca, quita: quita, TONO: TONO };
 })(window);
