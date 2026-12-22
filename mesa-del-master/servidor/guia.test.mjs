@@ -4,6 +4,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import "../hoja.js";
+import "../ficha.js";
+import "../progresion.js";
+import "../dotacion.js";
 import "../guia.js";
 const G = globalThis.GUIA, H = globalThis.HOJA;
 const lee = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
@@ -122,7 +125,7 @@ test("el nivel de la mesa sale de lo publicado", () => {
 });
 
 test("index.html carga el módulo y el servidor también", () => {
-  assert.ok(html.includes('<script src="guia.js?v=1"></script>'), "falta en index.html");
+  assert.ok(/<script src="guia\.js\?v=\d+"><\/script>/.test(html) && /<script src="dotacion\.js\?v=\d+"><\/script>/.test(html), "falta en index.html");
   assert.ok(lee("functions/api/[[ruta]].js").includes('import "../../guia.js"'), "falta en el servidor");
 });
 
@@ -130,4 +133,31 @@ test("no propone un nombre que ya lleva alguien en la mesa", () => {
   const uno = G.propone({ especie: "elfo" }, 1, T, 0).nombre;
   assert.notEqual(G.propone({ especie: "elfo" }, 1, T, 0, [uno.toUpperCase()]).nombre, uno);
   assert.equal(G.propone({ especie: "elfo", nombre: "Lía" }, 1, T, 0, ["Lía"]).nombre, "Lía");
+});
+
+test("la ficha lleva subclase, conjuros y equipo, y sobrevive entera al viaje por el servidor", () => {
+  let mayor = 0;
+  for (const clase of Object.keys(T.cl)) for (const trasfondo of Object.keys(T.bg)) for (const nivel of [1, 3, 20]) {
+    const f = G.ficha({ clase, especie: "Humano", trasfondo, nombre: "N".repeat(40), historia: "ñ".repeat(1200) }, nivel, T), v = H.limpia(f);
+    ["sub", "conj", "equipo", "dmg"].forEach((k) => assert.deepEqual(v[k], f[k], `${clase} ${nivel} ${k}`));
+    assert.equal(!!f.sub, nivel >= 3);
+    assert.ok(f.equipo.length > 5);
+    mayor = Math.max(mayor, new TextEncoder().encode(JSON.stringify(v)).length);
+  }
+  assert.ok(mayor < 9000, "la mayor ocupa " + mayor);
+});
+
+test("lo que trae la ficha llega al grupo y a la hoja que ve el jugador", () => {
+  const f = H.limpia(G.ficha({ clase: "Mago", especie: "Gnomo", trasfondo: "Erudito", nombre: "Nim" }, 3, T)), p = H.aPc(f, "Leo"), h = H.deEnviada(f);
+  assert.equal(p.sub, "Evocador");
+  assert.deepEqual(p.spells, f.conj);
+  assert.equal(p.mochila.length, f.equipo.length);
+  assert.ok(p.mochila.every((x) => "c" in x && "u" in x));
+  assert.equal(p.dmg, f.dmg);
+  assert.equal(h.sdc, 8 + 2 + Math.floor((f.ab.int - 10) / 2));
+  assert.match(h.sub, /Mago \(Evocador\)/);
+  assert.match(H.publica({ name: "Nim", race: "Gnomo", cls: "Mago", sub: "Evocador", level: 3 }).sub, /Mago \(Evocador\)/);
+  const manual = H.limpia({ nombre: "Ana", conj: "no", equipo: [{ n: "" }, null, { n: "Cuerda", c: -4, u: "<b>x</b>" }], dmg: "2d6; alert(1)", sub: 5 });
+  assert.equal("conj" in manual || "dmg" in manual || "sub" in manual, false);
+  assert.deepEqual(manual.equipo, [{ n: "Cuerda", c: 0, u: "bx/b" }]);
 });

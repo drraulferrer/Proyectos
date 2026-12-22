@@ -112,3 +112,13 @@ test("todos los modelos que ofrece Ajustes admiten una imagen de partida", () =>
   for (const m of E.MODELOS_IMAGEN) assert.ok(E.kieReferencia(typeof m === "string" ? m : m.id || m[0], "p", "1:1", "https://x.test/a.jpg"), JSON.stringify(m));
   assert.equal(E.kieReferencia("otro/modelo", "p", "1:1", "https://x.test/a.jpg"), null);
 });
+
+test("la portada sale de lo que pueden saber los jugadores y solo usa la sinopsis si no hay más", () => {
+  const s = { title: "La mina", zero: "Un pueblo\n sin luz.", hook: "Llueve.", desc: "El alcalde es el traidor." };
+  assert.ok(E.portada(s).endsWith("Scene: La mina. Un pueblo sin luz."));
+  assert.equal(E.portada(s).includes("traidor"), false);
+  assert.ok(E.portada({ title: "La mina", hook: "Llueve." }).endsWith("La mina. Llueve."));
+  assert.ok(E.portada({ title: "La mina", desc: "x".repeat(3000) }).length < 1500);
+  assert.match(E.portada({}), /no words/);
+  assert.doesNotThrow(() => E.portada(null));
+});

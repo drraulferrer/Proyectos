@@ -28,6 +28,16 @@
     return { tablero: { prompt: TABLERO + d, model: MODELO_TABLERO }, ambiente: { prompt: AMBIENTE + d } };
   }
 
+  /* La portada de una historia. La ven los jugadores en la invitación: sale de la introducción para ellos y, si no hay, de
+     la escena inicial; la sinopsis del máster puede llevar secretos y solo se usa si no hay nada más. */
+  var PORTADA = "Epic fantasy book cover illustration, one striking scene with a clear focal point, sense of place and adventure, cinematic lighting, hand-painted digital art, dark fantasy mood, rich detailed textures, darker and calmer on the left third. The image has no words, letters, titles, logos or frame. Landscape 16:9. Scene: ";
+  function portada(s) {
+    s = s && typeof s === "object" ? s : {};
+    var d = [s.zero, s.hook, s.desc].map(txt).map(function (x) { return x.replace(/\s+/g, " ").trim(); }).filter(Boolean)[0] || "";
+    var t = txt(s.title).trim();
+    return PORTADA + [t, d.slice(0, 900)].filter(Boolean).join(". ");
+  }
+
   /* Qué le falta a un mapa. Un mapa con imagen guardada pero sin la marca cen es anterior a los tableros cenitales: su
      imagen suele estar en perspectiva, así que vale de ambientación y lo que le falta es el tablero. Un mapa enlazado
      por URL lo puso el máster a mano y no se toca. */
@@ -93,5 +103,5 @@
     return { model: v[0], input: input };
   }
 
-  g.ESCENA = { MODELO_TABLERO: MODELO_TABLERO, MODELOS_IMAGEN: MODELOS_IMAGEN, kieInput: kieInput, kieReferencia: kieReferencia, TABLERO: TABLERO, AMBIENTE: AMBIENTE, descripcion: descripcion, encargos: encargos, estado: estado, claveAmb: claveAmb, faltas: faltas, mapaDe: mapaDe };
+  g.ESCENA = { MODELO_TABLERO: MODELO_TABLERO, MODELOS_IMAGEN: MODELOS_IMAGEN, kieInput: kieInput, kieReferencia: kieReferencia, TABLERO: TABLERO, AMBIENTE: AMBIENTE, descripcion: descripcion, portada: portada, encargos: encargos, estado: estado, claveAmb: claveAmb, faltas: faltas, mapaDe: mapaDe };
 })(typeof window !== "undefined" ? window : globalThis);

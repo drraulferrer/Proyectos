@@ -131,16 +131,19 @@
     return ya;
   }
 
-  /* o: { clase, especie, trasfondo, nombre, historia, papel } → la ficha que envía un jugador. */
+  /* o: { clase, especie, trasfondo, nombre, historia, papel, sub } → la ficha que envía un jugador. La subclase, los conjuros
+     y el equipo salen de dotacion.js. */
   function ficha(o, nivel, T) {
     if (!o || !tiene(T.cl, o.clase) || !tiene(T.sp, o.especie) || !tiene(T.bg, o.trasfondo)) return null;
     var c = T.cl[o.clase], s = T.sp[o.especie], b = T.bg[o.trasfondo], n = acota(nivel), A = caracteristicas(c, b, n), con = mod(A.con), ab = {};
     ABK.forEach(function (k) { ab[k] = A[k]; });
-    return {
+    var f = {
       nombre: escrito(o.nombre, NOMBRE) || nombreDe(o.especie, 0), especie: o.especie, clase: o.clase, trasfondo: o.trasfondo, nivel: n,
       ca: c.ca(A), pg: Math.max(1, c.hd + con + (n - 1) * (Math.floor(c.hd / 2) + 1 + con) + (s.hp ? n : 0)), ab: ab,
       historia: escrito(o.historia, HISTORIA), sv: c.sv.slice(), sk: habilidades(c, b, s, o.papel), vel: s.v
-    };
+    }, D = g.DOTACION ? g.DOTACION.dota({ clase: o.clase, trasfondo: o.trasfondo, nivel: n, ab: ab, sub: o.sub }) : {};
+    Object.keys(D).forEach(function (k) { f[k] = D[k]; });
+    return f;
   }
 
   function nombreDe(especie, vuelta) {
