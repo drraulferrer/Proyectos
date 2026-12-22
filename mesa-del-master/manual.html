@@ -125,7 +125,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--divider);colo
 
   <section id="pestanas">
     <h2>Las pestañas</h2>
-    <p>Una vez dentro hay cinco. Arriba quedan siempre el nombre de la mesa, la próxima sesión con su «Añadir al calendario» y tus botones de asistencia. En el móvil, las pestañas están en la barra de abajo, con su icono.</p>
+    <p>Una vez dentro hay cinco, y una sexta, «Códice», en las historias para mayores de 18 años. Arriba quedan siempre el nombre de la mesa, la próxima sesión con su «Añadir al calendario» y tus botones de asistencia. En el móvil, las pestañas están en la barra de abajo, con su icono.</p>
     <div class="demo">
       <div class="tabs" role="tablist" aria-label="Pestañas de la mesa" id="tabs">
         <button type="button" role="tab" aria-selected="true" aria-controls="p-mesa" id="t-mesa">La mesa</button>
@@ -133,12 +133,14 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--divider);colo
         <button type="button" role="tab" aria-selected="false" aria-controls="p-diario" id="t-diario" tabindex="-1">Diario</button>
         <button type="button" role="tab" aria-selected="false" aria-controls="p-pj" id="t-pj" tabindex="-1">Personaje</button>
         <button type="button" role="tab" aria-selected="false" aria-controls="p-chat" id="t-chat" tabindex="-1">Chat</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="p-codice" id="t-codice" tabindex="-1">Códice</button>
       </div>
       <div class="pane" role="tabpanel" id="p-mesa" aria-labelledby="t-mesa"><h3>La mesa</h3><p>El mensaje del máster, quién ha entrado, qué ha respondido cada persona y los personajes del grupo con su especie, clase o nivel.</p></div>
       <div class="pane" role="tabpanel" id="p-tablero" aria-labelledby="t-tablero" hidden><h3>Tablero</h3><p>Solo aparece cuando el máster comparte un mapa en vivo. Ves el mapa y las figuras que no están ocultas. Cuando la historia avanza, las figuras andan solas hasta donde va la escena. Si el máster deja de compartirlo, la pestaña desaparece.</p><p>Si la escena tiene ilustración, sale arriba y el mapa queda plegado debajo: tócalo para abrirlo.</p><p>En un combate, debajo de la ilustración tienes la ficha de tu personaje con sus puntos de golpe, su CA, su ataque y su daño. Cuando te toca, la pestaña se marca con un punto: eliges a quién atacas y pulsas «Tirar ataque». El dado lo ve toda la mesa y el máster lo apunta solo. Si impactas, te pide el daño. Para moverte, lanzar un conjuro o cualquier otra cosa, díselo al máster.</p></div>
       <div class="pane" role="tabpanel" id="p-diario" aria-labelledby="t-diario" hidden><h3>Diario</h3><p>Tiene dos partes. «Diario de campaña» es lo que el máster ha publicado de la historia: crónica de las sesiones, gente, lugares y misiones, página a página. No incluye sus notas privadas ni los secretos de los personajes que él interpreta. «Notas» es lo que tu personaje debe recordar: se apunta solo lo que sale en la partida, el máster añade las suyas y tú escribes las tuyas.</p></div>
       <div class="pane" role="tabpanel" id="p-pj" aria-labelledby="t-pj" hidden><h3>Personaje</h3><p>La ilustración de tu personaje, cómo está (puntos de golpe, experiencia, cansancio, espacios de conjuro y usos de sus rasgos), lo que sabe hacer con la explicación de cada cosa y su mochila. Desde aquí gastas conjuros, rasgos y objetos, y el máster lo ve apuntado.</p></div>
       <div class="pane" role="tabpanel" id="p-chat" aria-labelledby="t-chat" hidden><h3>Chat</h3><p>Mensajes y tiradas de todo el grupo. Se actualiza mientras tienes la página abierta; con la página cerrada no avisa. El máster puede borrar mensajes.</p></div>
+      <div class="pane" role="tabpanel" id="p-codice" aria-labelledby="t-codice" hidden><h3>Códice</h3><p>Solo sale en las historias para mayores de 18 años, y la primera vez te pide que confirmes tu edad. Tiene todas las enfermedades de fantasía, con su efecto en combate y su remedio, y todas las artes amatorias, cada una con su lámina: tócala para verla en grande. Puedes buscar, filtrar por pueblo o por tipo, o ver solo lo que lleva tu personaje.</p></div>
     </div>
   </section>
 

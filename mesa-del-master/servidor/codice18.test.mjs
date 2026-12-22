@@ -77,12 +77,22 @@ test("cada entrada tiene su lámina y no sobra ninguna", () => {
 });
 
 test("se puede quitar lo apuntado por error sin tocar lo demás", () => {
-  const p = { ets: ["Muda ardiente", "Rosa sin espinas"], pos: ["El misionero", "La esfinge"] };
+  const p = { ets: ["Muda ardiente", "Rosa sin espinas"], pos: [C.INICIAL, "La esfinge"] };
   assert.deepEqual([...C.quita(p, "pox", "Muda ardiente")], ["Rosa sin espinas"]);
-  assert.deepEqual([...C.quita(p, "pos", "La esfinge")], ["El misionero"]);
+  assert.deepEqual([...C.quita(p, "pos", "La esfinge")], [C.INICIAL]);
   assert.deepEqual(p.ets, ["Muda ardiente", "Rosa sin espinas"], "no cambia el personaje");
-  assert.deepEqual([...C.quita(p, "pos", "El misionero")], ["El misionero", "La esfinge"], "la postura de partida la sabe todo el mundo");
+  assert.deepEqual([...C.quita(p, "pos", C.INICIAL)], [C.INICIAL, "La esfinge"], "la postura de partida la sabe todo el mundo");
   assert.deepEqual([...C.quita({}, "pox", "Muda ardiente")], []);
+});
+
+test("lo antiguo pasa a su equivalente del códice y la postura de partida no tiene modificadores", () => {
+  const o = C.pos.find((x) => x.n === C.INICIAL);
+  assert.ok(o && o.b === 0 && o.pr === 1 && o.et === 1 && o.ex === "");
+  for (const [v, n] of Object.entries(C.VIEJAS)) assert.ok([...C.pox, ...C.pos].some((x) => x.n === n), v);
+  const L = ["Picor de sátiro", "Muda ardiente", "Picor de sátiro", "Propia"];
+  assert.deepEqual([...C.alDia(L)], [C.VIEJAS["Picor de sátiro"], "Muda ardiente", "Propia"]);
+  assert.equal(L.length, 4); assert.deepEqual([...C.alDia(null)], []);
+  assert.ok(!/POX=\[\[|POS=\[\[/.test(html), "fuera del códice solo queda lo que crea la mesa");
 });
 
 test("la página deja quitar desde el códice y desde las posturas aprendidas", () => {

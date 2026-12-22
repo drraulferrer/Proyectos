@@ -43,7 +43,7 @@ test("si un capítulo falla, queda su esquema y se dice cuál es", () => {
 });
 
 test("el generador usa las partes y respeta el tono de adultos en cada una", () => {
-  assert.match(html, /<script src="partes\.js\?v=1"><\/script>/);
+  assert.match(html, /<script src="partes\.js\?v=\d+"><\/script>/);
   assert.ok(html.includes("function runVarios(") && html.includes("other(conTono(input),"));
   assert.ok(html.includes("return runAC(img?input:conTono(input),onText,img,ex)"));
 });

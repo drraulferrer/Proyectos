@@ -21,7 +21,7 @@ test("explica la carta: portada, fecha, lugar, mensaje y «Añadir al calendario
 
 test("las pestañas de ensayo son las mismas que las del móvil", () => {
   const nombres = [...app.matchAll(/psTabB\("[a-z]+","([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(nombres.length, 5);
+  assert.equal(nombres.length, 6);
   const demo = h.slice(h.indexOf('id="tabs"'), h.indexOf("</div>", h.indexOf('id="tabs"')));
   for (const n of nombres) assert.ok(demo.includes(">" + n + "</button>"), n);
   assert.ok(h.includes("Una vez dentro hay cinco"));
