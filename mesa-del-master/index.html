@@ -2554,7 +2554,7 @@ function lvlEn(v,n){var f=INV&&INV.franja(v);n=int(n,0);return!f?n:n>=f.min&&n<=
 function stFranja(v){stEdit(function(s){s.franja=INV&&INV.franja(v)?v:"";if(s.franja)s.lvl=lvlEn(v,s.lvl)})}
 $("#st-franja").onchange=function(){stFranja(this.value)};
 $("#st-status").onchange=function(){var v=this.value;stEdit(function(s){s.status=v})};
-$("#st-cover").onchange=function(){var v=this.value;stEdit(function(s){s.cover=v})};
+$("#st-cover").onchange=function(){var v=this.value;stEdit(function(s){s.cover=v});portAvisa(S.storyId,"")};
 $("#st-cover-file").onchange=$("#port-file").onchange=function(){var f=this.files&&this.files[0],s=story();this.value="";if(!f||!s)return;if(f.type&&!/^image\//.test(f.type)){portAviso(s.id,"Ese archivo no es una imagen.");return}portPon(s.id,f,"Portada cambiada.")};
 /* La portada se cambia desde la cabecera de la historia: subir una imagen o generarla con Kie.ai. PORT guarda la anterior
    de la última historia cambiada, para poder volver a ella mientras la página siga abierta. */
@@ -2562,10 +2562,12 @@ var PORT={sid:"",abre:"",msg:"",antes:null,busy:false};
 function portAviso(sid,t){if(PORT.sid!==sid)PORT.antes=null;PORT.sid=sid;PORT.msg=t;portDraw()}
 function portPon(sid,blob,ok){var s=storyById(sid);if(!s)return Promise.resolve();var antes={cover:s.cover,cv:s.cv};
   return(s.cover==="propia"?idbGet("cover-"+sid).catch(function(){return null}):Promise.resolve(null)).then(function(b){antes.b=b||null;return idbPut("cover-"+sid,blob)}).then(function(){
-    var x=storyById(sid);if(!x)return;x.cover="propia";x.cv=Date.now();touch(false);PORT.sid=sid;PORT.antes=antes.cover==="propia"&&!antes.b?null:antes;PORT.msg=ok;draw();portDraw()},
+    var x=storyById(sid);if(!x)return;x.cover="propia";x.cv=Date.now();touch(false);PORT.sid=sid;PORT.antes=antes.cover==="propia"&&!antes.b?null:antes;PORT.msg=ok;draw();portDraw();portAvisa(sid,ok)},
     function(){portAviso(sid,"Este navegador no deja guardar la imagen.")})}
 function portVuelve(){var a=PORT.antes,sid=PORT.sid;if(!a)return;PORT.antes=null;
-  (a.b?idbPut("cover-"+sid,a.b):Promise.resolve()).then(function(){var x=storyById(sid);if(!x)return;x.cover=a.cover;if(a.b)x.cv=Date.now();touch(false);PORT.msg="Has vuelto a la portada anterior.";draw();portDraw()},function(){PORT.antes=a;portAviso(sid,"No se ha podido recuperar la portada anterior.")})}
+  (a.b?idbPut("cover-"+sid,a.b):Promise.resolve()).then(function(){var x=storyById(sid);if(!x)return;x.cover=a.cover;if(a.b)x.cv=Date.now();touch(false);PORT.msg="Has vuelto a la portada anterior.";draw();portDraw();portAvisa(sid,PORT.msg)},function(){PORT.antes=a;portAviso(sid,"No se ha podido recuperar la portada anterior.")})}
+/* El envío a la invitación vive en otro bloque de código: se le avisa con un evento, y él contesta con listo(texto). */
+function portAvisa(sid,t){document.dispatchEvent(new CustomEvent("portada-nueva",{detail:{sid:sid,listo:function(x){if(t&&PORT.sid===sid&&PORT.msg===t)portAviso(sid,t+" "+x)}}}))}
 function portDraw(){var s=story(),sid=s?s.id:"",mia=!!sid&&PORT.sid===sid,on=!!sid&&sdTab==="res";$("#sd-port").hidden=!on||PORT.abre!==sid;$("#port-nokie").hidden=kieOn();$("#port-kie").disabled=PORT.busy;
   $("#sd-port-av").hidden=!(on||sdTab==="edit")||!mia||!PORT.msg;$("#port-msg").textContent=mia?PORT.msg:"";$("#port-undo").hidden=!mia||!PORT.antes||PORT.busy}
 $("#sd-banner").addEventListener("click",function(e){var b=e.target.closest("[data-port]"),s=story();if(!b||!s)return;if(b.dataset.port==="sube"){$("#port-file").click();return}
@@ -7716,7 +7718,8 @@ function notaCola(s,pj,x){if(!s||!sjMesa(s)||!window.RECURSOS)return;var n=Strin
   var o=RECURSOS.nota({pj:hit,x:x,o:"auto"});if(!o)return;var k=sjMesa(s).id+"|"+o.pj+"|"+nz(o.x);if(NOTV[k])return;NOTV[k]=1;NOTQ.push({pj:o.pj,x:o.x});if(NOTQ.length>60)NOTQ.splice(0,NOTQ.length-60)}
 function recNotas(m){if(!NOTQ.length)return Promise.resolve();var L=NOTQ.slice(0,30);
   return psApi("POST","mesas/"+m.id+"/notas",{notas:L},m.clave).then(function(){NOTQ=NOTQ.slice(L.length);SJN.t=0;if(!$("#tab-sitio").hidden)sjNotas(m)})}
-function recTick(){var s=story(),m=s&&sjMesa(s);if(!m||!window.RECURSOS||RCD.busy||document.hidden)return;RCD.busy=true;
+function recTick(){var s=story(),m=s&&sjMesa(s);if(!m||!window.RECURSOS||RCD.busy)return;RCD.busy=true;
+  if(document.hidden){Promise.resolve(psAuto(s,m)).catch(function(){}).then(function(){RCD.busy=false});return}
   psApi("GET","mesas/"+m.id+"/recursos/usos",undefined,m.clave).then(function(d){var U=d&&Array.isArray(d.usos)?d.usos:[],max=0,dice=[];if(!U.length)return;
     U.forEach(function(u){max=Math.max(max,u.id|0);var t=recGasta(s,u);if(t)dice.push(t)});if(dice.length){touch();msg(dice.join(" "))}
     return psApi("DELETE","mesas/"+m.id+"/recursos/usos?hasta="+max,undefined,m.clave)}).then(function(){return recNotas(m)}).then(function(){return psRetratos(s,m)}).then(function(){return psPortada(s,m)}).then(function(){
@@ -7735,18 +7738,26 @@ function psRetratos(s,m){var P=djParty(s).filter(function(p){return p.body||p.pi
 function psPoK(s){return s&&s.cover==="propia"?"portada-"+(int(s.cv,0)||0):""}
 function psPortada(s,m){var k=psPoK(s);if(!k||m.po===k)return Promise.resolve();
   return idbGet("cover-"+s.id).then(function(b){return b?psEncoge(b,1400):null}).then(function(d){if(!d)return;return psApi("PUT","mesas/"+m.id+"/retratos/"+k,{img:d},m.clave).then(function(){m.po=k;psSave()})}).catch(function(){})}
-/* Un envío de lo publicable. m.hp guarda la huella de las páginas del diario: la publicación automática solo sale si no cambiaron. */
+/* Un envío de lo publicable. m.hp guarda la huella de las páginas del diario y m.hi la de la invitación, que va por su cuenta:
+   si el diario tiene cambios pendientes, el envío automático lleva las páginas que ya estaban publicadas, nunca las nuevas. */
+function psInvH(snap){return psHash(Object.assign({},snap,{pages:0}))}
+function psPagPub(m){return psApi("GET","mesas/"+m.id,undefined,m.clave).then(function(d){return d&&d.snap&&Array.isArray(d.snap.pages)?d.snap.pages:[]})}
 var PSA={h:"",busy:false};
 function sjEnviar(s,m,auto){var snap=psSnap(s);PSA.busy=true;
-  return psRetratos(s,m).then(function(){return psPortada(s,m)}).then(function(){var R=m.ret||{};if(snap.po&&m.po!==snap.po)delete snap.po;djParty(s).forEach(function(p,i){var e=snap.party[i];if(e&&e.cu&&R[p.id]!==e.cu)delete e.cu});return psApi("PUT","mesas/"+m.id,{snap:snap},m.clave)})
-    .then(function(d){m.h=psHash(snap);m.hp=psHash(snap.pages);m.t=+d.t||Date.now();psSave();PSA.busy=false;var pk=psPoK(s);return !(pk&&m.po!==pk)},function(e){PSA.busy=false;throw e})}
+  return(auto&&psHash(snap.pages)!==m.hp?psPagPub(m).then(function(P){snap=Object.assign({},snap,{pages:P})}):Promise.resolve()).then(function(){return psRetratos(s,m)}).then(function(){return psPortada(s,m)}).then(function(){var R=m.ret||{};if(snap.po&&m.po!==snap.po)delete snap.po;djParty(s).forEach(function(p,i){var e=snap.party[i];if(e&&e.cu&&R[p.id]!==e.cu)delete e.cu});return psApi("PUT","mesas/"+m.id,{snap:snap},m.clave)})
+    .then(function(d){m.h=psHash(snap);m.hp=psHash(snap.pages);m.hi=psInvH(snap);m.t=+d.t||Date.now();psSave();PSA.busy=false;var pk=psPoK(s);return !(pk&&m.po!==pk)},function(e){PSA.busy=false;throw e})}
 var PS_SIN_PORTADA="Publicado, pero la portada no se ha podido subir: los jugadores verán la imagen genérica. Prueba otra vez.";
 function sjPublish(){var s=story(),m=sjMesa(s);if(!s||!m||PSA.busy)return;var b=$("#sj-publish");b.disabled=true;$("#sj-pub").textContent="Publicando…";
   sjEnviar(s,m,false).then(function(ok){msg(ok?"Publicado. Los jugadores lo verán al momento.":PS_SIN_PORTADA);sjDraw()},
     function(e){b.disabled=false;$("#sj-pub").textContent="No se ha publicado: "+e.message})}
+/* Tras cambiar la portada se envía al momento, sin esperar al ciclo. Si falla, recTick lo vuelve a intentar. */
+document.addEventListener("portada-nueva",function(e){var d=e.detail||{};portManda(d.sid,d.listo||function(){})});
+function portManda(sid,di,n){var s=storyById(sid),m=s&&sjMesa(s);if(!m||!m.t)return;
+  if(PSA.busy){if((n||0)<30)setTimeout(function(){portManda(sid,di,(n||0)+1)},700);return}
+  sjEnviar(s,m,true).then(function(ok){di(ok?"Ya sale en la invitación.":"No se ha podido subir a la invitación.");sjDraw()},function(){di("La invitación no se ha podido actualizar. Se volverá a intentar mientras la app siga abierta.")})}
 /* Cada 6 s, desde recTick: si la invitación cambió y lleva un ciclo sin cambiar, se publica sola. El diario espera al botón. */
-function psAuto(s,m){if(!m.t||!m.hp||PSA.busy)return;var snap=psSnap(s),h=psHash(snap);
-  if(h===m.h||psHash(snap.pages)!==m.hp){PSA.h="";return}
+function psAuto(s,m){if(!m.t||PSA.busy)return;var snap=psSnap(s),h=psInvH(snap);
+  if(h===m.hi||psHash(snap)===m.h){PSA.h="";return}
   if(PSA.h!==h){PSA.h=h;return}
   PSA.h="";return sjEnviar(s,m,true).then(function(ok){if(!ok)msg(PS_SIN_PORTADA);sjDraw()},function(){})}
 (function(){
@@ -8742,7 +8753,10 @@ function psLoad(){psApi("GET","mesas/"+PS.id).then(function(d){PS.snap=d.snap&&t
   PS.id=m[1];PS.para=INV?INV.leerPara(location.hash):"";try{var me=JSON.parse(localStorage.getItem(psKey())||"null");if(me&&/^[0-9a-f]{12}$/.test(me.id)&&/^j_[0-9a-f]{48}$/.test(me.token))PS.me={id:me.id,token:me.token}}catch(e){}
   psCfg={srv:"",mesas:{}}; /* la página de jugadores habla siempre con el servidor de su propia dirección */
   var root=document.createElement("div");root.id="ps";root.setAttribute("role","main");document.body.appendChild(root);document.body.classList.add("ps-on");
-  root.innerHTML='<p class="ps-hint" style="margin-top:20vh">Abriendo la mesa…</p>';psLoad()})();
+  root.innerHTML='<p class="ps-hint" style="margin-top:20vh">Abriendo la mesa…</p>';psLoad();
+  /* la invitación abierta en otra pestaña se pone al día al volver a ella, sin borrar lo que se haya escrito */
+  document.addEventListener("visibilitychange",function(){if(document.hidden||PS.me||!PS.snap)return;
+    psApi("GET","mesas/"+PS.id).then(function(d){if(PS.me||(+d.t||0)===PS.t||!d.snap||typeof d.snap!=="object")return;PS.snap=d.snap;PS.t=+d.t||0;if(PS.open)psCabecera();else psRender()},function(){})})})();
 /* ---- orden: menú por momentos, vistas de la Mesa y Ajustes ----
    Combate, Mapa y Máster IA dejan el menú y pasan a ser vistas de la Mesa de juego.
    Cuenta, motor de IA, voz, copia de seguridad y modo +18 se reúnen en «Ajustes». */
