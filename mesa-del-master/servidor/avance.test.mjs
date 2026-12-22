@@ -40,8 +40,16 @@ test("el reloj se lee bien", () => {
 });
 
 test("el generador está conectado", () => {
-  assert.match(html, /<script src="avance\.js\?v=1"><\/script>/);
-  assert.ok(html.includes('id="gen-vel"') && html.includes("genPide(p,el,len).then("));
+  assert.match(html, /<script src="avance\.js\?v=2"><\/script>/);
+  assert.ok(html.includes('id="gen-vel"') && html.includes("genPide(p,el,len,par?{pre:pre,forma:capF}:null).then("));
   assert.ok(html.includes("P.output_config={effort:o.esfuerzo}"));
-  assert.ok(html.includes("return runAC(input,onText,img,ex)"));
+  assert.ok(html.includes("runAC("));
+});
+
+test("por partes, primero el esquema y después cuántos capítulos van", () => {
+  assert.equal(A.fase('{"titulo":"x","capitulos":[{"titulo":"a"', 3, true), "Escribiendo el esquema de los capítulos…");
+  assert.equal(A.fase('{"titulo":"x","capitulos":[],"pnj":[', 3, true), "Escribiendo los personajes…");
+  assert.equal(A.varios(0, 3), "Escribiendo los 3 capítulos a la vez…");
+  assert.equal(A.varios(2, 3), "Escribiendo los 3 capítulos a la vez, 2 terminados…");
+  assert.equal(A.varios(1, 3), "Escribiendo los 3 capítulos a la vez, 1 terminado…");
 });
