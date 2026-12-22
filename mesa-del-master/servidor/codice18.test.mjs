@@ -14,7 +14,7 @@ test("cada enfermedad sale de una real, tiene pueblo y no repite nombre", () => 
   assert.equal(new Set(C.pox.map((p) => p.pueblo)).size, C.PUEBLOS.length);
   const N = [...C.pox, ...C.pos].map((o) => o.n);
   assert.equal(new Set(N).size, N.length);
-  for (const p of C.pox) assert.ok(POXEF.includes(p.ef) && p.g && p.x && p.cura && p.emb && p.n.length <= 40, p.n);
+  for (const p of C.pox) assert.ok(POXEF.includes(p.ef) && p.g && p.x && p.cura && p.n.length <= 40, p.n);
   assert.ok(!/vih|retrovirus|cong[eé]nita/i.test(JSON.stringify(C.pox)));
 });
 
@@ -22,7 +22,7 @@ test("cada saber cita su nombre en la fuente y usa solo los efectos que entiende
   assert.ok(C.pos.length >= 50);
   assert.equal(new Set(C.pos.map((p) => p.src)).size, C.pos.length);
   for (const p of C.pos) {
-    assert.ok(p.src && p.cap && p.x && p.emb, p.n);
+    assert.ok(p.src && p.cap && p.x, p.n);
     assert.ok(Number.isInteger(p.b) && p.b >= -3 && p.b <= 3 && EXTRA.includes(p.ex), p.n);
     assert.ok(p.pr >= 0 && p.et >= 0 && p.et <= 2, p.n);
     if (p.t === "Abrazos" || p.t === "Besos") assert.equal(p.pr, 0, p.n + ": de un beso no viene nadie");
@@ -67,4 +67,11 @@ test("los botones de la tarjeta escuchan en ella: vive en Ajustes, no en el Pane
     const i = html.indexOf('e.target.closest("' + x + '")'), previo = html.slice(0, i);
     assert.ok(i > 0 && previo.lastIndexOf('$("#guarro").addEventListener("click"') > previo.lastIndexOf('$("#tab-panel").addEventListener("click"'), x);
   }
+});
+
+test("cada entrada tiene su lámina y no sobra ninguna", () => {
+  const L = [...C.pox, ...C.pos].map((o) => o.img), D = fs.readdirSync(new URL("../img/codice/", import.meta.url)).map((f) => "img/codice/" + f);
+  assert.equal(new Set(L).size, L.length);
+  assert.deepEqual([...L].sort(), D.sort());
+  for (const f of L) assert.ok(fs.statSync(new URL("../" + f, import.meta.url)).size < 200000, f);
 });
