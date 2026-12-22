@@ -26,7 +26,7 @@
     return L.map(function (o) {
       return '<li>' + (o.img ? '<button type="button" class="cj-im" data-cj-im="' + esc(o.img) + '" data-n="' + esc(o.n) + '" aria-label="Ampliar la lámina de ' + esc(o.n) + '"><img src="' + esc(o.img) + '" alt="" width="120" height="120" loading="lazy"></button>' : "") +
         '<div><h3>' + esc(o.n) + '</h3><p class="sub">' + esc(o.casa ? "De la casa" : pox ? o.pueblo : o.t) + (M.indexOf(o.n) >= 0 ? ' <span class="badge ' + (pox ? "pause" : "ok") + '">' + (pox ? "Lo tienes" : "La sabes") + "</span>" : "") + "</p><p>" + esc(mayus(o.x) + (/[.!?…]$/.test(o.x) ? "" : ".")) + "</p>" +
-        (pox && !o.casa ? "<p><b>En combate:</b> " + esc(C.EFECTO[o.ef]) + ".</p><p><b>Remedio:</b> " + esc(o.cura) + "</p>" : !pox && o.b ? "<p><b>En un lance:</b> " + (o.b > 0 ? "+" + o.b : "−" + -o.b) + " a la tirada.</p>" : "") + "</div></li>";
+        (pox && !o.casa ? "<p><b>En combate:</b> " + esc(C.EFECTO[o.ef]) + ".</p><p><b>Remedio:</b> " + esc(o.cura) + "</p>" : "") + (o.como ? "<p><b>Cómo se hace:</b> " + esc(o.como) + "</p>" : "") + (!pox && o.b ? "<p><b>En un lance:</b> " + (o.b > 0 ? "+" + o.b : "−" + -o.b) + " a la tirada.</p>" : "") + "</div></li>";
     }).join("");
   }
   function mayus(s) { return s.charAt(0).toUpperCase() + s.slice(1); }

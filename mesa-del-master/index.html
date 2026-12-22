@@ -2307,7 +2307,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="ritmo.js?v=6"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=2"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=5"></script>
-<script src="progresion.js?v=2"></script><script src="codice18.js?v=5"></script><script src="picante.js?v=1"></script><script src="codicejug.js?v=1"></script><script src="companero.js?v=1"></script><script src="dotacion.js?v=1"></script>
+<script src="progresion.js?v=2"></script><script src="codice18.js?v=6"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="companero.js?v=1"></script><script src="dotacion.js?v=1"></script>
 <script src="expansiones.js?v=8"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
@@ -5549,7 +5549,7 @@ if(GUARRO){CODICE.pos.forEach(function(x){posAdd([x.n,x.x+" "+posAuto(x.b,x.pr,x
   GTONE+=CODICE.TONO}
 var cdSt={v:"pox",q:"",g:"",open:false,pc:"",msg:""};
 function cdItem(o){var pox=cdSt.v==="pox",p=pc(cdSt.pc)||S.party[0],ya=p&&(pox?(p.ets||[]):posOf(p)).indexOf(o.n)>=0,verbo=pox?"Contagiar":"Enseñar";
-  return'<li><button type="button" class="cd-im" data-cdim="'+esc(o.img)+'" data-n="'+esc(o.n)+'" aria-label="Ampliar la lámina de '+esc(o.n)+'"><img src="'+esc(o.img)+'" alt="" width="88" height="88" loading="lazy"></button><div><b>'+esc(o.n)+'</b> <span class="muted">'+esc(pox?o.pueblo+", "+o.real.charAt(0).toLowerCase()+o.real.slice(1):o.t)+'</span><p>'+esc(pox?cap(CONDTXT[o.n]||o.x)+".":posRow(o.n)[1])+(pox?'</p><p class="sub">Remedio: '+esc(o.cura):"")+'</p></div>'+
+  return'<li><button type="button" class="cd-im" data-cdim="'+esc(o.img)+'" data-n="'+esc(o.n)+'" aria-label="Ampliar la lámina de '+esc(o.n)+'"><img src="'+esc(o.img)+'" alt="" width="88" height="88" loading="lazy"></button><div><b>'+esc(o.n)+'</b> <span class="muted">'+esc(pox?o.pueblo+", "+o.real.charAt(0).toLowerCase()+o.real.slice(1):o.t)+'</span><p>'+esc(pox?cap(CONDTXT[o.n]||o.x)+".":posRow(o.n)[1])+(pox?'</p><p class="sub">Remedio: '+esc(o.cura):o.como?'</p><p class="sub">Cómo se hace: '+esc(o.como):"")+'</p></div>'+
     (p?'<button type="button" class="ghost" '+(ya?"data-cdno":"data-cd")+'="'+esc(o.n)+'" aria-label="'+(ya?"Quitar":verbo)+" "+esc(o.n)+" a "+esc(p.name)+'">'+(ya?"Quitar":verbo)+'</button>':"")+'</li>'}
 function cdList(){var L=CODICE.busca(cdSt.v,cdSt.q,cdSt.g);return L.length?L.map(cdItem).join(""):'<li>Nada con esa búsqueda.</li>'}
 function cdHtml(){var op=function(A,sel){return A.map(function(x){return'<option value="'+esc(x[0])+'"'+(x[0]===sel?" selected":"")+'>'+esc(x[1])+'</option>'}).join("")},pox=cdSt.v==="pox",p0=pc(cdSt.pc)||S.party[0];
@@ -6342,7 +6342,7 @@ var PIC=window.PICANTE||null,picPc="",picProp=null;
 function picOn(s){return!!(PIC&&GUARRO&&adultStory(s))}
 function picQuien(s){var R=grpR(s);return R.filter(function(p){return p.id===picPc})[0]||R[0]||null}
 function picFila(x,p,cid){var b=PIC.busca(CODICE,x.n);if(!b)return"";var o=b.o,pox=b.k==="pox",ya=p&&(pox?p.ets||[]:posOf(p)).indexOf(o.n)>=0,verbo=pox?(ya?"Curar":"Contagiar"):(ya?"Olvidar":"Enseñar");
-  return'<li><button type="button" class="cd-im" data-cdim="'+esc(o.img)+'" data-n="'+esc(o.n)+'" aria-label="Ampliar la lámina de '+esc(o.n)+'"><img src="'+esc(o.img)+'" alt="" width="72" height="72" loading="lazy"></button><div><b>'+esc(o.n)+'</b> <span class="muted">'+(pox?"Enfermedad":esc(o.t))+'</span>'+(x.x?'<p>'+esc(x.x)+'</p>':"")+'<p class="sub">'+esc(pox?cap(CODICE.EFECTO[o.ef])+": "+o.x+". Remedio: "+o.cura:o.x)+'</p></div>'+
+  return'<li><button type="button" class="cd-im" data-cdim="'+esc(o.img)+'" data-n="'+esc(o.n)+'" aria-label="Ampliar la lámina de '+esc(o.n)+'"><img src="'+esc(o.img)+'" alt="" width="72" height="72" loading="lazy"></button><div><b>'+esc(o.n)+'</b> <span class="muted">'+(pox?"Enfermedad":esc(o.t))+'</span>'+(x.x?'<p>'+esc(x.x)+'</p>':"")+'<p class="sub">'+esc(pox?cap(CODICE.EFECTO[o.ef])+": "+o.x+". Remedio: "+o.cura:o.x+(o.como?" Cómo se hace: "+o.como:""))+'</p></div>'+
     (p&&cid?'<button type="button" class="ghost" data-pic="'+(ya?"no":"da")+'" data-k="'+b.k+'" data-n="'+esc(o.n)+'" aria-label="'+verbo+" "+esc(o.n)+", "+esc(p.name)+'">'+verbo+'</button>':"")+'</li>'}
 function picCap(c){var s=story();if(players||!picOn(s)||!(c.pic||[]).length)return"";var R=grpR(s),p=picQuien(s);
   return'<div class="pic dm"><div class="rowb"><b>Enfermedades y posturas</b>'+(R.length>1?'<label class="sub">Personaje <select data-pic-pc="1">'+R.map(function(x){return'<option value="'+esc(x.id)+'"'+(x===p?" selected":"")+'>'+esc(x.name)+'</option>'}).join("")+'</select></label>':p?'<span class="sub">'+esc(p.name)+'</span>':"")+'</div><ul>'+c.pic.map(function(x){return picFila(x,p,c.id)}).join("")+'</ul></div>'}

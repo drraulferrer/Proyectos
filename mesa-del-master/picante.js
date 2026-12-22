@@ -4,7 +4,7 @@
 (function (g) {
   "use strict";
   var POR_CAPITULO = 2, MAX_ESCENA = 400, MAX_HITOS = 8, MAX_MISIONES = 3;
-  var CON_CUERPO = ["Posturas", "Riendas"];
+  var CON_CUERPO = ["Posturas", "Riendas", "Ritmos", "Con la boca"];
   var FORMA_CAP = '"picante":[{"nombre":"nombre exacto del códice","escena":"dónde sale, quién la lleva o la enseña, qué se tira y qué pasa"}]';
 
   function esObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
