@@ -139,3 +139,12 @@ test("los ganchos llegan como lista corta de frases, y el modelo de aventura nom
   const m = R.modeloAventura();
   for (const x of ["ganchos", "leer", "tiradas", "desenlaces"]) assert.ok(m.includes(x), x);
 });
+
+test("tiradas y desenlaces largos no se cortan a media frase", () => {
+  const largo = "Si negocian, el barquero los cruza y pierde el favor de la villa. ".repeat(9).trim();
+  assert.ok(largo.length > 530);
+  const c = R.leerCapitulo({ tiradas: largo, desenlaces: largo, interludio: largo.slice(0, 380).trim() });
+  assert.equal(c.checks, largo);
+  assert.equal(c.ends, largo);
+  assert.equal(c.rest, largo.slice(0, 380).trim());
+});

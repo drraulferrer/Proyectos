@@ -48,13 +48,19 @@ Los nombres de PNJ y de criaturas van en negrita la primera vez que aparecen en 
 
 Para una **aventura nueva**:
 
-- El antagonista tiene un plan con pasos y un plazo.
+- Se parte de un conflicto concreto, no de un villano ni de la historia del mundo: qué ocurre, a quién afecta, por qué hay que actuar ahora y qué pasa si nadie interviene. Se separa lo que se sabe, lo que se sospecha (puede ser falso) y lo que solo sabe el máster.
+- Entre dos y cuatro partes con objetivos distintos y recursos propios. Lo que empuja el conflicto avanza con pasos y un plazo.
+- El inicio se puede jugar: contexto reconocible, objetivo inmediato, alguien o algo con lo que interactuar y una complicación. Una taberna vale solo si cumple esa función.
+- Cada capítulo tiene al menos dos maneras distintas de afrontarlo y al menos dos pistas, con dónde o por quién se consiguen.
+- Un vínculo con un personaje sale solo de lo que su jugador ha confirmado. Si no hay datos, se escribe una pregunta para el jugador, nunca un pasado inventado.
+- Las recompensas salen del conflicto: información, aliados, acceso, recursos u objetos.
+- No se inventan estadísticas ni se afirma que un encuentro está equilibrado. Las reglas caseras solo entran si la mesa las pide, y se marcan como "homebrew".
 - Lo que el grupo necesita saber para avanzar puede descubrirse por al menos tres vías distintas (un PNJ, un lugar, un objeto), para que no dependa de una sola tirada.
 - Ningún capítulo se resuelve de una única manera. Un fallo complica la historia, no la detiene.
 - Cada PNJ quiere algo concreto que choca o encaja con lo que quieren otros.
 - La tensión crece de principio a fin con respiros intercalados. Cada capítulo lleva un tramo (entrada, exploración, reto, interludio, retorno, clímax o cierre) y una tensión de 1 a 5. Entre dos retos hay siempre un interludio; cada reto pide algo distinto del anterior; el clímax no tiene por qué ser un combate.
 - Entre 4 y 6 PNJ y entre 3 y 5 misiones, una de ellas principal. Cada misión tiene entre 2 y 4 hitos concretos que se pueden lograr en la mesa.
-- Entre 4 y 8 lugares, empezando por donde arranca la historia, cada uno con una frase que permita dibujar su mapa.
+- Entre 4 y 8 lugares, empezando por donde arranca la historia, cada uno descrito por cómo se usa en juego: zonas, cómo se conectan y algo con lo que interactuar.
 - No se usan nombres, lugares ni tramas de aventuras publicadas.
 
 Para una **aventura a partir de una partida**:
@@ -122,9 +128,16 @@ Solo JSON, sin texto antes ni después:
 ```json
 {
   "titulo": "",
-  "descripcion": "sinopsis para el máster en unas 120 palabras, con el conflicto, el villano, su secreto y qué ocurre si el grupo no interviene",
+  "descripcion": "sinopsis para el máster en unas 120 palabras, con el conflicto, quién empuja en cada dirección y qué ocurre si el grupo no interviene",
   "escena_inicial": "unas 80 palabras para leer en voz alta al empezar",
-  "introduccion_jugadores": "unas 150 palabras para la sesión cero, sin secretos ni villano, y al final tres preguntas para conectar a los personajes con la historia",
+  "introduccion_jugadores": "unas 150 palabras para la sesión cero, sin secretos ni desvelar quién está detrás, y al final tres preguntas para conectar a los personajes con la historia",
+  "conflicto": {
+    "que_ocurre": "", "afectados": "", "por_que_ahora": "", "si_nadie_actua": "",
+    "se_sabe": [""], "se_sospecha": [""], "no_se_sabe": [""],
+    "partes": [{ "nombre": "", "quiere": "", "recursos": "" }]
+  },
+  "inicio": { "contexto": "", "objetivo": "", "interactuar": [""], "complicacion": "" },
+  "vinculos": [{ "personaje": "nombre exacto", "vinculo": "solo si sale de sus datos confirmados", "pregunta": "" }],
   "ganchos": ["", ""],
   "capitulos": [
     {
@@ -136,13 +149,15 @@ Solo JSON, sin texto antes ni después:
       "leer": "entre 40 y 70 palabras para leer en voz alta",
       "tiradas": "dos o tres pruebas con característica, habilidad y CD",
       "desenlaces": "qué cambia si el grupo lucha, negocia o fracasa",
+      "vias": ["manera de afrontarlo: qué exige", "otra distinta"],
+      "pistas": ["hecho observable: dónde o quién", "otro"],
       "enemigos": "qué grupos hay, qué los alerta y cómo se evita que se junten, o vacío",
       "mapa_sugerido": "qué mapa de batalla conviene"
     }
   ],
   "pnj": [{ "nombre": "", "papel": "", "donde": "", "quiere": "", "secreto": "", "capitulo": 1 }],
   "misiones": [{ "titulo": "", "encargo": "PNJ que la encarga", "recompensa": "", "principal": false, "capitulo": 1, "hitos": [{ "paso": "", "dificultad": 1 }] }],
-  "lugares": [{ "nombre": "", "descripcion": "cómo es el sitio, en una frase, para dibujar su mapa" }]
+  "lugares": [{ "nombre": "", "descripcion": "cómo es el sitio, sus zonas y cómo se conectan, en 40 palabras como máximo" }]
 }
 ```
 

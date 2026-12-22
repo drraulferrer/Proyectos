@@ -45,11 +45,11 @@
     if (k) o.k = k;
     var t = entre(x.tension, 1, 5);
     if (t) o.ten = t; else if (k) o.ten = TRAMOS[k][1];
-    var r = txt(x.interludio, 240);
+    var r = txt(x.interludio, 400);
     if (r && !/^(no|ninguno|ninguna|nada|-)\.?$/i.test(r)) o.rest = r;
     var f = txt(x.enemigos, 500);
     if (f && !/^(no|ninguno|nada|-)\.?$/i.test(f)) o.foes = f;
-    [["leer", "leer", 500], ["tiradas", "checks", 400], ["desenlaces", "ends", 400]].forEach(function (q) {
+    [["leer", "leer", 500], ["tiradas", "checks", 900], ["desenlaces", "ends", 900]].forEach(function (q) {
       var v = txt(x[q[0]], q[2]);
       if (v && !/^(no|ninguno|ninguna|nada|-)\.?$/i.test(v)) o[q[1]] = v;
     });
@@ -90,7 +90,7 @@
 
   /* Fundamentos que se piden siempre a una historia generada, haya plantilla de ritmo o no. */
   function fundamentos() {
-    return "Fundamentos de la historia. El antagonista tiene un plan con pasos y un plazo: di en la sinopsis qué ocurrirá si el grupo no hace nada. Lo que el grupo necesita saber para avanzar debe poder descubrirse por al menos tres vías distintas (un PNJ, un lugar, un objeto), para que no dependa de una sola tirada. Ningún capítulo se resuelve de una única manera ni decide por los personajes: describe la situación, lo que está en juego y lo que cambia según el resultado, no lo que hacen los jugadores. Cada PNJ quiere algo concreto que choca o encaja con lo que quieren otros. Un fallo complica la historia, no la detiene. ";
+    return "Fundamentos de la historia. Lo que empuja el conflicto (una persona, un grupo o un fenómeno) avanza con pasos y un plazo: di en la sinopsis qué ocurrirá si el grupo no hace nada. Lo que el grupo necesita saber para avanzar debe poder descubrirse por al menos tres vías distintas (un PNJ, un lugar, un objeto), para que no dependa de una sola tirada. Ningún capítulo se resuelve de una única manera ni decide por los personajes: describe la situación, lo que está en juego y lo que cambia según el resultado, no lo que hacen los jugadores. Cada PNJ quiere algo concreto que choca o encaja con lo que quieren otros. Un fallo complica la historia, no la detiene. ";
   }
 
   /* Instrucciones de ritmo para el generador de historias. */

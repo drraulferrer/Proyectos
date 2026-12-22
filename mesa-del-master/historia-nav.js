@@ -7,7 +7,7 @@
   var PADRE = { res: "res", s0: "res", edit: "res", rev: "res", esc: "esc", lug: "esc", npc: "fic", mon: "fic", obj: "fic", mis: "fic", dia: "dia" };
   var TITULO = { s0: "Sesión 0", edit: "Datos de la historia", rev: "Revisión" };
   var BLOQUES = {
-    res: ["sd-res", "sd-falta", "sd-sum"],
+    res: ["sd-res", "sd-trama", "sd-falta", "sd-sum"],
     s0: ["sd-zero"],
     edit: ["sd-edit", "sd-imp"],
     rev: ["sd-coh"],
