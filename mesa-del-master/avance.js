@@ -18,7 +18,7 @@
   /* «Cuidada» no manda nada y deja el nivel propio del modelo. */
   function esfuerzo(modelo, velocidad) { return velocidad === "rapida" && admite(modelo) ? "low" : ""; }
 
-  function fase(texto, total) {
+  function fase(texto, total, esquema) {
     var t = String(texto || ""), parte = null, desde = 0;
     if (!t.trim()) return "Pensando la historia…";
     PARTES.forEach(function (p) {
@@ -27,8 +27,13 @@
     });
     if (!parte) return "Escribiendo el planteamiento…";
     if (parte[1]) return "Escribiendo " + parte[1] + "…";
+    if (esquema) return "Escribiendo el esquema de los capítulos…";
     var n = (t.slice(desde).match(/"titulo"\s*:/g) || []).length;
     return "Escribiendo el capítulo " + Math.max(1, Math.min(total, n)) + " de " + total + "…";
+  }
+
+  function varios(hechos, total) {
+    return "Escribiendo los " + total + " capítulos a la vez" + (hechos ? ", " + hechos + (hechos === 1 ? " terminado" : " terminados") : "") + "…";
   }
 
   function reloj(segundos) {
@@ -36,5 +41,5 @@
     return m ? m + " min " + (r < 10 ? "0" : "") + r + " s" : r + " s";
   }
 
-  g.AVANCE = { admite: admite, esfuerzo: esfuerzo, fase: fase, reloj: reloj };
+  g.AVANCE = { admite: admite, esfuerzo: esfuerzo, fase: fase, varios: varios, reloj: reloj };
 })(window);
