@@ -75,3 +75,17 @@ test("cada entrada tiene su lámina y no sobra ninguna", () => {
   assert.deepEqual([...L].sort(), D.sort());
   for (const f of L) assert.ok(fs.statSync(new URL("../" + f, import.meta.url)).size < 200000, f);
 });
+
+test("se puede quitar lo apuntado por error sin tocar lo demás", () => {
+  const p = { ets: ["Muda ardiente", "Rosa sin espinas"], pos: ["El misionero", "La esfinge"] };
+  assert.deepEqual([...C.quita(p, "pox", "Muda ardiente")], ["Rosa sin espinas"]);
+  assert.deepEqual([...C.quita(p, "pos", "La esfinge")], ["El misionero"]);
+  assert.deepEqual(p.ets, ["Muda ardiente", "Rosa sin espinas"], "no cambia el personaje");
+  assert.deepEqual([...C.quita(p, "pos", "El misionero")], ["El misionero", "La esfinge"], "la postura de partida la sabe todo el mundo");
+  assert.deepEqual([...C.quita({}, "pox", "Muda ardiente")], []);
+});
+
+test("la página deja quitar desde el códice y desde las posturas aprendidas", () => {
+  const h = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  for (const a of ["data-cdno", "data-olv"]) assert.ok(h.includes(a), a);
+});
