@@ -122,6 +122,15 @@
     for (var i = 0; i < G.length; i++) { x -= G[i].w; if (x < 0) { el = G[i]; break; } }
     return uno(mias.filter(function (p) { return p.g === el.n; })).n;
   }
+  // la que sabe todo el mundo, sin modificadores
+  var INICIAL = "El río y su cauce";
+  // lo que había antes del códice, por si algún personaje lo lleva todavía
+  var VIEJAS = { "Picor de sátiro": "Verbena de duendecillos", "Ladillas de grifo": "Levadura de la abuela mediana", "Fiebre de la ninfa": "Termitas de la barba baja", "Escozor del íncubo": "Rescoldo del solsticio",
+    "El misionero": INICIAL, "Marcha atrás": "El paso de los dos centinelas", "Funda de tripa de cordero": "El roce del claro del bosque", "La carretilla enana": "La caña que se parte", "El dragón dormido": "La comunión de los oráculos",
+    "El puente colgante": "El clavo del maestro herrero", "El abrazo del oso lechuza": "El paso del mamut", "El molinillo gnomo": "La peonza gnoma", "El loto élfico": "El baño de las ondinas" };
+  function alDia(L) {
+    return (Array.isArray(L) ? L : []).map(function (n) { return VIEJAS[n] || n; }).filter(function (n, i, T) { return T.indexOf(n) === i; });
+  }
   function plano(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   // filtra por texto y por grupo (pueblo en las enfermedades, tipo en los saberes)
   function busca(que, q, grupo) {
@@ -132,8 +141,8 @@
   }
   // lo que le queda a un personaje al quitarle una enfermedad o una postura; la de partida no se olvida
   function quita(p, que, n) {
-    return ((que === "pox" ? p.ets : p.pos) || []).filter(function (k) { return k !== n || (que === "pos" && k === "El misionero"); });
+    return ((que === "pox" ? p.ets : p.pos) || []).filter(function (k) { return k !== n || (que === "pos" && k === INICIAL); });
   }
   var TONO = " Cada pueblo arrastra sus propias enfermedades venéreas, como " + [0, 8, 9, 13].map(function (i) { return "«" + pox[i].n + "» (" + pox[i].pueblo.toLowerCase() + ")"; }).join(", ") + ".";
-  g.CODICE = { PUEBLOS: PUEBLOS, GRUPOS: GRUPOS, EFECTO: EFECTO, TIPOS: TIPOS, pox: pox, pos: pos, elige: elige, busca: busca, quita: quita, TONO: TONO };
+  g.CODICE = { PUEBLOS: PUEBLOS, GRUPOS: GRUPOS, EFECTO: EFECTO, TIPOS: TIPOS, pox: pox, pos: pos, elige: elige, busca: busca, quita: quita, alDia: alDia, INICIAL: INICIAL, VIEJAS: VIEJAS, TONO: TONO };
 })(window);

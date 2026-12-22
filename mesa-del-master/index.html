@@ -1180,7 +1180,7 @@ label{display:flex;flex-direction:column;gap:3px}
         <div class="stack">
           <div class="card"><h2>Esta historia</h2><div id="sd-man" class="res-man"></div><div id="sd-res"></div></div>
           <div class="card dm" hidden><h2>El conflicto</h2><div id="sd-trama"></div></div>
-          <div class="card dm" id="sd-pic" hidden><h2>Enfermedades y posturas</h2><p class="sub" id="pic-t"></p><div class="bar"><button type="button" id="pic-ia">Proponer con la IA</button><button type="button" id="pic-azar">Repartir al azar</button></div><p class="sub" id="pic-msg" role="status"></p><div id="pic-out"></div></div>
+          <div class="card dm" id="sd-pic" hidden><h2>Enfermedades y posturas</h2><div id="pic-est"></div><p class="sub" id="pic-t"></p><div class="bar"><button type="button" id="pic-ia">Proponer con la IA</button><button type="button" id="pic-azar">Repartir al azar</button></div><p class="sub" id="pic-msg" role="status"></p><div id="pic-out"></div></div>
           <div class="card dm" hidden><h2>Qué une a los personajes</h2><div id="sd-grupo"></div>
             <div class="bar"><button type="button" id="gr-ia">Poner al día con la IA</button></div><p id="gr-msg" class="sub" role="status"></p><div id="gr-out"></div></div>
           <div class="card dm"><h2>Lo que falta</h2><div id="sd-falta"></div></div>
@@ -2304,7 +2304,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="ritmo.js?v=6"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=2"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=5"></script>
-<script src="progresion.js?v=2"></script><script src="codice18.js?v=4"></script><script src="picante.js?v=1"></script><script src="codicejug.js?v=1"></script><script src="dotacion.js?v=1"></script>
+<script src="progresion.js?v=2"></script><script src="codice18.js?v=5"></script><script src="picante.js?v=1"></script><script src="codicejug.js?v=1"></script><script src="dotacion.js?v=1"></script>
 <script src="expansiones.js?v=8"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
@@ -2435,7 +2435,7 @@ function drawOrder(){var L=S.combat.list,el=$("#order");
     return'<li class="'+(cur?"cur ":"")+(dead||(v.pc&&v.hp<=0)?"down":"")+'">'+
      '<input class="ini" type="number" id="ini-'+c.id+'" data-ini="'+c.id+'" value="'+esc(c.init==null?"":c.init)+'" placeholder="–" aria-label="Iniciativa de '+esc(v.name)+'"'+((players||soloCb)?" readonly":"")+'>'+
      '<div class="who"><span>'+(v.pc?(pcPic(pc(c.pcId))?pcAva(pc(c.pcId),1)+" ":""):c.base?picTag(c.base,34)+" ":"")+'<b>'+esc(v.name)+'</b> '+(cur?'<span class="tag turn">Su turno</span>':'')+' <span class="tag">'+(v.pc?"PJ":c.ally?"Aliado":"Monstruo")+'</span></span>'+
-     '<span class="sub">'+((!(players||soloCb)||v.pc)?'CA '+esc(v.ac):'')+(v.sub&&(!(players||soloCb)||v.pc)?' · '+esc(v.sub):'')+'</span>'+
+     '<span class="sub">'+((!(players||soloCb)||v.pc)?'CA '+esc(acOf(c)):'')+(v.sub&&(!(players||soloCb)||v.pc)?' · '+esc(v.sub):'')+'</span>'+
      duelTxt(c)+'<span class="chips">'+(c.conds||[]).map(function(k){return'<button type="button" class="chip" data-act="uncond" data-id="'+c.id+'" data-k="'+esc(k)+'" title="Quitar">'+esc(k)+' ×</button>'}).join("")+
      '<select class="dm" data-cond="'+c.id+'" id="cond-'+c.id+'" aria-label="Añadir estado a '+esc(v.name)+'">'+opts+'</select></span></div>'+
      '<div class="hpbox">'+hp+'</div>'+
@@ -2736,7 +2736,7 @@ $("#cb-auto").addEventListener("click",function(e){var b=e.target.closest("[data
     var p=pc(c.pcId),atk=int($("#au-atk").value,5),f=$("#au-dmg").value||"1d8+3",n=extraAtk(p)?2:1,sm=!!($("#au-smite")&&$("#au-smite").checked),R=null;c.snk=0;
     for(var i=0;i<n&&hpOf(t)>0;i++)R=pcStrike(c,p,t,atk,f,G||{},rng,sm&&i===0);
     why(atkWhy(p,atk)+(n>1?" Desde el nivel 5 esta clase ataca dos veces con la acción de atacar.":"")+(R&&R.adv?" Tira con ventaja por el estado del enemigo.":"")+(R&&R.dis?" Tira con desventaja.":""))})
-  else if(a==="own")pcAct(function(c,v){var t=find($("#au-target").value),tot=int($("#au-roll").value,NaN),dm=int($("#au-rdmg").value,0);if(!t||isNaN(tot))return false;c.tgt=t.id;var tv=view(t),ac=int(tv.ac,10);
+  else if(a==="own")pcAct(function(c,v){var t=find($("#au-target").value),tot=int($("#au-roll").value,NaN),dm=int($("#au-rdmg").value,0);if(!t||isNaN(tot))return false;c.tgt=t.id;var tv=view(t),ac=acOf(t);
     if(tot<ac)clog(v.name+" ataca a "+tv.name+": "+tot+" contra CA "+ac+", falla.");
     else{if(dm<=0)return false;hurt(t,dm);clog(v.name+" ataca a "+tv.name+": "+tot+" contra CA "+ac+", impacta y hace "+dm+" de daño."+(hpOf(t)<=0?" "+tv.name+" cae.":" Le quedan "+hpOf(t)+" PG."))}})
   else if(a==="heal")pcAct(function(c,v){var t=find($("#au-heal-t").value),n=int($("#au-heal-n").value,0);if(!t||n<=0)return false;mend(t,n);clog(v.name+" cura "+n+" PG a "+view(t).name+", que queda con "+hpOf(t)+" PG.")})});
@@ -5279,8 +5279,8 @@ window.addEventListener("resize",fitSoon);window.addEventListener("hashchange",f
 /* ---- modo guarro (+18) ---- */
 var GUARRO=false;try{GUARRO=localStorage.getItem(LS+"-guarro")==="1"}catch(e){}
 // enfermedad, efecto en reglas, cómo se cura
-var POX=[["Picor de sátiro","ataca con desventaja: no para de rascarse","dis"],["Ladillas de grifo","los ataques contra él tienen ventaja: baja la guardia para rascarse","adv"],
-  ["Fiebre de la ninfa","−2 a la CA: sofocos y temblores","ac"],["Escozor del íncubo","−2 a las tiradas de salvación: le arde todo","save"]];
+// salen del códice (codice18.js) y de lo que cree la mesa
+var POX=[];
 var POXN=POX.map(function(x){return x[0]});
 function isPox(k){return POXN.indexOf(k)>=0}
 if(GUARRO){
@@ -5293,21 +5293,28 @@ if(GUARRO){
     ["Libro de posturas del monje borracho","Leerlo durante una semana da competencia en Acrobacias. Las ilustraciones no ayudan a concentrarse.",2]);
   var gt=$("#gen-tone");if(gt)gt.insertAdjacentHTML("beforeend",'<option value="comedia picante y soez para adultos, con humor verde, dobles sentidos, tabernas de mala fama y enfermedades venéreas de fantasía">Guarro (+18)</option>')}
 var monKitAC=monKit;monKit=function(c){if(GUARRO&&/satiro|ninfa|incubo|sucubo|ladilla|cortesan|meretri/.test(flat(c.base||c.name))){var cr=crNum(c.cr);return{k:"pox",dc:Math.min(16,11+Math.floor(cr/2)),f:Math.max(2,Math.round(cr)+2)+"d6"}}return monKitAC(c)};
-var acOfAC=acOf;acOf=function(c){return acOfAC(c)-(has(c,"Fiebre de la ninfa")?2:0)};
-var saveOfAC=saveOf;saveOf=function(c,ab){return saveOfAC(c,ab)-(has(c,"Escozor del íncubo")?2:0)};
 function pcRing(p){return/profil[aá]ctica/i.test(JSON.stringify(p))}
 function poxHit(t,kit){var p=isPc(t)?pc(t.pcId):null;if(p&&pcRing(p))return" El anillo de la protección profiláctica brilla: no se contagia de nada.";
   var free=POXN.filter(function(k){return!has(t,k)});if(!free.length)return"";var r=d(20),m=saveOf(t,"CON");
   if(r+m>=kit.dc)return" Salvación de CON: "+(r+m)+" contra CD "+kit.dc+", se libra del contagio.";
-  var k=CODICE.elige(free);addCond(t,k);if(p&&!SIM){p.ets=p.ets||[];if(p.ets.indexOf(k)<0)p.ets.push(k)}
+  var k=CODICE.elige(free);addCond(t,k);if(p&&!SIM)g18Pega(p,k);
   return" Salvación de CON: "+r+" "+sgn(m)+" = "+(r+m)+" contra CD "+kit.dc+", falla y pilla «"+k+"»: "+CONDTXT[k]+". No se va al acabar el combate."}
 // las enfermedades viajan con el personaje de un combate a otro
 function poxSync(){if(!GUARRO||!S.combat||!S.combat.list)return;S.combat.list.forEach(function(c){if(!isPc(c))return;var p=pc(c.pcId);if(p&&p.ets)p.ets.forEach(function(k){addCond(c,k)})})}
-var drawAC=draw;draw=function(){poxSync();drawAC()};
+function acPj(p){var n=GUARRO&&(p.ets||[]).some(function(k){return POX.some(function(x){return x[0]===k&&x[2]==="ac"})})?2:0;return n?int(p.ac,10)-n:p.ac}
+function pcEts(p){return GUARRO&&(p.ets||[]).length?'<ul class="list">'+p.ets.map(function(k){return'<li><span class="t"><b>'+esc(k)+'</b><span class="sub" style="display:block">'+esc(CONDTXT[k]||"")+'</span></span>'+(players?"":'<button type="button" class="ghost dm" data-pox="'+esc(p.id)+'" data-k="'+esc(k)+'" title="'+esc(poxCura(k))+'" aria-label="Curar '+esc(k)+', '+esc(p.name)+'">Curar</button>')+'</li>'}).join("")+'</ul>':""}
+function poxCura(k){var o=CODICE.pox.filter(function(x){return x.n===k})[0];return o?"Remedio: "+o.cura:"Quitar la enfermedad"}
+/* lo anterior al códice pasa a su equivalente, y una cura que llega al botín quita la enfermedad. No guarda: lo hace quien llama */
+function g18AlDia(){if(!GUARRO)return;S.party.forEach(function(p){["ets","pos"].forEach(function(k){if(Array.isArray(p[k])&&p[k].some(function(n){return CODICE.VIEJAS[n]}))p[k]=CODICE.alDia(p[k])})});
+  if(S.combat&&S.combat.list)S.combat.list.forEach(function(c){if((c.conds||[]).some(function(n){return CODICE.VIEJAS[n]}))c.conds=CODICE.alDia(c.conds)});
+  var s=story();if(!s||!picOn(s))return;var r=PIC.curas(CODICE,s.loot,grpR(s));if(!r)return;s.loot=r.loot;
+  var M=r.usos.map(function(u){return g18Quita(pc(u.pj),"pox",u.n)});if(M.length)undoShowMsg("Remedio encontrado. "+M.join(" "))}
+var touchG=touch;touch=function(r){g18AlDia();poxSync();return touchG(r)};
+var drawAC=draw;draw=function(){g18AlDia();poxSync();drawAC()};
 $("#order").addEventListener("click",function(e){var b=e.target.closest('[data-act="uncond"]');if(!b||!isPox(b.dataset.k))return;var c=find(b.dataset.id),p=c&&isPc(c)?pc(c.pcId):null;
-  if(p&&p.ets)p.ets=p.ets.filter(function(k){return k!==b.dataset.k})},true);
+  if(p&&p.ets)g18Quita(p,"pox",b.dataset.k)},true);
 // instrucción de tono para la IA (no en las peticiones de imágenes ni de mapas)
-var GTONE="MODO PARA ADULTOS ACTIVADO: todas las personas de la mesa son mayores de 18 años y lo han pedido. Usa humor verde, picante y soez: dobles sentidos, tacos, tabernas y burdeles de mala fama, PNJ descarados, objetos mágicos con chiste y enfermedades venéreas de fantasía (picor de sátiro, ladillas de grifo, fiebre de la ninfa, escozor del íncubo) como contratiempos cómicos. Insinúa y bromea, pero no describas escenas sexuales explícitas. Todos los personajes son adultos. Nada de violencia sexual ni de falta de consentimiento.";
+var GTONE="MODO PARA ADULTOS ACTIVADO: todas las personas de la mesa son mayores de 18 años y lo han pedido. Usa humor verde, picante y soez: dobles sentidos, tacos, tabernas y burdeles de mala fama, PNJ descarados, objetos mágicos con chiste y enfermedades venéreas de fantasía (solo las del códice de la app, con su nombre exacto) como contratiempos cómicos. Insinúa y bromea, pero no describas escenas sexuales explícitas. Todos los personajes son adultos. Nada de violencia sexual ni de falta de consentimiento.";
 function conTono(input){if(!adultNow())return input;
   if(typeof input==="string")return/^(Escribe en inglés|Esta imagen)/.test(input)?input:GTONE+"\n\n"+input;
   return Array.isArray(input)&&input.length?[{role:input[0].role,content:GTONE+"\n\n"+input[0].content}].concat(input.slice(1)):input}
@@ -5316,33 +5323,25 @@ var runAC=run;run=function(input,onText,img,ex){return runAC(img?input:conTono(i
 (function(){var bk=$("#bk-save");if(!bk)return;var card=bk.closest(".card");card.insertAdjacentHTML("beforebegin",'<div class="card dm" id="guarro"></div>');guarroDraw()})();
 function guarroDraw(){var el=$("#guarro");if(!el)return;var sick=S.party.filter(function(p){return p.ets&&p.ets.length});
   el.innerHTML='<h2>Modo guarro <span class="g18">+18</span></h2><p class="sub">'+(GUARRO?"Activado. La IA escribe con humor verde y soez, hay monstruos que contagian enfermedades venéreas de fantasía con efecto en las reglas, objetos mágicos picantes en el botín y el tono «Guarro» al generar historias.":"Humor verde y soez para mesas de adultos: tono de la IA, enfermedades venéreas de fantasía en los combates, monstruos y objetos mágicos picantes. Solo si todas las personas que juegan son mayores de 18 años.")+'</p>'+
-    (GUARRO&&sick.length?'<ul class="list">'+sick.map(function(p){return'<li><b>'+esc(p.name)+'</b>: '+p.ets.map(function(k){return'<button type="button" class="chip" data-pox="'+esc(p.id)+'" data-k="'+esc(k)+'" title="Curar con un bálsamo o restauración menor">'+esc(k)+' · curar</button>'}).join(" ")+'</li>'}).join("")+'</ul>':"")+
+    (GUARRO&&sick.length?'<ul class="list">'+sick.map(function(p){return'<li><b>'+esc(p.name)+'</b>: '+p.ets.map(function(k){return'<button type="button" class="chip" data-pox="'+esc(p.id)+'" data-k="'+esc(k)+'" title="'+esc(poxCura(k))+'">'+esc(k)+' · curar</button>'}).join(" ")+'</li>'}).join("")+'</ul>':"")+
     '<div class="bar"><button type="button" id="guarro-sw" class="'+(GUARRO?"":"pri")+'">'+(GUARRO?"Desactivar el modo guarro":"Activar el modo guarro")+'</button></div>'}
 document.addEventListener("click",function(e){var b=e.target.closest("#guarro-sw"),x=e.target.closest("[data-pox]");
-  if(x){var p=pc(x.dataset.pox);if(p){p.ets=(p.ets||[]).filter(function(k){return k!==x.dataset.k});if(S.combat&&S.combat.list)S.combat.list.forEach(function(c){if(c.pcId===p.id)delCond(c,x.dataset.k)});touch();guarroDraw()}return}
+  if(x){var p=pc(x.dataset.pox);if(p){g18Quita(p,"pox",x.dataset.k);stEdit(function(){});draw();guarroDraw()}return}
   if(!b)return;if(!GUARRO&&!confirm("El modo guarro mete humor sexual, tacos y enfermedades venéreas de fantasía en la partida.\n\n¿Confirmas que todas las personas que van a jugar son mayores de 18 años?"))return;
   try{localStorage.setItem(LS+"-guarro",GUARRO?"0":"1")}catch(e){}location.reload()});
 var drawPanelAC=typeof drawPanel==="function"?drawPanel:null;if(drawPanelAC)drawPanel=function(){drawPanelAC();guarroDraw()};
 if(GUARRO)document.body.classList.add("guarro");
 /* ---- modo guarro: tomos, posturas y lances picantes ---- */
 // nombre, descripción, bono a la tirada, multiplicador de embarazo, multiplicador de ETS, extra
-var POS=[["El misionero","La de toda la vida. Sin sorpresas ni modificadores.",0,1,1,""],
-  ["Marcha atrás","El riesgo de embarazo baja un 70 %. Las ETS no entienden de retiradas: su riesgo sigue igual.",0,.3,1,""],
-  ["Funda de tripa de cordero","Riesgo de embarazo y de ETS un 80 % menor. Corta un poco el rollo: −1 a la tirada.",-1,.2,.2,""],
-  ["La carretilla enana","+2 a la tirada, impresiona mucho. Con un 1 natural acaba en el suelo y empieza el siguiente combate Derribado.",2,1,1,"tumbo"],
-  ["El dragón dormido","Tan relajada que todos los riesgos bajan a la mitad, pero −2 a la tirada: alguien se duerme.",-2,.5,.5,""],
-  ["El puente colgante","+3 a la tirada. Si sale mal, empieza el siguiente combate Distraído por las agujetas. El riesgo de ETS sube un 20 %.",3,1,1.2,"agujetas"],
-  ["El abrazo del oso lechuza","+1 a la tirada y, si sale bien, empieza el siguiente combate Bendecido de puro buen humor.",1,1,1,"bendice"],
-  ["El molinillo gnomo","+2 a la tirada, pero el riesgo de ETS sube un 50 %: demasiado entusiasmo.",2,1,1.5,""],
-  ["El loto élfico","Tira con ventaja: los elfos llevan siglos practicando. Sin otros efectos.",0,1,1,"ventaja"]];
+var POS=[];
 var POSN=POS.map(function(x){return x[0]});
 var RISK=[["De fiar",5],["De taberna",20],["Feérico o infernal",35]];
 if(GUARRO){MAGIC.push(["Tomo del Kamasutra, edición de bolsillo","Al leerlo, un personaje aprende una postura nueva. Tiene las esquinas dobladas.",0],
   ["Tomo del Kamasutra, edición ilustrada","Al leerlo, un personaje aprende una postura nueva. Las láminas se pegan un poco.",1],
   ["Tomo del Kamasutra, edición de lujo enana","Al leerlo, un personaje aprende una postura nueva. Pesa como un yunque.",2]);
   GTONE+=" Entre los tesoros puede aparecer algún «Tomo del Kamasutra» (edición de bolsillo, ilustrada o de lujo enana): leerlo enseña una postura nueva. Cuando un personaje intente una conquista, propón un «lance picante» y cuéntalo con chiste, sin detalles explícitos."}
-function posOf(p){var L=Array.isArray(p.pos)?p.pos:[];return["El misionero"].concat(L.filter(function(k){return k!=="El misionero"}))}
-function posRow(k){return POS[POSN.indexOf(k)]||POS[0]}
+function posOf(p){var L=Array.isArray(p.pos)?p.pos:[];return[CODICE.INICIAL].concat(L.filter(function(k){return k!==CODICE.INICIAL}))}
+function posRow(k){return POS[POSN.indexOf(k)]||POS[POSN.indexOf(CODICE.INICIAL)]||[k,"",0,1,1,""]}
 function tomes(){var s=story();return s?(s.loot||[]).filter(function(o){return/Tomo del Kamasutra/.test(o.x)&&!o.read}):[]}
 function persuade(p){var i=-1;SKL.forEach(function(x,j){if(/persuasi/i.test(x[0]))i=j});if(i>=0)try{return skillBonus(p,i)}catch(e){}try{return abMod(p,"car")}catch(e){return 0}}
 function lanceHtml(){if(!GUARRO||!S.party.length)return"";var s=story(),npcs=s&&Array.isArray(s.npcs)?s.npcs.filter(function(n){return n&&n.name}):[],T=tomes(),p0=pc(guarroSel)||S.party[0];
@@ -5353,7 +5352,7 @@ function lanceHtml(){if(!GUARRO||!S.party.length)return"";var s=story(),npcs=s&&
     '<label>Fama de la otra parte<select id="ln-risk">'+RISK.map(function(r,i){return'<option value="'+i+'"'+(String(i)===lnSt.risk?" selected":"")+'>'+r[0]+' ('+r[1]+' % de ETS)</option>'}).join("")+'</select></label>'+
     '<label>Postura<select id="ln-pos">'+posOf(p0).map(function(k){return'<option'+(lnSt.pos===k?" selected":"")+'>'+esc(k)+'</option>'}).join("")+'</select></label></div>'+
     '<p class="sub" id="ln-desc">'+esc(posRow(posOf(p0).indexOf(lnSt.pos)>=0?lnSt.pos:posOf(p0)[0])[1])+'</p><div class="bar"><button type="button" class="pri" id="ln-go">Tirar el lance</button></div><div id="ln-out" role="status"></div>'+
-    '<h3>Posturas aprendidas</h3><ul class="list">'+S.party.map(function(p){var L=posOf(p);return'<li><b>'+esc(p.name)+'</b>: '+L.map(function(k){return k==="El misionero"?esc(k):'<button type="button" class="chip" data-olv="'+esc(p.id)+'" data-k="'+esc(k)+'">'+esc(k)+' · olvidar</button>'}).join(" ")+(p.kids?' · herederos en camino: '+p.kids:"")+'</li>'}).join("")+'</ul>'+
+    '<h3>Posturas aprendidas</h3><ul class="list">'+S.party.map(function(p){var L=posOf(p);return'<li><b>'+esc(p.name)+'</b>: '+L.map(function(k){return k===CODICE.INICIAL?esc(k):'<button type="button" class="chip" data-olv="'+esc(p.id)+'" data-k="'+esc(k)+'">'+esc(k)+' · olvidar</button>'}).join(" ")+(p.kids?' · herederos en camino: '+p.kids:"")+'</li>'}).join("")+'</ul>'+
     (T.length?'<h3>Tomos sin leer</h3><ul class="list">'+T.map(function(o){return'<li>'+esc(o.x.replace(/ \(objeto mágico:.*$/,""))+' <button type="button" class="chip" data-tome="'+esc(o.id)+'">Lo lee '+esc(p0.name)+'</button></li>'}).join("")+'</ul>':'<p class="sub">Los tomos del Kamasutra salen en el botín. Cada uno enseña una postura nueva al personaje que lo lee.</p>')}
 var guarroSel="",lnSt={who:"",dc:"13",risk:"1",pos:""};function lnKeep(){["who","dc","risk","pos"].forEach(function(k){var e=$("#ln-"+k);if(e)lnSt[k]=e.value})}
 var guarroDrawAD=guarroDraw;guarroDraw=function(){guarroDrawAD();var el=$("#guarro");if(!el||!GUARRO)return;var bar=el.querySelector("#guarro-sw").parentNode;bar.insertAdjacentHTML("beforebegin",'<div id="lance">'+lanceHtml()+'</div>')};
@@ -5366,7 +5365,7 @@ function lanceRun(){var p=pc($("#ln-pc").value);if(!p)return;var k=$("#ln-pos").
     if(P[5]==="bendice"||r===20){p.glow="Bendecido";L.push("Empieza el siguiente combate «Bendecido»: suma 1d4 a sus ataques.")}
     var ets=Math.min(95,Math.round(rk[1]*P[4])),re=d(100);
     if(pcRing(p))L.push("Riesgo de ETS: el anillo de la protección profiláctica brilla, no hay contagio posible.");
-    else if(re<=ets){var free=POXN.filter(function(x){return(p.ets||[]).indexOf(x)<0});if(free.length){var e=CODICE.elige(free);p.ets=(p.ets||[]).concat([e]);L.push("Riesgo de ETS "+ets+" %: sale "+re+". Se lleva «"+e+"» de recuerdo: "+CONDTXT[e]+".")}else L.push("Riesgo de ETS "+ets+" %: sale "+re+", pero ya las tiene todas.")}
+    else if(re<=ets){var free=POXN.filter(function(x){return(p.ets||[]).indexOf(x)<0});if(free.length){var e=CODICE.elige(free);g18Pega(p,e);L.push("Riesgo de ETS "+ets+" %: sale "+re+". Se lleva «"+e+"» de recuerdo: "+CONDTXT[e]+".")}else L.push("Riesgo de ETS "+ets+" %: sale "+re+", pero ya las tiene todas.")}
     else L.push("Riesgo de ETS "+ets+" %: sale "+re+". Esta vez se libra.");
     var pr=Math.round(15*P[3]),rp=d(100);
     if(rp<=pr){p.kids=(p.kids||0)+1;L.push("Riesgo de embarazo "+pr+" %: sale "+rp+". Dentro de nueve meses alguien llamará a la puerta con un bebé que se parece sospechosamente a "+p.name+".")}
@@ -5393,7 +5392,7 @@ function sedHtml(c,p,F){var T=F.filter(canSeduce),L=posOf(p);
     '<label>Postura<select id="au-sed-p">'+L.map(function(k){return'<option'+(k===P[0]?" selected":"")+'>'+esc(k)+'</option>'}).join("")+'</select></label></div>'+
     '<p class="sub" id="au-sed-d">'+esc(P[1])+'</p><div class="bar"><button type="button" class="pri big" data-au="sed">Seducir</button></div>'+
     '<p class="sub">Si sale bien, deja de luchar y se va con '+esc(view(c).name)+' detrás de la carreta: cuenta como enemigo vencido. Luego se tiran el riesgo de ETS y el de embarazo. Si sale mal, se ofende y va a por quien lo intentó. Más fácil con los malheridos y los rendidos.</p>'}
-function sedDo(c,v){var t=find(($("#au-sed-t")||{}).value),p=pc(c.pcId);if(!t||!p||!canSeduce(t))return false;var k=($("#au-sed-p")||{}).value||"El misionero",P=posRow(k),tv=view(t),dc=sedDC(t);lnSt.pos=k;
+function sedDo(c,v){var t=find(($("#au-sed-t")||{}).value),p=pc(c.pcId);if(!t||!p||!canSeduce(t))return false;var k=($("#au-sed-p")||{}).value||CODICE.INICIAL,P=posRow(k),tv=view(t),dc=sedDC(t);lnSt.pos=k;
   var r1=d(20),r2=d(20),r=P[5]==="ventaja"?Math.max(r1,r2):r1,m=persuade(p)+P[2],tot=r+m,ok=r===20||(r!==1&&tot>=dc),
     txt=v.name+" deja la espada envainada e intenta seducir a "+tv.name+" con «"+k+"». Tira d20"+(P[5]==="ventaja"?" con ventaja ("+r1+" y "+r2+")":"")+": "+r+" "+sgn(m)+" = "+tot+" contra CD "+dc+": ";
   if(!ok){t.tgt=c.id;addCond(c,"Marcado");var ex=r===1?" Pifia: tropieza con su propio cinturón y acaba en el suelo.":"";if(r===1)addCond(c,"Derribado");
@@ -5402,7 +5401,7 @@ function sedDo(c,v){var t=find(($("#au-sed-t")||{}).value),p=pc(c.pcId);if(!t||!
   t.fled="seducido";addCond(t,"Seducido");var L=[txt+(r===20?"¡éxito legendario! ":"funciona. ")+tv.name+" suelta el arma y se va con "+v.name+" detrás de la carreta. Deja de luchar."];
   var base=monKit(t)&&monKit(t).k==="pox"?35:20,ets=Math.min(95,Math.round(base*P[4])),re=d(100);
   if(pcRing(p))L.push("Riesgo de ETS: el anillo de la protección profiláctica brilla, no hay contagio.");
-  else if(re<=ets){var free=POXN.filter(function(x){return(p.ets||[]).indexOf(x)<0});if(free.length){var e=CODICE.elige(free);p.ets=(p.ets||[]).concat([e]);addCond(c,e);L.push("Riesgo de ETS "+ets+" %: sale "+re+". Se lleva «"+e+"»: "+CONDTXT[e]+".")}}
+  else if(re<=ets){var free=POXN.filter(function(x){return(p.ets||[]).indexOf(x)<0});if(free.length){var e=CODICE.elige(free);g18Pega(p,e);addCond(c,e);L.push("Riesgo de ETS "+ets+" %: sale "+re+". Se lleva «"+e+"»: "+CONDTXT[e]+".")}}
   else L.push("Riesgo de ETS "+ets+" %: sale "+re+", se libra.");
   var pr=Math.round(15*P[3]),rp=d(100);if(rp<=pr){p.kids=(p.kids||0)+1;L.push("Riesgo de embarazo "+pr+" %: sale "+rp+". En nueve meses habrá un pequeño "+tv.name.toLowerCase()+" con la nariz de "+v.name+".")}else L.push("Riesgo de embarazo "+pr+" %: sale "+rp+", sin herederos.");
   if(P[5]==="bendice"||r===20){addCond(c,"Bendecido");L.push(v.name+" vuelve a la pelea Bendecido: suma 1d4 a sus ataques.")}
@@ -5425,7 +5424,7 @@ var monsterTurnAF=monsterTurn;monsterTurn=function(c){if(!isLance()||SIM||!canSe
   if(!ok){clog(txt+tv.name+" se hace el interesante y no cae.");why("En un lance picante, los enemigos que pueden seducir no hacen daño: tiran 1d20 más su bono de ataque contra 10 más la Persuasión del personaje. Tres seducciones y el personaje cae rendido.");return}
   t.flirt=(t.flirt||0)+1;var L=[txt+"funciona. "+tv.name+" se queda con las piernas temblando ("+t.flirt+" de 3)."];addCond(t,"Distraído");
   if(p){var base=monKit(c)&&monKit(c).k==="pox"?35:20,re=d(100);if(pcRing(p))L.push("El anillo profiláctico brilla: nada de contagios.");
-    else if(re<=base){var free=POXN.filter(function(x){return(p.ets||[]).indexOf(x)<0});if(free.length){var e=CODICE.elige(free);p.ets=(p.ets||[]).concat([e]);addCond(t,e);L.push("Riesgo de ETS "+base+" %: sale "+re+". Se lleva «"+e+"».")}}}
+    else if(re<=base){var free=POXN.filter(function(x){return(p.ets||[]).indexOf(x)<0});if(free.length){var e=CODICE.elige(free);g18Pega(p,e);addCond(t,e);L.push("Riesgo de ETS "+base+" %: sale "+re+". Se lleva «"+e+"».")}}}
   if(t.flirt>=3){addCond(t,"Seducido");L.push(tv.name+" cae rendido y se va con "+v.name+": queda fuera del lance.")}
   clog(L.join(" "))};
 var setGoalAF=setGoal;setGoal=function(){var lance=GUARRO&&goalPick&&goalPick.k==="lance";setGoalAF();if(lance){S.combat.goal={k:"lance"};S.combat.sim=null;clog("Esto no va a ser un combate cualquiera: es un lance picante. Seducid en lugar de pelear; si os seducen tres veces, caéis rendidos.")}};
@@ -5465,7 +5464,7 @@ var drawIAAG=drawIA;drawIA=function(){drawIAAG();quick18()};
 function lfxPush(R){var C=S.combat;if(SIM)return;R.fxn=C.fxn||0;C.lfx=(C.lfx||[]).concat([R]).slice(-30)}
 function riskTo(p,c,base,mult,L,R){var ets=Math.min(95,Math.round(base*mult)),re=d(100);R.ets={r:ets,n:re};
   if(pcRing(p)){R.ets.ring=1;L.push("Riesgo de ETS: el anillo de la protección profiláctica brilla, no hay contagio.");return}
-  if(re<=ets){var free=POXN.filter(function(x){return(p.ets||[]).indexOf(x)<0});if(free.length){var e=CODICE.elige(free);p.ets=(p.ets||[]).concat([e]);addCond(c,e);R.ets.got=e;L.push("Riesgo de ETS "+ets+" %: sale "+re+". Se lleva «"+e+"»: "+CONDTXT[e]+".")}else{R.ets.all=1;L.push("Riesgo de ETS "+ets+" %: sale "+re+", pero ya las tiene todas.")}}
+  if(re<=ets){var free=POXN.filter(function(x){return(p.ets||[]).indexOf(x)<0});if(free.length){var e=CODICE.elige(free);g18Pega(p,e);addCond(c,e);R.ets.got=e;L.push("Riesgo de ETS "+ets+" %: sale "+re+". Se lleva «"+e+"»: "+CONDTXT[e]+".")}else{R.ets.all=1;L.push("Riesgo de ETS "+ets+" %: sale "+re+", pero ya las tiene todas.")}}
   else L.push("Riesgo de ETS "+ets+" %: sale "+re+", se libra.")}
 function sedCore(c,t,k){var p=pc(c.pcId),P=posRow(k),tv=view(t),v=view(c),dc=sedDC(t);lnSt.pos=k;
   var r1=d(20),r2=d(20),r=P[5]==="ventaja"?Math.max(r1,r2):r1,m=persuade(p)+P[2],tot=r+m,ok=r===20||(r!==1&&tot>=dc),
@@ -5479,7 +5478,7 @@ function sedCore(c,t,k){var p=pc(c.pcId),P=posRow(k),tv=view(t),v=view(c),dc=sed
   var pr=Math.round(15*P[3]),rp=d(100);R.preg={r:pr,n:rp,hit:rp<=pr};if(R.preg.hit){p.kids=(p.kids||0)+1;L.push("Riesgo de embarazo "+pr+" %: sale "+rp+". En nueve meses habrá un pequeño "+tv.name.toLowerCase()+" con la nariz de "+v.name+".")}else L.push("Riesgo de embarazo "+pr+" %: sale "+rp+", sin herederos.");
   if(P[5]==="bendice"||r===20){addCond(c,"Bendecido");R.bless=1;L.push(v.name+" vuelve a la pelea Bendecido: suma 1d4 a sus ataques.")}
   lfxPush(R);clog(L.join(" "));return R}
-sedDo=function(c,v){var t=find(($("#au-sed-t")||{}).value);if(!t||!canSeduce(t))return false;sedCore(c,t,($("#au-sed-p")||{}).value||"El misionero")};
+sedDo=function(c,v){var t=find(($("#au-sed-t")||{}).value);if(!t||!canSeduce(t))return false;sedCore(c,t,($("#au-sed-p")||{}).value||CODICE.INICIAL)};
 function flirtCore(m,t){var v=view(m),tv=view(t),p=pc(t.pcId),r=d(20),mo=int(m.atk,4),tot=r+mo,dc=10+(p?persuade(p):0)+(has(t,"Bendecido")?2:0),ok=r===20||(r!==1&&tot>=dc),
     R={k:"flirt",a:m.id,pc:t.pcId,t:t.id,an:v.name,tn:tv.name,r:r,m:mo,dc:dc,ok:ok,rd:Date.now()},txt=v.name+" se arrima a "+tv.name+" con sus mejores artes. Tira "+r+" "+sgn(mo)+" = "+tot+" contra "+dc+" (10 + la Persuasión de "+tv.name+"): ";m.tgt=t.id;
   if(!ok){lfxPush(R);clog(txt+tv.name+" se hace el interesante y no cae.");why("En un lance picante, los enemigos que pueden seducir no hacen daño: tiran 1d20 más su bono de ataque contra 10 más la Persuasión del personaje. Tres seducciones y el personaje cae rendido.");return R}
@@ -5520,7 +5519,7 @@ $("#sed-man").addEventListener("change",function(e){var t=e.target,C=S.combat;
   if(t.id==="sm-lance"){if(t.checked){C.goal={k:"lance"};C.sim=null;clog("Esto no va a ser un combate cualquiera: es un lance picante.")}else C.goal={k:"all"};touch();return}
   if(t.id==="sm-pc")smSt.pc=t.value;if(t.id==="sm-t")smSt.t=t.value;if(t.id==="sm-m")smSt.m=t.value;if(t.id==="sm-v")smSt.v=t.value;if(t.id==="sm-pos")lnSt.pos=t.value;if(t.id==="sm-pc")sedManDraw()});
 $("#sed-man").addEventListener("click",function(e){var b=e.target.closest("[data-sm]");if(!b)return;var C=S.combat;if(!C.round)C.round=1;
-  if(b.dataset.sm==="sed"){var c=find($("#sm-pc").value),t=find($("#sm-t").value);if(!c||!t)return;smSt.pc=c.id;sedCore(c,t,$("#sm-pos").value||"El misionero")}
+  if(b.dataset.sm==="sed"){var c=find($("#sm-pc").value),t=find($("#sm-t").value);if(!c||!t)return;smSt.pc=c.id;sedCore(c,t,$("#sm-pos").value||CODICE.INICIAL)}
   else{var m=find($("#sm-m").value),v=find($("#sm-v").value);if(!m||!v)return;smSt.m=m.id;smSt.v=v.id;flirtCore(m,v)}
   checkOver();touch()});
 function lfxStage(){var el=$("#cb-stage"),C=S.combat,L=C.lfx||[];if(!(soloCb||peleaOn())||!el||!GUARRO||!L.length||el.querySelector(".lfx,.hang"))return;var R=L[L.length-1];
@@ -5559,14 +5558,15 @@ function cdHtml(){var op=function(A,sel){return A.map(function(x){return'<option
 function cdLam(b){var d=$("#cd-lam");if(!d){d=document.createElement("dialog");d.id="cd-lam";document.body.appendChild(d);d.addEventListener("click",function(){d.close()})}
   d.innerHTML='<img src="'+esc(b.dataset.cdim)+'" alt="Lámina de '+esc(b.dataset.n)+'"><p><b>'+esc(b.dataset.n)+'</b></p><button type="button">Cerrar</button>';d.showModal()}
 /* contagiar o enseñar, desde el códice, el capítulo o una marca de la IA; también va a las notas del jugador */
+function g18Pega(p,k){if((p.ets||[]).indexOf(k)>=0)return;var s=storyById(p.story);p.ets=(p.ets||[]).concat([k]);poxSync();if(s)notaAuto(s,p.name,"Te has contagiado de «"+k+"»: "+(CONDTXT[k]||""))}
 function g18Da(p,que,k){var s=storyById(p.story);
   if(que==="pos"){if(posOf(p).indexOf(k)>=0)return p.name+" ya sabe «"+k+"».";p.pos=posOf(p).concat([k]);if(s)notaAuto(s,p.name,"Has aprendido «"+k+"»");return p.name+" aprende «"+k+"»."}
   if(pcRing(p))return"El anillo de la protección profiláctica de "+p.name+" brilla: no se contagia.";
   if((p.ets||[]).indexOf(k)>=0)return p.name+" ya tiene «"+k+"».";
-  p.ets=(p.ets||[]).concat([k]);if(s)notaAuto(s,p.name,"Te has contagiado de «"+k+"»: "+(CONDTXT[k]||""));return p.name+" tiene «"+k+"»."}
+  g18Pega(p,k);return p.name+" tiene «"+k+"»."}
 function g18Quita(p,que,k){
-  if(que==="pos"){p.pos=CODICE.quita(p,"pos",k);if(lnSt.pos===k)lnSt.pos="El misionero";return p.name+" olvida «"+k+"»."}
-  p.ets=CODICE.quita(p,"pox",k);if(S.combat&&S.combat.list)S.combat.list.forEach(function(c){if(c.pcId===p.id)delCond(c,k)});return p.name+" ya no tiene «"+k+"»."}
+  if(que==="pos"){p.pos=CODICE.quita(p,"pos",k);if(lnSt.pos===k)lnSt.pos=CODICE.INICIAL;return p.name+" olvida «"+k+"»."}
+  p.ets=CODICE.quita(p,"pox",k);if(S.combat&&S.combat.list)S.combat.list.forEach(function(c){if(c.pcId===p.id)delCond(c,k)});var s=storyById(p.story);if(s)notaAuto(s,p.name,"Ya no tienes «"+k+"»");return p.name+" ya no tiene «"+k+"»."}
 function cdRe(){var l=$("#cd-l");if(l)l.innerHTML=cdList()}
 $("#guarro").addEventListener("toggle",function(e){if(e.target.id==="codice")cdSt.open=e.target.open},true);
 $("#guarro").addEventListener("input",function(e){if(e.target.id==="cd-q"){cdSt.q=e.target.value;cdRe()}});
@@ -5724,7 +5724,7 @@ function dashChapters(s){if(!s.chapters.length)return'<p class="sub">Sin capítu
 function dashParty(R){if(!R.length)return'<p class="sub">No hay personajes en esta historia. Repártelos en «Personajes».</p>';
   var inC={};(S.combat.list||[]).forEach(function(c){if(c.pcId)inC[c.pcId]=c});
   return'<div class="dparty">'+R.map(function(p){var c=inC[p.id],hp=c&&c.hp!=null?c.hp:p.hp,mx=p.max||hp||1,h=int(hp,int(mx,1)),lv=int(p.level,1),x=int(p.xp,0),a=LVX[lv-1]||0,b=lv<20?LVX[lv]:x,cn=(c&&c.conds||[]).concat(GUARRO?(p.ets||[]):[]).filter(function(k,i,A){return A.indexOf(k)===i});
-    return'<div class="dpc2">'+pcAva(p)+'<div class="dpc2-b"><b>'+esc(p.name)+'</b><span class="sub">'+esc(pcSub(p))+' · nivel '+lv+' · CA '+esc(p.ac!=null?p.ac:"?")+'</span>'+
+    return'<div class="dpc2">'+pcAva(p)+'<div class="dpc2-b"><b>'+esc(p.name)+'</b><span class="sub">'+esc(pcSub(p))+' · nivel '+lv+' · CA '+esc(p.ac!=null?acPj(p):"?")+'</span>'+
       '<div class="rowb sm"><span>PG</span><b>'+h+' / '+int(mx,1)+'</b></div>'+meter(h,int(mx,1),h<=0?"down":h<=mx/4?"low":h<=mx/2?"half":"hp",h+" de "+mx+" PG")+
       '<div class="rowb sm"><span>Experiencia</span><b>'+(canLevel(p)?'<span class="up">¡Puede subir de nivel!</span>':fmt(x)+(lv<20?" / "+fmt(b):""))+'</b></div>'+meter(x-a,Math.max(1,b-a),"xp",fmt(x)+" PX")+
       (cn.length?'<div class="chips">'+cn.map(function(k){return'<span class="chip'+(isPox(k)?" pox":"")+'">'+esc(k)+'</span>'}).join("")+'</div>':"")+'</div></div>'}).join("")+'</div>'}
@@ -6352,8 +6352,12 @@ function picDeTexto(t){var s=story();if(!picOn(s))return;var M=PIC.marcas(t).map
     return p&&n?(x.quita?((p.ets||[]).indexOf(n)>=0?g18Quita(p,"pox",n):""):g18Da(p,x.k,n)):""}).filter(Boolean);
   if(M.length){touch(false);guarroDraw();undoShowMsg(M.join(" "))}}
 /* ponerlas en una historia que ya existe: al azar o con la IA, y nada cambia hasta aplicarlo */
-function picDraw(s){var c=$("#sd-pic");if(!c)return;c.hidden=players||!picOn(s)||!s.chapters.length;if(c.hidden)return;var n=s.chapters.filter(function(x){return(x.pic||[]).length}).length;
+function picDraw(s){var c=$("#sd-pic");if(!c)return;c.hidden=players||!picOn(s)||!s.chapters.length;if(c.hidden)return;$("#pic-est").innerHTML=picEstado(s);var n=s.chapters.filter(function(x){return(x.pic||[]).length}).length;
   $("#pic-t").textContent=n===s.chapters.length?"Todos los capítulos tienen las suyas. Una propuesta nueva sustituye las de los capítulos sin jugar.":n?"Las tienen "+n+" de "+s.chapters.length+" capítulos.":"Esta historia todavía no tiene enfermedades ni posturas repartidas por capítulos.";picPinta(s)}
+function picEstado(s){var R=grpR(s).filter(function(p){return(p.ets||[]).length});return R.length?'<ul class="list">'+R.map(function(p){return p.ets.map(function(k){var C=PIC.curasPara(CODICE,s.loot,k);
+  return'<li><span class="t"><b>'+esc(p.name)+'</b>: '+esc(k)+'<span class="sub" style="display:block">'+esc((CONDTXT[k]||"").replace(/\.?$/,". ")+poxCura(k))+'</span></span>'+(C[0]?'<button type="button" data-pic-usa="'+esc(C[0].id)+'" data-pj="'+esc(p.id)+'" data-n="'+esc(k)+'">Usar «'+esc(C[0].x.slice(0,40))+'»</button>':"")+'<button type="button" class="ghost" data-pox="'+esc(p.id)+'" data-k="'+esc(k)+'" aria-label="Curar '+esc(k)+', '+esc(p.name)+'">Curar</button></li>'}).join("")}).join("")+'</ul>':""}
+$("#pic-est").addEventListener("click",function(e){var b=e.target.closest("[data-pic-usa]"),s=story(),p=b&&pc(b.dataset.pj);if(!p||!s)return;
+  s.loot=s.loot.map(function(o){return o.id===b.dataset.picUsa?Object.assign({},o,{us:(o.us||0)+1}):o});var m=g18Quita(p,"pox",b.dataset.n);stEdit(function(){});draw();guarroDraw();undoShowMsg(m)});
 function picPinta(s){var o=$("#pic-out"),d=picProp&&picProp.sid===s.id?picProp.d:null;if(!d){o.innerHTML="";return}if(o.firstChild&&o.dataset.t===String(picProp.n))return;o.dataset.t=picProp.n;
   o.innerHTML=d.caps.map(function(c){return'<div class="pic"><b>'+esc(c.t)+'</b><ul>'+c.pic.map(function(x){return picFila(x,null)}).join("")+'</ul></div>'}).join("")+
     '<div class="trm">'+trmDl([["Hitos nuevos",d.hitos.map(function(h){return h.t+": "+h.x})],["Misiones nuevas",d.mis.map(function(m){return m.title+(m.giver?", encargo de "+m.giver:"")+(m.reward?". Recompensa: "+m.reward:"")+(m.steps.length?". Hitos: "+m.steps.map(function(h){return h.x}).join("; "):"")})]])+'</div>'+
@@ -6633,9 +6637,9 @@ function drawChars(){if(typeof lbDraw==="function"&&$("#lb")&&!$("#lb").contains
   $("#ch-cards").innerHTML=L.length?'<div class="pcards">'+L.map(function(p){var r=p.max?Math.max(0,Math.min(1,p.hp/p.max)):0,s=storyById(p.story),ed=chEdit===p.id&&!players;
     if(ed)return pcForm(p);
     return'<article class="pcard" data-pcard="'+p.id+'"><div class="pc-hero">'+pcBodyTag(p)+'<div class="pc-main"><div class="pc-top">'+pcAva(p)+'<span class="t"><b>'+esc(p.name||"Sin nombre")+'</b><span class="sub">'+esc(pcSub(p))+'</span></span>'+(p.status==="pausa"?'<span class="badge pause">En pausa</span>':'<span class="badge ok">Activo</span>')+fiBadge(p,true)+manBadge(p)+'</div>'+
-    '<div class="tiles"><div><span>CA</span><b>'+esc(p.ac)+'</b></div><div><span>PG máx</span><b>'+esc(p.max)+'</b></div><div><span>Nivel</span><b>'+esc(p.level)+'</b></div><div><span>Velocidad</span><b>'+fmt(p.speed==null?9:p.speed)+' m</b></div><div><span>Iniciativa</span><b>'+sgn(int(p.init,0))+'</b></div><div><span>Percepción</span><b>'+esc(p.pp)+'</b></div></div>'+
+    '<div class="tiles"><div><span>CA</span><b>'+esc(acPj(p))+'</b></div><div><span>PG máx</span><b>'+esc(p.max)+'</b></div><div><span>Nivel</span><b>'+esc(p.level)+'</b></div><div><span>Velocidad</span><b>'+fmt(p.speed==null?9:p.speed)+' m</b></div><div><span>Iniciativa</span><b>'+sgn(int(p.init,0))+'</b></div><div><span>Percepción</span><b>'+esc(p.pp)+'</b></div></div>'+
     '<div><div class="rowb"><span>Puntos de golpe</span><b>'+esc(p.hp)+"/"+esc(p.max)+'</b></div><div class="bar2 hp"><i class="'+(r<=.25?"low":r<=.6?"half":"")+'" style="width:'+Math.round(r*100)+'%"></i></div></div>'+
-    pcAbs(p)+'</div></div>'+pcSkills(p)+featLine(p)+xpHtml(p)+mochHtml(p)+(p.bio?'<details class="pc-bio"><summary>Historia personal</summary><p>'+esc(p.bio)+'</p></details>':"")+(!players&&window.BANDERAS&&BANDERAS.necesitaRevision(p)?'<p class="small muted dm">Sus banderas son de antes de su último cambio de nivel o de historia. Revísalas en «Editar».</p>':"")+'<div class="pc-foot"><span>'+esc([p.player,s?s.title:"Sin historia"].filter(Boolean).join(" | "))+'</span><button type="button" class="dm" data-ch-edit="'+p.id+'">Editar</button>'+pcBotones(p,"ghost dm")+'</div>'+'</article>'}).join("")+'</div>'
+    pcEts(p)+pcAbs(p)+'</div></div>'+pcSkills(p)+featLine(p)+xpHtml(p)+mochHtml(p)+(p.bio?'<details class="pc-bio"><summary>Historia personal</summary><p>'+esc(p.bio)+'</p></details>':"")+(!players&&window.BANDERAS&&BANDERAS.necesitaRevision(p)?'<p class="small muted dm">Sus banderas son de antes de su último cambio de nivel o de historia. Revísalas en «Editar».</p>':"")+'<div class="pc-foot"><span>'+esc([p.player,s?s.title:"Sin historia"].filter(Boolean).join(" | "))+'</span><button type="button" class="dm" data-ch-edit="'+p.id+'">Editar</button>'+pcBotones(p,"ghost dm")+'</div>'+'</article>'}).join("")+'</div>'
     :'<div class="empty"><p><b>'+(S.party.length?"Ningún personaje coincide.":"Todavía no hay personajes.")+'</b></p><p>Cada personaje tendrá aquí su tarjeta con CA, puntos de golpe y nivel, para no preguntarlo en mitad de la escena.</p></div>'}
 $("#ch-hist").onchange=function(){chFilter=this.value;drawChars()};
 $("#ch-q").addEventListener("input",function(){chQ=this.value.trim();drawChars()});
@@ -6759,9 +6763,10 @@ function iaCtx(){var L=[],mw=muCtx(3000);if(mw)L.push(mw);
   var fg=hs&&HJ&&Array.isArray(hs.fights)?hs.fights.slice(-5):[];if(fg.length)L.push("COMBATES YA JUGADOS (hechos; los personajes los recuerdan y pueden volver a salir):\n"+fg.map(function(f,i){return"- "+HJ.peleaTexto(f)+(f.cr&&i>=fg.length-2?" "+f.cr.slice(0,700):"")}).join("\n"));
   if(S.ia.summary)L.push("RESUMEN DE LO OCURRIDO HASTA AHORA:\n"+S.ia.summary);
   if(roster().length)L.push("PERSONAJES:\n"+roster().map(pcCtx).join("\n"));
+  var g18x=hs&&picOn(hs)?PIC.ctxEstado(CODICE,roster()):"";if(g18x)L.push(g18x);
   var bfc=window.BANDERAS?BANDERAS.ctx(roster(),hs&&hs.limites):"";if(bfc)L.push(bfc);
   if(S.combat.list.length)L.push("COMBATE EN MARCHA, ronda "+(S.combat.round||0)+(turnName()?", turno de "+turnName():"")+":\n"+S.combat.list.map(function(c){var v=view(c);
-    return"- "+v.name+(v.pc?" (personaje)":c.ally?" (aliado al que hay que proteger)":" (monstruo, VD "+c.cr+")")+", iniciativa "+(c.init==null?"sin tirar":c.init)+", CA "+v.ac+", PG "+v.hp+"/"+v.max+((c.conds||[]).length?", estados: "+c.conds.join(", "):"")}).join("\n"));
+    return"- "+v.name+(v.pc?" (personaje)":c.ally?" (aliado al que hay que proteger)":" (monstruo, VD "+c.cr+")")+", iniciativa "+(c.init==null?"sin tirar":c.init)+", CA "+acOf(c)+", PG "+v.hp+"/"+v.max+((c.conds||[]).length?", estados: "+c.conds.join(", "):"")}).join("\n"));
   if(S.combat.goal&&S.combat.goal.k!=="all"&&S.combat.round)L.push("OBJETIVO DEL COMBATE: "+goalTxt(S.combat.goal)+".");
   if(S.combat.auto&&(S.combat.log||[]).length)L.push("REGISTRO DEL COMBATE, con resultados ya tirados que no debes cambiar:\n"+S.combat.log.slice(-10).join("\n"));
   var mc2=mapCtx();if(mc2)L.push(mc2);if(hs){var nw=npcWhere(hs);if(nw)L.push(nw)}
@@ -7141,7 +7146,7 @@ function pfCosas(L){return L.map(function(o){return'<b>'+esc(o.n)+'</b>'+(o.q&&!
 function pfPj(p,cc,s){var F=featList(p),sl=p.full||Array.isArray(p.slots);if(sl)slotsOf(p);
   var e=PE.energia({hp:p.hp,max:p.max,slots:sl?p.slots:[],used:sl?p.used:[],pacto:/bruj/i.test(p.cls||""),rasgos:F.map(function(f){return{n:f.n,left:f.max-featUsed(p,f.k),max:f.max,rest:f.rest}}),dados:int(p.level,1),dadosUsados:int(p.hdUsed,0)}),
     x=PE.experiencia(int(p.level,1),p.xp,LVX),lo=PE.suyo(p.name,s&&s.items,s&&s.loot),bo=s?PE.delGrupo(roster().map(function(q){return q.name}),s.loot,6):[];
-  return pfTiles([["CA",p.ac],["PG",p.hp+" / "+p.max],["Velocidad",fmt(p.speed==null?9:p.speed)+" m"],["Iniciativa",p.init==null?"":sgn(int(p.init,0))],["Percepción pasiva",p.pp],["Ataque",p.atk==null?"":sgn(int(p.atk,0))+(p.dmg?", "+p.dmg:"")]])+pcAbs(p)+
+  return pfTiles([["CA",acPj(p)],["PG",p.hp+" / "+p.max],["Velocidad",fmt(p.speed==null?9:p.speed)+" m"],["Iniciativa",p.init==null?"":sgn(int(p.init,0))],["Percepción pasiva",p.pp],["Ataque",p.atk==null?"":sgn(int(p.atk,0))+(p.dmg?", "+p.dmg:"")]])+pcAbs(p)+
     (e?'<div><h3>Energía antes del descanso: '+e.pct+' %</h3>'+e.filas.map(function(f,i){return pfBarra(f.n,f.left+" de "+f.max+" · "+f.pct+" %",f.pct,[f.det.charAt(0).toUpperCase()+f.det.slice(1),f.left<f.max?"Vuelve con un descanso "+(f.corto?"corto":"largo"):""].filter(Boolean).join(". "),i===0)}).join("")+'</div>':"")+
     '<div><h3>Experiencia</h3>'+pfBarra("Nivel "+int(p.level,1),fmt(x.px)+(x.sig?" de "+fmt(x.sig):"")+" PX",x.pct,x.sube?"Ya puede subir de nivel":x.sig?"Lleva el "+x.pct+" % de este nivel. Le faltan "+fmt(x.falta)+" PX para el "+(int(p.level,1)+1):"Nivel máximo")+'</div>'+
     pfLista("Qué puede hacer",F.map(function(f){return'<b>'+esc(f.n)+'</b>: '+esc(f.t)}).concat(passives(p).map(function(t){var i=t.indexOf(":");return'<b>'+esc(t.slice(0,i))+'</b>'+esc(t.slice(i))})).concat(Array.isArray(p.spells)&&p.spells.length?['<b>Conjuros</b>: '+esc(p.spells.join(", "))]:[]).concat(Array.isArray(p.feats)&&p.feats.length?['<b>Dotes</b>: '+esc(p.feats.join(", "))]:[]))+
@@ -7622,7 +7627,7 @@ function psSnap(s){var inv=s.invite||{},c=coverOf(s),nx=s.next||{};
   var o={v:1,title:cut(s.title,120),system:cut(s.system,80),cover:PS_IMG.test(c)?c:"img/castillo.jpg",
     next:{date:psStr(nx.date,10),time:psStr(nx.time,5)},
     inv:{lugar:psStr(inv.lugar,120),texto:psStr(inv.texto,1200),firma:psStr(inv.firma,60)},
-    party:djParty(s).map(function(p){var o={name:psStr(p.name,60),info:[p.race,p.cls,p.level?"nivel "+p.level:""].filter(Boolean).join(", ").slice(0,90)},im=p.body||p.pic;if(im)o.cu=psRetK(p);if(s.adult){var ge=(p.ets||[]).slice(0,60),gp=(p.pos||[]).slice(0,80);if(ge.length)o.e=ge;if(gp.length)o.p=gp}if(HJ){o.f=HJ.publica(p);if(!p.full)o.f.bas=1}return o}),
+    party:djParty(s).map(function(p){var o={name:psStr(p.name,60),info:[p.race,p.cls,p.level?"nivel "+p.level:""].filter(Boolean).join(", ").slice(0,90)},im=p.body||p.pic;if(im)o.cu=psRetK(p);if(s.adult){var ge=(p.ets||[]).slice(0,60),gp=(GUARRO?posOf(p):p.pos||[]).slice(0,80);if(ge.length)o.e=ge;if(gp.length)o.p=gp}if(HJ){o.f=HJ.publica(p);if(!p.full)o.f.bas=1}return o}),
     pages:djPagesOf(s).map(function(p){return{tab:p.tab,html:psSafe(p.html)}})};
   var lv=INV?INV.paraJugadores(s.franja,s.lvl):"";if(lv)o.lvl=psStr(lv,240);
   var niv=guNivel(s);if(niv>1)o.niv=niv;
@@ -8793,6 +8798,7 @@ function psLlave(t){return String(t||"").toLowerCase().replace(/\(.*?\)/g,"").no
 function psBarra(et,v,max,nota){var pc=max>0?Math.max(0,Math.min(100,Math.round(v/max*100))):0;return'<div class="ps-bar"><div class="rowb"><b>'+esc(et)+'</b><span>'+esc(v+" de "+max)+'</span></div><div class="tb-hp"><i style="width:'+pc+'%"></i></div>'+(nota?'<p class="sub">'+esc(nota)+'</p>':"")+'</div>'}
 function psMin(t){t=String(t);return t.charAt(0).toLowerCase()+t.slice(1)}
 function psBolas(q,max){var t="";for(var i=0;i<max&&i<20;i++)t+=i<q?"●":"○";return t}
+function psEnfermo(E){return E.L.length?'<div class="ps-box"><h2>Enfermedades</h2>'+E.L.map(function(x){return'<p><b>'+esc(x.n)+'</b>'+(x.ef?': '+esc(CODICE.EFECTO[x.ef])+'<br><span class="sub">Remedio: '+esc(x.cura)+'</span>':"")+'</p>'}).join("")+(E.ac||E.save?'<p class="sub">El −2 ya está descontado en los números de esta hoja.</p>':"")+(E.dis?'<p class="sub">Tira tus ataques con desventaja.</p>':"")+'</div>':""}
 function psEstado(){var R=PS.rec;if(!R)return'<div class="ps-box"><h2>Cómo está</h2><p class="sub">'+(PS.recMsg||"Aparece cuando el máster abre su app con la mesa publicada.")+'</p></div>';
   var o='<div class="ps-box"><h2>Cómo está</h2>',f=function(n){return Number(n).toLocaleString("es-ES")};
   if(R.pg)o+=psBarra("Puntos de golpe",R.pg[0],R.pg[1]);
@@ -8842,19 +8848,19 @@ function psRetrato(){var sn=PS.snap||{},mine=psMine(),k=mine&&mine.pj?String(min
   PS.ret=PS.ret||{};var d=PS.ret[c];if(d===undefined){PS.ret[c]=null;psApi("GET","mesas/"+PS.id+"/retratos/"+c,undefined,PS.me.token).then(function(r){PS.ret[c]=typeof r.img==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(r.img)?r.img:"";PS.pjKey="";psPj()},function(){PS.ret[c]=""})}
   return d?'<figure class="ps-ret"><img src="'+esc(d)+'" alt="'+esc(psStr(e?e.name:mine.pj,60))+', cuerpo entero"></figure>':""}
 function psNum(v,d){v=+v;return isFinite(v)?v:d}
-function psPj(){var el=$("#ps-p-pj");if(!el||!HJ)return;var X=psHoja(),key=JSON.stringify([X,PS.modo,PS.pjForm,PS.pjMsg,!!PS.ficha,PS.rec,PS.recMsg,!!PS.srd,PS.sabeMsg,PS.mochMsg,PS.gd]);if(key===PS.pjKey)return;PS.pjKey=key;
-  var h=X&&X.h,o="";
+function psPj(){var el=$("#ps-p-pj");if(!el||!HJ)return;var X=psHoja(),key=JSON.stringify([X,PS.modo,PS.pjForm,PS.pjMsg,!!PS.ficha,PS.rec,PS.recMsg,!!PS.srd,PS.sabeMsg,PS.mochMsg,PS.gd,(psCodMio()||{}).e]);if(key===PS.pjKey)return;PS.pjKey=key;
+  var h=X&&X.h,o="",E=CODICEJUG.estado(CODICE,(PS.snap||{}).adult?(psCodMio()||{}).e:null);
   function b(n,m,c,w){return'<button type="button" class="ps-rb'+(c?" on":"")+'" data-ps-roll="'+(m|0)+'" data-ps-why="'+esc(w||n)+'"><span>'+esc(n)+'</span><b>'+sgn(m|0)+'</b></button>'}
   if(h){var ab=h.ab&&typeof h.ab==="object"?h.ab:{},hh={niv:psNum(h.niv,1),bono:psNum(h.bono,2),ini:psNum(h.ini,0),ab:{},sv:Array.isArray(h.sv)?h.sv.slice(0,6).map(String):[],sk:Array.isArray(h.sk)?h.sk.slice(0,40).map(String):[]};
     HJ.ABK.forEach(function(k){hh.ab[k]=psNum(ab[k],10)});if(h.atk!=null)hh.atk=psNum(h.atk,0);if(h.satk!=null)hh.satk=psNum(h.satk,0);var T=HJ.tiradas(hh,SKL);
     o+='<div class="ps-box">'+psRetrato()+'<h2>'+esc(psStr(h.n,60)||"Tu personaje")+'</h2>'+(h.sub?'<p class="sub" style="margin:0">'+esc(psStr(h.sub,200))+'</p>':"")+
       (X.de==="yo"?'<p class="sub">El máster todavía no ha añadido este personaje al grupo. Mientras tanto ves lo que enviaste.</p>':h.bas?'<p class="sub">El máster no ha rellenado las características de este personaje: las tiradas salen sin modificador hasta que lo haga y publique.</p>':"")+
-      '<div class="tiles"><div><span>CA</span><b>'+(psNum(h.ca,10)|0)+'</b></div><div><span>PG máx</span><b>'+(psNum(h.pg,0)|0)+'</b></div><div><span>Velocidad</span><b>'+esc(fmt(psNum(h.vel,9)))+' m</b></div><div><span>Iniciativa</span><b>'+sgn(hh.ini|0)+'</b></div><div><span>Percepción pasiva</span><b>'+(psNum(h.pp,10)|0)+'</b></div><div><span>Competencia</span><b>'+sgn(hh.bono|0)+'</b></div></div>'+
-      (h.dmg||h.sdc!=null?'<p class="sub" style="margin:0">'+[h.dmg?"Daño del arma: "+esc(psStr(h.dmg,30)):"",h.sdc!=null?"CD de conjuros: "+(psNum(h.sdc,8)|0):""].filter(Boolean).join(" · ")+'</p>':"")+'</div>'+
+      '<div class="tiles"><div><span>CA</span><b>'+((psNum(h.ca,10)|0)+E.ac)+'</b></div><div><span>PG máx</span><b>'+(psNum(h.pg,0)|0)+'</b></div><div><span>Velocidad</span><b>'+esc(fmt(psNum(h.vel,9)))+' m</b></div><div><span>Iniciativa</span><b>'+sgn(hh.ini|0)+'</b></div><div><span>Percepción pasiva</span><b>'+(psNum(h.pp,10)|0)+'</b></div><div><span>Competencia</span><b>'+sgn(hh.bono|0)+'</b></div></div>'+
+      (h.dmg||h.sdc!=null?'<p class="sub" style="margin:0">'+[h.dmg?"Daño del arma: "+esc(psStr(h.dmg,30)):"",h.sdc!=null?"CD de conjuros: "+(psNum(h.sdc,8)|0):""].filter(Boolean).join(" · ")+'</p>':"")+'</div>'+psEnfermo(E)+
       '<div class="ps-box"><h2>Tirar</h2><div class="ps-rsvp" role="group" aria-label="Cómo se tira el d20">'+[["n","Normal"],["adv","Con ventaja"],["dis","Con desventaja"]].map(function(m){return'<button type="button" data-ps-modo="'+m[0]+'" aria-pressed="'+(PS.modo===m[0])+'">'+m[1]+'</button>'}).join("")+'</div>'+
       '<p class="sub" id="ps-rmsg" role="status">Toca una característica, una salvación o una habilidad: el d20 se tira en el servidor y lo ven rodar el máster y el grupo.</p>'+
       '<h3>Características</h3><div class="ps-rg ab">'+T.car.map(function(x){return'<button type="button" class="ps-rb big" data-ps-roll="'+x.m+'" data-ps-why="'+esc(x.n)+'"><span>'+esc(x.n)+'</span><b>'+sgn(x.m)+'</b><small>'+(hh.ab[x.k]|0)+'</small></button>'}).join("")+'</div>'+
-      '<h3>Salvaciones</h3><div class="ps-rg">'+T.sal.map(function(x){return b(x.n,x.m,x.c,"Salvación de "+x.n)}).join("")+'</div>'+
+      '<h3>Salvaciones</h3><div class="ps-rg">'+T.sal.map(function(x){return b(x.n,x.m+E.save,x.c,"Salvación de "+x.n)}).join("")+'</div>'+
       '<h3>Combate</h3><div class="ps-rg">'+T.otras.map(function(x){return b(x.n,x.m)}).join("")+'</div>'+
       '<h3>Habilidades</h3><div class="ps-rg">'+T.hab.map(function(x){return b(x.n,x.m,x.c)}).join("")+'</div></div>'+
       psEstado()+psSabe(h)+(X.de==="yo"?PS.ficha.equipo&&!PS.rec?'<div class="ps-box"><h2>Equipo</h2><ul class="ps-moch">'+PS.ficha.equipo.map(function(q){return'<li><div><b>'+esc(q.n)+'</b>'+(q.c!=null?' <span class="moch-c">×'+q.c+'</span>':"")+(q.u?'<small>'+esc(q.u)+'</small>':"")+'</div></li>'}).join("")+'</ul></div>':"":psMochila())}

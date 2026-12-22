@@ -127,3 +127,43 @@ test("la página lo usa: generador, capítulo, partida y sitio de jugadores solo
   assert.ok(html.includes('d.id="cj-lam";$("#ps").appendChild(d)'), "fuera de #ps, el sitio de jugadores lo esconde");
   assert.match(lee("partes.js"), /"picante"/);
 });
+
+test("reconoce una cura en el botín: con nombre, de cualquiera o ninguna", () => {
+  const n = C.pox[4].n;
+  assert.deepEqual(plano(P.cura(C, "Remedio de «" + n + "»")), { de: [n], n: 1 });
+  assert.deepEqual(plano(P.cura(C, "Bálsamo de la abadesa (objeto mágico: cura)")), { de: null, n: 1 });
+  assert.deepEqual(plano(P.cura(C, "Recompensa de «X»: Dos remedios del códice a elegir")), { de: null, n: 2 });
+  assert.equal(P.cura(C, "Poción de curación"), null);
+  assert.equal(P.cura(C, "Retrato de " + n), null);
+});
+
+test("al llegar una cura al botín se va la enfermedad; lo que ya estaba guardado no se gasta solo", () => {
+  const n = C.pox[4].n, otra = C.pox[7].n, pj = [{ id: "a", ets: [otra, n] }, { id: "b", ets: [n] }];
+  const nuevo = [{ id: "1", x: "Remedio de «" + n + "»" }];
+  assert.deepEqual(plano(P.curas(C, nuevo, pj)), { usos: [{ pj: "a", n, id: "1" }], loot: [{ id: "1", x: nuevo[0].x, vis: 1, us: 1 }] });
+  assert.equal(nuevo[0].vis, undefined);
+  const guardado = P.curas(C, [{ id: "2", x: "Bálsamo de la abadesa" }], [{ id: "a", ets: [] }]);
+  assert.deepEqual(plano(guardado), { usos: [], loot: [{ id: "2", x: "Bálsamo de la abadesa", vis: 1 }] });
+  assert.equal(P.curas(C, guardado.loot, pj), null, "ya visto: espera a que lo usen");
+  assert.deepEqual(plano(P.curasPara(C, guardado.loot, n)).map((o) => o.id), ["2"]);
+  assert.equal(P.curasPara(C, [{ id: "1", x: nuevo[0].x, vis: 1, us: 1 }], n).length, 0);
+  assert.equal(P.curas(C, [{ id: "3", x: "Dos remedios del códice" }], pj).usos.length, 2);
+});
+
+test("la IA sabe qué tiene cada uno y qué lo cura", () => {
+  const t = P.ctxEstado(C, [{ name: "Kaelen", ets: [C.pox[4].n] }, { name: "Zyra" }]);
+  assert.ok(t.includes("Kaelen") && t.includes(C.pox[4].cura) && t.includes("[REMEDIO:") && !t.includes("Zyra"));
+  assert.equal(P.ctxEstado(C, [{ name: "Zyra" }]), "");
+});
+
+test("las enfermedades cambian los números del personaje sin acumularse", () => {
+  const de = (ef) => C.pox.filter((p) => p.ef === ef).map((p) => p.n);
+  const e = plano(V.estado(C, [...de("ac").slice(0, 2), de("save")[0], de("dis")[0]]));
+  assert.equal(e.ac, -2); assert.equal(e.save, -2); assert.equal(e.dis, true); assert.equal(e.adv, false); assert.equal(e.L.length, 4);
+  assert.deepEqual(plano(V.estado(C, null)), { ac: 0, save: 0, dis: false, adv: false, L: [] });
+});
+
+test("la CA que se enseña es la que usan los ataques", () => {
+  assert.ok(html.includes("'CA '+esc(acOf(c))") && html.includes("esc(acPj(p))"));
+  assert.ok(html.includes("touch=function(r){g18AlDia();"), "una cura del botín se aplica al guardar");
+});

@@ -31,5 +31,12 @@
   }
   function mayus(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
-  g.CODICEJUG = { propias: propias, lista: lista };
+  /* Lo que cambian en la hoja las enfermedades que lleva. Dos del mismo tipo no se suman, igual que en el combate. */
+  function estado(C, N) {
+    var L = arr(N).map(function (n) { return C.pox.filter(function (o) { return o.n === n; })[0] || { n: String(n), x: "", ef: "", cura: "" }; });
+    var hay = function (ef) { return L.some(function (o) { return o.ef === ef; }); };
+    return { ac: hay("ac") ? -2 : 0, save: hay("save") ? -2 : 0, dis: hay("dis"), adv: hay("adv"), L: L };
+  }
+
+  g.CODICEJUG = { estado: estado, propias: propias, lista: lista };
 })(window);

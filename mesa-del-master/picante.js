@@ -122,6 +122,46 @@
     return "\n  ENFERMEDADES Y ARTES DE ESTE CAPÍTULO. Ofrécelas en cuanto la escena lo permita, con humor y sin obligar:" + L.map(function (x) { return "\n  - " + ficha(C, x.n) + (x.x ? " En escena: " + x.x : ""); }).join("") +
       "\n  Si un personaje se contagia, se cura o aprende un arte, añade al final una línea por cada cosa, con los nombres exactos: [CONTAGIO: personaje | enfermedad], [REMEDIO: personaje | enfermedad] o [ARTE: personaje | arte].";
   }
+  function enfermos(R) { return arr(R).filter(function (p) { return arr(p.ets).length; }); }
+  function ctxEstado(C, R) {
+    var L = enfermos(R).map(function (p) { return "- " + p.name + ": " + p.ets.map(function (n) { var b = busca(C, n); return b && b.k === "pox" ? ficha(C, n) : "«" + n + "»"; }).join("; "); });
+    return L.length ? "ENFERMEDADES QUE LLEVA EL GRUPO. Son estados activos: tenlos en cuenta en la escena y en las tiradas, y pon su remedio al alcance en la campaña:\n" + L.join("\n") +
+      "\nEn cuanto alguien consiga el remedio, añade al final una línea exactamente así y la enfermedad se le quita: [REMEDIO: personaje | enfermedad]." : "";
+  }
+
+  /* ---- curas que aparecen en el botín ---- */
+  var CUANTOS = { dos: 2, tres: 3, cuatro: 4 };
+  /* de: a qué enfermedades sirve (null, a cualquiera); n: cuántas veces */
+  function cura(C, t) {
+    var p = plano(t), m = /(?:(dos|tres|cuatro)\s+)?remedios? (?:del codice|universal)/.exec(p);
+    if (m) return { de: null, n: CUANTOS[m[1]] || 1 };
+    if (/balsamo de la abadesa/.test(p)) return { de: null, n: 1 };
+    if (!/remedio|cura\b|balsamo|antidoto/.test(p)) return null;
+    var L = nombres(C.pox).filter(function (n) { return p.indexOf(plano(n)) >= 0; });
+    return L.length ? { de: L, n: L.length } : null;
+  }
+  function quedan(C, o) { var c = o && cura(C, o.x); return c && c.n > (o.us || 0) ? c : null; }
+  function curasPara(C, loot, n) { return arr(loot).filter(function (o) { var c = quedan(C, o); return c && (!c.de || c.de.indexOf(n) >= 0); }); }
+  function aplicaCura(o, c, R, hechos) {
+    var usos = [], libres = c.n - (o.us || 0);
+    enfermos(R).forEach(function (p) {
+      p.ets.forEach(function (n) {
+        var ya = hechos.concat(usos).some(function (u) { return u.pj === p.id && u.n === n; }), gastado = c.de && usos.some(function (u) { return u.n === n; });
+        if (usos.length < libres && !ya && !gastado && (!c.de || c.de.indexOf(n) >= 0)) usos.push({ pj: p.id, n: n, id: o.id });
+      });
+    });
+    return usos;
+  }
+  /* Lo que acaba de entrar en el botín. Devuelve null si no hay nada nuevo que mirar. */
+  function curas(C, loot, R) {
+    if (!arr(loot).some(function (o) { return o && !o.vis && quedan(C, o); })) return null;
+    return arr(loot).reduce(function (a, o) {
+      var c = o && !o.vis && quedan(C, o);
+      if (!c) return { usos: a.usos, loot: a.loot.concat([o]) };
+      var U = aplicaCura(o, c, R, a.usos), n = Object.assign({}, o, { vis: 1 });
+      return { usos: a.usos.concat(U), loot: a.loot.concat([U.length ? Object.assign(n, { us: (o.us || 0) + U.length }) : n]) };
+    }, { usos: [], loot: [] });
+  }
   var MARCA = /\[(CONTAGIO|REMEDIO|ARTE)\s*:\s*([^\]|]+)\|([^\]]+)\]/gi;
   function marcas(t) {
     return Array.from(String(t || "").matchAll(MARCA)).map(function (m) {
@@ -130,5 +170,6 @@
   }
 
   g.PICANTE = { FORMA_CAP: FORMA_CAP, IDEAS: IDEAS, busca: busca, reparto: reparto, reglas: reglas, leer: leer, aTexto: aTexto, deTexto: deTexto,
-    encargo: encargo, propuesta: propuesta, aplica: aplica, ctxCapitulo: ctxCapitulo, marcas: marcas };
+    encargo: encargo, propuesta: propuesta, aplica: aplica, ctxCapitulo: ctxCapitulo, marcas: marcas,
+    ctxEstado: ctxEstado, cura: cura, curas: curas, curasPara: curasPara };
 })(window);
