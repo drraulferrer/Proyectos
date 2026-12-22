@@ -127,7 +127,7 @@ summary{cursor:pointer}
 .tk image{pointer-events:none}
 .abg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .chk{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center} .chk .lv{flex:0 0 100%;font-size:.8rem;color:var(--muted)}
-label.ck{flex-direction:row;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--ink)} label.ck input{min-height:0;width:auto}
+label.ck{flex-direction:row;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:.9rem;color:var(--ink)} label.ck input{min-height:0;width:auto} label.ck input[type=checkbox]{flex:none}
 .sheet{display:block} .sheet[open]>*{margin-top:10px} .sheet summary{cursor:pointer;font-weight:700} .sheetl{line-height:1.5}
 .slots{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0} .slots b{letter-spacing:3px;color:var(--fx)}
 .guide{border:1px solid var(--divider);border-radius:10px;padding:10px 14px} .guide ol{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
@@ -417,7 +417,7 @@ body.guarro .side .logo span::after{content:"+18";font:700 .62rem/1 var(--sans,s
 .rk-res{font-size:.85rem;color:#6fbf73}.rk.hit .rk-res{color:#e86a8e;font-weight:700}
 .hang{padding:16px;border-radius:16px;border:1px solid #b3264a;background:linear-gradient(135deg,rgba(179,38,74,.15),rgba(0,0,0,0))}.hang h3{margin:0 0 8px;font-family:var(--display)}
 .hang li{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.hang li span:not(.chip){color:var(--muted)}.chip.pox{border-color:#b3264a;color:#e86a8e}.chip.ok{border-color:#6fbf73;color:#6fbf73}
-#sed-man h2{font-size:1.1rem}
+#sed-man h2{font-size:1.1rem}#sm-lance{width:20px;height:20px}
 body.solo-cb #lfx-box,body.solo-cb #sed-man{display:none!important}
 body.solo-cb #cb-stage .lfx,body.solo-cb #cb-stage .hang{width:min(100%,900px);margin:0 auto;font-size:calc(1rem*var(--fz))}body.solo-cb #cb-stage .lf-pic{width:calc(110px*var(--fz));height:calc(110px*var(--fz))}body.solo-cb #cb-stage .lf-h{font-size:calc(2rem*var(--fz))}
 @media (max-width:640px){.rks{grid-template-columns:1fr}.lf-pic{width:54px;height:54px}}
@@ -5513,16 +5513,17 @@ function lfxDraw(){var el=$("#lfx-box");if(!el)return;var C=S.combat,L=C.lfx||[]
 /* ---- lance picante en modo manual ---- */
 (function(){var sm=$("#sim-man");if(sm)sm.insertAdjacentHTML("afterend",'<div id="sed-man" class="card dm" hidden></div>')})();
 var smSt={pc:"",t:"",m:"",v:""};
+function sedNadie(L,F){return F.length?"Los enemigos que quedan no se dejan seducir: animales, no muertos, autómatas y cienos.":L.some(function(c){return c.fled==="seducido"})?"Ya no queda nadie por seducir en este combate.":"No hay enemigos a los que seducir en este combate."}
 function sedManDraw(){var el=$("#sed-man"),C=S.combat;if(!el)return;var P=C.list.filter(function(c){return isPc(c)&&!has(c,"Seducido")&&hpOf(c)>0}),F=foes().filter(canSeduce);
   el.hidden=!GUARRO||!!C.auto||players||!C.list.length||!P.length;if(el.hidden)return;var pc0=P.filter(function(c){return c.id===smSt.pc})[0]||P[0],L=posOf(pc(pc0.pcId));
   var opt=function(A,sel){return A.map(function(x){return'<option value="'+x.id+'"'+(x.id===sel?" selected":"")+'>'+esc(view(x).name)+(isPc(x)?"":" (CD "+sedDC(x)+")")+'</option>'}).join("")};
   el.innerHTML='<h2>Lance picante <span class="g18">+18</span></h2><label class="ck"><input type="checkbox" id="sm-lance"'+(isLance()?" checked":"")+'> Este encuentro es un lance picante: se gana seduciendo y, si seducen tres veces a un personaje, cae rendido</label>'+
-    (F.length?'<div class="fgrid"><label>Quién seduce<select id="sm-pc">'+opt(P,pc0.id)+'</select></label><label>A quién<select id="sm-t">'+opt(F,smSt.t)+'</select></label><label>Postura<select id="sm-pos">'+posOps(L,L.indexOf(lnSt.pos)>=0?lnSt.pos:CODICE.INICIAL)+'</select></label></div><div class="bar"><button type="button" class="pri" data-sm="sed">Tirar la seducción</button></div>'+
+    (F.length?'<div class="fgrid"><label>Quién seduce<select id="sm-pc">'+opt(P,pc0.id)+'</select></label><label>A quién<select id="sm-t">'+opt(F,smSt.t)+'</select></label><label>Postura<select id="sm-pos">'+posOps(L,L.indexOf(lnSt.pos)>=0?lnSt.pos:CODICE.INICIAL)+'</select></label></div><p class="sub" id="sm-desc">'+esc(posTxt(L.indexOf(lnSt.pos)>=0?lnSt.pos:CODICE.INICIAL))+'</p><div class="bar"><button type="button" class="pri" data-sm="sed">Tirar la seducción</button></div>'+
       '<div class="fgrid"><label>Enemigo que lo intenta<select id="sm-m">'+opt(F,smSt.m)+'</select></label><label>Con quién<select id="sm-v">'+opt(P,smSt.v)+'</select></label></div><div class="bar"><button type="button" data-sm="flirt">El enemigo intenta seducir</button></div>'
-     :'<p class="sub">No hay enemigos seducibles en este combate: animales, no muertos, autómatas y cienos no se dejan.</p>')}
+     :'<p class="sub">'+sedNadie(C.list,foes())+'</p>')}
 $("#sed-man").addEventListener("change",function(e){var t=e.target,C=S.combat;
   if(t.id==="sm-lance"){if(t.checked){C.goal={k:"lance"};C.sim=null;clog("Esto no va a ser un combate cualquiera: es un lance picante.")}else C.goal={k:"all"};touch();return}
-  if(t.id==="sm-pc")smSt.pc=t.value;if(t.id==="sm-t")smSt.t=t.value;if(t.id==="sm-m")smSt.m=t.value;if(t.id==="sm-v")smSt.v=t.value;if(t.id==="sm-pos")lnSt.pos=t.value;if(t.id==="sm-pc")sedManDraw()});
+  if(t.id==="sm-pc")smSt.pc=t.value;if(t.id==="sm-t")smSt.t=t.value;if(t.id==="sm-m")smSt.m=t.value;if(t.id==="sm-v")smSt.v=t.value;if(t.id==="sm-pos"){lnSt.pos=t.value;$("#sm-desc").textContent=posTxt(t.value)}if(t.id==="sm-pc")sedManDraw()});
 $("#sed-man").addEventListener("click",function(e){var b=e.target.closest("[data-sm]");if(!b)return;var C=S.combat;if(!C.round)C.round=1;
   if(b.dataset.sm==="sed"){var c=find($("#sm-pc").value),t=find($("#sm-t").value);if(!c||!t)return;smSt.pc=c.id;sedCore(c,t,$("#sm-pos").value||CODICE.INICIAL)}
   else{var m=find($("#sm-m").value),v=find($("#sm-v").value);if(!m||!v)return;smSt.m=m.id;smSt.v=v.id;flirtCore(m,v)}
