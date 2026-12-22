@@ -2301,7 +2301,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="ritmo.js?v=6"></script><script src="avance.js?v=2"></script><script src="partes.js?v=1"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=2"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=5"></script>
-<script src="progresion.js?v=2"></script><script src="codice18.js?v=2"></script><script src="dotacion.js?v=1"></script>
+<script src="progresion.js?v=2"></script><script src="codice18.js?v=3"></script><script src="dotacion.js?v=1"></script>
 <script src="expansiones.js?v=8"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
@@ -5349,7 +5349,7 @@ function lanceHtml(){if(!GUARRO||!S.party.length)return"";var s=story(),npcs=s&&
     '<label>Fama de la otra parte<select id="ln-risk">'+RISK.map(function(r,i){return'<option value="'+i+'"'+(String(i)===lnSt.risk?" selected":"")+'>'+r[0]+' ('+r[1]+' % de ETS)</option>'}).join("")+'</select></label>'+
     '<label>Postura<select id="ln-pos">'+posOf(p0).map(function(k){return'<option'+(lnSt.pos===k?" selected":"")+'>'+esc(k)+'</option>'}).join("")+'</select></label></div>'+
     '<p class="sub" id="ln-desc">'+esc(posRow(posOf(p0).indexOf(lnSt.pos)>=0?lnSt.pos:posOf(p0)[0])[1])+'</p><div class="bar"><button type="button" class="pri" id="ln-go">Tirar el lance</button></div><div id="ln-out" role="status"></div>'+
-    '<h3>Posturas aprendidas</h3><ul class="list">'+S.party.map(function(p){var L=posOf(p);return'<li><b>'+esc(p.name)+'</b>: '+L.map(esc).join(", ")+(p.kids?' · herederos en camino: '+p.kids:"")+'</li>'}).join("")+'</ul>'+
+    '<h3>Posturas aprendidas</h3><ul class="list">'+S.party.map(function(p){var L=posOf(p);return'<li><b>'+esc(p.name)+'</b>: '+L.map(function(k){return k==="El misionero"?esc(k):'<button type="button" class="chip" data-olv="'+esc(p.id)+'" data-k="'+esc(k)+'">'+esc(k)+' · olvidar</button>'}).join(" ")+(p.kids?' · herederos en camino: '+p.kids:"")+'</li>'}).join("")+'</ul>'+
     (T.length?'<h3>Tomos sin leer</h3><ul class="list">'+T.map(function(o){return'<li>'+esc(o.x.replace(/ \(objeto mágico:.*$/,""))+' <button type="button" class="chip" data-tome="'+esc(o.id)+'">Lo lee '+esc(p0.name)+'</button></li>'}).join("")+'</ul>':'<p class="sub">Los tomos del Kamasutra salen en el botín. Cada uno enseña una postura nueva al personaje que lo lee.</p>')}
 var guarroSel="",lnSt={who:"",dc:"13",risk:"1",pos:""};function lnKeep(){["who","dc","risk","pos"].forEach(function(k){var e=$("#ln-"+k);if(e)lnSt[k]=e.value})}
 var guarroDrawAD=guarroDraw;guarroDraw=function(){guarroDrawAD();var el=$("#guarro");if(!el||!GUARRO)return;var bar=el.querySelector("#guarro-sw").parentNode;bar.insertAdjacentHTML("beforebegin",'<div id="lance">'+lanceHtml()+'</div>')};
@@ -5544,7 +5544,7 @@ if(GUARRO){CODICE.pos.forEach(function(x){posAdd([x.n,x.x+" "+posAuto(x.b,x.pr,x
 var cdSt={v:"pox",q:"",g:"",open:false,pc:"",msg:""};
 function cdItem(o){var pox=cdSt.v==="pox",p=pc(cdSt.pc)||S.party[0],ya=p&&(pox?(p.ets||[]):posOf(p)).indexOf(o.n)>=0,verbo=pox?"Contagiar":"Enseñar";
   return'<li><button type="button" class="cd-im" data-cdim="'+esc(o.img)+'" data-n="'+esc(o.n)+'" aria-label="Ampliar la lámina de '+esc(o.n)+'"><img src="'+esc(o.img)+'" alt="" width="88" height="88" loading="lazy"></button><div><b>'+esc(o.n)+'</b> <span class="muted">'+esc(pox?o.pueblo+", "+o.real.charAt(0).toLowerCase()+o.real.slice(1):o.t)+'</span><p>'+esc(pox?cap(CONDTXT[o.n]||o.x)+".":posRow(o.n)[1])+(pox?'</p><p class="sub">Remedio: '+esc(o.cura):"")+'</p></div>'+
-    (p?'<button type="button" class="ghost" data-cd="'+esc(o.n)+'"'+(ya?" disabled":"")+' aria-label="'+verbo+" "+esc(o.n)+'">'+(ya?(pox?"La tiene":"La sabe"):verbo)+'</button>':"")+'</li>'}
+    (p?'<button type="button" class="ghost" '+(ya?"data-cdno":"data-cd")+'="'+esc(o.n)+'" aria-label="'+(ya?"Quitar":verbo)+" "+esc(o.n)+" a "+esc(p.name)+'">'+(ya?"Quitar":verbo)+'</button>':"")+'</li>'}
 function cdList(){var L=CODICE.busca(cdSt.v,cdSt.q,cdSt.g);return L.length?L.map(cdItem).join(""):'<li>Nada con esa búsqueda.</li>'}
 function cdHtml(){var op=function(A,sel){return A.map(function(x){return'<option value="'+esc(x[0])+'"'+(x[0]===sel?" selected":"")+'>'+esc(x[1])+'</option>'}).join("")},pox=cdSt.v==="pox",p0=pc(cdSt.pc)||S.party[0];
   return'<details class="g18ed" id="codice"'+(cdSt.open?" open":"")+'><summary>Códice prohibido: '+CODICE.pox.length+' enfermedades y '+CODICE.pos.length+' artes amatorias</summary><div class="fgrid"><label>Ver<select id="cd-v">'+op([["pox","Enfermedades"],["pos","Artes amatorias"]],cdSt.v)+'</select></label>'+
@@ -5554,6 +5554,9 @@ function cdHtml(){var op=function(A,sel){return A.map(function(x){return'<option
     '<p class="sub">Inspirado en la <a href="https://es.wikipedia.org/wiki/Infecciones_de_transmisi%C3%B3n_sexual" target="_blank" rel="noopener">lista de ITS de Wikipedia</a> y en el <a href="https://www.gutenberg.org/ebooks/27827" target="_blank" rel="noopener">Kama Sutra de Vatsyayana</a>. Es fantasía, no consejo médico.</p></details>'}
 function cdLam(b){var d=$("#cd-lam");if(!d){d=document.createElement("dialog");d.id="cd-lam";document.body.appendChild(d);d.addEventListener("click",function(){d.close()})}
   d.innerHTML='<img src="'+esc(b.dataset.cdim)+'" alt="Lámina de '+esc(b.dataset.n)+'"><p><b>'+esc(b.dataset.n)+'</b></p><button type="button">Cerrar</button>';d.showModal()}
+function g18Quita(p,que,k){
+  if(que==="pos"){p.pos=CODICE.quita(p,"pos",k);if(lnSt.pos===k)lnSt.pos="El misionero";return p.name+" olvida «"+k+"»."}
+  p.ets=CODICE.quita(p,"pox",k);if(S.combat&&S.combat.list)S.combat.list.forEach(function(c){if(c.pcId===p.id)delCond(c,k)});return p.name+" ya no tiene «"+k+"»."}
 function cdRe(){var l=$("#cd-l");if(l)l.innerHTML=cdList()}
 $("#guarro").addEventListener("toggle",function(e){if(e.target.id==="codice")cdSt.open=e.target.open},true);
 $("#guarro").addEventListener("input",function(e){if(e.target.id==="cd-q"){cdSt.q=e.target.value;cdRe()}});
@@ -5561,9 +5564,11 @@ $("#guarro").addEventListener("change",function(e){var k={"cd-v":"v","cd-g":"g",
 $("#guarro").addEventListener("click",function(e){
   if(e.target.closest("#cd-azar")){var L=CODICE.busca(cdSt.v,"",cdSt.g).map(function(o){return o.n}),n=cdSt.v==="pox"?CODICE.elige(L):L[Math.floor(Math.random()*L.length)];cdSt.q=n;$("#cd-q").value=n;cdRe();return}
   var im=e.target.closest("[data-cdim]");if(im){cdLam(im);return}
+  var ol=e.target.closest("[data-olv]");if(ol){var po=pc(ol.dataset.olv);if(!po)return;var m=g18Quita(po,"pos",ol.dataset.k);touch();guarroDraw();$("#ln-out").textContent=m;return}
+  var no=e.target.closest("[data-cdno]"),pn=no&&(pc(cdSt.pc)||S.party[0]);if(pn){cdSt.msg=g18Quita(pn,cdSt.v,no.dataset.cdno);var yn=$("#cd-l").scrollTop;touch();guarroDraw();$("#cd-l").scrollTop=yn;return}
   var b=e.target.closest("[data-cd]"),p=b&&(pc(cdSt.pc)||S.party[0]);if(!b||!p)return;var k=b.dataset.cd;
   if(cdSt.v==="pox"){if(pcRing(p)){cdSt.msg="El anillo de la protección profiláctica de "+p.name+" brilla: no se contagia.";$("#cd-msg").textContent=cdSt.msg;return}
-    p.ets=(p.ets||[]).filter(function(x){return x!==k}).concat([k]);cdSt.msg=p.name+" tiene «"+k+"». Se cura arriba, en esta misma tarjeta."}
+    p.ets=(p.ets||[]).filter(function(x){return x!==k}).concat([k]);cdSt.msg=p.name+" tiene «"+k+"». Si es un error, pulsa «Quitar»."}
   else{p.pos=posOf(p).filter(function(x){return x!==k}).concat([k]);cdSt.msg=p.name+" aprende «"+k+"»."}
   var y=$("#cd-l").scrollTop;touch();guarroDraw();$("#cd-l").scrollTop=y});
 function poxTyped(c,ty){return S.g18.pox.concat(CODP).some(function(x){return x[2]===ty&&has(c,x[0])})}

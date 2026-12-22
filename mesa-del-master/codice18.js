@@ -127,6 +127,10 @@
       return (!grupo || (o.pueblo || o.t) === grupo) && (!t || plano([o.n, o.x, o.cura, o.real, o.pueblo, o.t].join(" ")).indexOf(t) >= 0);
     });
   }
+  // lo que le queda a un personaje al quitarle una enfermedad o una postura; la de partida no se olvida
+  function quita(p, que, n) {
+    return ((que === "pox" ? p.ets : p.pos) || []).filter(function (k) { return k !== n || (que === "pos" && k === "El misionero"); });
+  }
   var TONO = " Cada pueblo arrastra sus propias enfermedades venéreas, como " + [0, 8, 9, 13].map(function (i) { return "«" + pox[i].n + "» (" + pox[i].pueblo.toLowerCase() + ")"; }).join(", ") + ".";
-  g.CODICE = { PUEBLOS: PUEBLOS, GRUPOS: GRUPOS, TIPOS: TIPOS, pox: pox, pos: pos, elige: elige, busca: busca, TONO: TONO };
+  g.CODICE = { PUEBLOS: PUEBLOS, GRUPOS: GRUPOS, TIPOS: TIPOS, pox: pox, pos: pos, elige: elige, busca: busca, quita: quita, TONO: TONO };
 })(window);
