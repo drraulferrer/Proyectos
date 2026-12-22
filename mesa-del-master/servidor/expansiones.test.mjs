@@ -204,3 +204,31 @@ test("leeBotin limpia los objetos que propone la IA y guarda su manual", () => {
   assert.equal(globalThis.EXPANSIONES.leeBotin(null).length, 0);
   assert.equal(globalThis.EXPANSIONES.leeBotin({ objetos: Array(20).fill("x") }).length, 8);
 });
+
+test("compatibles con 5.5: vale lo de la línea 5e que no tiene sustituto", () => {
+  const L = "5e (2014)", m = (t, tipo = "Suplemento", linea = L) => ({ id: t, t, tipo, linea });
+  for (const t of ["Xanathar's Guide to Everything", "Tashas Cauldron of Everything", "Fizban's Treasury of Dragons", "Mordenkainen Presents Monsters of the Multiverse", "Elemental Evil Player's Companion", "Astral Adventurers Guide", "Sword Coast Adventurer’s Guide", "Monstrous Compendium Vol 1"])
+    assert.equal(X.compatible55(m(t)), true, t);
+  assert.equal(X.compatible55(m("Curse of Strahd", "Aventura")), true);
+  for (const t of ["Players Handbook (2014)", "Player’s Handbook", "Manual del Jugador", "Dungeon Master's Guide (2014)", "Guía del Dungeon Master", "Monster Manual (2014)", "Manual de monstruos", "D&D Basic Rules (2014)"]) {
+    assert.equal(X.compatible55(m(t)), false, t);
+    assert.match(X.motivo55(m(t)), /2024/);
+  }
+  for (const t of ["Volo's Guide to Monsters", "Mordenkainen's Tome of Foes"]) assert.match(X.motivo55(m(t)), /Monsters of the Multiverse/);
+  assert.equal(X.compatible55(m("Heroes Feast Saving the Children's Menu", "Libro de cocina")), false);
+  assert.equal(X.compatible55(m("The Book of Dragons", "Libro ilustrado (lore)")), false);
+});
+
+test("compatibles con 5.5 solo habla de la línea 5e", () => {
+  assert.equal(X.compatible55({ t: "Players Handbook (2024)", linea: "5.5 (2024)" }), false);
+  assert.equal(X.compatible55({ t: "Mi manual", linea: "" }), false);
+  assert.equal(X.compatible55(null), false);
+  assert.equal(X.motivo55({ t: "Monster Manual (2024)", linea: "5.5 (2024)" }), "");
+});
+
+test("marcar compatibles quita los otros de 5e y respeta lo demás", () => {
+  const M = [{ t: "Players Handbook (2014)", linea: "5e (2014)" }, { t: "Xanathar", linea: "5e (2014)" }, { t: "Players Handbook (2024)", linea: "5.5 (2024)" }, { t: "Casero", linea: "" }];
+  const antes = ["Players Handbook (2014)", "Players Handbook (2024)", "Casero"], copia = antes.slice();
+  assert.deepEqual(X.marcar55(M, antes), ["Players Handbook (2024)", "Casero", "Xanathar"]);
+  assert.deepEqual(antes, copia);
+});
