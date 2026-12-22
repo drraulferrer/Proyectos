@@ -11,12 +11,74 @@ test("cada publicación guarda la huella de las páginas del diario", () => {
   assert.ok(f.includes("m.h=psHash(snap)"));
 });
 
-test("la invitación se publica sola, pero nunca si cambiaron las páginas del diario", () => {
-  const f = trozo("function psAuto(", "\nfunction ");
-  assert.ok(f.includes("if(!m.t||!m.hp||PSA.busy)return"), "solo tras una primera publicación a mano");
-  assert.ok(f.includes("psHash(snap.pages)!==m.hp"), "si cambió el diario, se espera al botón");
-  assert.ok(f.includes("if(PSA.h!==h){PSA.h=h;return}"), "espera a que deje de cambiar");
-  assert.ok(f.includes("sjEnviar(s,m,true)"));
+/* Las funciones reales de index.html, con el servidor y la historia simulados. */
+function monta(m, { paginas = ["nuevo"], po = "portada-2", publicado = { pages: ["viejo"] }, falla = false } = {}) {
+  const env = { envios: [], pedidos: 0, snap: { title: "T", po, pages: paginas } };
+  const cuerpo = trozo("function psInvH(", "var PS_SIN_PORTADA") + trozo("function psAuto(", "\nfunction ").split("\n(function(){")[0];
+  const f = new Function("env", "m", "falla", "publicado", `
+    var PSA={h:"",busy:false},PS_SIN_PORTADA="x";
+    function psHash(o){return JSON.stringify(o)} function psSnap(){return JSON.parse(JSON.stringify(env.snap))}
+    function psPoK(){return env.snap.po||""} function psSave(){} function sjDraw(){} function msg(){} function djParty(){return[]}
+    function psRetratos(){return Promise.resolve()} function psPortada(){m.po=env.snap.po;return Promise.resolve()}
+    function psApi(v,r,b){if(v==="GET"){env.pedidos++;return falla?Promise.reject(new Error("corte")):Promise.resolve({snap:publicado})}env.envios.push(b.snap);return Promise.resolve({t:5})}
+    ${cuerpo}
+    return {psAuto:psAuto,sjEnviar:sjEnviar,PSA:PSA}`);
+  return Object.assign(env, f(env, m, falla, publicado));
+}
+const h1 = (o) => JSON.stringify(o);
+
+test("con el diario pendiente, la portada nueva se publica con las páginas ya publicadas", async () => {
+  const m = { id: "a", clave: "k", t: 1, h: "otra", hi: "otra", hp: h1(["viejo"]) };
+  const e = monta(m);
+  await e.psAuto({}, m);
+  assert.equal(e.envios.length, 0, "espera un ciclo a que deje de cambiar");
+  await e.psAuto({}, m);
+  assert.equal(e.envios.length, 1);
+  assert.equal(e.envios[0].po, "portada-2");
+  assert.deepEqual(e.envios[0].pages, ["viejo"], "el diario a medias no sale");
+  assert.equal(m.hp, h1(["viejo"]), "el diario sigue pendiente del botón");
+  await e.psAuto({}, m);
+  await e.psAuto({}, m);
+  assert.equal(e.envios.length, 1, "no repite");
+});
+
+test("una mesa publicada antes de guardar huellas también se actualiza sola", async () => {
+  const m = { id: "a", clave: "k", t: 1, h: "otra" };
+  const e = monta(m);
+  await e.psAuto({}, m);
+  await e.psAuto({}, m);
+  assert.deepEqual(e.envios[0].pages, ["viejo"]);
+  assert.equal(m.hp, h1(["viejo"]));
+});
+
+test("si no se pueden leer las páginas publicadas, no se envía nada y se puede reintentar", async () => {
+  const m = { id: "a", clave: "k", t: 1, h: "otra", hp: "otra" };
+  const e = monta(m, { falla: true });
+  await e.psAuto({}, m);
+  await e.psAuto({}, m);
+  assert.equal(e.envios.length, 0);
+  assert.equal(e.PSA.busy, false);
+});
+
+test("el botón publica también el diario, y sin primera publicación no sale nada solo", async () => {
+  const m = { id: "a", clave: "k", t: 0 };
+  const e = monta(m);
+  await e.psAuto({}, m);
+  await e.psAuto({}, m);
+  assert.equal(e.envios.length, 0);
+  await e.sjEnviar({}, m, false);
+  assert.deepEqual(e.envios[0].pages, ["nuevo"]);
+  assert.equal(e.pedidos, 0);
+});
+
+test("cambiar la portada la manda a la invitación al momento", () => {
+  for (const f of ["function portPon(", "function portVuelve("]) assert.ok(trozo(f, "\nfunction ").includes("portAvisa("), f);
+  assert.ok(trozo('$("#st-cover").onchange', "\n").includes("portAvisa("));
+  // las dos partes están en ámbitos distintos: solo se entienden por el evento
+  assert.ok(trozo("function portAvisa(", "\nfunction ").includes('CustomEvent("portada-nueva"'));
+  assert.ok(h.includes('document.addEventListener("portada-nueva"'));
+  const [primero, segundo] = [h.indexOf("function portAvisa("), h.indexOf("function portManda(")];
+  assert.ok(h.slice(primero, segundo).split("portManda(").length === 2, "portManda solo se llama desde su escucha");
 });
 
 test("recTick, que corre cada 6 s, intenta la publicación automática", () => {

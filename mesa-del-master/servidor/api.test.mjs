@@ -1146,7 +1146,14 @@ test("la portada de la historia la ve quien tiene el enlace, antes de entrar; lo
   assert.equal((await api("PUT", "mesas/" + id + "/retratos/p1-123", { img: PNG }, clave)).estado, 200);
   assert.deepEqual((await api("GET", "mesas/" + id + "/retratos/portada-3")).data, { img: PNG });
   assert.equal((await api("GET", "mesas/" + id + "/retratos/p1-123")).estado, 401);
-  assert.equal((await api("GET", "mesas/" + id + "/retratos/portada-9")).estado, 404);
+  // al cambiarla, una invitación que aún apunte a la anterior recibe la nueva
+  assert.equal((await api("PUT", "mesas/" + id + "/retratos/portada-9", { img: PNG }, clave)).estado, 200);
+  assert.deepEqual((await api("GET", "mesas/" + id + "/retratos/portada-3")).data, { img: PNG });
+});
+
+test("sin portada subida, pedirla da 404", async () => {
+  const { api, id } = await conJugador();
+  assert.equal((await api("GET", "mesas/" + id + "/retratos/portada-3")).estado, 404);
 });
 
 test("la portada propia se numera con Date.now() y también se ve sin entrar", async () => {
