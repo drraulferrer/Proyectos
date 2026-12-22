@@ -220,17 +220,63 @@
     { ab: "bmt", t: /book of many things|libro de las muchas cosas/, aj: "se usa casi sin conversión" }
   ];
   function es5e(m) { return !!m && /2014/.test(m.linea || ""); }
+  function sinTildesNiComillas(t) { return plano(t).replace(/['’`´]/g, ""); }
+  /* Un manual apuntado a mano no trae edición: vale si su título es de la lista. */
   function ficha55(m) {
-    if (!es5e(m)) return null;
-    var ab = plano(m.ab), t = plano(m.t).replace(/['’`´]/g, "");
+    if (!m || (m.linea && !es5e(m))) return null;
+    var ab = plano(m.ab), t = sinTildesNiComillas(m.t);
     return L55.filter(function (x) { return x.ab === ab || x.t.test(t); })[0] || null;
   }
-  function compatible55(m) { return !!ficha55(m); }
+  function compatible55(m) { return es5e(m) && !!ficha55(m); }
   function ajuste55(m) { var f = ficha55(m); return f ? f.aj : ""; }
   /* M = manuales de la biblioteca: hacen falta la edición y la abreviatura, que la lista de elegidos no lleva */
   function ajustesIA(on, M) {
-    var L = (M || []).filter(function (m) { return on.indexOf(m.t) >= 0 && compatible55(m); }).map(function (m) { return m.t + ": " + ajuste55(m); });
+    var L = (M || []).filter(function (m) { return on.indexOf(m.t) >= 0 && ajuste55(m); }).map(function (m) { return m.t + ": " + ajuste55(m); });
     return L.length ? " AJUSTES A 2024 de los libros de 2014 (aplícalos al usar sus opciones): " + L.join("; ") + "." : "";
+  }
+
+  /* Subclases y dotes de Xanathar y Tasha que el Player's Handbook de 2024 volvió a publicar. Subclases: artículo oficial de
+     D&D Beyond «Updates in the Player's Handbook (2024)»; dotes: catálogo de dotes de D&D Beyond (22-dic-2026). */
+  var SUB24 = {
+    "Bárbaro": /zealot|fanatic/, "Bardo": /glamou?r/, "Brujo": /celestial/, "Druida": /\bstars\b|estrellas/, "Explorador": /gloom|acechador|penumbra|fey wanderer|feerico/,
+    "Guerrero": /\bpsi\b|psiquic|psionic/, "Hechicero": /aberran|clockwork|mecanic|relojer/, "Monje": /mercy|misericordia/, "Paladín": /\bglory\b|gloria/, "Pícaro": /soulknife|cuchilla animica|cuchillas? del alma/
+  };
+  var DOTE24 = /^(chef|cocinero|crusher|aplastador|triturador|piercer|perforador|slasher|cortador|rajador|poisoner|envenenador|skill expert|experto en (una )?habilidad(es)?|telekinetic|tele[qc]uinetic[oa]|telepathic|telepata|telepatic[oa]|shadow touched|tocado por (las? )?sombras?|fey touched|tocado por (las hadas|los feericos|lo feerico)|blind fighting|(combate|lucha) a ciegas|interception|intercepcion|thrown weapon fighting|combate con armas arrojadizas|unarmed fighting|combate sin armas)$/;
+  function sinMarca(n) { return plano(n).replace(/ \([^)]*\)$/, ""); }
+  function sinBonos(r) {
+    var bono = /[+]\s?[123]\b|\b(aumenta|sube|suma|incrementa)/, car = /caracteristica|fuerza|destreza|constitucion|inteligencia|sabiduria|carisma/, otra = /tirada|salvacion|prueba|dano|ataque|\bca\b/;
+    var P = String(r || "").split(/([.;]\s+|\n+)/), out = "";
+    for (var i = 0; i < P.length; i += 2) { var q = plano(P[i]); if (!(bono.test(q) && car.test(q) && !otra.test(q))) out += P[i] + (P[i + 1] || ""); }
+    return out.trim();
+  }
+  function con(e, k, v) { var o = {}; Object.keys(e).forEach(function (x) { o[x] = e[x]; }); o[k] = v; return o; }
+
+  /* Opciones de personaje con los ajustes puestos. E = entradas, M = manuales, origen = dotes de origen de la SRD.
+     Devuelve { L: entradas que quedan, fuera y cambios: [{ n, libro, por }] }. No toca E. */
+  function ajusta55(E, M, origen) {
+    var libro = {}, de24 = {}, L = [], fuera = [], cambios = [];
+    (M || []).forEach(function (m) { libro[m.t] = { ab: (ficha55(m) || {}).ab || "", nuevo: /2024/.test(m.linea || "") }; });
+    var clave = function (e) { return e.tipo + "|" + (e.clase || "") + "|" + sinMarca(e.n); }, info = function (e) { return libro[e.libro] || { ab: "", nuevo: false }; };
+    (E || []).forEach(function (e) { if (info(e).nuevo) de24[clave(e)] = 1; });
+    var deBigby = (E || []).filter(function (e) { return e.tipo === "dote" && info(e).ab === "bgg"; }).map(function (e) { return sinMarca(e.n); });
+    (E || []).forEach(function (e) {
+      var ab = info(e).ab, n = sinMarca(e.n), o = e;
+      var quita = function (por) { fuera.push({ n: e.n, libro: e.libro, por: por }); };
+      var cambia = function (k, v, por) { o = con(o, k, v); cambios.push({ n: e.n, libro: e.libro, por: por }); };
+      if (!ab) { L.push(e); return; }
+      if (ab === "xge" || ab === "tce") {
+        if ((e.tipo === "subclase" && SUB24[e.clase] && SUB24[e.clase].test(n)) || (e.tipo === "dote" && DOTE24.test(n))) return quita("ya está en el manual del jugador de 2024");
+        if (de24[clave(e)]) return quita("ya está en un manual de 2024 de tu biblioteca");
+      }
+      if (ab === "ftd" && e.tipo === "especie" && /draconid|dragonborn/.test(n) && !/\bgem/.test(n)) return quita("se usa el dracónido de 2024");
+      if (e.tipo === "subclase" && (e.rasgos || []).some(function (x) { return x[0] < 3; }))
+        cambia("rasgos", e.rasgos.map(function (x) { return x[0] < 3 ? [3].concat(x.slice(1)) : x; }), "los rasgos anteriores pasan a nivel 3");
+      if (e.tipo === "especie" && sinBonos(e.r) !== String(e.r || "").trim()) cambia("r", sinBonos(e.r), "sin bonos de característica");
+      if (ab === "bgg" && e.tipo === "dote" && e.cat === "origen") cambia("cat", "general", "no se puede elegir en nivel 1");
+      if (ab === "bgg" && e.tipo === "trasfondo" && e.d && (deBigby.indexOf(sinMarca(e.d)) >= 0 || (origen || []).map(sinMarca).indexOf(sinMarca(e.d)) < 0)) cambia("d", "", "su dote no vale en nivel 1; elige una de origen");
+      L.push(o);
+    });
+    return { L: L, fuera: fuera, cambios: cambios };
   }
   /* Deja marcados, de la línea 5e, solo los compatibles; lo marcado de otras líneas no se toca. */
   function marcar55(M, on) {
@@ -238,6 +284,6 @@
     return on.filter(function (t) { return cinco.indexOf(t) < 0; }).concat(M.filter(compatible55).map(function (m) { return m.t; }));
   }
 
-  g.EXPANSIONES = { compatible55: compatible55, ajuste55: ajuste55, marcar55: marcar55, botinIA: botinIA, leeBotin: leeBotin, pnjFuera: pnjFuera, leeXlsx: leeXlsx, dePlanilla: dePlanilla, activas: activas, fusiona: fusiona, limpiaManual: limpiaManual,
+  g.EXPANSIONES = { compatible55: compatible55, ajuste55: ajuste55, ajustesIA: ajustesIA, ajusta55: ajusta55, marcar55: marcar55, botinIA: botinIA, leeBotin: leeBotin, pnjFuera: pnjFuera, leeXlsx: leeXlsx, dePlanilla: dePlanilla, activas: activas, fusiona: fusiona, limpiaManual: limpiaManual,
     usados: usados, choques: choques, librosDe: librosDe, resumen: resumen, reglasIA: reglasIA };
 })(typeof window !== "undefined" ? window : globalThis);
