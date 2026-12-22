@@ -120,5 +120,14 @@ test("los desplegables del panel agrupan las artes por tipo y dicen cómo se hac
   assert.equal(C.como("La flauta del sátiro"), C.pos.find((p) => p.n === "La flauta del sátiro").como);
   assert.equal(C.como("Invento de la mesa"), "");
   for (const id of ["ln-pos", "au-sed-p", "sm-pos", "tp-pos"]) assert.match(html, new RegExp('<select id="' + id + '">\'\\+posOps\\('), id);
-  assert.equal((html.match(/posTxt\(/g) || []).length, 6, "la definición, los dos textos de ayuda, sus dos cambios y el tomo");
+  assert.equal((html.match(/posTxt\(/g) || []).length, 8, "la definición, los tres textos de ayuda, sus tres cambios y el tomo");
+});
+
+test("el panel de seducir en manual explica la postura, dice por qué no queda nadie y no encoge la casilla", () => {
+  const nadie = new Function(html.match(/function sedNadie\(.*\}/)[0] + ";return sedNadie")();
+  assert.equal(nadie([{ fled: "seducido" }], []), "Ya no queda nadie por seducir en este combate.");
+  assert.match(nadie([{ fled: "seducido" }, {}], [{}]), /animales, no muertos, autómatas y cienos/);
+  assert.equal(nadie([{}], []), "No hay enemigos a los que seducir en este combate.");
+  assert.match(html, /id="sm-desc">'\+esc\(posTxt\(/);
+  assert.match(html, /label\.ck input\[type=checkbox\]\{flex:none\}/);
 });
