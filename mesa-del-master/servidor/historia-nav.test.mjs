@@ -85,3 +85,10 @@ test("los vínculos van dentro de «El conflicto», y las enfermedades y postura
   assert.match(h, /<details class="ops dm" id="sd-pic"/);
   assert.match(h, /<details class="pic dm ops" data-ops="pic-/);
 });
+
+test("el aviso +18 solo sale en Resumen: en Escenas, lo primero bajo el menú es el mapa de capítulos", () => {
+  const h = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const f = h.slice(h.indexOf('var old=$("#sd-18")'), h.indexOf('var old=$("#sd-18")') + 1600);
+  assert.match(f, /dataset\.sdt="res"/);
+  assert.match(f, /classList\.toggle\("sdt-off",sdTab!=="res"\)/);
+});
