@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import zlib from "node:zlib";
@@ -225,4 +226,28 @@ test("marcar compatibles quita los otros de 5e y respeta lo demás", () => {
   const antes = ["Players Handbook (2014)", "Players Handbook (2024)", "Casero"], copia = antes.slice();
   assert.deepEqual(X.marcar55(M, antes), ["Players Handbook (2024)", "Casero", "Xanathar's Guide to Everything"]);
   assert.deepEqual(antes, copia);
+});
+
+test("cada libro compatible con 5.5 lleva su ajuste; los demás, ninguno", () => {
+  const m = (t, linea = "5e (2014)") => ({ t, ab: "", linea });
+  const casos = [["Xanathar's Guide to Everything", /nivel 3/], ["El Caldero de Tasha para Todo", /2024/], ["Monstruos del Multiverso", /bonos de característica/],
+    ["Fizban's Treasury of Dragons", /dracónidos.*gema/], ["La Gloria de los Gigantes", /dotes.*nivel 1/], ["The Book of Many Things", /sin conversión/]];
+  for (const [t, re] of casos) assert.match(X.ajuste55(m(t)), re, t);
+  for (const x of [m("Curse of Strahd"), m("Xanathar's Guide to Everything", "5.5 (2024)"), null]) assert.equal(X.ajuste55(x), "");
+});
+
+test("reglasIA pasa a la IA solo los ajustes de los libros elegidos", () => {
+  const M = [{ t: "Mi Xanathar", ab: "XGE", linea: "5e (2014)" }, { t: "Fizban's Treasury of Dragons", linea: "5e (2014)" }, { t: "Players Handbook (2024)", linea: "5.5 (2024)" }];
+  const r = X.reglasIA(["Mi Xanathar", "Players Handbook (2024)"], [], M);
+  assert.match(r, /AJUSTES A 2024/); assert.match(r, /Mi Xanathar: .*nivel 3/);
+  assert.doesNotMatch(r, /gema|Players Handbook \(2024\): /);
+  assert.doesNotMatch(X.reglasIA(["Players Handbook (2024)"], [], M), /AJUSTES/);
+  assert.doesNotMatch(X.reglasIA(["Mi Xanathar"], []), /AJUSTES/);
+});
+
+test("la página enseña el ajuste y lo manda al generar la historia y al narrar", () => {
+  const h = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.ok(h.includes("EX.ajuste55(m)"));
+  assert.ok(h.includes("EX.reglasIA(GENMAN,librosTodos(),manuales())"));
+  assert.ok(h.includes("EX.reglasIA(expRaw(),librosTodos(),manuales())"));
 });
