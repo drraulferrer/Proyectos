@@ -11,11 +11,13 @@ import "../../hoja.js";
 import "../../nube.js";
 import "../../turno.js";
 import "../../recursos.js";
+import "../../guia.js";
 
 const HOJA = globalThis.HOJA;
 const NUBE = globalThis.NUBE;
 const TURNO = globalThis.TURNO;
 const REC = globalThis.RECURSOS;
+const GUIA = globalThis.GUIA;
 
 export const LIM = {
   snap: 300000, // bytes de lo publicado
@@ -51,6 +53,7 @@ export const LIM = {
   habla: 25000, // ms que vale el aviso de que alguien habla por el micrófono; su página lo renueva cada 10 s
   modelo: 900000, // caracteres de una figura 3D ya reducida
   modelos: 16, // figuras por mesa
+  notaGuia: 300, // caracteres de lo que pide cambiar quien rechaza una propuesta
   ficha: 4000, // bytes del personaje que envía un jugador
   imagen: NUBE.MAX, // bytes de una imagen guardada en la cuenta
   imagenesCuenta: 300000000, // bytes de imágenes por cuenta: la base gratuita de D1 llega a 500 MB
@@ -483,6 +486,7 @@ async function verMesa(db, mesa) {
 
 async function borrarMesa(db, mesa) {
   await conFichas(db, () => db.prepare("DELETE FROM fichas WHERE mesa=?").bind(mesa.id).run());
+  await conGuias(db, () => db.prepare("DELETE FROM guias WHERE mesa=?").bind(mesa.id).run());
   await conPedidos(db, () => db.prepare("DELETE FROM pedidos_pj WHERE mesa=?").bind(mesa.id).run());
   await conTareas(db, () => db.prepare("DELETE FROM tareas_meshy WHERE mesa=?").bind(mesa.id).run());
   await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE mesa=?").bind(mesa.id).run());
@@ -761,6 +765,68 @@ async function verFichas(db, mesa, q) {
 
 /* ---- tablero en vivo ---- */
 const IMG_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+/* ---- quien llega sin personaje: sus respuestas y la propuesta que le manda el máster ---- */
+const GUIAS = "CREATE TABLE IF NOT EXISTS guias (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, gustos TEXT NOT NULL DEFAULT '', propuesta TEXT NOT NULL DEFAULT '', estado TEXT NOT NULL DEFAULT '', nota TEXT NOT NULL DEFAULT '', t INTEGER NOT NULL)";
+const conGuias = (db, fn) => conTabla(db, "guias", GUIAS, fn);
+function leeGuia(x) {
+  let gustos = null;
+  try {
+    gustos = x && x.gustos ? GUIA.limpia(JSON.parse(x.gustos)) : null;
+  } catch {
+    gustos = null; // una fila estropeada cuenta como sin respuestas
+  }
+  return { gustos, propuesta: x && x.propuesta ? leeFicha(x.propuesta) : null, estado: (x && x.estado) || "", nota: (x && x.nota) || "" };
+}
+async function guardarGustos(db, mesa, q, req) {
+  miembro(q);
+  if (q.dm) throw new Fallo(403, "Las preguntas las contesta cada jugador.");
+  const gustos = GUIA.limpia((await cuerpo(req, 4000)).gustos);
+  if (!gustos) throw new Fallo(400, "Contesta al menos una pregunta.");
+  await conGuias(db, () => db.prepare("INSERT INTO guias(jugador,mesa,gustos,t) VALUES(?,?,?,?) ON CONFLICT(jugador) DO UPDATE SET gustos=excluded.gustos,t=excluded.t").bind(q.j.id, mesa.id, JSON.stringify(gustos), Date.now()).run());
+  return bien({ gustos });
+}
+async function verGuias(db, mesa, q) {
+  miembro(q);
+  if (!q.dm) return bien(leeGuia(await conGuias(db, () => db.prepare("SELECT * FROM guias WHERE jugador=? AND mesa=?").bind(q.j.id, mesa.id).first())));
+  const r = await conGuias(db, () => db.prepare("SELECT g.* FROM guias g JOIN jugadores j ON j.id=g.jugador WHERE g.mesa=? ORDER BY g.t").bind(mesa.id).all());
+  return bien({ guias: (r.results || []).map((x) => ({ id: x.jugador, t: x.t, ...leeGuia(x) })) });
+}
+async function proponer(db, mesa, jid, req) {
+  const b = await cuerpo(req, LIM.ficha + 2000);
+  const j = await db.prepare("SELECT id FROM jugadores WHERE id=? AND mesa=?").bind(jid, mesa.id).first();
+  if (!j) throw new Fallo(404, "Ese jugador ya no está en la mesa.");
+  const f = HOJA.limpia(b.ficha);
+  if (!f) throw new Fallo(400, "Al personaje le falta el nombre.");
+  const s = JSON.stringify(f);
+  if (bytes(s) > LIM.ficha) throw new Fallo(413, "La ficha ocupa demasiado. Acorta la historia del personaje.");
+  await conGuias(db, () => db.prepare("INSERT INTO guias(jugador,mesa,propuesta,estado,t) VALUES(?,?,?,'nueva',?) ON CONFLICT(jugador) DO UPDATE SET propuesta=excluded.propuesta,estado='nueva',nota='',t=excluded.t").bind(jid, mesa.id, s, Date.now()).run());
+  return bien({ propuesta: f });
+}
+async function responderPropuesta(db, mesa, q, req) {
+  miembro(q);
+  if (q.dm) throw new Fallo(403, "La propuesta la contesta el jugador.");
+  const b = await cuerpo(req, 2000);
+  const g = leeGuia(await conGuias(db, () => db.prepare("SELECT * FROM guias WHERE jugador=? AND mesa=?").bind(q.j.id, mesa.id).first()));
+  if (!g.propuesta || g.estado !== "nueva") throw new Fallo(404, "No tienes ninguna propuesta pendiente.");
+  const cierra = (estado, nota) => db.prepare("UPDATE guias SET estado=?,nota=?,t=? WHERE jugador=? AND mesa=?").bind(estado, nota, Date.now(), q.j.id, mesa.id);
+  if (b.ok !== true) {
+    await cierra("no", limpio(b.nota, LIM.notaGuia).replace(/[<>]/g, "")).run();
+    return bien({ estado: "no" });
+  }
+  // la ha preparado el máster, así que no hace falta que vuelva a aprobarla
+  const pj = limpio(g.propuesta.nombre, LIM.nombre);
+  await pjLibre(db, mesa, pj, q.j.id);
+  await conPedidos(db, () => db.prepare("DELETE FROM pedidos_pj WHERE jugador=? AND mesa=?").bind(q.j.id, mesa.id).run());
+  await conFichas(db, () =>
+    db.batch([
+      db.prepare("INSERT OR REPLACE INTO fichas(jugador,mesa,datos,t) VALUES(?,?,?,?)").bind(q.j.id, mesa.id, JSON.stringify(g.propuesta), Date.now()),
+      db.prepare("UPDATE jugadores SET pj=? WHERE id=? AND mesa=?").bind(pj, q.j.id, mesa.id),
+      cierra("si", ""),
+    ])
+  );
+  return bien({ estado: "si", pj, ficha: g.propuesta });
+}
+
 const AMBIENTES = "CREATE TABLE IF NOT EXISTS ambientes (mesa TEXT PRIMARY KEY, img TEXT NOT NULL, k TEXT NOT NULL, t INTEGER NOT NULL)";
 const conAmbientes = (db, fn) => conTabla(db, "ambientes", AMBIENTES, fn);
 async function publicarTablero(db, mesa, req) {
@@ -1210,6 +1276,12 @@ export async function atender(req, env) {
     if (p.length === 3 && p[2] === "yo" && M === "PATCH") return await cambiarYo(db, mesa, q, req);
     if (p.length === 3 && p[2] === "ficha" && M === "PUT") return await guardarFicha(db, mesa, q, req);
     if (p.length === 3 && p[2] === "ficha" && M === "GET") return await verFichas(db, mesa, q);
+    if (p[2] === "guia") {
+      if (p.length === 3 && M === "PUT") return await guardarGustos(db, mesa, q, req);
+      if (p.length === 3 && M === "GET") return await verGuias(db, mesa, q);
+      if (p.length === 3 && M === "POST") return await responderPropuesta(db, mesa, q, req);
+      if (p.length === 4 && M === "PUT") return soloDm(q), await proponer(db, mesa, String(p[3]).slice(0, 20), req);
+    }
     if (p.length === 3 && p[2] === "chat" && M === "GET") return await leerChat(db, mesa, q, url);
     if (p.length === 3 && p[2] === "chat" && M === "POST") return await escribir(db, mesa, q, req);
     if (p.length === 3 && p[2] === "hablando" && M === "POST") return await hablar(db, mesa, q, req);
@@ -1279,6 +1351,7 @@ export async function atender(req, env) {
       soloDm(q);
       await conPedidos(db, () => db.prepare("DELETE FROM pedidos_pj WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conFichas(db, () => db.prepare("DELETE FROM fichas WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
+      await conGuias(db, () => db.prepare("DELETE FROM guias WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await db.prepare("DELETE FROM jugadores WHERE mesa=? AND id=?").bind(mesa.id, String(p[3]).slice(0, 20)).run();
       return bien({});

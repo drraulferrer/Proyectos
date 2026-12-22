@@ -115,3 +115,6 @@ CREATE TABLE IF NOT EXISTS pedidos_pj (jugador TEXT PRIMARY KEY, mesa TEXT NOT N
 CREATE TABLE IF NOT EXISTS tareas_meshy (id TEXT PRIMARY KEY, mesa TEXT NOT NULL, t INTEGER NOT NULL);
 -- Quién tiene el micrófono abierto ahora mismo (solo el aviso, nunca el audio). El servidor también la crea solo si falta.
 CREATE TABLE IF NOT EXISTS hablando (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, t INTEGER NOT NULL);
+-- Quien llega sin personaje: lo que contesta en la invitación y la propuesta que le manda el máster.
+-- estado: '' (solo respuestas), 'nueva', 'si' (aceptada) o 'no' (pide cambios, en nota). El servidor también la crea solo si falta.
+CREATE TABLE IF NOT EXISTS guias (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, gustos TEXT NOT NULL DEFAULT '', propuesta TEXT NOT NULL DEFAULT '', estado TEXT NOT NULL DEFAULT '', nota TEXT NOT NULL DEFAULT '', t INTEGER NOT NULL);

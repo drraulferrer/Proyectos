@@ -1215,3 +1215,71 @@ test("la tirada que el máster pide a un personaje llega al chat con su nombre",
   assert.equal((await api("POST", "mesas/" + id + "/chat", { mesa: { e: "1d20+3", r: [[14]] }, motivo: "Lía, Sigilo" }, clave)).estado, 200);
   assert.equal((await api("GET", "mesas/" + id + "/chat", undefined, clave)).data.mensajes[0].texto, "🎲 Lía Sigilo · 1d20+3: [14] + 3 = 17");
 });
+
+test("quien no tiene personaje contesta, el máster le propone uno y al aceptarlo lo lleva", async () => {
+  const { env, api, id, clave } = await montar();
+  const ruta = "mesas/" + id + "/guia";
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const b = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Beto" })).data;
+  assert.equal((await api("PUT", ruta, { gustos: { papel: "sigilo" } })).estado, 401);
+  assert.equal((await api("PUT", ruta, { gustos: { papel: "sigilo" } }, clave)).estado, 403);
+  assert.equal((await api("PUT", ruta, { gustos: { papel: "zzz" } }, a.token)).estado, 400);
+  const r = await api("PUT", ruta, { gustos: { papel: "sigilo", idea: "Con <b>cuervo", colado: 1 } }, a.token);
+  assert.deepEqual(r.data.gustos, { papel: "sigilo", idea: "Con bcuervo" });
+
+  const dm = (await api("GET", ruta, undefined, clave)).data.guias;
+  assert.equal(dm.length, 1);
+  assert.equal(dm[0].id, a.id);
+  assert.equal(dm[0].gustos.papel, "sigilo");
+  assert.equal(dm[0].estado, "");
+  assert.deepEqual((await api("GET", ruta, undefined, b.token)).data, { gustos: null, propuesta: null, estado: "", nota: "" });
+
+  const manda = (jid, ficha, k) => api("PUT", ruta + "/" + jid, { ficha }, k);
+  assert.equal((await manda(a.id, { nombre: "Sira" }, a.token)).estado, 403);
+  assert.equal((await manda("ffffffffffff", { nombre: "Sira" }, clave)).estado, 404);
+  assert.equal((await manda(a.id, { nombre: " " }, clave)).estado, 400);
+  assert.equal((await api("POST", ruta, { ok: true }, a.token)).estado, 404);
+  assert.equal((await manda(a.id, { nombre: "Sira", clase: "Pícaro", nivel: 2 }, clave)).estado, 200);
+  // sin respuestas también se le puede proponer
+  assert.equal((await manda(b.id, { nombre: "Orun" }, clave)).estado, 200);
+
+  const mia = (await api("GET", ruta, undefined, a.token)).data;
+  assert.equal(mia.propuesta.nombre, "Sira");
+  assert.equal(mia.estado, "nueva");
+  assert.equal(mia.gustos.papel, "sigilo");
+
+  assert.equal((await api("POST", ruta, { ok: false, nota: "Mejor <con> arco" }, a.token)).estado, 200);
+  const v = (await api("GET", ruta, undefined, clave)).data.guias.find((x) => x.id === a.id);
+  assert.equal(v.estado, "no");
+  assert.equal(v.nota, "Mejor con arco");
+  // una propuesta ya rechazada no se acepta por error
+  assert.equal((await api("POST", ruta, { ok: true }, a.token)).estado, 404);
+
+  await manda(a.id, { nombre: "Sira Dos", nivel: 2 }, clave);
+  const ok = await api("POST", ruta, { ok: true }, a.token);
+  assert.equal(ok.estado, 200);
+  assert.equal(ok.data.pj, "Sira Dos");
+  assert.equal((await api("GET", "mesas/" + id + "/ficha", undefined, a.token)).data.ficha.nombre, "Sira Dos");
+  assert.equal(env.DB.raw.prepare("SELECT pj FROM jugadores WHERE id=?").get(a.id).pj, "Sira Dos");
+  assert.equal((await api("GET", ruta, undefined, clave)).data.guias.find((x) => x.id === a.id).estado, "si");
+
+  // el nombre lo lleva ya otra persona: no se le quita
+  await manda(b.id, { nombre: "Sira Dos" }, clave);
+  assert.equal((await api("POST", ruta, { ok: true }, b.token)).estado, 409);
+
+  await api("DELETE", "mesas/" + id + "/jugadores/" + a.id, undefined, clave);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM guias WHERE jugador=?").get(a.id).n, 0);
+  await api("DELETE", "mesas/" + id, undefined, clave);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM guias").get().n, 0);
+});
+
+test("la tabla de guías se crea sola en una base que todavía no la tiene", async () => {
+  const { env, api, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  env.DB.raw.exec("DROP TABLE guias");
+  assert.deepEqual((await api("GET", "mesas/" + id + "/guia", undefined, clave)).data.guias, []);
+  env.DB.raw.exec("DROP TABLE guias");
+  assert.equal((await api("PUT", "mesas/" + id + "/guia", { gustos: { magia: "algo" } }, a.token)).estado, 200);
+  env.DB.raw.exec("DROP TABLE guias");
+  assert.equal((await api("DELETE", "mesas/" + id, undefined, clave)).estado, 200);
+});
