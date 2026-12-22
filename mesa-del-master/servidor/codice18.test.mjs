@@ -1,0 +1,70 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+
+const lee = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
+const w = {}; vm.runInNewContext(lee("codice18.js"), { window: w });
+const C = w.CODICE, html = lee("index.html");
+const POXEF = ["dis", "adv", "ac", "save"], EXTRA = ["", "ventaja", "bendice", "agujetas", "tumbo"];
+
+test("cada enfermedad sale de una real, tiene pueblo y no repite nombre", () => {
+  assert.ok(C.pox.length >= 30);
+  assert.equal(new Set(C.pox.map((p) => p.real)).size, C.pox.length);
+  assert.equal(new Set(C.pox.map((p) => p.pueblo)).size, C.PUEBLOS.length);
+  const N = [...C.pox, ...C.pos].map((o) => o.n);
+  assert.equal(new Set(N).size, N.length);
+  for (const p of C.pox) assert.ok(POXEF.includes(p.ef) && p.g && p.x && p.cura && p.emb && p.n.length <= 40, p.n);
+  assert.ok(!/vih|retrovirus|cong[eé]nita/i.test(JSON.stringify(C.pox)));
+});
+
+test("cada saber cita su nombre en la fuente y usa solo los efectos que entiende el panel", () => {
+  assert.ok(C.pos.length >= 50);
+  assert.equal(new Set(C.pos.map((p) => p.src)).size, C.pos.length);
+  for (const p of C.pos) {
+    assert.ok(p.src && p.cap && p.x && p.emb, p.n);
+    assert.ok(Number.isInteger(p.b) && p.b >= -3 && p.b <= 3 && EXTRA.includes(p.ex), p.n);
+    assert.ok(p.pr >= 0 && p.et >= 0 && p.et <= 2, p.n);
+    if (p.t === "Abrazos" || p.t === "Besos") assert.equal(p.pr, 0, p.n + ": de un beso no viene nadie");
+  }
+});
+
+test("quedan fuera los pasajes sobre chicas jóvenes, los forzados y los golpes", () => {
+  const t = JSON.stringify(C.pos).toLowerCase();
+  for (const x of ["nominal kiss", "throbbing kiss", "touching kiss", "piercing", "forcible", "blow", "niña", "joven", "muchach", "doncella", "a la fuerza"]) assert.ok(!t.includes(x), x);
+});
+
+test("el dado respeta el peso de cada grupo y nunca da una que ya se tiene", () => {
+  const todas = C.pox.map((p) => p.n), cuenta = {}; let s = 7;
+  const azar = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 20000; i++) { const n = C.elige(todas, azar), g = C.pox.find((p) => p.n === n).g; cuenta[g] = (cuenta[g] || 0) + 1; }
+  assert.equal(C.GRUPOS.reduce((a, g) => a + g.w, 0), 100);
+  for (const g of C.GRUPOS) assert.ok(Math.abs(cuenta[g.n] / 200 - g.w) < 2, g.n);
+  assert.equal(C.elige([]), "");
+  assert.equal(C.elige(["Propia"]), "Propia");
+  assert.equal(C.elige([todas[3]], () => 0.999), todas[3]);
+  assert.equal(C.elige(["Propia", todas[0]], () => 0.1), "Propia");
+});
+
+test("busca sin tildes por nombre, enfermedad real, pueblo y tipo", () => {
+  assert.equal(C.busca("pox", "", "Gnomos").length, 4);
+  assert.equal(C.busca("pox", "sifilis", "").length, 2);
+  assert.equal(C.busca("pox", "draconidos", "").length, 4);
+  assert.equal(C.busca("pos", "manticora", "")[0].n, "El salto de la mantícora");
+  assert.equal(C.busca("pos", "", "Riendas").length, 4);
+  assert.equal(C.busca("pos", "xyzzy", "").length, 0);
+});
+
+test("el panel carga el códice, no pisa las creaciones propias y reparte con sus pesos", () => {
+  assert.match(html, /<script src="codice18\.js\?v=\d+"><\/script>/);
+  assert.ok(html.indexOf("S.g18.pos.forEach(posAdd)") < html.indexOf("CODICE.pos.forEach("));
+  assert.ok(!/free\[Math\.floor\(Math\.random\(\)\*free\.length\)\];addCond/.test(html));
+  for (const n of C.pos.map((p) => p.n)) assert.ok(!html.includes('["' + n + '"'), "ya existía: " + n);
+});
+
+test("los botones de la tarjeta escuchan en ella: vive en Ajustes, no en el Panel", () => {
+  for (const x of ["#ln-go", "[data-g18add]", "#cd-azar", "[data-tome]"]) {
+    const i = html.indexOf('e.target.closest("' + x + '")'), previo = html.slice(0, i);
+    assert.ok(i > 0 && previo.lastIndexOf('$("#guarro").addEventListener("click"') > previo.lastIndexOf('$("#tab-panel").addEventListener("click"'), x);
+  }
+});
