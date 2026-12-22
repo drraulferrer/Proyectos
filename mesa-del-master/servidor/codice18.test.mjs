@@ -112,3 +112,13 @@ test("las artes cubren los siete capítulos que se han usado y cada tipo tiene l
   assert.deepEqual([...new Set(C.pos.map((p) => p.cap))].sort(), ["II", "III", "IV", "IX", "V", "VI", "VIII"]);
   assert.equal(C.busca("pos", "horcajadas", "").length, 1, "también busca en cómo se hace");
 });
+
+test("los desplegables del panel agrupan las artes por tipo y dicen cómo se hace la elegida", () => {
+  const G = C.porTipo(["La flauta del sátiro", C.INICIAL, "Invento de la mesa", "El precinto de la aduana"]);
+  assert.deepEqual(JSON.parse(JSON.stringify(G)), [["Besos", ["El precinto de la aduana"]], ["Posturas", [C.INICIAL]], ["Con la boca", ["La flauta del sátiro"]], ["De la casa", ["Invento de la mesa"]]]);
+  assert.equal(C.porTipo(C.pos.map((p) => p.n)).reduce((n, g) => n + g[1].length, 0), C.pos.length);
+  assert.equal(C.como("La flauta del sátiro"), C.pos.find((p) => p.n === "La flauta del sátiro").como);
+  assert.equal(C.como("Invento de la mesa"), "");
+  for (const id of ["ln-pos", "au-sed-p", "sm-pos", "tp-pos"]) assert.match(html, new RegExp('<select id="' + id + '">\'\\+posOps\\('), id);
+  assert.equal((html.match(/posTxt\(/g) || []).length, 6, "la definición, los dos textos de ayuda, sus dos cambios y el tomo");
+});

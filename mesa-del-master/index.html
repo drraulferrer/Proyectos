@@ -2307,7 +2307,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="ritmo.js?v=6"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=2"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=5"></script>
-<script src="progresion.js?v=2"></script><script src="codice18.js?v=6"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="companero.js?v=1"></script><script src="dotacion.js?v=1"></script>
+<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="companero.js?v=1"></script><script src="dotacion.js?v=1"></script>
 <script src="expansiones.js?v=8"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
@@ -5345,6 +5345,8 @@ if(GUARRO){MAGIC.push(["Tomo del Kamasutra, edición de bolsillo","Al leerlo, un
   GTONE+=" Entre los tesoros puede aparecer algún «Tomo del Kamasutra» (edición de bolsillo, ilustrada o de lujo enana): leerlo enseña una postura nueva. Cuando un personaje intente una conquista, propón un «lance picante» y cuéntalo con chiste, sin detalles explícitos."}
 function posOf(p){var L=Array.isArray(p.pos)?p.pos:[];return[CODICE.INICIAL].concat(L.filter(function(k){return k!==CODICE.INICIAL}))}
 function posRow(k){return POS[POSN.indexOf(k)]||POS[POSN.indexOf(CODICE.INICIAL)]||[k,"",0,1,1,""]}
+function posTxt(k){var c=CODICE.como(k);return posRow(k)[1]+(c?" Cómo se hace: "+c:"")}
+function posOps(L,sel){return CODICE.porTipo(L).map(function(g){return'<optgroup label="'+esc(g[0])+'">'+g[1].map(function(k){return'<option'+(k===sel?" selected":"")+'>'+esc(k)+'</option>'}).join("")+'</optgroup>'}).join("")}
 function tomes(){var s=story();return s?(s.loot||[]).filter(function(o){return/Tomo del Kamasutra/.test(o.x)&&!o.read}):[]}
 function persuade(p){var i=-1;SKL.forEach(function(x,j){if(/persuasi/i.test(x[0]))i=j});if(i>=0)try{return skillBonus(p,i)}catch(e){}try{return abMod(p,"car")}catch(e){return 0}}
 function lanceHtml(){if(!GUARRO||!S.party.length)return"";var s=story(),npcs=s&&Array.isArray(s.npcs)?s.npcs.filter(function(n){return n&&n.name}):[],T=tomes(),p0=pc(guarroSel)||S.party[0];
@@ -5353,8 +5355,8 @@ function lanceHtml(){if(!GUARRO||!S.party.length)return"";var s=story(),npcs=s&&
     '<label>Con quién<select id="ln-who"><option value="">Alguien de la taberna</option>'+npcs.map(function(n){return'<option'+(lnSt.who===n.name?" selected":"")+'>'+esc(n.name)+'</option>'}).join("")+'</select></label>'+
     '<label>Qué tal se lo pone<select id="ln-dc">'+[["10","Fácil (CD 10)"],["13","Normal (CD 13)"],["16","Difícil (CD 16)"]].map(function(o){return'<option value="'+o[0]+'"'+(lnSt.dc===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></label>'+
     '<label>Fama de la otra parte<select id="ln-risk">'+RISK.map(function(r,i){return'<option value="'+i+'"'+(String(i)===lnSt.risk?" selected":"")+'>'+r[0]+' ('+r[1]+' % de ETS)</option>'}).join("")+'</select></label>'+
-    '<label>Postura<select id="ln-pos">'+posOf(p0).map(function(k){return'<option'+(lnSt.pos===k?" selected":"")+'>'+esc(k)+'</option>'}).join("")+'</select></label></div>'+
-    '<p class="sub" id="ln-desc">'+esc(posRow(posOf(p0).indexOf(lnSt.pos)>=0?lnSt.pos:posOf(p0)[0])[1])+'</p><div class="bar"><button type="button" class="pri" id="ln-go">Tirar el lance</button></div><div id="ln-out" role="status"></div>'+
+    '<label>Postura<select id="ln-pos">'+posOps(posOf(p0),posOf(p0).indexOf(lnSt.pos)>=0?lnSt.pos:CODICE.INICIAL)+'</select></label></div>'+
+    '<p class="sub" id="ln-desc">'+esc(posTxt(posOf(p0).indexOf(lnSt.pos)>=0?lnSt.pos:CODICE.INICIAL))+'</p><div class="bar"><button type="button" class="pri" id="ln-go">Tirar el lance</button></div><div id="ln-out" role="status"></div>'+
     '<h3>Posturas aprendidas</h3><ul class="list">'+S.party.map(function(p){var L=posOf(p);return'<li><b>'+esc(p.name)+'</b>: '+L.map(function(k){return k===CODICE.INICIAL?esc(k):'<button type="button" class="chip" data-olv="'+esc(p.id)+'" data-k="'+esc(k)+'">'+esc(k)+' · olvidar</button>'}).join(" ")+(p.kids?' · herederos en camino: '+p.kids:"")+'</li>'}).join("")+'</ul>'+
     (T.length?'<h3>Tomos sin leer</h3><ul class="list">'+T.map(function(o){return'<li>'+esc(o.x.replace(/ \(objeto mágico:.*$/,""))+' <button type="button" class="chip" data-tome="'+esc(o.id)+'">Lo lee '+esc(p0.name)+'</button></li>'}).join("")+'</ul>':'<p class="sub">Los tomos del Kamasutra salen en el botín. Cada uno enseña una postura nueva al personaje que lo lee.</p>')}
 var guarroSel="",lnSt={who:"",dc:"13",risk:"1",pos:""};function lnKeep(){["who","dc","risk","pos"].forEach(function(k){var e=$("#ln-"+k);if(e)lnSt[k]=e.value})}
@@ -5378,9 +5380,9 @@ function lanceRun(){var p=pc($("#ln-pc").value);if(!p)return;var k=$("#ln-pos").
 function tomeRead(id){var s=story(),o=s&&(s.loot||[]).filter(function(x){return x.id===id})[0],p=pc(guarroSel)||S.party[0];if(!o||!p)return;
   var free=POSN.filter(function(k){return posOf(p).indexOf(k)<0});if(!free.length){alert(p.name+" ya se sabe todas las posturas. Que le pase el tomo a otro.");return}
   var k=free[Math.floor(Math.random()*free.length)];p.pos=posOf(p).concat([k]);o.read=1;o.x=o.x.replace(/ \(objeto mágico:.*$/,"")+" (leído por "+p.name+")";touch();guarroDraw();
-  var out=$("#ln-out");if(out)out.innerHTML='<div class="card ln-res ok"><p>'+esc(p.name)+' lee el tomo con mucha atención y aprende «'+esc(k)+'»: '+esc(posRow(k)[1])+'</p></div>'}
+  var out=$("#ln-out");if(out)out.innerHTML='<div class="card ln-res ok"><p>'+esc(p.name)+' lee el tomo con mucha atención y aprende «'+esc(k)+'»: '+esc(posTxt(k))+'</p></div>'}
 $("#guarro").addEventListener("click",function(e){if(e.target.closest("#ln-go"))lanceRun();var t=e.target.closest("[data-tome]");if(t)tomeRead(t.dataset.tome)});
-$("#guarro").addEventListener("change",function(e){if(e.target.id==="ln-pc"){guarroSel=e.target.value;lnKeep();guarroDraw()}else if(e.target.id==="ln-pos"){var d0=$("#ln-desc");if(d0)d0.textContent=posRow(e.target.value)[1]}});
+$("#guarro").addEventListener("change",function(e){if(e.target.id==="ln-pc"){guarroSel=e.target.value;lnKeep();guarroDraw()}else if(e.target.id==="ln-pos"){var d0=$("#ln-desc");if(d0)d0.textContent=posTxt(e.target.value)}});
 // lo que deja el lance se nota en el siguiente combate
 var drawAD=draw;draw=function(){if(GUARRO&&S.combat&&S.combat.list&&!S.combat.over)S.combat.list.forEach(function(c){if(!isPc(c))return;var p=pc(c.pcId);if(p&&p.glow){addCond(c,p.glow);delete p.glow}});drawAD()};
 /* ---- modo guarro: el otro «combate de espadas» ---- */
@@ -5392,8 +5394,8 @@ function sedHtml(c,p,F){var T=F.filter(canSeduce),L=posOf(p);
   if(!T.length)return'<p class="sub">Aquí no hay con quién: animales, no muertos, autómatas, cienos y demás criaturas sin juicio no se dejan seducir. Toca resolverlo a espadazos de los de verdad.</p>';
   var t0=T.filter(function(x){return x.id===c.tgt})[0]||T[0],P=posRow(L.indexOf(lnSt.pos)>=0?lnSt.pos:L[0]),m=persuade(p)+P[2];
   return'<div class="fgrid"><label>A quién<select id="au-sed-t">'+T.map(function(x){return'<option value="'+x.id+'"'+(x===t0?" selected":"")+'>'+esc(view(x).name)+' (CD '+sedDC(x)+')</option>'}).join("")+'</select></label>'+
-    '<label>Postura<select id="au-sed-p">'+L.map(function(k){return'<option'+(k===P[0]?" selected":"")+'>'+esc(k)+'</option>'}).join("")+'</select></label></div>'+
-    '<p class="sub" id="au-sed-d">'+esc(P[1])+'</p><div class="bar"><button type="button" class="pri big" data-au="sed">Seducir</button></div>'+
+    '<label>Postura<select id="au-sed-p">'+posOps(L,P[0])+'</select></label></div>'+
+    '<p class="sub" id="au-sed-d">'+esc(posTxt(P[0]))+'</p><div class="bar"><button type="button" class="pri big" data-au="sed">Seducir</button></div>'+
     '<p class="sub">Si sale bien, deja de luchar y se va con '+esc(view(c).name)+' detrás de la carreta: cuenta como enemigo vencido. Luego se tiran el riesgo de ETS y el de embarazo. Si sale mal, se ofende y va a por quien lo intentó. Más fácil con los malheridos y los rendidos.</p>'}
 function sedDo(c,v){var t=find(($("#au-sed-t")||{}).value),p=pc(c.pcId);if(!t||!p||!canSeduce(t))return false;var k=($("#au-sed-p")||{}).value||CODICE.INICIAL,P=posRow(k),tv=view(t),dc=sedDC(t);lnSt.pos=k;
   var r1=d(20),r2=d(20),r=P[5]==="ventaja"?Math.max(r1,r2):r1,m=persuade(p)+P[2],tot=r+m,ok=r===20||(r!==1&&tot>=dc),
@@ -5410,7 +5412,7 @@ function sedDo(c,v){var t=find(($("#au-sed-t")||{}).value),p=pc(c.pcId);if(!t||!
   if(P[5]==="bendice"||r===20){addCond(c,"Bendecido");L.push(v.name+" vuelve a la pelea Bendecido: suma 1d4 a sus ataques.")}
   clog(L.join(" "))}
 document.addEventListener("click",function(e){var b=e.target.closest('[data-au="sed"]');if(b&&GUARRO)pcAct(sedDo)});
-document.addEventListener("change",function(e){if(e.target.id==="au-sed-p"){lnSt.pos=e.target.value;var d0=$("#au-sed-d");if(d0)d0.textContent=posRow(e.target.value)[1]}});
+document.addEventListener("change",function(e){if(e.target.id==="au-sed-p"){lnSt.pos=e.target.value;var d0=$("#au-sed-d");if(d0)d0.textContent=posTxt(e.target.value)}});
 CONDTXT.Seducido="se ha ido con quien lo sedujo y ya no lucha";
 /* ---- modo guarro: el encuentro entero como lance picante ---- */
 function isLance(){var G=S.combat&&S.combat.goal;return GUARRO&&!!G&&G.k==="lance"}
@@ -5515,7 +5517,7 @@ function sedManDraw(){var el=$("#sed-man"),C=S.combat;if(!el)return;var P=C.list
   el.hidden=!GUARRO||!!C.auto||players||!C.list.length||!P.length;if(el.hidden)return;var pc0=P.filter(function(c){return c.id===smSt.pc})[0]||P[0],L=posOf(pc(pc0.pcId));
   var opt=function(A,sel){return A.map(function(x){return'<option value="'+x.id+'"'+(x.id===sel?" selected":"")+'>'+esc(view(x).name)+(isPc(x)?"":" (CD "+sedDC(x)+")")+'</option>'}).join("")};
   el.innerHTML='<h2>Lance picante <span class="g18">+18</span></h2><label class="ck"><input type="checkbox" id="sm-lance"'+(isLance()?" checked":"")+'> Este encuentro es un lance picante: se gana seduciendo y, si seducen tres veces a un personaje, cae rendido</label>'+
-    (F.length?'<div class="fgrid"><label>Quién seduce<select id="sm-pc">'+opt(P,pc0.id)+'</select></label><label>A quién<select id="sm-t">'+opt(F,smSt.t)+'</select></label><label>Postura<select id="sm-pos">'+L.map(function(k){return'<option'+(k===lnSt.pos?" selected":"")+'>'+esc(k)+'</option>'}).join("")+'</select></label></div><div class="bar"><button type="button" class="pri" data-sm="sed">Tirar la seducción</button></div>'+
+    (F.length?'<div class="fgrid"><label>Quién seduce<select id="sm-pc">'+opt(P,pc0.id)+'</select></label><label>A quién<select id="sm-t">'+opt(F,smSt.t)+'</select></label><label>Postura<select id="sm-pos">'+posOps(L,L.indexOf(lnSt.pos)>=0?lnSt.pos:CODICE.INICIAL)+'</select></label></div><div class="bar"><button type="button" class="pri" data-sm="sed">Tirar la seducción</button></div>'+
       '<div class="fgrid"><label>Enemigo que lo intenta<select id="sm-m">'+opt(F,smSt.m)+'</select></label><label>Con quién<select id="sm-v">'+opt(P,smSt.v)+'</select></label></div><div class="bar"><button type="button" data-sm="flirt">El enemigo intenta seducir</button></div>'
      :'<p class="sub">No hay enemigos seducibles en este combate: animales, no muertos, autómatas y cienos no se dejan.</p>')}
 $("#sed-man").addEventListener("change",function(e){var t=e.target,C=S.combat;
@@ -5595,7 +5597,7 @@ function g18Html(){var o=function(A,sel){return A.map(function(x){return'<option
     '<label class="wide">Descripción con chiste, opcional<input id="np-d" maxlength="160" placeholder="Si no escribes nada, se resume con las cifras"></label><div class="bar"><button type="button" class="pri" data-g18add="pos">Añadir postura</button></div>'+
     '<h3>Nueva enfermedad</h3><div class="fgrid"><label>Nombre<input id="nx-n" maxlength="40" placeholder="Sarpullido del trovador"></label><label>Efecto en combate<select id="nx-t">'+o([["dis",cap(POXEF.dis)],["adv",cap(POXEF.adv)],["ac",POXEF.ac],["save",POXEF.save]],"dis")+'</select></label></div>'+
     '<label class="wide">Por qué pasa, opcional<input id="nx-d" maxlength="80" placeholder="no puede dejar de cantar baladas tristes"></label><div class="bar"><button type="button" class="pri" data-g18add="pox">Añadir enfermedad</button></div>'+
-    '<h3>Enseñar una postura</h3><div class="fgrid"><label>Personaje<select id="tp-pc">'+S.party.map(function(p){return'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'}).join("")+'</select></label><label>Postura<select id="tp-pos">'+POSN.map(function(k){return'<option>'+esc(k)+'</option>'}).join("")+'</select></label></div><div class="bar"><button type="button" data-g18add="teach">Enseñar</button></div><p class="sub" id="g18-msg" role="status"></p></details>'}
+    '<h3>Enseñar una postura</h3><div class="fgrid"><label>Personaje<select id="tp-pc">'+S.party.map(function(p){return'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'}).join("")+'</select></label><label>Postura<select id="tp-pos">'+posOps(POSN,"")+'</select></label></div><div class="bar"><button type="button" data-g18add="teach">Enseñar</button></div><p class="sub" id="g18-msg" role="status"></p></details>'}
 var guarroDrawAH=guarroDraw;guarroDraw=function(){var open=!!document.querySelector("#guarro .g18pro[open]");guarroDrawAH();var el=$("#guarro");if(!el||!GUARRO)return;var bar=el.querySelector("#guarro-sw").parentNode;bar.insertAdjacentHTML("beforebegin",cdHtml()+g18Html());if(open)el.querySelector(".g18pro").open=true};
 function g18Msg(t){var m=$("#g18-msg");if(m)m.textContent=t}
 $("#guarro").addEventListener("click",function(e){var a=e.target.closest("[data-g18add]"),x=e.target.closest("[data-g18del]");

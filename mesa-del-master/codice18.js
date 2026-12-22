@@ -292,10 +292,16 @@
       return (!grupo || (o.pueblo || o.t) === grupo) && (!t || plano([o.n, o.x, o.como, o.cura, o.real, o.pueblo, o.t].join(" ")).indexOf(t) >= 0);
     });
   }
+  function como(n) { var o = pos.filter(function (x) { return x.n === n; })[0]; return o ? o.como : ""; }
+  // para los desplegables: [[tipo, nombres]] en el orden del códice; lo que no está en él va al final
+  function porTipo(L) {
+    var de = function (n) { var o = pos.filter(function (x) { return x.n === n; })[0]; return o ? o.t : "De la casa"; };
+    return TIPOS.concat(["De la casa"]).map(function (t) { return [t, L.filter(function (n) { return de(n) === t; })]; }).filter(function (g) { return g[1].length; });
+  }
   // lo que le queda a un personaje al quitarle una enfermedad o una postura; la de partida no se olvida
   function quita(p, que, n) {
     return ((que === "pox" ? p.ets : p.pos) || []).filter(function (k) { return k !== n || (que === "pos" && k === INICIAL); });
   }
   var TONO = " Cada pueblo arrastra sus propias enfermedades venéreas, como " + [0, 8, 9, 13].map(function (i) { return "«" + pox[i].n + "» (" + pox[i].pueblo.toLowerCase() + ")"; }).join(", ") + ".";
-  g.CODICE = { PUEBLOS: PUEBLOS, GRUPOS: GRUPOS, EFECTO: EFECTO, TIPOS: TIPOS, pox: pox, pos: pos, elige: elige, busca: busca, quita: quita, alDia: alDia, INICIAL: INICIAL, VIEJAS: VIEJAS, TONO: TONO };
+  g.CODICE = { PUEBLOS: PUEBLOS, GRUPOS: GRUPOS, EFECTO: EFECTO, TIPOS: TIPOS, pox: pox, pos: pos, elige: elige, busca: busca, como: como, porTipo: porTipo, quita: quita, alDia: alDia, INICIAL: INICIAL, VIEJAS: VIEJAS, TONO: TONO };
 })(window);
