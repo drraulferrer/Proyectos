@@ -251,3 +251,82 @@ test("la página enseña el ajuste y lo manda al generar la historia y al narrar
   assert.ok(h.includes("EX.reglasIA(GENMAN,librosTodos(),manuales())"));
   assert.ok(h.includes("EX.reglasIA(expRaw(),librosTodos(),manuales())"));
 });
+
+/* ---- el asistente de personajes aplica los ajustes ---- */
+const LIB55 = [["Xanathar's Guide to Everything", "XGE"], ["Tashas Cauldron of Everything", "TCE"], ["Mordenkainen Presents Monsters of the Multiverse", "MPMM"], ["Fizban's Treasury of Dragons", "FTD"], ["Bigby Presents Glory of the Giants", "BGG"], ["Curse of Strahd", "CoS"]]
+  .map(([t, ab]) => ({ id: ab, t, ab, linea: "5e (2014)" })).concat([{ id: "PHB24", t: "Players Handbook (2024)", ab: "PHB24", linea: "5.5 (2024)" }]);
+const libroDe = (ab) => LIB55.find((m) => m.ab === ab).t;
+const sub = (n, clase, ab, rasgos = [[3, "Uno"]]) => ({ tipo: "subclase", n, clase, libro: libroDe(ab), rasgos, r: "" });
+const nombres = (r) => r.L.map((e) => e.n);
+
+test("ajusta55 quita las subclases y dotes de Xanathar y Tasha que ya trae el manual de 2024", () => {
+  const E = [sub("Senda del fanático", "Bárbaro", "XGE"), sub("Colegio de las espadas", "Bardo", "XGE"), sub("Patrón celestial", "Brujo", "XGE"), sub("Hechicería mecánica", "Hechicero", "TCE"),
+    sub("Senda de la bestia", "Bárbaro", "TCE"), sub("Juramento de gloria", "Paladín", "TCE"), sub("Juramento de los vigilantes", "Paladín", "TCE"), sub("Psi Warrior", "Guerrero", "TCE"),
+    { tipo: "dote", n: "Telequinético", cat: "general", libro: libroDe("TCE") }, { tipo: "dote", n: "Artillero", cat: "general", libro: libroDe("TCE") }];
+  const r = X.ajusta55(E, LIB55);
+  assert.deepEqual(nombres(r), ["Colegio de las espadas", "Senda de la bestia", "Juramento de los vigilantes", "Artillero"]);
+  assert.equal(r.fuera.length, 6);
+  assert.match(r.fuera[0].por, /manual del jugador de 2024/);
+});
+
+test("ajusta55 no toca la misma subclase si viene del manual de 2024 ni las de otros libros", () => {
+  const E = [sub("Senda del fanático", "Bárbaro", "PHB24"), sub("Senda del fanático", "Bárbaro", "CoS"), { tipo: "especie", n: "Dracónido rojo", libro: "", r: "+2 a Fuerza" }];
+  const r = X.ajusta55(E, LIB55);
+  assert.deepEqual(r.L, E); assert.deepEqual(r.fuera, []); assert.deepEqual(r.cambios, []);
+});
+
+test("ajusta55 quita un duplicado aunque la planilla le haya puesto la abreviatura", () => {
+  const r = X.ajusta55([sub("Senda inventada", "Bárbaro", "PHB24"), sub("Senda inventada (XGE)", "Bárbaro", "XGE")], LIB55);
+  assert.deepEqual(r.L.map((e) => e.libro), [libroDe("PHB24")]);
+});
+
+test("ajusta55 lleva a nivel 3 los rasgos de subclase anteriores, sin tocar el original", () => {
+  const E = [sub("Dominio de la tumba", "Clérigo", "XGE", [[1, "Ojos de la tumba", "x"], [2, "Senda a la tumba"], [6, "Centinela"]])], copia = JSON.stringify(E);
+  const r = X.ajusta55(E, LIB55);
+  assert.deepEqual(r.L[0].rasgos, [[3, "Ojos de la tumba", "x"], [3, "Senda a la tumba"], [6, "Centinela"]]);
+  assert.equal(JSON.stringify(E), copia); assert.equal(r.cambios.length, 1);
+});
+
+test("ajusta55 quita los bonos de característica de las especies y deja lo demás", () => {
+  const r = X.ajusta55([{ tipo: "especie", n: "Aasimar", libro: libroDe("MPMM"), r: "+2 a Carisma y +1 a Sabiduría. Manos sanadoras. +2 a las tiradas de salvación de Sabiduría. Resistencia necrótica." }], LIB55);
+  assert.equal(r.L[0].r, "Manos sanadoras. +2 a las tiradas de salvación de Sabiduría. Resistencia necrótica.");
+  assert.equal(r.cambios.length, 1);
+});
+
+test("ajusta55 solo deja de Fizban el dracónido de gema", () => {
+  const e = (n) => ({ tipo: "especie", n, libro: libroDe("FTD"), r: "" });
+  assert.deepEqual(nombres(X.ajusta55([e("Dracónido cromático"), e("Dracónido metálico"), e("Dracónido de gema"), e("Gem Dragonborn"), e("Kobold")], LIB55)), ["Dracónido de gema", "Gem Dragonborn", "Kobold"]);
+});
+
+test("ajusta55 no deja las dotes de Bigby en nivel 1, tampoco por el trasfondo", () => {
+  const E = [{ tipo: "dote", n: "Golpe de los gigantes", cat: "origen", libro: libroDe("BGG") },
+    { tipo: "trasfondo", n: "Expósito de gigantes", ab: ["fue", "con", "sab"], sk: ["Intimidación"], d: "Golpe de los gigantes (piedra)", libro: libroDe("BGG") },
+    { tipo: "trasfondo", n: "Tallador de runas", ab: ["int", "con", "sab"], sk: ["Historia"], d: "Alerta", libro: libroDe("BGG") }];
+  const r = X.ajusta55(E, LIB55, ["Alerta"]);
+  assert.equal(r.L[0].cat, "general"); assert.equal(r.L[1].d, ""); assert.equal(r.L[2].d, "Alerta");
+  assert.equal(r.cambios.length, 2);
+});
+
+test("un manual apuntado a mano sin edición también se ajusta si el título es de la lista", () => {
+  const M = [{ id: "propio-1", t: "El caldero de Tasha para todo", linea: "" }];
+  assert.notEqual(X.ajuste55(M[0]), "");
+  assert.equal(X.compatible55(M[0]), false);
+  assert.equal(X.ajusta55([{ ...sub("Juramento de gloria", "Paladín", "TCE"), libro: M[0].t }], M).L.length, 0);
+});
+
+test("el asistente usa las opciones ajustadas y se lo dice a la IA", () => {
+  const h = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.ok(h.includes("function libros(){return ccAjuste().L}"));
+  assert.ok(h.includes("EX.ajustesIA(expOn(),manuales())"));
+  assert.ok(h.includes('ccSel("cc-do1"') && h.includes('id==="cc-do1")CC.do1=v'));
+});
+
+test("sin bonos que quitar, el texto de la especie queda igual, con sus decimales y sus saltos", () => {
+  const e = { tipo: "especie", n: "Goblin", libro: libroDe("MPMM"), r: "Se mueve 1.5 m más.\nEscurridizo; furia de los pequeños." };
+  const r = X.ajusta55([e], LIB55);
+  assert.deepEqual(r.L, [e]); assert.deepEqual(r.cambios, []);
+});
+
+test("nada de expresiones que rompan Safari anterior a 16.4", () => {
+  assert.doesNotMatch(fs.readFileSync(new URL("../expansiones.js", import.meta.url), "utf8"), /\(\?<[=!]/);
+});
