@@ -41,7 +41,7 @@ Para republicar la copia de Claude hay que quitar al archivo la primera línea, 
 ## Apartados
 
 - **Panel**: indicadores, historia en marcha, próxima sesión, actividad y personajes en mesa.
-- **Historias**: tarjetas, generador de historia completa con IA y detalle con capítulos, misiones, PNJ, criaturas propias, sesiones y notas del máster.
+- **Historias**: tarjetas, generador de historia completa con IA y detalle con capítulos, misiones, PNJ, criaturas propias, sesiones y notas del máster. Mientras genera, `avance.js` (`window.AVANCE`, pruebas en `servidor/avance.test.mjs`) dice qué parte está escribiendo y cuánto lleva. Con la API de Anthropic aparece «Velocidad»: «Rápida» manda `output_config.effort: "low"`; «Cuidada» no manda nada y deja el nivel del modelo. La elección se guarda en `localStorage` (clave `-genvel`).
 - **Personajes**: tarjetas editables, experiencia, guía de subida de nivel e importador desde el PDF o una captura de D&D Beyond.
 - **Combate**: modo manual y modo automático, que monta el encuentro, tira iniciativa, resuelve los monstruos y las salvaciones contra muerte, y lleva un registro. Incluye conjuros (lista `SPELLS`), espacios de conjuro, enfrentamientos visibles, botín y experiencia al ganar, y vista a pantalla completa o en otra pestaña.
 - **Criaturas**: retratos del bestiario base, foto propia por criatura, y alta desde una foto de un manual leída por una IA con visión. Se muestran en «Combate» y se amplían al pulsarlas.
