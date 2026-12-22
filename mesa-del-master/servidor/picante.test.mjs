@@ -24,7 +24,7 @@ test("el reparto da dos enfermedades y dos artes a cada capítulo, sin repetir",
 
 test("las posturas del reparto no son solo besos y abrazos", () => {
   for (let i = 0; i < 20; i++) for (const r of P.reparto(C, 5))
-    assert.ok(r.pos.some((n) => ["Posturas", "Riendas"].includes(C.pos.find((o) => o.n === n).t)));
+    assert.ok(r.pos.some((n) => ["Posturas", "Riendas", "Ritmos", "Con la boca"].includes(C.pos.find((o) => o.n === n).t)));
 });
 
 test("el encargo obliga a usarlas en capítulos, hitos y recompensas, y fija los límites", () => {
@@ -166,4 +166,10 @@ test("las enfermedades cambian los números del personaje sin acumularse", () =>
 test("la CA que se enseña es la que usan los ataques", () => {
   assert.ok(html.includes("'CA '+esc(acOf(c))") && html.includes("esc(acPj(p))"));
   assert.ok(html.includes("touch=function(r){g18AlDia();"), "una cura del botín se aplica al guardar");
+});
+
+test("el códice de los jugadores explica cómo se hace cada arte", () => {
+  const h = V.lista(C, { v: "pos", q: C.pos[20].n, g: "" }, null, null, esc);
+  assert.ok(h.includes("Cómo se hace:") && h.includes(esc(C.pos[20].como)));
+  assert.ok(!V.lista(C, { v: "pox", q: "", g: "" }, null, null, esc).includes("Cómo se hace"));
 });

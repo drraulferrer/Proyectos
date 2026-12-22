@@ -23,15 +23,16 @@ test("cada saber cita su nombre en la fuente y usa solo los efectos que entiende
   assert.equal(new Set(C.pos.map((p) => p.src)).size, C.pos.length);
   for (const p of C.pos) {
     assert.ok(p.src && p.cap && p.x, p.n);
+    assert.ok(p.como && p.como.length >= 40 && p.como.length <= 260, p.n + ": falta cómo se hace");
     assert.ok(Number.isInteger(p.b) && p.b >= -3 && p.b <= 3 && EXTRA.includes(p.ex), p.n);
     assert.ok(p.pr >= 0 && p.et >= 0 && p.et <= 2, p.n);
-    if (p.t === "Abrazos" || p.t === "Besos") assert.equal(p.pr, 0, p.n + ": de un beso no viene nadie");
+    if (["Abrazos", "Besos", "Marcas", "Con la boca"].includes(p.t)) assert.equal(p.pr, 0, p.n + ": de un beso no viene nadie");
   }
 });
 
 test("quedan fuera los pasajes sobre chicas jóvenes, los forzados y los golpes", () => {
   const t = JSON.stringify(C.pos).toLowerCase();
-  for (const x of ["nominal kiss", "throbbing kiss", "touching kiss", "piercing", "forcible", "blow", "niña", "joven", "muchach", "doncella", "a la fuerza"]) assert.ok(!t.includes(x), x);
+  for (const x of ["nominal kiss", "throbbing kiss", "touching kiss", "forcible", "transferred kiss", "kindles love", "gramaneri", "striking", "niña", "joven", "muchach", "doncella", "a la fuerza"]) assert.ok(!t.includes(x), x);
 });
 
 test("el dado respeta el peso de cada grupo y nunca da una que ya se tiene", () => {
@@ -98,4 +99,16 @@ test("lo antiguo pasa a su equivalente del códice y la postura de partida no ti
 test("la página deja quitar desde el códice y desde las posturas aprendidas", () => {
   const h = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
   for (const a of ["data-cdno", "data-olv"]) assert.ok(h.includes(a), a);
+});
+
+test("están las especies de las reglas de 2024 y ningún pueblo se queda sin enfermedades", () => {
+  for (const x of ["Aasimars", "Dracónidos", "Elfos", "Enanos", "Gnomos", "Goliats", "Humanos", "Medianos", "Orcos", "Tieflings"]) assert.ok(C.PUEBLOS.includes(x), x);
+  for (const x of C.PUEBLOS) assert.ok(C.pox.filter((p) => p.pueblo === x).length >= 3, x);
+});
+
+test("las artes cubren los siete capítulos que se han usado y cada tipo tiene las suyas", () => {
+  const n = (t) => C.pos.filter((p) => p.t === t).length;
+  assert.deepEqual([...C.TIPOS].map(n), [9, 13, 33, 4, 17, 9, 10]);
+  assert.deepEqual([...new Set(C.pos.map((p) => p.cap))].sort(), ["II", "III", "IV", "IX", "V", "VI", "VIII"]);
+  assert.equal(C.busca("pos", "horcajadas", "").length, 1, "también busca en cómo se hace");
 });
