@@ -24,6 +24,7 @@ label input,label select{text-transform:none;letter-spacing:0;font-size:1rem}
 .diff{display:flex;flex-direction:column;gap:6px}
 #pd-out{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .pd-o{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;width:100%;text-align:left;padding:10px 12px;height:auto;min-height:0}
+.gi-l{list-style:none;margin:0;padding:0}.gi-l li{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--divider)}.gi-l li>span{flex:1 1 18em;min-width:0;max-width:74ch;overflow-wrap:anywhere}
 .mu-l{margin:4px 0 10px;padding-left:18px}.mu-l li{margin:5px 0}.mu-l button,.mu-l select{min-height:28px;padding:0 8px;margin-left:6px;width:auto}.mu-h{margin:16px 0 4px;font-size:1rem}
 .mm{position:relative;container-type:inline-size;margin:8px 0;border-radius:8px;overflow:hidden;line-height:1.1}.mm img{display:block;width:100%;height:auto;aspect-ratio:16/9}
 .mm-falla img{visibility:hidden}.mm-falla .mm-n{display:none}.mm-err{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--panel2,#1d1a16);color:var(--ink)}
@@ -1123,6 +1124,8 @@ label{display:flex;flex-direction:column;gap:3px}
       <label class="ck"><input type="checkbox" id="gen-world" checked> Ambientar en el mundo compartido, con sus leyes, sus lugares y las personas que el grupo ya conoce</label>
       <div id="gen-man" class="stack" style="gap:6px"></div>
       <label class="wide">Idea de partida, si tienes alguna<textarea id="gen-idea" placeholder="Un faro que se enciende solo, un gremio de ladrones honrados, una boda entre familias enemigas…"></textarea></label>
+      <div class="bar"><button type="button" id="gen-ideas">Dame ideas</button><span class="sub" id="gen-ideas-msg" role="status"></span></div>
+      <ul id="gen-ideas-l" class="gi-l" hidden></ul>
       <label class="wide">Límites de la mesa: lo que no debe aparecer<textarea id="gen-lim" rows="2" maxlength="1500" placeholder="Sin violencia contra animales, sin arañas…"></textarea></label>
       <div class="bar"><button type="button" id="gen-go" class="pri">Generar historia</button><button type="button" id="gen-ok" hidden>Crear esta historia</button><button type="button" id="gen-no" class="ghost" hidden>Descartar</button></div>
       <p class="sub"><span id="gen-msg" role="status"></span> <span id="gen-seg" aria-hidden="true"></span></p>
@@ -2274,7 +2277,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="saneo.js?v=4"></script><script src="cuadricula.js?v=1"></script><script src="marcha.js?v=1"></script>
 <script src="libro.js?v=9"></script>
 <script src="escena.js?v=5"></script>
-<script src="ritmo.js?v=6"></script><script src="avance.js?v=2"></script><script src="partes.js?v=1"></script><script src="trama.js?v=1"></script>
+<script src="ritmo.js?v=6"></script><script src="avance.js?v=2"></script><script src="partes.js?v=1"></script><script src="ideas.js?v=1"></script><script src="trama.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=4"></script>
 <script src="progresion.js?v=2"></script>
@@ -6250,6 +6253,20 @@ function genPide(p,el,len,par){if(!GAV||busy||!canAsk())return askJSON(p,el);
       return runVarios(h.capitulos.map(function(_,i){return PTS.encargoCapitulo(par.pre,h,i,par.forma)}),{esfuerzo:esf,hecho:function(){caps.n++;pinta()}}).then(function(R){el.textContent="";var u=PTS.une(h,R);return Object.assign({},u.historia,{faltan:u.faltan})})}),
     iv=setInterval(pinta,1000);
   b.disabled=true;pinta();return r.then(fin,function(e){fin(null);throw e})}
+/* «Dame ideas» (ideas.js): cinco premisas para elegir antes de generar la historia entera */
+var IDE=window.IDEAS||null,ideasL=[],ideasVistas=[],ideaPuesta="";
+function ideasDraw(){var o=$("#gen-ideas-l");o.hidden=!ideasL.length;$("#gen-ideas").textContent=ideasL.length?"Dame otras":"Dame ideas";
+  o.innerHTML=ideasL.map(function(x,i){return'<li><span><b>'+esc(x.t)+'</b><br>'+esc(x.x)+'</span><button type="button" data-idea="'+i+'" aria-label="Usar la idea '+esc(x.t)+'">Usar esta</button></li>'}).join("")}
+$("#gen-ideas").onclick=function(){var b=this,el=$("#gen-ideas-msg"),R=roster(),idea=$("#gen-idea").value.trim(),mia=ideaPuesta&&idea.endsWith(ideaPuesta)?idea.slice(0,-ideaPuesta.length).trim():idea,lim=$("#gen-lim").value.trim().slice(0,1500),antes=genAdult,pide;if(!IDE)return;
+  var p=IDE.encargo({base:BASE,jugadores:R.length||4,nivel:Math.max(1,Math.min(20,int($("#gen-lvl").value,1))),tono:$("#gen-tone").value,capitulos:int($("#gen-len").value,5),vistas:ideasVistas,
+    mundo:MU&&$("#gen-world").checked&&world()?MU.encargo(S.world).reglas:"",datos:TRM?TRM.datos(R,lim,mia.slice(0,1500)):(mia?"Idea de partida: "+mia:"")+(lim?"\nLímites de la mesa: "+lim:"")});
+  // el tono de adultos se decide al lanzar la petición y no se queda puesto para el resto de la app
+  genAdult=GUARRO;try{pide=askJSON(p,el,null,{esfuerzo:GAV?GAV.esfuerzo(genModelo(),"rapida"):""})}finally{genAdult=antes}
+  b.disabled=true;function fin(){b.disabled=false}
+  return pide.then(function(j){fin();if(!j)return;var L=IDE.leer(j);if(!L.length){el.textContent="La IA no ha devuelto ninguna idea. Vuelve a intentarlo.";return}
+    ideasL=L;ideasVistas=ideasVistas.concat(L.map(function(x){return x.t})).slice(-30);ideasDraw()},function(e){fin();throw e})};
+$("#gen-ideas-l").addEventListener("click",function(e){var b=e.target.closest("[data-idea]"),x=b&&ideasL[+b.dataset.idea],t=$("#gen-idea");if(!x)return;
+  t.value=IDE.pon(t.value,ideaPuesta,x);ideaPuesta=IDE.texto(x);$("#gen-ideas-msg").textContent="Copiada en «Idea de partida». Retócala si quieres y pulsa «Generar historia».";t.focus()});
 $("#gen-go").onclick=function(){var el=$("#gen-msg"),R=roster(),n=R.length||4,lvl=Math.max(1,Math.min(20,int($("#gen-lvl").value,1))),band=INV?INV.deNivel(lvl):"",len=int($("#gen-len").value,5),idea=$("#gen-idea").value.trim().slice(0,1500),lim=$("#gen-lim").value.trim().slice(0,1500),pace=!!RT&&$("#gen-pace").value==="creciente",foes=!!RT&&$("#gen-foes").checked,muE=MU&&$("#gen-world").checked&&world()?MU.encargo(S.world):{reglas:"",forma:""};
   genNivel={franja:band,lvl:lvl};
   var par=!!PTS&&!useSample()&&PTS.aLaVez(cfg.base),pre=BASE+"\n\nInventa una aventura original y completa para "+n+" personajes de nivel "+lvl+", de tono "+$("#gen-tone").value+", dividida en "+len+" capítulos."+(INV?"\n"+INV.dificultad(band,lvl)+"\n":"")+(muE.reglas?"\n"+muE.reglas+"\n":"")+(EX?"\n"+EX.reglasIA(GENMAN,librosTodos(),manuales())+" "+pnjReglas(GENMAN)+"\n":"")+(RT&&RT.modeloAventura?"\n"+RT.modeloAventura():"")+(TRM?"\n"+TRM.encargo():"")+(RT?"\n"+RT.fundamentos():"")+(pace?RT.ritmoHistoria(len):"")+(foes?"\n"+RT.enemigosReactivos():"")+
