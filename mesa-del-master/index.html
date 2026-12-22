@@ -5365,8 +5365,8 @@ function tomeRead(id){var s=story(),o=s&&(s.loot||[]).filter(function(x){return 
   var free=POSN.filter(function(k){return posOf(p).indexOf(k)<0});if(!free.length){alert(p.name+" ya se sabe todas las posturas. Que le pase el tomo a otro.");return}
   var k=free[Math.floor(Math.random()*free.length)];p.pos=posOf(p).concat([k]);o.read=1;o.x=o.x.replace(/ \(objeto mágico:.*$/,"")+" (leído por "+p.name+")";touch();guarroDraw();
   var out=$("#ln-out");if(out)out.innerHTML='<div class="card ln-res ok"><p>'+esc(p.name)+' lee el tomo con mucha atención y aprende «'+esc(k)+'»: '+esc(posRow(k)[1])+'</p></div>'}
-$("#tab-panel").addEventListener("click",function(e){if(e.target.closest("#ln-go"))lanceRun();var t=e.target.closest("[data-tome]");if(t)tomeRead(t.dataset.tome)});
-$("#tab-panel").addEventListener("change",function(e){if(e.target.id==="ln-pc"){guarroSel=e.target.value;lnKeep();guarroDraw()}else if(e.target.id==="ln-pos"){var d0=$("#ln-desc");if(d0)d0.textContent=posRow(e.target.value)[1]}});
+$("#guarro").addEventListener("click",function(e){if(e.target.closest("#ln-go"))lanceRun();var t=e.target.closest("[data-tome]");if(t)tomeRead(t.dataset.tome)});
+$("#guarro").addEventListener("change",function(e){if(e.target.id==="ln-pc"){guarroSel=e.target.value;lnKeep();guarroDraw()}else if(e.target.id==="ln-pos"){var d0=$("#ln-desc");if(d0)d0.textContent=posRow(e.target.value)[1]}});
 // lo que deja el lance se nota en el siguiente combate
 var drawAD=draw;draw=function(){if(GUARRO&&S.combat&&S.combat.list&&!S.combat.over)S.combat.list.forEach(function(c){if(!isPc(c))return;var p=pc(c.pcId);if(p&&p.glow){addCond(c,p.glow);delete p.glow}});drawAD()};
 /* ---- modo guarro: el otro «combate de espadas» ---- */
@@ -5542,7 +5542,7 @@ function g18Html(){var o=function(A,sel){return A.map(function(x){return'<option
     '<h3>Enseñar una postura</h3><div class="fgrid"><label>Personaje<select id="tp-pc">'+S.party.map(function(p){return'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'}).join("")+'</select></label><label>Postura<select id="tp-pos">'+POSN.map(function(k){return'<option>'+esc(k)+'</option>'}).join("")+'</select></label></div><div class="bar"><button type="button" data-g18add="teach">Enseñar</button></div><p class="sub" id="g18-msg" role="status"></p></details>'}
 var guarroDrawAH=guarroDraw;guarroDraw=function(){var open=!!document.querySelector("#guarro .g18ed[open]");guarroDrawAH();var el=$("#guarro");if(!el||!GUARRO)return;var bar=el.querySelector("#guarro-sw").parentNode;bar.insertAdjacentHTML("beforebegin",g18Html());if(open)el.querySelector(".g18ed").open=true};
 function g18Msg(t){var m=$("#g18-msg");if(m)m.textContent=t}
-$("#tab-panel").addEventListener("click",function(e){var a=e.target.closest("[data-g18add]"),x=e.target.closest("[data-g18del]");
+$("#guarro").addEventListener("click",function(e){var a=e.target.closest("[data-g18add]"),x=e.target.closest("[data-g18del]");
   if(x){var n=x.dataset.n;if(x.dataset.g18del==="pos"){S.g18.pos=S.g18.pos.filter(function(y){return y[0]!==n});posDel(n);S.party.forEach(function(p){if(Array.isArray(p.pos))p.pos=p.pos.filter(function(k){return k!==n})})}
     else{S.g18.pox=S.g18.pox.filter(function(y){return y[0]!==n});poxDel(n);S.party.forEach(function(p){if(Array.isArray(p.ets))p.ets=p.ets.filter(function(k){return k!==n})})}touch();guarroDraw();return}
   if(!a)return;var k=a.dataset.g18add;
