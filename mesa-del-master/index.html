@@ -6218,15 +6218,17 @@ $("#sd-trama").addEventListener("click",function(e){var b=e.target.closest("[dat
 function genQuien(){var R=roster(),s=story(),q=$("#gen-quien"),C=BF?R.filter(BF.hayConfirmadas):[],l=$("#gen-lim");if(!l.value.trim()&&s&&s.limites)l.value=s.limites;
   q.textContent=R.length?"Para "+R.map(function(p){return p.name||"sin nombre"}).join(", ")+". "+(C.length===R.length?"Usará sus banderas confirmadas.":C.length?"Usará las banderas confirmadas de "+C.map(function(p){return p.name}).join(", ")+"; de los demás solo propondrá preguntas.":"Sin banderas confirmadas, propondrá preguntas y no les inventará un pasado. Las banderas se confirman al editar cada personaje."):"Aún no hay personajes en el grupo: la historia saldrá sin vínculos."}
 $("#gen").addEventListener("toggle",function(){if(this.open)genQuien()});
-function genCap(x,i){return'<details class="trm-cap"'+(i?"":" open")+'><summary><b>'+(i+1)+". "+esc(x.title)+'</b>'+(RT&&RT.etiqueta(x)?' <span class="rt-k rt-'+esc(x.k)+'">'+esc(RT.etiqueta(x))+'</span>':"")+'</summary><div class="trm">'+(x.note?'<p>'+esc(x.note)+'</p>':"")+
+function genCap(x,i){return'<details class="trm-cap" open><summary><b>'+(i+1)+". "+esc(x.title)+'</b>'+(RT&&RT.etiqueta(x)?' <span class="rt-k rt-'+esc(x.k)+'">'+esc(RT.etiqueta(x))+'</span>':"")+'</summary><div class="trm">'+(x.note?'<p>'+esc(x.note)+'</p>':"")+
   trmDl([["Para leer",x.leer],["Maneras de afrontarlo",x.vias||[]],["Pistas",x.pistas||[]],["Guía de tiradas",x.checks],["Desenlaces",x.ends],["Interludio",x.rest],["Enemigos",x.foes]])+'</div></details>'}
+function genPnj(x){var q=[x.sp,x.cl].filter(Boolean).join(", ");return x.name+(q?" ("+q+")":"")+(x.role?", "+x.role:"")+(x.wants?". Quiere: "+x.wants:"")}
+function genMision(x){var D=x.steps.map(function(h){return h.d}).filter(Boolean),t=x.title+(x.main?" (principal)":"")+(x.reward?". Recompensa: "+x.reward:"");return t+(D.length?(/[.!?…]$/.test(t)?" ":". ")+"Hitos de dificultad "+D.join(", "):"")}
 function genShow(){var d=genData,o=$("#gen-out");$("#gen-ok").hidden=$("#gen-no").hidden=!d;if(!d){o.innerHTML="";return}
   var W=(RT?RT.revisar(d.c,d.q):[]).concat(TRM?TRM.revisar(d.trama,d.c):[]);
   o.innerHTML='<div class="stack" style="gap:12px"><h2 style="font-family:var(--display);font-weight:500;font-size:1.4rem">'+esc(d.title)+'</h2><p style="max-width:74ch;margin:0">'+esc(d.desc)+'</p>'+
     (TRM&&d.trama?'<h3 style="margin:8px 0 0;font-size:1rem">El conflicto</h3>'+trmHtml(d.trama):TRM?'<p class="sub">El modelo no ha devuelto el conflicto por separado. Puedes generarla otra vez o usarla así.</p>':"")+
     (d.hook?'<div class="trm"><h3>Escena inicial, para leer</h3><p>'+esc(d.hook)+'</p></div>':"")+
     '<div><h3 style="margin:8px 0 0;font-size:1rem">Capítulos</h3>'+d.c.map(genCap).join("")+'</div>'+
-    '<div class="trm">'+trmDl([["PNJ",d.n.map(function(x){return x.name+(x.role?", "+x.role:"")+(x.wants?". Quiere: "+x.wants:"")})],["Misiones",d.q.map(function(x){var D=x.steps.map(function(h){return h.d}).filter(Boolean);return x.title+(x.main?" (principal)":"")+(x.reward?". Recompensa: "+x.reward:"")+(D.length?". Hitos de dificultad "+D.join(", "):"")})],["Falta por atar",W.map(function(w){return w.t})]])+'</div></div>'}
+    '<div class="trm">'+trmDl([["PNJ",d.n.map(genPnj)],["Misiones",d.q.map(genMision)],["Falta por atar",W.map(function(w){return w.t})]])+'</div></div>'}
 $("#gen-open").onclick=function(){genQuien();msDraw("gen");secIr("historias","gen");$("#gen-idea").focus()};
 var genNivel=null;
 $("#gen-band").onchange=function(){if(INV)$("#gen-lvl").value=lvlEn(this.value,$("#gen-lvl").value)};

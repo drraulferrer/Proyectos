@@ -330,3 +330,15 @@ test("sin bonos que quitar, el texto de la especie queda igual, con sus decimale
 test("nada de expresiones que rompan Safari anterior a 16.4", () => {
   assert.doesNotMatch(fs.readFileSync(new URL("../expansiones.js", import.meta.url), "utf8"), /\(\?<[=!]/);
 });
+
+test("la vista previa de la historia abre todos los capítulos, dice especie y clase de los PNJ y no dobla puntos", () => {
+  const h = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.ok(h.includes(`return'<details class="trm-cap" open><summary>`));
+  const m = h.match(/function genPnj\(x\)\{.*\}\nfunction genMision\(x\)\{.*\}/);
+  assert.ok(m, "faltan genPnj y genMision");
+  const { genPnj, genMision } = new Function(m[0] + ";return{genPnj:genPnj,genMision:genMision}")();
+  assert.equal(genPnj({ name: "Vhessa", sp: "Dracónida de gema", cl: "Pícara", role: "Agente de Casilda", wants: "Cobrar." }), "Vhessa (Dracónida de gema, Pícara), Agente de Casilda. Quiere: Cobrar.");
+  assert.equal(genPnj({ name: "Hodra" }), "Hodra");
+  assert.equal(genMision({ title: "M", main: true, reward: "50 po.", steps: [{ d: 2 }, { d: 3 }] }), "M (principal). Recompensa: 50 po. Hitos de dificultad 2, 3");
+  assert.equal(genMision({ title: "M", reward: "Fama", steps: [] }), "M. Recompensa: Fama");
+});
