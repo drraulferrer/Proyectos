@@ -96,3 +96,17 @@ test("la pestaña del máster ya no dice que nada llega sin publicar", () => {
   assert.ok(!h.includes("no llega a los jugadores hasta que publicas"));
   assert.ok(h.includes("se publica sola unos segundos después de cada cambio"));
 });
+
+/* La cuenta guarda las mesas y las devuelve a cada pestaña o dispositivo: si pierde las huellas, se republica sin parar. */
+const mesasOk = new Function(trozo("function cuMesasOk(", "\nfunction cuApply(") + ";return cuMesasOk")();
+const buena = { id: "a".repeat(12), clave: "d_" + "0".repeat(48), t: 5, h: "h.1", hp: "p.1", hi: "i.1", po: "portada-1797971161284", ret: { p1: "p1-123" }, tab: { on: true, mv: false, dr: true } };
+
+test("las huellas de lo publicado sobreviven a la sincronización con la cuenta", () => {
+  assert.deepEqual(mesasOk({ s1: buena }), { s1: buena });
+});
+
+test("de la cuenta solo entran mesas y huellas con forma válida", () => {
+  const mala = { ...buena, hp: 3, hi: null, po: "portada-<b>", ret: { p1: "x y", p2: "p2-9" } };
+  const { hp, hi, po, ...resto } = mala;
+  assert.deepEqual(mesasOk({ s1: mala, s2: null, s3: { id: "x", tab: { on: true } } }), { s1: { ...resto, ret: { p2: "p2-9" } } });
+});

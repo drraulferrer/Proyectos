@@ -7852,9 +7852,14 @@ var cuRef={set:function(o){if(!cu)return Promise.reject(new Error("Sin cuenta"))
     else if(e.status===401)setTimeout(function(){cuDrop("La sesión de tu cuenta ha caducado. Vuelve a entrar en «Sitio de jugadores».")},0);
     else if(e.status===413)cuLater("El panel ocupa demasiado para el servidor: los cambios se quedan en este dispositivo");
     throw e})}};
-function cuMesasOk(m){var o={};if(m&&typeof m==="object")Object.keys(m).slice(0,300).forEach(function(k){var x=m[k];
-  if(x&&/^[a-z0-9]{12}$/.test(x.id)&&/^d_[0-9a-f]{48}$/.test(x.clave))o[k]={id:x.id,clave:x.clave,t:+x.t||0,h:typeof x.h==="string"?x.h.slice(0,40):""};
-    if(x.tab&&typeof x.tab==="object")o[k].tab={on:x.tab.on===true,mv:x.tab.mv===true,dr:x.tab.dr===true}});return o}
+/* hp, hi, po y ret dicen qué está ya publicado: sin ellos, cada sincronización volvería a publicar y a subir las imágenes. */
+function cuMesasOk(m){var o={};if(m&&typeof m==="object")Object.keys(m).slice(0,300).forEach(function(k){var x=m[k],y;
+  if(!x||!/^[a-z0-9]{12}$/.test(x.id)||!/^d_[0-9a-f]{48}$/.test(x.clave))return;
+  y=o[k]={id:x.id,clave:x.clave,t:+x.t||0,h:typeof x.h==="string"?x.h.slice(0,40):""};
+  ["hp","hi"].forEach(function(c){if(typeof x[c]==="string"&&x[c])y[c]=x[c].slice(0,40)});
+  if(typeof x.po==="string"&&/^portada-\d{1,16}$/.test(x.po))y.po=x.po;
+  if(x.ret&&typeof x.ret==="object"){y.ret={};Object.keys(x.ret).slice(0,60).forEach(function(p){if(typeof x.ret[p]==="string"&&/^[A-Za-z0-9_-]{1,40}$/.test(x.ret[p]))y.ret[p]=x.ret[p]})}
+  if(x.tab&&typeof x.tab==="object")y.tab={on:x.tab.on===true,mv:x.tab.mv===true,dr:x.tab.dr===true}});return o}
 function cuApply(d){var o=d&&d.datos;if(!o||!o.panel||typeof o.panel!=="object")return false;
   psCfg.mesas=cuMesasOk(o.mesas);try{localStorage.setItem(PSK,JSON.stringify(psCfg))}catch(e){}
   dirty=false;fromRemote(o.panel);cu.v=d.v|0;cu.rev=S.rev||"";cuSave();return true}
