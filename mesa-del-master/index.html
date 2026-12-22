@@ -2277,7 +2277,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=4"></script>
 <script src="progresion.js?v=2"></script>
-<script src="expansiones.js?v=5"></script>
+<script src="expansiones.js?v=6"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
@@ -5878,7 +5878,7 @@ function msHtml(k,tit){var on=msCur(k),st=MS[k]||{},M=manuales(),open=st.open&&M
   else orden.sort(function(a,b){return(/sin confirmar/.test(a)?1:0)-(/sin confirmar/.test(b)?1:0)||G[b].length-G[a].length||a.localeCompare(b,"es")});
   var grupo=function(g){var L=G[g],n=L.filter(function(m){return D.indexOf(m.t)>=0}).length,c55=EX&&g==="Línea 5e (2014)"?L.filter(EX.compatible55).length:0;
     return'<details class="cc-sk"'+(n?" open":"")+'><summary>'+esc(g)+' ('+n+' de '+L.length+')</summary><div class="bar"><button type="button" class="ghost" data-ms-grp="'+esc(g)+'" data-ms-v="1">Marcar los '+L.length+'</button>'+'<button type="button" class="ghost" data-ms-grp="'+esc(g)+'" data-ms-v="0">Desmarcar</button>'+(EX&&c55?'<button type="button" class="ghost" data-ms-55>Marcar compatibles con 5.5 ('+c55+')</button>':"")+'</div><div class="cc-spl">'+
-      L.map(function(m){return'<label class="ck"><input type="checkbox" data-ms-t="'+esc(m.t)+'"'+(D.indexOf(m.t)>=0?" checked":"")+'> '+esc(m.t)+' <span class="sub">'+esc([modo==="mundo"?m.linea:m.mundo,conOpciones(m.t)?"con opciones":"",EX?EX.motivo55(m):""].filter(function(x){return x&&!/^pendiente/i.test(x)}).join(" · "))+'</span></label>'}).join("")+'</div></details>'};
+      L.map(function(m){return'<label class="ck"><input type="checkbox" data-ms-t="'+esc(m.t)+'"'+(D.indexOf(m.t)>=0?" checked":"")+'> '+esc(m.t)+' <span class="sub">'+esc([modo==="mundo"?m.linea:m.mundo,conOpciones(m.t)?"con opciones":""].filter(function(x){return x&&!/^pendiente/i.test(x)}).join(" · "))+'</span></label>'}).join("")+'</div></details>'};
   var cambia=!msIgual(D,on);
   return h+'<div class="bar"><div class="seg lb-seg" role="group" aria-label="Agrupar manuales">'+Object.keys(LBV).map(function(v){return'<button type="button" data-ms-vista="'+v+'" aria-pressed="'+(v===modo)+'">'+LBV[v]+'</button>'}).join("")+'</div><button type="button" class="ghost" data-ms-all="1">Marcar todos</button><button type="button" class="ghost" data-ms-all="0">Desmarcar todos</button></div>'+
     orden.map(grupo).join("")+'<div class="bar"><button type="button" class="pri" data-ms-apply="'+k+'"'+(cambia?"":" disabled")+'>Aplicar</button>'+(cambia?'<span class="sub">Sin aplicar: '+esc(EX?EX.resumen(D):D.join(", "))+'</span>':"")+'</div>'}

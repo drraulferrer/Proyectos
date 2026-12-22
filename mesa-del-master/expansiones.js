@@ -209,25 +209,18 @@
     }).filter(Boolean).slice(0, 8);
   }
 
-  /* Libros de la línea 5e (2014) que siguen valiendo con las reglas de 2024: todos menos los que tienen una versión que los
-     sustituye y los que no llevan reglas. De Xanathar y Tasha solo se reemplaza lo que el manual del jugador de 2024 vuelve a publicar. */
-  var SIN55 = [
-    [/^(d&d |dungeons (&|and) dragons )?(players handbook|manual del jugador|dungeon masters guide|guia del (dungeon )?master|monster manual|manual de monstruos|basic rules|reglas basicas)\b/, "sustituido por el de 2024"],
-    [/volos? guide to monsters|guia de volo|tome of foes|tomo de enemigos/, "sustituido por Monsters of the Multiverse"]
-  ];
+  /* Libros de la línea 5e (2014) que se usan con las reglas de 2024. Lista cerrada, decidida por Raúl el 22-dic-2026:
+     Xanathar, Tasha, Monstruos del Multiverso, Fizban, Bigby y el Libro de las Muchas Cosas. */
+  var AB55 = ["xge", "tce", "mpmm", "ftd", "bgg", "bmt"];
+  var T55 = /xanathars guide to everything|guia de xanathar|tashas cauldron|caldero de tasha|monsters of the multiverse|monstruos del multiverso|fizbans treasury|tesoro de (los )?dragones de fizban|glory of the giants|gloria de los gigantes|book of many things|libro de las muchas cosas/;
   function es5e(m) { return !!m && /2014/.test(m.linea || ""); }
-  function motivo55(m) {
-    if (!es5e(m)) return "";
-    var t = plano(m.t).replace(/['’`´]/g, ""), x = SIN55.filter(function (r) { return r[0].test(t); })[0];
-    return x ? x[1] : /cocina|ilustrado/.test(plano(m.tipo)) ? "sin reglas de juego" : "";
-  }
-  function compatible55(m) { return es5e(m) && !motivo55(m); }
+  function compatible55(m) { return es5e(m) && (AB55.indexOf(plano(m.ab)) >= 0 || T55.test(plano(m.t).replace(/['’`´]/g, ""))); }
   /* Deja marcados, de la línea 5e, solo los compatibles; lo marcado de otras líneas no se toca. */
   function marcar55(M, on) {
     var cinco = M.filter(es5e).map(function (m) { return m.t; });
     return on.filter(function (t) { return cinco.indexOf(t) < 0; }).concat(M.filter(compatible55).map(function (m) { return m.t; }));
   }
 
-  g.EXPANSIONES = { compatible55: compatible55, motivo55: motivo55, marcar55: marcar55, botinIA: botinIA, leeBotin: leeBotin, pnjFuera: pnjFuera, leeXlsx: leeXlsx, dePlanilla: dePlanilla, activas: activas, fusiona: fusiona, limpiaManual: limpiaManual,
+  g.EXPANSIONES = { compatible55: compatible55, marcar55: marcar55, botinIA: botinIA, leeBotin: leeBotin, pnjFuera: pnjFuera, leeXlsx: leeXlsx, dePlanilla: dePlanilla, activas: activas, fusiona: fusiona, limpiaManual: limpiaManual,
     usados: usados, choques: choques, librosDe: librosDe, resumen: resumen, reglasIA: reglasIA };
 })(typeof window !== "undefined" ? window : globalThis);
