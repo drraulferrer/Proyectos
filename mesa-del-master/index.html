@@ -5452,7 +5452,9 @@ var drawStoriesAG=drawStories;drawStories=function(){drawStoriesAG();[].forEach.
 var drawStoryAG=drawStory;drawStory=function(){drawStoryAG();var s=story(),bn=$("#sd-banner");if(!s||!bn)return;var h=bn.querySelector("h1");if(adultStory(s)&&h&&!h.querySelector(".g18"))h.insertAdjacentHTML("beforeend",g18);
   var old=$("#sd-18");if(old)old.remove();var t=GUARRO?(adultStory(s)?'Historia para adultos: la IA usa el tono guarro, con misiones e hitos picantes. <button type="button" class="ghost" data-a18="0">Quitar la marca +18</button>':'Historia sin marca +18: la IA la narra con el tono normal aunque el modo guarro esté activo. <button type="button" class="ghost" data-a18="1">Marcar como +18</button>')
     :adultStory(s)?'Historia para adultos (+18). Activa el modo guarro en el Panel para jugarla con su tono; mientras tanto la IA la narra con el tono normal.':"";
-  if(t)bn.insertAdjacentHTML("afterend",'<p class="sub sd18'+(adultStory(s)?" on":"")+'" id="sd-18">'+t+'</p>')};
+  if(t)bn.insertAdjacentHTML("afterend",'<p class="sub sd18'+(adultStory(s)?" on":"")+'" id="sd-18">'+t+'</p>');
+  // se vuelve a crear en cada repintado: su página se le pone aquí, para que en Escenas lo primero sea el mapa de capítulos
+  var av=$("#sd-18");if(av){av.dataset.sdt="res";av.classList.toggle("sdt-off",sdTab!=="res")}};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-a18]");if(!b)return;var s=story();if(!s)return;
   if(b.dataset.a18==="1"&&!confirm("¿Marcar «"+s.title+"» como historia para mayores de 18 años?"))return;s.adult=b.dataset.a18==="1";touch();draw()});
 var drawPanelAG=drawPanel;drawPanel=function(){drawPanelAG();var s=story(),c=$("#p-cont");if(!c||!adultStory(s))return;var h=c.querySelector("h2,h3");if(h&&!h.querySelector(".g18"))h.insertAdjacentHTML("beforeend",g18)};
