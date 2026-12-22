@@ -7,7 +7,7 @@
 (function (g) {
   "use strict";
 
-  var LIM = { frase: 600, linea: 600, lineas: 5, partes: 4, lazos: 8, idea: 1500, limites: 1500 };
+  var LIM = { frase: 600, linea: 600, lineas: 5, partes: 4, lazos: 20, idea: 1500, limites: 1500 };
 
   function esObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
   /* Lo que no cabe se corta entre palabras y se nota: una frase partida parece un dato completo. */
@@ -97,8 +97,13 @@
     return algo({
       que: txt(t.que), afecta: txt(t.afecta), ahora: txt(t.ahora), si: txt(t.si), sabe: lista(t.sabe), sospecha: lista(t.sospecha), ignora: lista(t.ignora), partes: partes(t.partes),
       ini: { contexto: txt(i.contexto), objetivo: txt(i.objetivo), con: lista(i.con), giro: txt(i.giro) },
-      lazos: (Array.isArray(t.lazos) ? t.lazos : []).filter(esObj).map(function (x) { return { pj: txt(x.pj, 60), t: txt(x.t, LIM.linea), p: txt(x.p, LIM.linea), ok: x.ok === true && !!txt(x.t, LIM.linea) }; })
-        .filter(function (x) { return x.pj && (x.t || x.p); }).slice(0, LIM.lazos)
+      lazos: (Array.isArray(t.lazos) ? t.lazos : []).filter(esObj).map(function (x) { 
+        var o = { pj: txt(x.pj, 60), t: txt(x.t, LIM.linea), p: txt(x.p, LIM.linea), ok: x.ok === true && !!txt(x.t, LIM.linea) };
+        /* de quién es y cómo era su ficha al escribirlo (elenco.js) */
+        if (typeof x.id === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(x.id)) { o.id = x.id; if (typeof x.f === "string") o.f = x.f.slice(0, 12); }
+        if (x.v === true) o.v = true; // ya se ha ido del grupo y el máster lo sabe
+        return o;
+      }).filter(function (x) { return x.pj && (x.t || x.p); }).slice(0, LIM.lazos)
     });
   }
 
@@ -117,7 +122,7 @@
     pon("Partes", t.partes.map(parte));
     pon("Objetivo inmediato al empezar", t.ini.objetivo); pon("Complicación del inicio", t.ini.giro);
     pon("Vínculos aceptados", t.lazos.filter(function (x) { return x.ok; }).map(function (x) { return x.pj + ": " + x.t; }));
-    return L.join("\n");
+    return L.length > 1 ? L.join("\n") : "";
   }
   function ctxCapitulo(c) {
     if (!c) return "";
@@ -128,7 +133,7 @@
   /* Solo mira si están las piezas; no juzga si la historia es buena. */
   function revisar(t, caps) {
     t = limpiar(t);
-    if (!t) return [];
+    if (!t || !(t.que || t.partes.length || t.ini.objetivo)) return [];
     var I = [], add = function (l, x) { I.push({ l: l, t: x }); };
     if (!t.que) add("warn", "El conflicto no dice qué está ocurriendo.");
     if (!t.si) add("warn", "Falta qué pasa si nadie actúa: sin eso no hay prisa por decidir.");
