@@ -63,3 +63,25 @@ test("resumir y borrar lo narrado están en el Diario de la historia, no en el M
   const ficha = h.slice(h.indexOf('id="sd-narr"'));
   for (const id of ["ia-sum", "ia-clear"]) assert.ok(ficha.slice(0, 900).includes(`id="${id}"`), id);
 });
+
+test("ninguna tarjeta de la historia se queda sin página: saldría en todas, encima de lo demás", () => {
+  const h = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const sd = h.slice(h.indexOf('<div class="grid2">', h.indexOf('id="sd-zero"')), h.indexOf("</section>", h.indexOf('id="sd-zero"')));
+  const T = sd.split(/\n {10}(?=<(?:div|details) class="card)/).slice(1);
+  assert.ok(T.length > 15, "se han encontrado las tarjetas");
+  const ids = Object.values(N.BLOQUES).flat();
+  for (const t of T) {
+    // la única sin nombre propio es «Registrar sesión», que lo recibe al arrancar (sd-reg)
+    const suya = [...t.matchAll(/id="(sd-[a-z-]+)"/g)].map((m) => m[1]);
+    assert.ok(!suya.length || suya.some((x) => ids.includes(x)), "sin página: " + t.slice(0, 90));
+  }
+});
+
+test("los vínculos van dentro de «El conflicto», y las enfermedades y posturas, plegadas en «Capítulos»", () => {
+  const h = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const tarjeta = (id) => { const i = h.indexOf(`id="${id}"`); return h.slice(h.lastIndexOf('<div class="card', i), i); };
+  assert.ok(tarjeta("sd-grupo").includes('id="sd-trama"'));
+  assert.ok(tarjeta("sd-pic").includes('id="sd-chaps"'));
+  assert.match(h, /<details class="ops dm" id="sd-pic"/);
+  assert.match(h, /<details class="pic dm ops" data-ops="pic-/);
+});
