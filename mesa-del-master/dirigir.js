@@ -33,5 +33,33 @@
       .map(function (x) { return { t: String(x.title).slice(0, 120), de: String(x.giver || "").slice(0, 60) }; });
   }
 
-  g.DIRIGIR = { esJuego: esJuego, ruta: ruta, grupo: grupo, pct: pct, misiones: misiones };
+  /* Barra del mapa mientras se juega: «Mover» y «Regla» siempre a la vista; el resto, en grupos que se abren de uno en uno. */
+  var MAPA = [
+    ["niebla", "Niebla", { fogr: "destapar", fogh: "tapar" }],
+    ["efectos", "Efectos", { circulo: "círculo", cono: "cono", linea: "línea", cubo: "cubo" }],
+    ["terreno", "Terreno", { terd: "difícil", terc: "cobertura", terw: "muro", term: "muro fino", terp: "puerta", terx: "borrar" }],
+    ["figuras", "Figuras", { rumbo: "rumbo" }],
+    ["mapa", "Mapa", {}]
+  ];
+  function tiene(o, k) { return Object.prototype.hasOwnProperty.call(o, String(k)); }
+  function grupoDe(tool) { var x = MAPA.filter(function (m) { return tiene(m[2], tool); })[0]; return x ? x[0] : ""; }
+
+  function barraMapa(e) {
+    var x = e || {}, abierto = x.colocando ? "figuras" : x.abierto;
+    return MAPA.map(function (m) {
+      var si = m[0] === abierto, activo = tiene(m[2], x.tool);
+      var cola = si ? "" : activo ? m[2][x.tool] : m[0] === "niebla" && x.niebla ? "puesta" : "";
+      return { k: m[0], t: m[1] + (cola ? ": " + cola : ""), abierto: si, activo: activo };
+    });
+  }
+
+  /* Qué enseña el panel de al lado del mapa. Con «auto»: el combate en marcha; si narra una persona, el grupo; si no, el máster IA. */
+  var PANELES = ["ia", "combate", "lado", "son"];
+  function panel(elegido, e) {
+    var x = e || {};
+    if (PANELES.indexOf(elegido) >= 0) return elegido;
+    return x.combate ? "combate" : x.narroYo ? "lado" : "ia";
+  }
+
+  g.DIRIGIR = { grupoDe: grupoDe, barraMapa: barraMapa, panel: panel, esJuego: esJuego, ruta: ruta, grupo: grupo, pct: pct, misiones: misiones };
 })(typeof window !== "undefined" ? window : globalThis);
