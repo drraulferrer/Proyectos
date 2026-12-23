@@ -13,6 +13,7 @@ import "../../turno.js";
 import "../../recursos.js";
 import "../../guia.js";
 import "../../sonido.js";
+import "../../fechas.js";
 
 const HOJA = globalThis.HOJA;
 const NUBE = globalThis.NUBE;
@@ -20,6 +21,7 @@ const TURNO = globalThis.TURNO;
 const REC = globalThis.RECURSOS;
 const GUIA = globalThis.GUIA;
 const SON = globalThis.SONIDO;
+const FE = globalThis.FECHAS;
 
 export const LIM = {
   snap: 300000, // bytes de lo publicado
@@ -166,11 +168,25 @@ async function mesaDe(db, id) {
   if (!m) throw new Fallo(404, "Esa mesa no existe.");
   return m;
 }
-async function lista(db, id) {
+/* Los votos solo se leen si lo publicado lleva una votación: la lista se pide cada pocos segundos. */
+async function lista(db, mesa) {
+  const id = mesa.id;
   const r = await conPedidos(db, () =>
     db.prepare("SELECT j.id,j.nombre,j.pj,COALESCE(p.pj,'') AS pide,j.rsvp FROM jugadores j LEFT JOIN pedidos_pj p ON p.jugador=j.id AND p.mesa=j.mesa WHERE j.mesa=? ORDER BY j.t").bind(id).all()
   );
-  return r.results || [];
+  const L = r.results || [];
+  if (!/"fe":\[/.test(mesa.snap || "")) return L;
+  const v = await conVotos(db, () => db.prepare("SELECT jugador,v FROM votos WHERE mesa=?").bind(id).all());
+  const de = new Map((v.results || []).map((x) => [x.jugador, objeto(x.v)]));
+  return L.map((j) => (de.has(j.id) ? { ...j, fe: de.get(j.id) } : j));
+}
+function objeto(t) {
+  try {
+    const o = JSON.parse(t);
+    return o && typeof o === "object" ? o : {};
+  } catch (e) {
+    return {};
+  }
 }
 /* Tablas que se crean la primera vez que hacen falta, para no obligar a migrar la base de datos a mano. */
 async function conTabla(db, nombre, sql, fn) {
@@ -455,6 +471,8 @@ async function crearMesa(db, env, req) {
     await conRetratos(db, () => db.prepare("DELETE FROM retratos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conRecursos(db, () => db.batch([db.prepare("DELETE FROM recursos WHERE mesa NOT IN (SELECT id FROM mesas)"), db.prepare("DELETE FROM usos WHERE mesa NOT IN (SELECT id FROM mesas)")]));
     await conNotas(db, () => db.prepare("DELETE FROM notas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await conSonidos(db, () => db.prepare("DELETE FROM sonidos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await conVotos(db, () => db.prepare("DELETE FROM votos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
   } catch (e) {
     console.error("limpieza de ambientaciones:", e && e.message);
   }
@@ -484,7 +502,7 @@ async function verMesa(db, mesa) {
   } catch (e) {
     snap = null;
   }
-  return bien({ snap, t: mesa.t, jugadores: await lista(db, mesa.id) });
+  return bien({ snap, t: mesa.t, jugadores: await lista(db, mesa) });
 }
 
 async function borrarMesa(db, mesa) {
@@ -498,6 +516,7 @@ async function borrarMesa(db, mesa) {
   await conRecursos(db, () => db.batch([db.prepare("DELETE FROM recursos WHERE mesa=?").bind(mesa.id), db.prepare("DELETE FROM usos WHERE mesa=?").bind(mesa.id)]));
   await conNotas(db, () => db.prepare("DELETE FROM notas WHERE mesa=?").bind(mesa.id).run());
   await conSonidos(db, () => db.prepare("DELETE FROM sonidos WHERE mesa=?").bind(mesa.id).run());
+  await conVotos(db, () => db.prepare("DELETE FROM votos WHERE mesa=?").bind(mesa.id).run());
   await db.batch([
     db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id),
@@ -599,7 +618,7 @@ async function leerChat(db, mesa, q, url) {
   const vivos = (await db.prepare("SELECT MIN(id) AS a, COUNT(*) AS n FROM mensajes WHERE mesa=? AND dm<=?").bind(mesa.id, tope).first()) || {};
   return bien({
     mensajes: filas.map((m) => ({ id: m.id, de: m.de, nombre: m.nombre, dm: !!m.dm, secreta: m.dm === 2, texto: m.texto, t: m.t })),
-    jugadores: await lista(db, mesa.id),
+    jugadores: await lista(db, mesa),
     hablan: ((await conHablando(db, () => db.prepare("SELECT jugador FROM hablando WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.habla).all())).results || []).map((h) => h.jugador),
     t: mesa.t,
     yo: q.dm ? "dm" : q.j.id,
@@ -958,6 +977,31 @@ async function gastarObjeto(db, mesa, q, req) {
 async function verUsos(db, mesa) {
   const f = await conRecursos(db, () => db.prepare("SELECT id,pj,n,t FROM usos WHERE mesa=? ORDER BY id LIMIT 100").bind(mesa.id).all());
   return bien({ usos: (f.results || []).map((u) => ({ id: u.id, pj: u.pj, n: u.n, t: u.t })) });
+}
+/* La votación de fechas (fechas.js): el máster propone en lo publicado y cada jugador guarda su respuesta. */
+const VOTOS = "CREATE TABLE IF NOT EXISTS votos (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, v TEXT NOT NULL, t INTEGER NOT NULL)";
+const conVotos = (db, fn) => conTabla(db, "votos", VOTOS, fn);
+async function votar(db, mesa, q, req) {
+  if (!q || !q.j) throw new Fallo(401, "Entra en la mesa antes.");
+  const b = await cuerpo(req, 2000);
+  const L = FE.limpia(objeto(mesa.snap || "{}").fe);
+  if (!L.length) throw new Fallo(409, "La votación de fechas ya está cerrada.");
+  const v = FE.votos(b.v, L);
+  await conVotos(db, () => db.prepare("INSERT OR REPLACE INTO votos(jugador,mesa,v,t) VALUES(?,?,?,?)").bind(q.j.id, mesa.id, JSON.stringify(v), Date.now()).run());
+  return bien({ v });
+}
+/* Al fijar una fecha, lo que cada uno votó para ella pasa a ser su respuesta a «¿Vienes?», y la votación se vacía. */
+async function fijarFecha(db, mesa, req) {
+  const k = (await cuerpo(req, 200)).k;
+  if (!FE.parte(k)) throw new Fallo(400, "Esa fecha no es válida.");
+  const r = await conVotos(db, () => db.prepare("SELECT jugador,v FROM votos WHERE mesa=?").bind(mesa.id).all());
+  const pone = (r.results || []).map((x) => [x.jugador, FE.votos(objeto(x.v), [k])[k]]).filter((x) => x[1]);
+  await db.batch([
+    db.prepare("UPDATE jugadores SET rsvp='' WHERE mesa=?").bind(mesa.id),
+    ...pone.map((x) => db.prepare("UPDATE jugadores SET rsvp=? WHERE id=? AND mesa=?").bind(x[1], x[0], mesa.id)),
+    db.prepare("DELETE FROM votos WHERE mesa=?").bind(mesa.id),
+  ]);
+  return bien({});
 }
 /* Lo que suena en la mesa: la app del máster manda el ambiente y la música al cambiarlos y los repite cada minuto
    mientras suenan. Si deja de repetirlos (ha cerrado la página), a los cinco minutos los jugadores dejan de oírlos. */
@@ -1339,6 +1383,8 @@ export async function atender(req, env) {
         return bien({});
       }
     }
+    if (p.length === 3 && p[2] === "votos" && M === "PUT") return await votar(db, mesa, q, req);
+    if (p.length === 4 && p[2] === "votos" && p[3] === "fijar" && M === "POST") return soloDm(q), await fijarFecha(db, mesa, req);
     if (p.length === 3 && p[2] === "sonido" && M === "PUT") return soloDm(q), await publicarSonido(db, mesa, req);
     if (p.length === 3 && p[2] === "sonido" && M === "GET") return await verSonido(db, mesa, q);
     if (p[2] === "notas") {
@@ -1382,6 +1428,7 @@ export async function atender(req, env) {
       await conFichas(db, () => db.prepare("DELETE FROM fichas WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conGuias(db, () => db.prepare("DELETE FROM guias WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
+      await conVotos(db, () => db.prepare("DELETE FROM votos WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await db.prepare("DELETE FROM jugadores WHERE mesa=? AND id=?").bind(mesa.id, String(p[3]).slice(0, 20)).run();
       return bien({});
     }
