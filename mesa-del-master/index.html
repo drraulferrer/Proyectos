@@ -601,7 +601,11 @@ body.taller #tab-mapa>.head{position:sticky;top:0;z-index:30;margin-top:-26px;pa
 body.taller #tab-mapa>.head h1{font-size:1.35rem;margin:0}
 body.jugar #tab-mapa>.head h1,body.jugar #tab-combate>.head h1,body.jugar #tab-ia>.head h1{display:none}
 @media print{.menu-fijo{display:none}}
-@media (max-width:640px){.menu-fijo .head .sub{display:none}.menu-fijo .mf-nav{gap:20px;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.menu-fijo .mf-nav>*{flex:none}#sd-menu{justify-content:space-between}}
+@media (max-width:640px){.menu-fijo .head .sub{display:none}.menu-fijo .mf-nav{gap:20px;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.menu-fijo .mf-nav>*{flex:none}}
+#sd-menu{gap:22px;overflow-x:auto;scrollbar-width:none}#sd-menu>*{flex:none}.mf-n{margin-left:6px;color:var(--muted);font-weight:500;font-size:.85em;font-variant-numeric:tabular-nums}.mf-n[hidden]{display:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#gen>*+*{margin-top:12px}
+.prep-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.prep-h>span{color:var(--muted);font-variant-numeric:tabular-nums}.prep{list-style:none;margin:0;padding:0}.prep .res-fila>b{display:flex;align-items:center;gap:8px}.prep .res-fila:not(.ok)>b{color:var(--ink)}.prep-m{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border:1px solid var(--line);border-radius:50%;font-size:.7rem;color:var(--ink)}
 .sdt-off{display:none!important}
 /* máster IA */
 .setup{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:16px 18px;border:1px solid var(--brass);border-radius:var(--rc);background:rgba(240,168,28,.08)}
@@ -1123,7 +1127,7 @@ label{display:flex;flex-direction:column;gap:3px}
 <main>
   <!-- PANEL -->
   <section class="tab" id="tab-panel">
-    <div class="head"><div class="ttl"><h1>Panel</h1><p class="sub" id="panel-sub"></p></div>
+    <div class="head"><div class="ttl"><h1>Inicio</h1><p class="sub" id="panel-sub"></p></div>
       <div class="acts dm"><button type="button" class="pri" data-new-story>+ Nueva historia</button></div></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid2"><div id="p-cont"></div><div id="p-next"></div></div>
@@ -1143,26 +1147,31 @@ label{display:flex;flex-direction:column;gap:3px}
     <div class="head"><div class="ttl"><h1>Historias</h1><p class="sub" id="st-sub"></p></div>
       <div class="acts dm"><details class="mf-mas mf-add"><summary>Nueva historia</summary><div><button type="button" class="ghost" data-new-story>En blanco</button><button type="button" class="ghost" id="gen-open">Generar con IA</button></div></details></div></div>
     <details class="card dm" id="gen"><summary>Generar una historia completa con la IA</summary>
-      <p class="sub">El motor de IA que tengas configurado inventa una aventura original: el conflicto y sus partes, un inicio que se puede jugar, capítulos con varias vías, PNJ y misiones. La revisas antes de crearla.</p>
+      <p class="sub">La IA escribe el conflicto, los capítulos, los PNJ y las misiones. La revisas antes de crearla.</p>
       <p class="sub" id="gen-quien"></p>
+      <label class="wide">Idea de partida, si tienes alguna<textarea id="gen-idea" placeholder="Un faro que se enciende solo, un gremio de ladrones honrados, una boda entre familias enemigas…"></textarea></label>
+      <div class="bar"><button type="button" id="gen-ideas">Dame ideas</button><span class="sub" id="gen-ideas-msg" role="status"></span></div>
+      <ul id="gen-ideas-l" class="gi-l" hidden></ul>
       <div class="fgrid">
         <label>Tono<select id="gen-tone"><option value="aventura clásica">Aventura clásica</option><option value="misterio e investigación">Misterio</option><option value="terror gótico">Terror</option><option value="exploración de mazmorras">Mazmorras</option><option value="humor y enredos">Humor</option><option value="intriga política">Intriga</option></select></label>
         <label>Duración<select id="gen-len"><option value="3">Corta, 3 capítulos</option><option value="5" selected>Media, 5 capítulos</option><option value="8">Larga, 8 capítulos</option></select></label>
         <label>Franja de nivel<select id="gen-band"><option value="1-4">Niveles 1 a 4</option><option value="5-10">Niveles 5 a 10</option><option value="11-16">Niveles 11 a 16</option><option value="17-20">Niveles 17 a 20</option></select></label>
         <label>Nivel con el que empiezan<input id="gen-lvl" type="number" min="1" max="20" value="1"></label>
+      </div>
+      <label class="wide">Límites de la mesa: lo que no debe aparecer<textarea id="gen-lim" rows="2" maxlength="1500" placeholder="Sin violencia contra animales, sin arañas…"></textarea></label>
+      <details class="ops" id="gen-mas"><summary>Más opciones: ritmo, enemigos, mundo, prólogo y libros</summary>
+      <div class="stack" style="gap:10px">
+      <div class="fgrid">
         <label>Ritmo<select id="gen-pace"><option value="creciente" selected>Creciente, con interludios</option><option value="libre">Libre, sin plantilla</option></select></label>
         <label id="gen-vel-l" hidden>Velocidad<select id="gen-vel"><option value="cuidada" selected>Cuidada, piensa más</option><option value="rapida">Rápida, revisa menos</option></select></label>
       </div>
-      <p class="sub" id="gen-pace-sub">Con ritmo creciente cada capítulo lleva su tramo y su tensión, los interludios quedan marcados y los hitos van de menor a mayor dificultad. Es una plantilla que puedes editar después, no una regla.</p>
+      <p class="sub" id="gen-pace-sub">Con ritmo creciente cada capítulo lleva su tramo y su tensión, los interludios quedan marcados y los hitos van de menor a mayor dificultad. Puedes editarlo después.</p>
       <label class="ck"><input type="checkbox" id="gen-foes"> Enemigos reactivos: patrullas, alarmas y grupos que pueden juntarse, anotados solo para el máster</label>
       <label class="ck"><input type="checkbox" id="gen-world" checked> Ambientar en el mundo compartido, con sus leyes, sus lugares y las personas que el grupo ya conoce</label>
       <label class="ck"><input type="checkbox" id="gen-ori"> Empezar con un prólogo de origen: el grupo es gente corriente, todavía sin clase</label>
       <div id="gen-ori-box" class="stack" style="gap:10px" hidden></div>
       <div id="gen-man" class="stack" style="gap:6px"></div>
-      <label class="wide">Idea de partida, si tienes alguna<textarea id="gen-idea" placeholder="Un faro que se enciende solo, un gremio de ladrones honrados, una boda entre familias enemigas…"></textarea></label>
-      <div class="bar"><button type="button" id="gen-ideas">Dame ideas</button><span class="sub" id="gen-ideas-msg" role="status"></span></div>
-      <ul id="gen-ideas-l" class="gi-l" hidden></ul>
-      <label class="wide">Límites de la mesa: lo que no debe aparecer<textarea id="gen-lim" rows="2" maxlength="1500" placeholder="Sin violencia contra animales, sin arañas…"></textarea></label>
+      </div></details>
       <div class="bar"><button type="button" id="gen-go" class="pri">Generar historia</button><button type="button" id="gen-ok" hidden>Crear esta historia</button><button type="button" id="gen-no" class="ghost" hidden>Descartar</button></div>
       <p class="sub"><span id="gen-msg" role="status"></span> <span id="gen-seg" aria-hidden="true"></span></p>
       <div id="gen-out"></div>
@@ -1228,13 +1237,14 @@ label{display:flex;flex-direction:column;gap:3px}
       </div>
       <div class="grid2">
         <div class="stack">
+          <div class="card dm"><div class="prep-h"><h2>Preparación</h2><span id="sd-prep-n"></span></div><div id="sd-prep"></div></div>
+          <div class="card dm"><h2>Por revisar</h2><div id="sd-falta"></div></div>
           <div class="card"><h2>Esta historia</h2><div id="sd-man" class="res-man"></div><div id="sd-res"></div></div>
           <div class="card dm" hidden><h2>Prólogo de origen</h2><div id="sd-ori" class="stack" style="gap:10px"></div></div>
           <div class="card dm" hidden><h2 id="sd-conf-t">El conflicto</h2><div id="sd-trama"></div>
             <div id="sd-union" hidden><h3 id="sd-union-t">Qué une a los personajes</h3><div id="sd-grupo"></div>
               <div class="bar"><button type="button" id="gr-ia">Poner al día con la IA</button></div><p id="gr-msg" class="sub" role="status"></p><div id="gr-out"></div></div>
             <div id="sd-trama-ed"></div></div>
-          <div class="card dm"><h2>Lo que falta</h2><div id="sd-falta"></div></div>
           <div class="card"><h2>Capítulos</h2><div id="sd-chaps"></div>
             <div id="bf-box" class="stack dm" style="gap:8px;border-top:1px solid var(--divider);padding-top:12px" hidden><div class="bar"><button type="button" id="bf-go">Ideas con las banderas</button></div><p id="bf-msg" class="sub" role="status"></p><div id="bf-out" class="out" style="white-space:pre-line" hidden></div><div class="bar" id="bf-acts" hidden><button type="button" id="bf-copy">Copiar</button><button type="button" class="ghost" id="bf-del">Descartar</button></div></div>
             <div id="map-gen" class="stack dm" style="gap:8px;border-top:1px solid var(--divider);padding-top:12px" hidden>
@@ -2432,7 +2442,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=5"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=6"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
@@ -4894,7 +4904,7 @@ function adoptParty(s){if(!s)return 0;var ids=GR?GR.adoptar(S.party,s.id,functio
 /* ---- navegación del móvil: barra inferior y menú «Más» ---- */
 /* la hoja, el botón marcado y el velo oscuro van siempre juntos: un velo suelto tapa la página y no deja pulsar nada */
 function masPon(abre){var h=$("#more-sheet");if(h)h.hidden=!abre;[].forEach.call(document.querySelectorAll(".more-btn"),function(b){b.classList.toggle("on",abre)});document.body.classList.toggle("more-open",abre)}
-(function(){var SH={"#panel":"Panel","#historias":"Historia","#personajes":"Grupo","#combate":"Combate","#mapa":"Mapa","#ia":"IA","#chuleta":"Reglas"};
+(function(){var SH={"#panel":"Inicio","#historias":"Historia","#personajes":"Grupo","#combate":"Combate","#mapa":"Mapa","#ia":"IA","#chuleta":"Reglas"};
   [].forEach.call(document.querySelectorAll(".side nav a"),function(a){var t=[].filter.call(a.childNodes,function(n){return n.nodeType===3&&n.textContent.trim()})[0];if(!t)return;var s=document.createElement("span");s.className="lbl";s.textContent=t.textContent.trim();s.dataset.short=SH[a.getAttribute("href")]||s.textContent;a.replaceChild(s,t)});
   var more=document.createElement("a");more.href="#";more.className="more-btn";more.innerHTML='<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg><span class="lbl" data-short="Más">Más</span>';
   $(".side nav").appendChild(more);var sheet=document.createElement("div");sheet.id="more-sheet";sheet.hidden=true;document.body.appendChild(sheet);
@@ -4923,25 +4933,34 @@ function playersBtn(){var tab=false;try{tab=sessionStorage.getItem(LS+"-jug")===
 var drawIA0=drawIA;drawIA=function(){drawIA0();var w=$("#ia-setup");if(w)w.hidden=inArtifact||canAsk()||players};
 
 /* ---- detalle de historia en pestañas ---- */
-var HN=window.HISTNAV,sdTab="res",sdFicha="npc";
+var HN=window.HISTNAV,sdTab="res";
 try{sdTab=HN.pagina(localStorage.getItem(LS+"-sdt"));if(sdTab==="s0")sdTab="res"}catch(e){}
 (function(){var reg=[].filter.call(document.querySelectorAll("#tab-historia .card.dm"),function(c){return!c.querySelector("[id^=sd-]")&&!c.id})[0];if(reg)reg.id="sd-reg";
   Object.keys(HN.BLOQUES).forEach(function(k){HN.BLOQUES[k].forEach(function(id){var e=document.getElementById(id);if(!e)return;var c=id==="cat"?e:e.closest(".card,details.panel,details.card")||e;c.dataset.sdt=k})});
   var bn=$("#sd-banner");if(bn)bn.dataset.sdt="res";
-  $("#sd-menu").innerHTML=HN.MENU.map(function(x){return'<button type="button" data-sdtab="'+x[0]+'">'+x[1]+'</button>'}).join("");
-  $("#sd-top").addEventListener("click",function(e){var b=e.target.closest("[data-sdtab]");if(b)sdIr(HN.alPulsar(b.dataset.sdtab,sdFicha))});
+  $("#sd-menu").innerHTML=HN.MENU.map(function(x){return'<button type="button" data-sdtab="'+x[0]+'">'+x[1]+'<span class="mf-n" hidden></span></button>'}).join("");
+  $("#sd-top").addEventListener("click",function(e){var b=e.target.closest("[data-sdtab]");if(b)sdIr(b.dataset.sdtab)});
   $("#tab-historia").addEventListener("click",function(e){var b=e.target.closest("[data-sdir]");if(b)sdIr(b.dataset.sdir)});
   document.addEventListener("click",function(e){var m=$("#sd-mas");if(m&&m.open&&!e.target.closest("#sd-mas"))m.open=false})})();
+/* El botón Atrás del navegador vuelve a la página anterior de la historia, no a la lista de historias. */
+window.addEventListener("popstate",function(e){if(e.state&&e.state.sdt&&location.hash==="#historia"){sdIr(e.state.sdt,true);window.scrollTo(0,0)}});
+/* Con personajes ya creados, se eligen en esta misma página: no hace falta salir de la historia. */
+$("#tab-historia").addEventListener("click",function(e){if(!e.target.closest("[data-prep-pj]"))return;var c=$("#sd-cast"),b=c&&c.querySelector("button");if(!b)return;c.scrollIntoView({block:"center"});b.focus({preventScroll:true})});
 /* Única puerta para cambiar de página dentro de la historia. */
-function sdIr(id,quieto){sdTab=HN.pagina(id);if(HN.menu(sdTab)==="fic")sdFicha=sdTab;try{localStorage.setItem(LS+"-sdt",sdTab)}catch(e){}
+function sdIr(id,quieto){var antes=sdTab;sdTab=HN.pagina(id);
+  if(!quieto&&antes!==sdTab&&location.hash==="#historia")try{if(!history.state||!history.state.sdt)history.replaceState({sdt:antes},"");history.pushState({sdt:sdTab},"")}catch(e){}
+  try{localStorage.setItem(LS+"-sdt",sdTab)}catch(e){}
   var s=story();if(sdTab==="s0"&&s&&zeroOpen!==s.id){zeroOpen=s.id;zeroEdit=false;drawZero()}
   if(sdTab==="edit")$("#sd-edit").open=true;
   sdApply();if(!quieto&&location.hash==="#historia")window.scrollTo(0,0)}
+/* En pantallas estrechas el menú se desliza: la entrada abierta queda siempre a la vista. */
+function sdALaVista(){var n=$("#sd-menu"),b=n.querySelector('[aria-current="page"]');if(b&&n.scrollWidth>n.clientWidth)n.scrollLeft=b.offsetLeft-n.offsetLeft-(n.clientWidth-b.offsetWidth)/2}
+function sdCuentas(s){var C=HN.cuentas(s);[].forEach.call(document.querySelectorAll("#sd-menu [data-sdtab]"),function(b){var n=C[b.dataset.sdtab],e=b.querySelector(".mf-n");e.hidden=!n;e.textContent=n||""})}
 function sdApply(){var me=HN.menu(sdTab),sub=$("#sd-sub");
   [].forEach.call(document.querySelectorAll("#tab-historia [data-sdt]"),function(c){c.classList.toggle("sdt-off",c.dataset.sdt!==sdTab)});
   [].forEach.call(document.querySelectorAll("#sd-menu [data-sdtab]"),function(b){if(b.dataset.sdtab===me)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
-  if(HN.sub(me).length)sub.innerHTML=HN.sub(me).map(function(x){return'<button type="button" data-sdtab="'+x[0]+'"'+(x[0]===sdTab?' aria-current="page"':"")+'>'+x[1]+'</button>'}).join("");
-  else sub.innerHTML=HN.TITULO[sdTab]?'<button type="button" data-sdtab="res">← Resumen</button><b>'+HN.TITULO[sdTab]+'</b>':"";
+  sdALaVista();
+  sub.innerHTML=HN.TITULO[sdTab]?'<button type="button" data-sdtab="res">← Resumen</button><b>'+HN.TITULO[sdTab]+'</b>':"";
   sub.hidden=!sub.innerHTML;
   var g=document.querySelector("#tab-historia .grid2");if(g){var C=[].map.call(g.children,function(st){var v=[].some.call(st.children,function(c){return!c.classList.contains("sdt-off")});st.classList.toggle("sdt-off",!v);return v});g.classList.toggle("una",C.filter(Boolean).length<2)}portDraw()}
 sdApply();
@@ -4950,11 +4969,16 @@ sdApply();
 /* El enlace de la videollamada (reunion.js), en s.reu: el mismo para todas las sesiones hasta que se cambie. */
 function reuDe(s){return window.REUNION&&s?REUNION.limpia(s.reu):""}
 function resFila(t,x,b){return'<div class="res-fila"><b>'+t+'</b><span>'+x+'</span>'+b+'</div>'}
+function prepDraw(P,limJ){$("#sd-prep-n").textContent=P.sigue?P.hechos+" de "+P.pasos.length:"Lista para jugar";
+  $("#sd-prep").innerHTML='<ol class="prep">'+P.pasos.map(function(x){var ya=x.k===P.sigue,c=ya?"pri":"";
+    return'<li class="res-fila'+(x.ok?" ok":"")+'"><b><span class="prep-m" aria-hidden="true">'+(x.ok?"✓":"")+'</span>'+x.t+'<span class="vh">'+(x.ok?", hecho":", sin hacer")+'</span></b><span>'+esc(x.x)+(x.k==="s0"&&limJ?". Los jugadores han marcado límites que faltan por añadir":"")+'</span>'+
+      (x.ir?'<button type="button" class="'+c+'" data-sdir="'+x.ir+'">'+x.b+'</button>':(!x.ok&&S.party.length?'<button type="button" class="'+c+'" data-prep-pj>Elegir</button>':'<a class="btn '+c+'" href="#personajes">'+x.b+'</a>'))+'</li>'}).join("")+'</ol>'}
 function resDraw(){var s=story(),el=$("#sd-res"),fa=$("#sd-falta");if(!s||!el)return;var R=roster(),bt=function(p,t){return'<button type="button" class="dm" data-sdir="'+p+'">'+t+'</button>'},lim=typeof s.limites==="string"&&s.limites.trim(),limJ=zLimTrae(s)&&ZLJ.s&&!LIMITES.puesta(s.limites,ZLJ.s),fr=$("#st-franja option:checked");
-  el.innerHTML=resFila("Personajes",R.length?esc(R.map(function(p){return p.name||"sin nombre"}).join(", ")):"Ninguno todavía",'<a class="btn" href="#personajes">'+(R.length?"Ver":"Añadir")+'</a>')+
+  var D=s.desc&&s.desc.trim()||"",Pj=R.map(function(p){return p.name||"sin nombre"}),intro=!!(s.zero&&s.zero.trim());
+  prepDraw(HN.preparacion({desc:D,personajes:Pj,capitulos:s.chapters.length,lugares:(s.places||[]).length,conMapa:(s.places||[]).filter(function(p){return p.map&&mapHasImg(p.map)}).length,intro:intro,limites:!!lim}),limJ);sdCuentas(s);
+  $("#sd-sum").closest(".card").hidden=!s.sessions.length;
+  el.innerHTML=(players?resFila("Personajes",esc(Pj.join(", ")||"Ninguno todavía"),"")+resFila("De qué va",D?esc(D):"Sin escribir","")+resFila("Sesión 0",intro?"Introducción escrita":"Introducción sin escribir",'<button type="button" data-sdir="s0">Abrir</button>'):"")+
     resFila("Nivel",s.franja&&fr?esc(fr.textContent):"Sin definir",bt("edit","Cambiar"))+
-    resFila("Sesión 0",(s.zero&&s.zero.trim()?"Introducción escrita":"Introducción sin escribir")+(players?"":(lim?", límites definidos":", límites sin definir")+(limJ?". Los jugadores han marcado límites que faltan por añadir":"")),'<button type="button" data-sdir="s0">Abrir</button>')+
-    resFila("De qué va",s.desc&&s.desc.trim()?esc(s.desc.trim().slice(0,160))+(s.desc.trim().length>160?"…":""):"Sin escribir",bt("edit","Cambiar"))+
     resFila("Próxima sesión",s.next&&s.next.date?esc(fdate(s.next.date)+(s.next.time?", "+s.next.time:"")):"Sin fecha",bt("edit","Cambiar"))+
     resFila("Videollamada",reuDe(s)?esc(REUNION.servicio(reuDe(s))):"Sin enlace",'<button type="button" class="dm" data-reu-abre>'+(reuDe(s)?"Invitar":"Crear")+'</button>');
   var F=HN.faltan(storyCheck(s),4);trmDraw(s);grpDraw(s);confDraw();oriDraw();
@@ -5011,7 +5035,7 @@ var mesa=false,mesaLeft="auto",mesaWas=false;
 (function(){var a=document.createElement("a");a.href="#mesa";a.innerHTML='<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="16" height="11" rx="2"/><path d="M10 4v11M6 18h8"/></svg><span class="lbl" data-short="Mesa">Mesa de juego</span>';
   var nav=$(".side nav"),cb=nav.querySelector('a[href="#combate"]');nav.insertBefore(a,cb);
   var bar=document.createElement("div");bar.id="mesa-bar";bar.className="mesa-bar";bar.hidden=true;var m=document.querySelector("main");m.insertBefore(bar,m.firstChild);
-  var sh=$("#more-sheet");if(sh){[["#panel","Panel"],["#chuleta","Reglas"]].forEach(function(x){var l=document.createElement("a");l.href=x[0];l.className="tool sheet-link";l.textContent=x[1];sh.insertBefore(l,sh.firstChild)})}})();
+  var sh=$("#more-sheet");if(sh){[["#panel","Inicio"],["#chuleta","Reglas"]].forEach(function(x){var l=document.createElement("a");l.href=x[0];l.className="tool sheet-link";l.textContent=x[1];sh.insertBefore(l,sh.firstChild)})}})();
 function mesaCombat(){var C=S.combat;return C.list.length&&C.round&&!C.over}
 function mesaHtml(){var s=story();if(!s)return'<div class="mb-t"><b>No hay historia en mesa</b><span class="sub">Elige una en «Historias» para empezar a jugar.</span></div><a class="btn pri" href="#historias">Elegir historia</a>';
   var i=curChap(s),ch=i>=0?s.chapters[i]:null,live=!!s.live,mins=live?Math.round((Date.now()-s.live.t0)/6e4):0,zero=!s.zeroDone&&!started(s),step=!live&&zero?0:!live?1:2;
@@ -5699,7 +5723,7 @@ var drawStoryAG=drawStory;drawStory=function(){drawStoryAG();var s=story(),bn=$(
   var old=$("#sd-18");if(old)old.remove();var t=GUARRO?(adultStory(s)?'Historia para adultos: la IA usa el tono guarro, con misiones e hitos picantes. <button type="button" class="ghost" data-a18="0">Quitar la marca +18</button>':'Historia sin marca +18: la IA la narra con el tono normal aunque el modo guarro esté activo. <button type="button" class="ghost" data-a18="1">Marcar como +18</button>')
     :adultStory(s)?'Historia para adultos (+18). Activa el modo guarro en el Panel para jugarla con su tono; mientras tanto la IA la narra con el tono normal.':"";
   if(t)bn.insertAdjacentHTML("afterend",'<p class="sub sd18'+(adultStory(s)?" on":"")+'" id="sd-18">'+t+'</p>');
-  // se vuelve a crear en cada repintado: su página se le pone aquí, para que en Escenas lo primero sea el mapa de capítulos
+  // se vuelve a crear en cada repintado: su página se le pone aquí, para que en Capítulos lo primero sea el mapa de capítulos
   var av=$("#sd-18");if(av){av.dataset.sdt="res";av.classList.toggle("sdt-off",sdTab!=="res")}};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-a18]");if(!b)return;var s=story();if(!s)return;
   if(b.dataset.a18==="1"&&!confirm("¿Marcar «"+s.title+"» como historia para mayores de 18 años?"))return;s.adult=b.dataset.a18==="1";touch();draw()});
@@ -7848,7 +7872,7 @@ var drawZQ=draw;draw=function(){drawZQ();raDecor();djDraw()};
 
 /* ---- buscador global ---- */
 var gsIdx=[],gsRes=[],gsSel=0,gsSrd={g:null,c:null,m:null,asked:false},gsPrev=null;
-var GSEC=[["panel","Panel"],["historias","Historias"],["personajes","Personajes"],["combate","Combate"],["mapa","Mapa"],["ia","Máster IA"],["chuleta","Reglas"],["diario","Diario de campaña"],["mesa","Mesa de juego"],["ajustes","Ajustes"]];
+var GSEC=[["panel","Inicio"],["historias","Historias"],["personajes","Personajes"],["combate","Combate"],["mapa","Mapa"],["ia","Máster IA"],["chuleta","Reglas"],["diario","Diario de campaña"],["mesa","Mesa de juego"],["ajustes","Ajustes"]];
 (function(){var d=document.createElement("div");d.id="gs";d.hidden=true;d.setAttribute("role","dialog");d.setAttribute("aria-label","Buscar en tus historias");
   d.innerHTML='<div class="gs-in"><div class="gs-top"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.500" cy="8.500" r="5.500"/><path d="M13 13l4.500 4.500"/></svg>'+
     '<input id="gs-q" type="text" autocomplete="off" spellcheck="false" placeholder="Busca un PNJ, una nota, una misión, un conjuro, una regla…" aria-label="Buscar" aria-controls="gs-list"><button type="button" class="ghost" id="gs-x" aria-label="Cerrar">✕</button></div>'+
