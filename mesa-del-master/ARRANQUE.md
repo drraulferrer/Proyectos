@@ -121,6 +121,14 @@ Para republicar la copia de Claude hay que quitar al archivo la primera línea, 
   mesa y el panel consultan el chat a la vez y además se avisan por `localStorage` (`-reac`): `reSola` evita enseñarlas dos veces. `despierta.js` →
   `window.DESPIERTA` (pruebas en `servidor/despierta.test.mjs`) pide el Screen Wake Lock en el móvil del jugador y en la pantalla de mesa, lo recupera al
   volver a la página y lo suelta tras media hora sin actividad, salvo en la pantalla de mesa.
+- **Prólogo de origen** (23-dic-2026; `origen.js` → `window.ORIGEN`, que también importa el servidor; pruebas en `servidor/origen.test.mjs`): opcional y
+  desactivado. Con `#gen-ori`, el generador añade `ORIGEN.encargo` al encargo de la historia; sin marcarla, el encargo no cambia ni un carácter. La historia
+  guarda `s.origen` (`st` "juego" o "fin", capítulo, peligro, terror, muerte, `t0`/`t1` y propuestas) y cada persona, `p.corr` (oficio, vínculo y recurso, sin
+  efecto en los números). `oriPer` la crea sin clase, con todo a 10; no hay nivel 0. En juego, `ORIGEN.ctx` va al narrador, no se le pide `[COMBATE]` y, si lo
+  escribe, `combatFromText` lo ignora; el combate manual sigue disponible. Al cerrarlo, la IA propone a partir de los hechos con fecha entre `t0` y `t1`, y
+  `ORIGEN.lee` descarta lo que no cite uno o no sea recuerdo, vínculo, motivación o camino. Viajan por la tabla `origenes` (`GET`/`POST mesas/:id/origen` y
+  `PUT mesas/:id/origen/:jugador`); lo contestado no se puede pisar. Solo lo aceptado pasa a `p.bio` y al contexto de la IA; `b` marca lo ya escrito.
+  `CC.de` hace que el asistente complete a esa persona en vez de añadir otra.
 - **Límites de los jugadores y pausa** (23-dic-2026; `limites.js` → `window.LIMITES`, pruebas en `servidor/limites.test.mjs`): cada jugador marca sus temas
   en «La mesa» y se guardan en la tabla `limites`. `GET mesas/:id/limites` devuelve al jugador los suyos y al máster la suma, sin nombres ni recuento por
   tema. En la base de datos sí consta el id del jugador, para que pueda cambiarlos: quien administre D1 podría mirarlo. En la sesión 0 el máster los pasa a
