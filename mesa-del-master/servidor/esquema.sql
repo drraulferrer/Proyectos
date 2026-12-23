@@ -123,3 +123,5 @@ CREATE TABLE IF NOT EXISTS sonidos (mesa TEXT PRIMARY KEY, datos TEXT NOT NULL, 
 -- Qué puede cada jugador en la votación de fechas. Se vacía al fijar una. El servidor también la crea solo si falta.
 CREATE TABLE IF NOT EXISTS votos (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, v TEXT NOT NULL, t INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS dados (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, c INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS limites (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, v TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS pausas (mesa TEXT PRIMARY KEY, t INTEGER NOT NULL);
