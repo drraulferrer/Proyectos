@@ -135,7 +135,7 @@
     o = o || {};
     var sabido = minusculas(cadenas([s.title, s.zero, o.invitacion, o.grupo], [], 0).concat(COMUNES));
     var C = [];
-    cadenas([s.desc, s.trama, s.hooks, s.chapters, s.quests, s.npcs, s.notes], [], 0).forEach(function (t) { C = C.concat(nombres(t, false)); });
+    cadenas([s.desc, s.trama, s.hooks, s.chapters, s.quests, s.metas, s.npcs, s.notes], [], 0).forEach(function (t) { C = C.concat(nombres(t, false)); });
     (Array.isArray(s.npcs) ? s.npcs : []).forEach(function (n) { if (n && typeof n.name === "string") C = C.concat(nombres(n.name, true)); });
     (Array.isArray(s.quests) ? s.quests : []).forEach(function (q) { if (q && typeof q.giver === "string") C = C.concat(nombres(q.giver, true)); });
     var visto = {};
