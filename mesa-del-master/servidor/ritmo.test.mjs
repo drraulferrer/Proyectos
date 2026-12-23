@@ -31,9 +31,9 @@ test("lee el capítulo sin inventar campos y acota la tensión", () => {
   assert.deepEqual(R.leerCapitulo({ tramo: "reto", tension: 9, interludio: "ninguno" }), { k: "reto", ten: 5 });
   assert.deepEqual(R.leerCapitulo({ tramo: "interludio" }), { k: "interludio", ten: 1 });
   assert.deepEqual(R.leerCapitulo({ titulo: "Sin ritmo" }), {});
-  const c = R.leerCapitulo({ tramo: "reto", tension: "3", interludio: "  Noche en el molino.  ", enemigos: "x".repeat(900) });
+  const c = R.leerCapitulo({ tramo: "reto", tension: "3", interludio: "  Noche en el molino.  ", enemigos: "x".repeat(1200) });
   assert.equal(c.rest, "Noche en el molino.");
-  assert.equal(c.foes.length, 500);
+  assert.equal(c.foes.length, 900);
 });
 
 test("los hitos salen de menor a mayor dificultad", () => {
@@ -147,4 +147,60 @@ test("tiradas y desenlaces largos no se cortan a media frase", () => {
   assert.equal(c.checks, largo);
   assert.equal(c.ends, largo);
   assert.equal(c.rest, largo.slice(0, 380).trim());
+});
+
+/* ---- grupos de enemigos que pueden juntarse ---- */
+const junta = (foes, extra) => R.revisar([{ foes, ...extra }], []);
+
+test("sabe si el texto dice que los grupos pueden juntarse", () => {
+  for (const t of ["Dos patrullas; convergencia si suena el cuerno.", "Si gritan, los dos grupos pueden juntarse.", "La guardia recibe refuerzos en tres asaltos.",
+    "Los del establo acuden en dos asaltos.", "Las dos bandas se unen contra el grupo.", "Hay que evitar que se junten.", "Los trasgos no hablan común y acuden al oír ruido."]) assert.ok(R.convergencia(t), t);
+  for (const t of ["", null, "Cuatro trasgos vigilan la puerta.", "Dos grupos, sin convergencia.", "Los grupos no pueden juntarse: los separa el río.", "No hay refuerzos.",
+    "Convergencia: ninguna.", "Convergencia: no.", "Ninguno de los dos grupos acude."]) assert.equal(R.convergencia(t), null, String(t));
+});
+
+test("con señal y salida escritas no avisa", () => {
+  for (const t of ["Convergencia si suena el cuerno. Señal: ladridos en el patio. Cómo evitarlo: atrancar la puerta.",
+    "Los grupos pueden juntarse. Antes se oyen pasos en la escalera; con sigilo o una distracción no llegan.",
+    "Refuerzos en tres asaltos. Los personajes ven antorchas a lo lejos y pueden tomar otra ruta."]) assert.deepEqual(junta(t), [], t);
+});
+
+test("avisa de lo que falta y dice en qué capítulo", () => {
+  const dos = junta("Dos patrullas; convergencia si suena el cuerno.");
+  assert.equal(dos.length, 1);
+  assert.equal(dos[0].l, "warn");
+  assert.equal(dos[0].cap, 0);
+  assert.match(dos[0].t, /^En el capítulo 1 /);
+  assert.match(dos[0].t, /«Señal:» y «Cómo evitarlo:»/);
+  const sal = junta("Convergencia posible. Señal: un cuerno a lo lejos.")[0].t;
+  assert.ok(!sal.includes("«Señal:»") && sal.includes("«Cómo evitarlo:»"));
+  const sen = junta("Convergencia posible. Cómo evitarlo: negociar con el capitán.")[0].t;
+  assert.ok(sen.includes("«Señal:»") && !sen.includes("«Cómo evitarlo:»"));
+});
+
+test("una señal entre enemigos o una salida negada no cuentan", () => {
+  assert.match(junta("Acuden a la señal del jefe. Se evita con sigilo.")[0].t, /«Señal:»/);
+  assert.match(junta("Convergencia segura. Señal: ninguna. Cómo evitarlo: retirada.")[0].t, /«Señal:»/);
+  assert.match(junta("Convergencia. Señal: un cuerno. No se puede evitar.")[0].t, /«Cómo evitarlo:»/);
+});
+
+test("no avisa en capítulos terminados ni necesita tramos marcados", () => {
+  assert.deepEqual(junta("Convergencia si gritan.", { st: "hecho" }), []);
+  assert.equal(junta("Convergencia si gritan.", { st: "curso" }).length, 1);
+  assert.deepEqual(R.revisar([null, { title: "Sin enemigos" }], []), []);
+});
+
+test("a la IA se le piden las mismas etiquetas que busca el aviso, y caben en lo que se guarda", () => {
+  const t = R.enemigosReactivos();
+  for (const k of ["«Señal:»", "«Cómo evitarlo:»", "«convergencia»"]) assert.ok(t.includes(k), k);
+  const largo = "Convergencia. " + "x".repeat(700) + " Señal: un cuerno. Cómo evitarlo: sigilo.";
+  assert.deepEqual(junta(R.leerCapitulo({ enemigos: largo }).foes), []);
+});
+
+test("el aviso lleva al campo «Enemigos» de su capítulo", async () => {
+  const { readFileSync } = await import("node:fs");
+  const h = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.ok(h.includes('["foes:"+s.chapters[w.cap].id,"Completar los enemigos"]'));
+  assert.ok(h.includes('if(a==="foes"){capCampo(P[1],"foes");return}'));
+  assert.ok(h.includes('["foes","Enemigos",900]'));
 });

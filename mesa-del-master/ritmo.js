@@ -47,7 +47,7 @@
     if (t) o.ten = t; else if (k) o.ten = TRAMOS[k][1];
     var r = txt(x.interludio, 400);
     if (r && !/^(no|ninguno|ninguna|nada|-)\.?$/i.test(r)) o.rest = r;
-    var f = txt(x.enemigos, 500);
+    var f = txt(x.enemigos, 900);
     if (f && !/^(no|ninguno|nada|-)\.?$/i.test(f)) o.foes = f;
     [["leer", "leer", 500], ["tiradas", "checks", 900], ["desenlaces", "ends", 900]].forEach(function (q) {
       var v = txt(x[q[0]], q[2]);
@@ -104,7 +104,7 @@
   }
 
   function enemigosReactivos() {
-    return "Enemigos reactivos. En «enemigos» de los capítulos con adversarios describe, en tres frases como máximo y solo para el máster: qué grupos hay y dónde está cada uno (quieto, de guardia o de patrulla); qué los alerta (ruido, un grito, una alarma, un avistamiento) y cuánto tardan en llegar; qué señal avisa a los jugadores antes de que ocurra; y cómo se evita que se junten (sigilo, distracción, negociación, otra ruta o retirada). Si dos grupos pueden unirse, dilo con la palabra «convergencia» y advierte de que el combate conjunto es bastante más peligroso que la suma por separado. No des por equilibrado ningún encuentro: eso lo decide el máster con el manual. Deja «enemigos» vacío donde no haya adversarios. ";
+    return "Enemigos reactivos. En «enemigos» de los capítulos con adversarios describe, en 120 palabras como máximo y solo para el máster: qué grupos hay y dónde está cada uno (quieto, de guardia o de patrulla); qué los alerta (ruido, un grito, una alarma, un avistamiento) y cuánto tardan en llegar. Si dos grupos pueden unirse, dilo con la palabra «convergencia», añade «Señal:» con lo que los personajes perciben antes de que ocurra y «Cómo evitarlo:» con al menos una manera de que no se junten (sigilo, distracción, negociación, otra ruta o retirada), y advierte de que el combate conjunto es bastante más peligroso que la suma por separado. No des por equilibrado ningún encuentro: eso lo decide el máster con el manual. Deja «enemigos» vacío donde no haya adversarios. ";
   }
 
   /* Cómo debe ser el mapa de batalla según el tramo. En inglés: va al generador de imágenes. */
@@ -189,8 +189,36 @@
     return (Array.isArray(nombres) ? nombres : []).filter(function (n) { return t - (parseInt(v[n], 10) || 0) >= u; });
   }
 
-  /* Revisión de la curva. Solo mira la estructura (tramos, tensiones, interludios, dificultades):
-     no juzga si la historia es buena. Devuelve [{l:"warn"|"info", t:texto}]. */
+  /* ---------- grupos que pueden juntarse ----------
+     Se busca en el texto libre de «Enemigos», escrito por la IA o a mano: no se interpreta la escena, solo si la frase está.
+     La señal es la que percibe el grupo; «a la señal del jefe» es entre enemigos y no cuenta. */
+  var JUNTAN = "converg\\w*|refuerzos?|acud\\w+|(?:juntar|reunir|unir|sumar)(?:se|an)\\b|se (?:juntan?|junten?|unen|unan|suman|reunen|reunan)",
+    SENAL = "senal(?:es)?|se (?:oyen?|oira[n]?|escuchan?|ven?|vera[n]?)|(?:personajes|jugadores|grupo|aventureros) (?:oyen?|ven?|notan?|perciben?|escuchan?|huelen?)|avis\\w+ (?:al grupo|a los (?:personajes|jugadores))",
+    SALIDA = "evit\\w+|imped\\w+|sigilo\\w*|distra\\w+|negoci\\w+|soborn\\w+|rodear\\w*|(?:otra|ruta) (?:ruta|alternativa)|retirada|retirarse|huir|escapar|silenciar|atrancar|bloquear";
+  function llano(s) { return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " "); }
+  /* ¿Aparece en alguna frase sin que la frase lo niegue? «Señal: ninguna» y «no pueden juntarse» lo niegan;
+     «para que no se junten» no, porque da por hecho que podrían. */
+  function dice(texto, patron) {
+    var re = new RegExp("\\b(?:" + patron + ")"), nada = new RegExp("\\b(?:" + patron + ")\\s*[:=]\\s*(?:no|ningun[oa]?|nada|nula|imposible)\\b"),
+      niega = new RegExp("(?:^|[^a-z])(?:(?:no|sin|nunca|tampoco)(?: \\w+){0,2}?|ningun[oa]?(?: \\w+){0,5}?) (?:" + patron + ")"), salvo = new RegExp("\\bque no (?:\\w+ )?(?:" + patron + ")");
+    return texto.split(/[.;\n]+/).some(function (f) { return re.test(f) && !nada.test(f) && (!niega.test(f) || salvo.test(f)); });
+  }
+  function convergencia(foes) {
+    var t = llano(foes);
+    if (!dice(t, JUNTAN)) return null;
+    return { senal: dice(t.replace(/\ba (?:la|una) senal\b/g, ""), SENAL), salida: dice(t, SALIDA) };
+  }
+  function avisoConvergencia(c, i) {
+    var v = c && c.st !== "hecho" ? convergencia(c.foes) : null;
+    if (!v || (v.senal && v.salida)) return null;
+    var falta = [], pon = [];
+    if (!v.senal) { falta.push("qué señal avisa al grupo"); pon.push("«Señal:»"); }
+    if (!v.salida) { falta.push("cómo evitarlo"); pon.push("«Cómo evitarlo:»"); }
+    return { l: "warn", cap: i, t: "En el capítulo " + (i + 1) + " los enemigos pueden juntarse y no encuentro " + falta.join(" ni ") + ". Escríbelo en «Enemigos» detrás de " + pon.join(" y ") + "." };
+  }
+
+  /* Revisión de la curva. Solo mira la estructura (tramos, tensiones, interludios, dificultades y grupos que pueden juntarse):
+     no juzga si la historia es buena. Devuelve [{l:"warn"|"info", t:texto, cap?:índice del capítulo}]. */
   function revisar(caps, misiones) {
     caps = Array.isArray(caps) ? caps : [];
     var I = [], add = function (l, t) { I.push({ l: l, t: t }); };
@@ -209,6 +237,7 @@
       }
       if (caps.length !== con.length) add("info", (caps.length - con.length) + " capítulos no tienen tramo asignado.");
     }
+    caps.forEach(function (c, n) { var a = avisoConvergencia(c, n); if (a) I.push(a); });
     (Array.isArray(misiones) ? misiones : []).forEach(function (q) {
       var D = ((q && q.steps) || []).map(function (h) { return (h && h.d) || 0; }).filter(Boolean);
       for (var j = 1; j < D.length; j++) if (D[j] < D[j - 1]) { add("info", "Los hitos de «" + txt(q.title, 90) + "» no van de menor a mayor dificultad."); break; }
@@ -219,7 +248,7 @@
   g.RITMO = {
     jugado: jugado, leerGanchos: leerGanchos, modeloAventura: modeloAventura, TRAMOS: TRAMOS, CLAVES: CLAVES, tramo: tramo, leerCapitulo: leerCapitulo, leerHitos: leerHitos, plantilla: plantilla,
     fundamentos: fundamentos, ritmoHistoria: ritmoHistoria, enemigosReactivos: enemigosReactivos, mapaTramo: mapaTramo,
-    mapaHistoria: mapaHistoria, etiqueta: etiqueta, ctxCapitulo: ctxCapitulo, ctxNarrador: ctxNarrador, revisar: revisar,
+    mapaHistoria: mapaHistoria, etiqueta: etiqueta, ctxCapitulo: ctxCapitulo, ctxNarrador: ctxNarrador, revisar: revisar, convergencia: convergencia,
     reloj: reloj, avanza: avanza, callados: callados
   };
 })(typeof window !== "undefined" ? window : globalThis);
