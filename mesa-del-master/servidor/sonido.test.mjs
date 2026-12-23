@@ -123,3 +123,19 @@ test("el panel del máster habla con el servidor por el puente apNet, porque sjM
   assert.ok(a > 0 && b > a);
   assert.deepEqual(html.slice(a, b).match(/\b(sjMesa|psApi)\(/g), null);
 });
+
+test("a los jugadores les llegan los últimos efectos de los botones, solo los de la app", () => {
+  const p = S.publico({ a: "bosque", fx: [{ i: 1, k: "espadas" }, { i: 2, k: "mio:ab" }, { i: "3", k: "espadas" }, { i: 4, k: "<img>" }, null] });
+  assert.deepEqual(p.fx, [{ i: 1, k: "espadas" }]);
+  assert.equal(S.publico({ fx: Array.from({ length: 9 }, (_, i) => ({ i: i + 1, k: "espadas" })) }).fx.length, 5);
+  assert.equal("fx" in S.publico({ a: "bosque", fx: [] }), false);
+});
+
+test("un efecto se publica medio minuto y cada móvil lo toca una vez, sin los de antes de entrar", () => {
+  const L = [{ i: 1000, k: "espadas" }, { i: 40000, k: "espadas" }];
+  assert.deepEqual(S.recientes(L, 45000), [L[1]]);
+  assert.deepEqual(S.nuevos(L, null), { v: 40000, L: [] });
+  assert.deepEqual(S.nuevos(L, 1000), { v: 40000, L: ["espadas"] });
+  assert.deepEqual(S.nuevos([], null), { v: 0, L: [] });
+  assert.deepEqual(S.nuevos(undefined, 40000), { v: 40000, L: [] });
+});

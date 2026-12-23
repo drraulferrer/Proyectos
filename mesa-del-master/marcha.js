@@ -68,7 +68,7 @@
   function vecinas(m, x, y, s) {
     var hex = CQ.esHex(m);
     return CQ.vecinas(m, x, y).filter(function (q) {
-      if (!cabe(m, q[0], q[1], s)) return false;
+      if (!cabe(m, q[0], q[1], s) || (g.MUROS && !g.MUROS.pasa(m, x, y, q[0], q[1], s))) return false;
       return hex || q[0] === x || q[1] === y || (cabe(m, q[0], y, s) && cabe(m, x, q[1], s)); // no se corta la esquina de un muro
     });
   }

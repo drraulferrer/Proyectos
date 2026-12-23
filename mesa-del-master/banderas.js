@@ -95,6 +95,32 @@
     return r;
   }
 
+  /* Lo que escribe el jugador en su móvil: texto con una idea por línea, o la lista ya partida. */
+  function delJugador(x) {
+    x = x && typeof x === "object" ? x : {};
+    var de = function (v) {
+      var L = typeof v === "string" ? v.split("\n") : Array.isArray(v) ? v.filter(function (t) { return typeof t === "string"; }) : [];
+      return lista(L, "jugador").map(function (b) { return b.t; });
+    };
+    return { luce: de(x.luce), conflicto: de(x.conflicto) };
+  }
+  /* Pone en la ficha lo del jugador, sin confirmar: ocupa el sitio de las propuestas automáticas y nunca el de lo
+     confirmado o lo del máster. Lo suyo que ya no está y no se confirmó se quita. «fuera» es lo que no ha cabido. */
+  function recibir(actual, enviado) {
+    actual = limpiar(actual) || { luce: [], conflicto: [], rev: null };
+    enviado = delJugador(enviado);
+    var r = { luce: [], conflicto: [], rev: actual.rev }, fuera = 0;
+    TIPOS.forEach(function (k) {
+      var fijas = actual[k].filter(function (b) { return b.ok || b.de === "máster"; }), vistos = {};
+      fijas.forEach(function (b) { vistos[clave(b.t)] = 1; });
+      var suyas = enviado[k].filter(function (t) { return !vistos[clave(t)]; }).map(function (t) { vistos[clave(t)] = 1; return { t: t, de: "jugador", ok: false }; });
+      var auto = actual[k].filter(function (b) { return !b.ok && b.de !== "máster" && b.de !== "jugador" && !vistos[clave(b.t)]; });
+      fuera += Math.max(0, fijas.length + suyas.length - LIM.n);
+      r[k] = fijas.concat(suyas, auto).slice(0, LIM.n).map(function (b) { return Object.assign({}, b); });
+    });
+    return { b: r, fuera: fuera };
+  }
+
   function hayConfirmadas(p) {
     var b = p && p.banderas;
     return !!(b && TIPOS.some(function (k) { return Array.isArray(b[k]) && b[k].some(function (x) { return x && x.ok; }); }));
@@ -150,5 +176,5 @@
       (lim ? "\n\nLÍMITES DE LA MESA:\n" + lim : "") + "\n\nPERSONAJES:\n" + b.join("\n") + "\n\nTexto plano, un apartado por personaje con su nombre.";
   }
 
-  g.BANDERAS = { LIM: LIM, limpiar: limpiar, desdeFicha: desdeFicha, lee: lee, mezclar: mezclar, revisadas: revisadas, necesitaRevision: necesitaRevision, hayConfirmadas: hayConfirmadas, ctx: ctx, pedido: pedido, ideas: ideas };
+  g.BANDERAS = { LIM: LIM, limpiar: limpiar, desdeFicha: desdeFicha, lee: lee, mezclar: mezclar, delJugador: delJugador, recibir: recibir, revisadas: revisadas, necesitaRevision: necesitaRevision, hayConfirmadas: hayConfirmadas, ctx: ctx, pedido: pedido, ideas: ideas };
 })(typeof window !== "undefined" ? window : globalThis);

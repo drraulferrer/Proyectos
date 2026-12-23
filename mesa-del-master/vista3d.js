@@ -8,6 +8,7 @@ import { leerStl, deSopa, desempaquetar, MAX_ARCHIVO } from "./figura3d.js?v=3";
 import { alturasDe, muestra, rejillaPara } from "./relieve3d.js?v=1";
 import * as esc from "./escenario-calc.js?v=4";
 import * as ter from "./escenario-terrenos.js?v=2";
+import { crearConjuros } from "./conjuros3d.js?v=1";
 import { construir, casillaEn, alCargarModelo, miniatura } from "./escenario3d.js?v=4";
 
 const COLOR = { pc: 0x3f7fc0, mon: 0xb84444, oth: 0x7d7494, chest: 0xb8862e };
@@ -123,6 +124,8 @@ function soltar(o) {
    o.puedeMover(ficha) dice si quien mira puede mover esa ficha; o.alMover(ficha, x, y) recibe el movimiento;
    o.datos(id) devuelve una promesa con la figura empaquetada; o.elegir(id), o.noMueve(ficha) y o.perfil(id), que salta con dos toques, son opcionales;
    o.dorar marca con la peana dorada las fichas que se pueden mover. */
+/* muro fino y puerta, en casillas */
+const FINO = [{ color: 0x8d857a, alto: 1, largo: 1.08, grueso: 0.1 }, { color: 0x7a4a22, alto: 0.85, largo: 0.96, grueso: 0.07 }];
 const PASO3 = 0.07; // casillas que avanza por fotograma una figura que sigue un recorrido
 export function crear(caja, o) {
   const escena = new THREE.Scene();
@@ -149,13 +152,15 @@ export function crear(caja, o) {
   const fichas = new Map();
   let toque = { id: "", t: 0 };
   const mallas = new Map();
-  let st = null, tam = "", clave = "", claveVelo = "", claveTrazos = "", claveMuros = "", sel = "", vivo = true, pendiente = false;
-  let suelo = null, rejilla = null, velo = [], trazos = null, muros = [], bajado = null;
+  let st = null, tam = "", clave = "", claveVelo = "", claveTrazos = "", claveMuros = "", claveFinos = "", sel = "", vivo = true, pendiente = false;
+  let suelo = null, rejilla = null, velo = [], trazos = null, muros = [], finos = [], bajado = null;
   let alt = null, amp = 0;
   /* escenario hecho a mano (e.b3): sustituye a la imagen con relieve */
   let esce = null, claveEsc = "", editando = false, pintando = false, ultima = "", cursor = null, paseo = false;
   const marca = { w: 1, d: 1, centrada: true }; // tamaño del cursor: el pincel o la huella del objeto
   const dedos = new Set();
+  const conjuros = crearConjuros(escena, soltar);
+  let visto = null; // el último conjuro dibujado
 
   /* altura del terreno en un punto del mapa, en casillas */
   function h(x, z) {
@@ -204,6 +209,7 @@ export function crear(caja, o) {
       if (g.position.distanceToSquared(d) < 1e-4) { g.position.copy(d); g.userData.destino = null; }
       else sigue = true;
     });
+    if (conjuros.paso(performance.now())) sigue = true;
     rend.render(escena, cam);
     if (sigue) pedir();
   }
@@ -282,8 +288,8 @@ export function crear(caja, o) {
       if (!vivo || mia !== clave || !a || !st) return;
       alt = a;
       levantar(st, mat);
-      claveVelo = claveTrazos = claveMuros = "\u0000";
-      tapar(st); dibujar(st); amurallar(st);
+      claveVelo = claveTrazos = claveMuros = claveFinos = "\u0000";
+      tapar(st); dibujar(st); amurallar(st); tabicar(st);
       st.tk.forEach((t) => {
         const g = fichas.get(t.i);
         if (!g) return;
@@ -314,6 +320,27 @@ export function crear(caja, o) {
       });
       escena.add(im);
       muros.push(im);
+    });
+  }
+
+  /* muros finos y puertas (e.mu): van sobre la línea entre dos casillas. La hoja abierta gira sobre su bisagra. */
+  function tabicar(e) {
+    const k = JSON.stringify(e.mu || []) + "|" + (alt ? amp : 0) + "|" + claveEsc;
+    if (k === claveFinos) return;
+    claveFinos = k;
+    finos.forEach(quitar);
+    finos = (e.mu || []).map(([x, y, arriba, tipo]) => {
+      const X = e.ox / e.c + x, Z = e.oy / e.c + y, cx = X + (arriba ? 0.5 : 0), cz = Z + (arriba ? 0 : 0.5);
+      const g = new THREE.Group(), F = FINO[tipo === 1 ? 0 : 1];
+      const hoja = new THREE.Mesh(new THREE.BoxGeometry(F.largo, F.alto, F.grueso), new THREE.MeshStandardMaterial({ color: F.color, roughness: 0.85 }));
+      hoja.position.set(0.5, F.alto / 2, 0);
+      hoja.castShadow = hoja.receiveShadow = true;
+      g.add(hoja);
+      g.position.set(X, Math.max(h(cx + 0.01, cz + 0.01), h(cx - 0.01, cz - 0.01)), Z);
+      /* igual que en el plano: la de arriba se abre hacia abajo y la de la izquierda, hacia la derecha */
+      g.rotation.y = !!arriba === (tipo !== 3) ? 0 : -Math.PI / 2;
+      escena.add(g);
+      return g;
     });
   }
 
@@ -544,8 +571,22 @@ export function crear(caja, o) {
     tapar(e);
     dibujar(e);
     amurallar(e.b3 ? { wl: [] } : e);
+    tabicar(e);
     colocar(e);
+    conjurar(e);
     pedir();
+  }
+  /* Los conjuros nuevos del combate. Si llegan varios juntos salen uno detrás de otro. */
+  function conjurar(e) {
+    const F = window.CONJUROSFX;
+    if (!F) return;
+    const r = F.nuevos(e.fx, visto), pie = (id) => { const t = e.tk.find((x) => x.i === id); return t && sitio(e, t); };
+    visto = r.v;
+    r.L.forEach((x, i) => setTimeout(() => {
+      if (!vivo) return;
+      const de = pie(x.d), a = pie(x.a);
+      if (de && a) { conjuros.lanzar(x, de, a, performance.now()); pedir(); }
+    }, i * 700));
   }
 
   function apuntar(ev) {

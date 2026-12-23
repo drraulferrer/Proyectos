@@ -43,6 +43,7 @@
     if (!(cell > 0 && w > 0 && h > 0)) return null;
     var rej = {}; if ("gw" in m) rej.gw = Math.max(0, Math.min(8, num(m.gw, 3))); if ("hex" in m) rej.hex = m.hex === true;
     if ("rum" in m) rej.rum = esObj(m.rum) ? { x: num(m.rum.x, 0), y: num(m.rum.y, 0), f: m.rum.f ? 1 : 0 } : null;
+    if ("mur" in m) rej.mur = g.MUROS ? g.MUROS.limpia(m.mur) : null;
     return copia(copia(m, rej), { cell: cell, w: w, h: h, ox: num(m.ox, 0), oy: num(m.oy, 0),
       tokens: (Array.isArray(m.tokens) ? m.tokens : []).filter(function (t) { return esObj(t) && idOk(t.id); }).map(ficha),
       fx: (Array.isArray(m.fx) ? m.fx : []).filter(esObj) });
