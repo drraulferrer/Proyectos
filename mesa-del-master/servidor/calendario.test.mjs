@@ -56,7 +56,7 @@ import { readFileSync } from "node:fs";
 const h = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
 test("la página carga el módulo y lo guarda para abrir sin conexión", () => {
-  assert.match(h, /<script src="calendario\.js\?v=1"><\/script>/);
+  assert.match(h, /<script src="calendario\.js\?v=\d+"><\/script>/);
 });
 
 test("la carta y la cabecera de la mesa ofrecen añadir la sesión al calendario", () => {

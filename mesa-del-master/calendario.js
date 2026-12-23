@@ -36,10 +36,13 @@
       L.push("DTSTART;VALUE=DATE:" + dia(d), "DTEND;VALUE=DATE:" + dia(new Date(d.getTime() + 86400000)));
     }
     L.push("SUMMARY:Crónicas: " + esc(o.titulo || "Sesión", 120));
-    if (o.lugar) L.push("LOCATION:" + esc(o.lugar, 120));
+    var reu = /^https:\/\/[^\s]+$/.test(o.reunion || "") ? o.reunion : "", des = reu ? ["Videollamada: " + reu] : [];
+    if (o.lugar || reu) L.push("LOCATION:" + (o.lugar ? esc(o.lugar, 120) : esc(reu, 300)));
     if (/^https?:\/\/[^\s]+$/.test(o.enlace || "")) {
-      L.push("URL:" + esc(o.enlace, 300), "DESCRIPTION:" + esc("Tu sitio en la mesa: " + o.enlace, 400));
+      L.push("URL:" + esc(o.enlace, 300));
+      des.push("Tu sitio en la mesa: " + o.enlace);
     }
+    if (des.length) L.push("DESCRIPTION:" + esc(des.join("\n"), 700));
     L.push("END:VEVENT", "END:VCALENDAR");
     return L.join("\r\n") + "\r\n";
   }
