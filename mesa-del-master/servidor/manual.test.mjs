@@ -34,5 +34,5 @@ test("cuenta cómo llegan los cambios y qué hacer si algo no aparece", () => {
 });
 
 test("dice dónde está el código de la mesa", () => {
-  assert.ok(h.includes("salen en la carta y al pie de la mesa"));
+  assert.ok(h.includes("salen en la carta y al pie de la pestaña «La mesa»"));
 });
