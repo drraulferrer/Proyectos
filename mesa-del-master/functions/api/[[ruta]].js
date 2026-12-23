@@ -60,6 +60,7 @@ export const LIM = {
   modelo: 900000, // caracteres de una figura 3D ya reducida
   modelos: 16, // figuras por mesa
   sonido: 5 * 60000, // ms que vale lo que suena sin que la app del máster lo repita
+  prueba: 2 * 3600000, // ms que vale una tirada pedida al móvil
   vista: 6 * 3600000, // ms que sigue en los móviles algo enseñado si el máster no lo retira
   notaGuia: 300, // caracteres de lo que pide cambiar quien rechaza una propuesta
   ficha: 9000, // bytes del personaje que envía un jugador, con sus conjuros y su equipo
@@ -477,6 +478,7 @@ async function crearMesa(db, env, req) {
     await conSonidos(db, () => db.prepare("DELETE FROM sonidos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conVotos(db, () => db.prepare("DELETE FROM votos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conVistas(db, () => db.prepare("DELETE FROM vistas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
   } catch (e) {
     console.error("limpieza de ambientaciones:", e && e.message);
   }
@@ -532,6 +534,7 @@ async function borrarMesa(db, mesa) {
   await conSonidos(db, () => db.prepare("DELETE FROM sonidos WHERE mesa=?").bind(mesa.id).run());
   await conVotos(db, () => db.prepare("DELETE FROM votos WHERE mesa=?").bind(mesa.id).run());
   await conVistas(db, () => db.prepare("DELETE FROM vistas WHERE mesa=?").bind(mesa.id).run());
+  await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa=?").bind(mesa.id).run());
   await db.batch([
     db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id),
@@ -636,6 +639,7 @@ async function leerChat(db, mesa, q, url) {
     jugadores: await lista(db, mesa),
     hablan: ((await conHablando(db, () => db.prepare("SELECT jugador FROM hablando WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.habla).all())).results || []).map((h) => h.jugador),
     vista: await vistaId(db, mesa, q),
+    pruebas: q.dm ? [] : await pruebasDe(db, mesa, q.j.id),
     t: mesa.t,
     yo: q.dm ? "dm" : q.j.id,
     primero: vivos.a || 0,
@@ -1068,6 +1072,51 @@ async function quitarVista(db, mesa) {
   await conVistas(db, () => db.prepare("DELETE FROM vistas WHERE mesa=?").bind(mesa.id).run());
   return bien({});
 }
+/* Tiradas que el máster pide al móvil. El modificador lo manda él y el dado lo tira el servidor, una sola vez.
+   Si la mesa ha pactado ocultar la dificultad (ver = 0), la CD no sale del servidor hacia el jugador. */
+const PRUEBAS = "CREATE TABLE IF NOT EXISTS pruebas (mesa TEXT NOT NULL, id TEXT NOT NULL, jugador TEXT NOT NULL, que TEXT NOT NULL, why TEXT NOT NULL, m INTEGER NOT NULL, modo TEXT NOT NULL, cd INTEGER, ver INTEGER NOT NULL, d INTEGER, tot INTEGER, t INTEGER NOT NULL, PRIMARY KEY (mesa, id))";
+const conPruebas = (db, fn) => conTabla(db, "pruebas", PRUEBAS, fn);
+const pruebaMovil = (f) => ({ id: f.id, que: f.que, why: f.why, m: f.m, modo: f.modo, ...(f.ver && f.cd != null ? { cd: f.cd } : {}) });
+async function pruebasDe(db, mesa, jugador) {
+  const f = await conPruebas(db, () => db.prepare("SELECT id,que,why,m,modo,cd,ver FROM pruebas WHERE mesa=? AND jugador=? AND d IS NULL AND t>? ORDER BY t, id LIMIT 10").bind(mesa.id, jugador, Date.now() - LIM.prueba).all());
+  return (f.results || []).map(pruebaMovil);
+}
+async function pedirPruebas(db, mesa, req) {
+  const b = await cuerpo(req, 8000);
+  const L = (Array.isArray(b.L) ? b.L : []).slice(0, LIM.jugadores).map(VIVO.prueba).filter(Boolean);
+  if (!L.length) throw new Fallo(400, "Falta qué tirar y quién.");
+  const J = new Set(((await db.prepare("SELECT id FROM jugadores WHERE mesa=?").bind(mesa.id).all()).results || []).map((j) => j.id));
+  if (L.some((x) => !J.has(x.j))) throw new Fallo(404, "Ese jugador ya no está en la mesa.");
+  const t = Date.now();
+  await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa=? AND t<?").bind(mesa.id, t - LIM.prueba).run());
+  await db.batch(L.map((x) => db.prepare("INSERT OR IGNORE INTO pruebas(mesa,id,jugador,que,why,m,modo,cd,ver,t) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(mesa.id, x.id, x.j, x.que, x.why, x.m, x.modo, x.cd, x.ver ? 1 : 0, t)));
+  return bien({});
+}
+async function verPruebas(db, mesa) {
+  const f = await conPruebas(db, () => db.prepare("SELECT id,jugador AS j,que,why,m,modo,cd,ver,d,tot,t FROM pruebas WHERE mesa=? AND t>? ORDER BY t, id").bind(mesa.id, Date.now() - LIM.prueba).all());
+  return bien({ L: f.results || [] });
+}
+async function tirarPrueba(db, mesa, q, id) {
+  if (!q || !q.j) throw new Fallo(403, "Esto es para los jugadores de la mesa.");
+  const f = await conPruebas(db, () => db.prepare("SELECT que,m,modo,cd,ver,d FROM pruebas WHERE mesa=? AND id=? AND jugador=? AND t>?").bind(mesa.id, id, q.j.id, Date.now() - LIM.prueba).first());
+  if (!f) throw new Fallo(404, "El máster ha retirado esa tirada.");
+  const r = f.modo === "n" ? [dado(20)] : [dado(20), dado(20)];
+  const d = f.modo === "dis" ? Math.min(...r) : Math.max(...r);
+  const hecho = await db.prepare("UPDATE pruebas SET d=?, tot=? WHERE mesa=? AND id=? AND d IS NULL").bind(d, d + f.m, mesa.id, id).run();
+  if (f.d != null || !hecho.meta.changes) throw new Fallo(409, "Esa tirada ya está hecha.");
+  const motivo = f.que + " (pedida)"; // un jugador no puede escribir paréntesis en su motivo: así se distingue de una tirada suelta
+  const texto = f.modo === "n" ? tirar("1d20" + (f.m > 0 ? "+" + f.m : f.m || ""), [r], motivo) : deMesa({ modo: f.modo, k: f.m, r: [r] }, motivo);
+  try {
+    await ponerMensaje(db, mesa, q, texto, false);
+  } catch (e) {
+    if (!(e instanceof Fallo)) throw e; // el chat va cargado: la tirada vale igual y el máster ya la tiene
+  }
+  return bien({ d, tot: d + f.m, ...(f.ver && f.cd != null ? { cd: f.cd } : {}) });
+}
+async function quitarPrueba(db, mesa, id) {
+  await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa=? AND id=? AND d IS NULL").bind(mesa.id, id).run());
+  return bien({});
+}
 /* Las notas del diario de cada personaje. «auto» las manda la app del máster en cuanto salen en la partida
    (misiones, hitos, hechos y lo que un PNJ le dice a alguien); «dm», las escribe el máster; «mano», el jugador. pj vacío es para todo el grupo.
    Cada jugador ve las del grupo, las que el máster deja a su personaje y las suyas; el máster, todas. */
@@ -1432,6 +1481,12 @@ export async function atender(req, env) {
     if (p.length === 4 && p[2] === "votos" && p[3] === "fijar" && M === "POST") return soloDm(q), await fijarFecha(db, mesa, req);
     if (p.length === 3 && p[2] === "sonido" && M === "PUT") return soloDm(q), await publicarSonido(db, mesa, req);
     if (p.length === 3 && p[2] === "sonido" && M === "GET") return await verSonido(db, mesa, q);
+    if (p[2] === "pruebas") {
+      if (p.length === 3 && M === "POST") return soloDm(q), await pedirPruebas(db, mesa, req);
+      if (p.length === 3 && M === "GET") return soloDm(q), await verPruebas(db, mesa);
+      if (p.length === 4 && M === "POST") return await tirarPrueba(db, mesa, q, String(p[3]).slice(0, 40));
+      if (p.length === 4 && M === "DELETE") return soloDm(q), await quitarPrueba(db, mesa, String(p[3]).slice(0, 40));
+    }
     if (p.length === 3 && p[2] === "vista") {
       if (M === "GET") return await verVista(db, mesa, q);
       if (M === "PUT") return soloDm(q), await ponerVista(db, mesa, req);
@@ -1478,6 +1533,7 @@ export async function atender(req, env) {
       await conFichas(db, () => db.prepare("DELETE FROM fichas WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conGuias(db, () => db.prepare("DELETE FROM guias WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
+      await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conVotos(db, () => db.prepare("DELETE FROM votos WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await db.prepare("DELETE FROM jugadores WHERE mesa=? AND id=?").bind(mesa.id, String(p[3]).slice(0, 20)).run();
       return bien({});

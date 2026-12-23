@@ -20,5 +20,22 @@
     return v.t || v.x || v.img ? v : null;
   }
 
-  g.VIVO = { MAX: MAX, vista: vista };
+  /* Una tirada que el máster pide al móvil de un jugador (j = su id). El modificador lo pone el máster, no el móvil.
+     cd null: sin dificultad fijada. ver: si el jugador puede saber la CD, según lo que pactó la mesa. */
+  function prueba(o) {
+    if (!esObj(o) || typeof o.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(o.id) || typeof o.j !== "string" || !o.j) return null;
+    var que = letras(o.que);
+    if (!que) return null;
+    var cd = o.cd == null || o.cd === "" || !isFinite(+o.cd) ? null : Math.max(1, Math.min(99, Math.round(+o.cd)));
+    return { id: o.id, j: o.j.slice(0, 20), que: que, why: linea(o.why).slice(0, 90), m: isFinite(+o.m) ? Math.max(-20, Math.min(60, Math.round(+o.m))) : 0, cd: cd, ver: o.ver === true && cd != null, modo: o.modo === "adv" || o.modo === "dis" ? o.modo : "n" };
+  }
+  function letras(v) { return typeof v === "string" ? v.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g, "").replace(/ +/g, " ").trim().slice(0, 30).trim() : ""; }
+  function logra(tot, cd) { return cd == null || tot == null ? null : tot >= cd; }
+  /* Cuántos lo consiguen en una tirada de grupo. */
+  function grupo(L) {
+    var F = L.filter(function (x) { return x.cd != null; }), si = F.filter(function (x) { return logra(x.tot, x.cd); }).length, q = F.filter(function (x) { return x.tot == null; }).length;
+    return F.length > 1 && q < F.length ? si + " de " + F.length + (si === 1 ? " lo consigue." : " lo consiguen.") + (q ? (q === 1 ? " Falta 1" : " Faltan " + q) + " por tirar." : "") : "";
+  }
+
+  g.VIVO = { MAX: MAX, vista: vista, prueba: prueba, logra: logra, grupo: grupo };
 })(typeof window !== "undefined" ? window : globalThis);
