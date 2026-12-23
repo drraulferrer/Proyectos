@@ -1,6 +1,6 @@
 /* Portada de cronicasdnd.com: la puerta para los invitados, la tirada del d20 y las tres escenas de prueba.
    Las escenas son guiones fijos: no llaman a ningún motor de IA ni al servidor de la app. */
-import { codigoDe, enlaceDe, escenaDe, ataque } from "./entrada.js?v=1";
+import { codigoDe, enlaceDe, escenaDe, ataque, cabeceraViva } from "./entrada.js?v=2";
 
 const $ = (s) => document.querySelector(s);
 const d = (n) => 1 + Math.floor(Math.random() * n);
@@ -14,6 +14,25 @@ $("#invitado").addEventListener("submit", (e) => {
   $("#codigo-msg").textContent = "";
   location.href = enlaceDe(c);
 });
+
+/* ---- cabecera en movimiento: la foto es el fondo; el vídeo se pide aparte y se enseña cuando ya se está moviendo ---- */
+{
+  const v = $("#portada-vivo");
+  const ahorro = !!(navigator.connection && navigator.connection.saveData);
+  const puede = !!(v && v.canPlayType && v.canPlayType('video/mp4; codecs="avc1.640028"'));
+  if (cabeceraViva({ reduce, ahorro, puede })) {
+    // si el navegador no deja reproducir sin que la persona toque nada, se queda la foto
+    const anda = () => { const p = v.play(); if (p && p.catch) p.catch((e) => { if (e && e.name === "NotAllowedError") v.hidden = true; }); };
+    v.addEventListener("playing", () => v.classList.add("va"), { once: true });
+    v.addEventListener("error", () => { v.hidden = true; });
+    v.muted = true;
+    v.src = v.dataset.src;
+    v.hidden = false;
+    // fuera de la vista no gasta batería
+    if ("IntersectionObserver" in window) new IntersectionObserver((e) => { if (e[0].isIntersecting) anda(); else v.pause(); }).observe(v);
+    else anda();
+  }
+}
 
 /* ---- dados 3D (los de la app); si no se pueden dibujar, el resultado sale igual en el texto ---- */
 let dados = null;

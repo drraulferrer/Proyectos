@@ -59,6 +59,7 @@ export const LIM = {
   tablero: 200000, // bytes del estado del tablero
   tableroImg: 1400000, // caracteres de la imagen del mapa
   ambImg: 700000, // caracteres de la imagen de ambientación del tablero
+  trailer: 1900000, // caracteres del vídeo de la invitación: una fila de la base de datos no admite más de 2 MB
   jugadasPorMinuto: 40, // por jugador
   meshyImg: 1400000, meshyDia: 20, meshyDiaTotal: 60, meshyArchivo: 80000000,
   jugadasPorJugador: 30, jugadasPendientes: 300, // por mesa, hasta que la app del máster las recoge
@@ -527,6 +528,7 @@ async function crearMesa(db, env, req) {
   try {
     await conAmbientes(db, () => db.prepare("DELETE FROM ambientes WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conRetratos(db, () => db.prepare("DELETE FROM retratos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await conTrailers(db, () => db.prepare("DELETE FROM trailers WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conRecursos(db, () => db.batch([db.prepare("DELETE FROM recursos WHERE mesa NOT IN (SELECT id FROM mesas)"), db.prepare("DELETE FROM usos WHERE mesa NOT IN (SELECT id FROM mesas)")]));
     await conNotas(db, () => db.prepare("DELETE FROM notas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conSonidos(db, () => db.prepare("DELETE FROM sonidos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
@@ -594,6 +596,7 @@ async function borrarMesa(db, mesa) {
   await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE mesa=?").bind(mesa.id).run());
   await conAmbientes(db, () => db.prepare("DELETE FROM ambientes WHERE mesa=?").bind(mesa.id).run());
   await conRetratos(db, () => db.prepare("DELETE FROM retratos WHERE mesa=?").bind(mesa.id).run());
+  await conTrailers(db, () => db.prepare("DELETE FROM trailers WHERE mesa=?").bind(mesa.id).run());
   await conRecursos(db, () => db.batch([db.prepare("DELETE FROM recursos WHERE mesa=?").bind(mesa.id), db.prepare("DELETE FROM usos WHERE mesa=?").bind(mesa.id)]));
   await conNotas(db, () => db.prepare("DELETE FROM notas WHERE mesa=?").bind(mesa.id).run());
   await conSonidos(db, () => db.prepare("DELETE FROM sonidos WHERE mesa=?").bind(mesa.id).run());
@@ -1468,6 +1471,27 @@ async function verRetrato(db, mesa, q, k) {
   if (!f) throw new Fallo(404, "Ese retrato no existe.");
   return bien({ img: f.img });
 }
+/* El tráiler de la sesión 0: un vídeo corto y sin sonido que abre la invitación. Uno por mesa.
+   Es público como la portada, porque se ve antes de entrar; solo lo sube y lo quita el máster. */
+const TRAILERS = "CREATE TABLE IF NOT EXISTS trailers (mesa TEXT PRIMARY KEY, k TEXT NOT NULL, vid TEXT NOT NULL, t INTEGER NOT NULL)";
+const conTrailers = (db, fn) => conTabla(db, "trailers", TRAILERS, fn);
+const VID_OK = /^data:video\/mp4;base64,[A-Za-z0-9+/]+=*$/;
+async function subirTrailer(db, mesa, k, req) {
+  const b = await cuerpo(req, LIM.trailer + 2000);
+  if (typeof b.vid !== "string" || b.vid.length > LIM.trailer || !VID_OK.test(b.vid)) throw new Fallo(400, "El tráiler no es un vídeo válido o pesa demasiado.");
+  await conTrailers(db, () => db.prepare("INSERT INTO trailers(mesa,k,vid,t) VALUES(?,?,?,?) ON CONFLICT(mesa) DO UPDATE SET k=excluded.k, vid=excluded.vid, t=excluded.t").bind(mesa.id, k, b.vid, Date.now()).run());
+  return bien({});
+}
+async function verTrailer(db, mesa) {
+  // solo se guarda el último: quien tenga una versión anterior de la invitación recibe el actual
+  const f = await conTrailers(db, () => db.prepare("SELECT vid FROM trailers WHERE mesa=?").bind(mesa.id).first());
+  if (!f || !f.vid) throw new Fallo(404, "Esta mesa no tiene tráiler.");
+  return bien({ vid: f.vid });
+}
+async function quitarTrailer(db, mesa) {
+  await conTrailers(db, () => db.prepare("DELETE FROM trailers WHERE mesa=?").bind(mesa.id).run());
+  return bien({});
+}
 async function verAmbiente(db, mesa, q) {
   miembro(q);
   const f = await conAmbientes(db, () => db.prepare("SELECT img,k FROM ambientes WHERE mesa=?").bind(mesa.id).first());
@@ -1824,6 +1848,12 @@ export async function atender(req, env, tras) {
       if (!/^[A-Za-z0-9_-]{1,40}$/.test(k)) throw new Fallo(404, "Ese retrato no existe.");
       if (M === "PUT") return soloDm(q), await subirRetrato(db, mesa, k, req);
       if (M === "GET") return await verRetrato(db, mesa, q, k);
+    }
+    if (p[2] === "trailer" && p.length === 4) {
+      if (!/^trailer-\d{1,16}$/.test(String(p[3]))) throw new Fallo(404, "Ese tráiler no existe.");
+      if (M === "PUT") return soloDm(q), await subirTrailer(db, mesa, String(p[3]), req);
+      if (M === "GET") return await verTrailer(db, mesa);
+      if (M === "DELETE") return soloDm(q), await quitarTrailer(db, mesa);
     }
     if (p[2] === "tablero") {
       if (p.length === 3 && M === "PUT") return soloDm(q), await publicarTablero(db, mesa, req);

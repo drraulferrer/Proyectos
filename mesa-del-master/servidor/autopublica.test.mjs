@@ -20,6 +20,7 @@ function monta(m, { paginas = ["nuevo"], po = "portada-2", publicado = { pages: 
     function psHash(o){return JSON.stringify(o)} function psSnap(){return JSON.parse(JSON.stringify(env.snap))}
     function psPoK(){return env.snap.po||""} function psSave(){} function sjDraw(){} function msg(){} function djParty(){return[]}
     function psRetratos(){return Promise.resolve()} function psPortada(){m.po=env.snap.po;return Promise.resolve()}
+    function psTrailer(){if(!env.sinTrailer&&env.snap.tr)m.tr=env.snap.tr;return Promise.resolve()}
     function psApi(v,r,b){if(v==="GET"){env.pedidos++;return falla?Promise.reject(new Error("corte")):Promise.resolve({snap:publicado})}env.envios.push(b.snap);return Promise.resolve({t:5})}
     ${cuerpo}
     return {psAuto:psAuto,sjEnviar:sjEnviar,PSA:PSA}`);
@@ -109,4 +110,33 @@ test("de la cuenta solo entran mesas y huellas con forma válida", () => {
   const mala = { ...buena, hp: 3, hi: null, po: "portada-<b>", ret: { p1: "x y", p2: "p2-9" } };
   const { hp, hi, po, ...resto } = mala;
   assert.deepEqual(mesasOk({ s1: mala, s2: null, s3: { id: "x", tab: { on: true } } }), { s1: { ...resto, ret: { p2: "p2-9" } } });
+});
+
+test("el tráiler solo se anuncia en lo publicado si su vídeo ha llegado al servidor", async () => {
+  const m = { id: "a", clave: "k", t: 1, h: "otra", hi: "otra", hp: h1(["viejo"]) };
+  const e = monta(m);
+  e.snap.tr = "trailer-7";
+  e.sinTrailer = true;
+  await e.sjEnviar({}, m, true);
+  assert.equal(e.envios[0].tr, undefined, "sin vídeo en el servidor, la invitación no enseña el botón");
+  e.sinTrailer = false;
+  await e.sjEnviar({}, m, true);
+  assert.equal(e.envios[1].tr, "trailer-7");
+});
+
+test("la clave del tráiler publicado viaja con la cuenta, para no subirlo otra vez desde otro dispositivo", () => {
+  assert.equal(mesasOk({ s1: { ...buena, tr: "trailer-1798000000000" } }).s1.tr, "trailer-1798000000000");
+  assert.equal(mesasOk({ s1: { ...buena, tr: "trailer-<b>" } }).s1.tr, undefined);
+  assert.equal(mesasOk({ s1: { ...buena, tr: 7 } }).s1.tr, undefined);
+});
+
+test("si el vídeo no se puede subir desde este navegador, lo publicado no lo anuncia y no se reintenta sin fin", () => {
+  const desde = h.indexOf("var tk=TRA?TRA.clavePublica(s)");
+  const snapFn = h.slice(desde, h.indexOf("return o}", desde));
+  assert.match(snapFn, /traNo\[tm\.id\]===tk/, "psSnap deja fuera el tráiler que este navegador no puede subir");
+  const sube = trozo("function psTrailer(", "\n/* Un envío");
+  assert.match(sube, /if\(!TRA\.cabe\(d\)\)\{traNo\[m\.id\]=k;return\}/, "sin vídeo aquí, se apunta y no se sube");
+  assert.match(sube, /e\.status>=400&&e\.status<500\)traNo\[m\.id\]=k/, "un rechazo del servidor no se reintenta");
+  assert.match(sube, /delete traNo\[m\.id\]/, "y se olvida al subirlo");
+  assert.ok(!/function cuMesasOk[^\n]*\n(?:[^\n]*\n){0,8}?[^\n]*traNo/.test(h), "la marca no viaja con la cuenta: otro dispositivo sí puede tener el vídeo");
 });

@@ -51,3 +51,46 @@ test("portadaDe: la raíz de www y del dominio raíz sirve la portada; el resto 
   assert.equal(portadaDe("www.cronicasdnd.com", "/portada/portada.js"), null);
   assert.equal(portadaDe("", "/"), null);
 });
+
+/* ---- cabecera en movimiento ---- */
+import { cabeceraViva } from "../portada/entrada.js";
+import { readFileSync, statSync } from "node:fs";
+
+const aqui = (f) => new URL("../portada/" + f, import.meta.url);
+
+test("cabeceraViva: el vídeo solo se pide si no molesta ni gasta datos de más", () => {
+  assert.equal(cabeceraViva({ reduce: false, ahorro: false, puede: true }), true);
+  assert.equal(cabeceraViva({ reduce: true, ahorro: false, puede: true }), false, "con «reducir movimiento» se queda la foto");
+  assert.equal(cabeceraViva({ reduce: false, ahorro: true, puede: true }), false, "con ahorro de datos se queda la foto");
+  assert.equal(cabeceraViva({ reduce: false, ahorro: false, puede: false }), false, "si el navegador no reproduce MP4 se queda la foto");
+  assert.equal(cabeceraViva(), false);
+});
+
+test("la cabecera lleva un vídeo mudo y en bucle que no se pide hasta que la página lo decide", () => {
+  const html = readFileSync(aqui("index.html"), "utf8");
+  const v = /<video[^>]*id="portada-vivo"[^>]*>/.exec(html);
+  assert.ok(v, "falta el vídeo de la cabecera");
+  for (const a of ["muted", "loop", "playsinline", "hidden", 'aria-hidden="true"', 'preload="none"']) assert.ok(v[0].includes(a), "al vídeo le falta " + a);
+  assert.doesNotMatch(v[0], /\ssrc=/, "sin src: lo pone portada.js");
+  assert.doesNotMatch(v[0], /autoplay/);
+  const ruta = /data-src="\/portada\/(img\/[a-z-]+\.mp4)"/.exec(v[0]);
+  assert.ok(ruta, "falta data-src");
+  const f = readFileSync(aqui(ruta[1]));
+  assert.equal(f.subarray(4, 8).toString("latin1"), "ftyp", "no es un MP4");
+  assert.ok(statSync(aqui(ruta[1])).size < 1200 * 1024, "el vídeo pasa de 1,2 MB");
+  assert.ok(html.indexOf('id="portada-vivo"') < html.indexOf('class="portada-txt"'), "el vídeo va antes del texto");
+  assert.match(html, /portada\.css\?v=2/);
+  assert.match(html, /portada\.js\?v=2/);
+});
+
+test("la foto sigue de fondo y el degradado queda por encima del vídeo", () => {
+  const css = readFileSync(aqui("portada.css"), "utf8");
+  assert.match(css, /\.portada\{[^}]*url\("img\/portada\.jpg"\)/, "la foto es el respaldo");
+  assert.match(css, /\.portada::after\{[^}]*linear-gradient/);
+  assert.match(css, /#portada-vivo\{[^}]*object-fit:cover/);
+  assert.match(css, /#portada-vivo\[hidden\]\{display:none\}/);
+  const js = readFileSync(aqui("portada.js"), "utf8");
+  assert.match(js, /cabeceraViva\(/);
+  assert.match(js, /entrada\.js\?v=2/);
+  assert.match(js, /"playing"/, "el vídeo se enseña cuando ya se está reproduciendo");
+});

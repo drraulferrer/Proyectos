@@ -25,6 +25,13 @@ export function enlaceDe(c) {
   return APP + "?m=" + c.m + (c.para ? "&para=" + encodeURIComponent(c.para) : "");
 }
 
+/* La cabecera se mueve solo si no molesta: ni con «reducir movimiento», ni con ahorro de datos,
+   ni cuando el navegador no reproduce el vídeo. En esos casos se queda la foto. */
+export function cabeceraViva(o) {
+  const x = o || {};
+  return !x.reduce && !x.ahorro && !!x.puede;
+}
+
 /* 1-7 el mapa, 8-14 el combate, 15-20 el móvil. */
 export function escenaDe(d20) {
   return d20 <= 7 ? "mapa" : d20 <= 14 ? "combate" : "movil";
