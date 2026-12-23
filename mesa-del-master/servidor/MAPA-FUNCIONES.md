@@ -81,7 +81,7 @@ Hoy, "Mesa de juego" (`#mesa`) ya junta el mapa, la narración o el combate y un
 | Lugares | una línea por lugar, con "Falta el mapa" o "Con mapa"; al abrirla, el texto para leer, Generar mapa, el mapa asignado y Quitar lugar. Una abierta cada vez |
 | PNJ | una línea por PNJ, con papel, capítulo y actitud; al abrirla, lo que quiere, su secreto, Editar, Enseñar a los jugadores, la actitud, el capítulo, las imágenes y Quitar PNJ. Una abierta cada vez |
 | Criaturas, Objetos | una línea por ficha, con CA, PG y VD o con el tipo y la rareza; el resto, al abrirla. Objetos lleva el catálogo y, debajo, el botín. Un solo botón "Añadir" por lista |
-| Misiones | la lista completa, con sus hitos |
+| Misiones | la lista completa, con sus hitos, y debajo los objetivos personales con su estado y sus pistas (solo máster) |
 | Diario | Sesiones registradas, Registrar sesión, Notas del DM |
 | Más | Documentación de la historia, Eliminar historia |
 

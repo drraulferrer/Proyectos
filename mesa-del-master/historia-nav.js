@@ -15,7 +15,7 @@
     npc: ["sd-npcs"],
     mon: ["sd-mons"],
     obj: ["sd-items", "cat", "sd-loot"],
-    mis: ["sd-quests"],
+    mis: ["sd-quests", "sd-metas"],
     dia: ["sd-ses", "sd-narr", "sd-reg", "sd-notes"],
   };
   /* Nombres de pestañas de versiones anteriores, que pueden estar guardados en el navegador. */
