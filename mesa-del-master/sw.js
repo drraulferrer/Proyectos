@@ -23,6 +23,9 @@ self.addEventListener("activate", function (e) {
     return Promise.all(K.filter(function (k) { return k !== V; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
+/* El enlace de una mesa sale del servidor con el manifiesto de esa mesa; el panel, con el suyo. Es la misma versión
+   de la página, así que esa línea no cuenta al comparar la copia guardada con la que llega de la red. */
+function neutra(t) { return t.replace(/\/api\/mesas\/[a-z0-9]{12}\/manifest/, "manifest.webmanifest"); }
 function avisar() {
   self.clients.matchAll({ type: "window" }).then(function (L) { L.forEach(function (w) { w.postMessage({ t: "version" }); }); });
 }
@@ -44,7 +47,7 @@ self.addEventListener("fetch", function (e) {
           if (!res.ok) return res;
           var marca = function (x) { return x.headers.get("etag") || x.headers.get("last-modified"); };
           var igual = !hit ? Promise.resolve(true) : marca(hit) && marca(res) ? Promise.resolve(marca(hit) === marca(res)) :
-            Promise.all([vieja.text(), res.clone().text()]).then(function (t) { return t[0] === t[1]; });
+            Promise.all([vieja.text(), res.clone().text()]).then(function (t) { return neutra(t[0]) === neutra(t[1]); });
           return igual.then(function (mismo) {
             return c.put("index.html", res.clone()).then(function () {
               if (!mismo && servida) setTimeout(avisar, 3000);

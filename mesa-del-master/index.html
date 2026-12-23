@@ -2408,7 +2408,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
 <script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=2"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=3"></script>
-<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=4"></script><script src="invitacion.js?v=1"></script><script src="informe.js?v=1"></script><script src="hoja.js?v=5"></script>
+<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=4"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=1"></script><script src="hoja.js?v=5"></script>
 <script>
 (function(){
 "use strict";
@@ -5109,7 +5109,7 @@ var iaCtxS=iaCtx;iaCtx=function(){var t=iaCtxS(),R=roster(),sp=spot();if(R.lengt
 /* ---- qué hacer ahora: guía de la partida de principio a fin ---- */
 var coachManual=false;try{coachManual=localStorage.getItem(LS+"-manual")==="1"}catch(e){}
 function coach(){var s=story(),R=roster(),C=S.combat,eng=inArtifact?!!sample:canAsk(),phase=0;
-  if(!S.stories.length)return{ph:0,t:"Crea tu primera historia",x:"Una historia reúne los capítulos, los lugares y los PNJ de la aventura. Si es tu primera vez, carga la de ejemplo: viene preparada para jugar esta misma tarde.",b:[["demo","Cargar la historia de ejemplo",1],["new","Crear una historia vacía"]]};
+  if(!S.stories.length)return{ph:0,t:"Crea tu primera historia",x:"Una historia reúne los capítulos, los lugares y los PNJ de la aventura. Si es tu primera vez, carga la de ejemplo: viene preparada para jugar esta misma tarde. Si vienes como jugador, entra en tu mesa con el código que te dio el máster.",b:[["demo","Cargar la historia de ejemplo",1],["new","Crear una historia vacía"],["invitado","Me han invitado a una mesa"]]};
   if(!s)return{ph:0,t:"Elige la historia que vais a jugar",x:"Abre una historia para ponerla en mesa. Todo lo demás (mapa, combate, máster IA) trabajará sobre ella.",b:[["choose","Ver mis historias",1]]};
   if(!R.length)return{ph:0,t:"Añade los personajes de tus jugadores",x:"Cada jugador necesita su ficha. Si la tiene en D&D Beyond, impórtala con el PDF o una captura; si no, créala aquí con lo básico. Para probar, carga el grupo de ejemplo.",b:[["import","Importar de D&D Beyond",1],["addpc","Crear un personaje"],["demoparty","Grupo de ejemplo"]]};
   if(!eng&&!coachManual&&!inArtifact)return{ph:0,t:"Decide quién narra",x:"El máster IA narra, interpreta a los PNJ y pide tiradas. Para usarlo hay que configurar un motor (Ollama, Hermes u otro). Si prefieres narrar tú, el panel te ayuda igual con mapa, combate y dados.",b:[["motor","Configurar el máster IA",1],["manual","Narraré yo"]]};
@@ -5135,9 +5135,14 @@ function coachHtml(compact){var c=coachNow(),ph=["Preparar","Sesión 0","Jugar",
   return'<div class="coach'+(compact?" compact":"")+'"><ol class="coach-ph">'+ph.map(function(t,i){return'<li class="'+(i===c.ph?"now":done(i)?"done":"")+'">'+t+'</li>'}).join("")+'</ol>'+
     '<div class="coach-b"><h3>'+esc(c.t)+'</h3>'+(compact?"":'<p>'+esc(c.x)+'</p>')+'</div>'+(compact?'<p class="coach-x">'+esc(c.x)+'</p>':"")+
     (c.b.length?'<div class="bar">'+c.b.map(function(b){return'<button type="button" data-coach="'+b[0]+'"'+(b[2]?' class="pri"':"")+'>'+esc(b[1])+'</button>'}).join("")+'</div>':"")+'</div>'}
+/* Quien llega al panel siendo jugador (la app instalada en un iPhone puede abrirse aquí) entra en su mesa con el código.
+   Si este dispositivo ya estuvo en una mesa, el código viene escrito. */
+function invitadoEntra(){var ya="";try{for(var i=0;i<localStorage.length&&!ya;i++){var m=new RegExp("^"+LS+"-ps-([a-z0-9]{12})$").exec(localStorage.key(i)||"");if(m)ya=m[1]}}catch(e){}
+  var t=prompt("Pega el enlace de la invitación o escribe el código de la mesa.",ya);if(t==null)return;var c=INV?INV.codigoMesa(t):"";
+  if(!c){undoShowMsg("Eso no es el código de una mesa. Tiene 12 letras y cifras.");return}location.href=location.pathname+"?m="+c}
 function demoParty(){var ds=story();S.party=S.party.concat([["Brenna","Guerrera",16,12,10,2],["Tobías","Mago",12,8,13,2],["Sira","Pícara",14,9,14,3],["Hermano Odo","Clérigo",16,10,13,0]].map(function(x){return{id:uid(),name:x[0]+" (ejemplo)",player:"",cls:x[1],level:1,ac:x[2],hp:x[3],max:x[3],pp:x[4],init:x[5],race:"",story:ds?ds.id:"",status:"activo"}}));logAct("Grupo de ejemplo cargado");touch()}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-coach]");if(!b)return;var k=b.dataset.coach,s=story();
-  if(k==="demo")demoStory();else if(k==="new")addStory();else if(k==="choose")location.hash="historias";
+  if(k==="demo")demoStory();else if(k==="new")addStory();else if(k==="invitado")invitadoEntra();else if(k==="choose")location.hash="historias";
   else if(k==="import"){$("#imp-btn").click();location.hash="personajes"}
   else if(k==="addpc"){location.hash="personajes";setTimeout(function(){$("#btn-addpc").click()},60)}
   else if(k==="demoparty")demoParty();

@@ -67,6 +67,19 @@ test("si la red tarda, sale la copia y, sin cabecera de versión, se compara el 
   assert.deepEqual(igual.mensajes, []);
 });
 
+test("la página de una mesa y la del panel, que solo se distinguen en el manifiesto, cuentan como la misma versión", async () => {
+  const panel = '<link rel="manifest" href="manifest.webmanifest"><body>v1', mesa = '<link rel="manifest" href="/api/mesas/abcd1234efgh/manifest"><body>v1';
+  const igual = montar({ guardada: pagina(panel), red: pagina(mesa), tarda: true });
+  assert.equal(await igual.pedir("/?m=abcd1234efgh"), panel);
+  assert.deepEqual(igual.mensajes, []);
+  const vuelta = montar({ guardada: pagina(mesa), red: pagina(panel), tarda: true });
+  await vuelta.pedir("/");
+  assert.deepEqual(vuelta.mensajes, []);
+  const nueva = montar({ guardada: pagina(panel), red: pagina(mesa.replace("v1", "v2")), tarda: true });
+  await nueva.pedir("/?m=abcd1234efgh");
+  assert.deepEqual(nueva.mensajes, [{ t: "version" }], "una versión nueva de verdad sí avisa");
+});
+
 test("la espera a la red está acotada a unos segundos", () => {
   assert.match(CODIGO, /var ESPERA = 3000;/);
 });
