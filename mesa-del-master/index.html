@@ -2500,6 +2500,10 @@ body.mesa #mj-vista{display:flex}
   body.jugar #mj-bar button{flex:none}
   body.mesa .mb-acts{flex:1 1 100%}
 }
+/* la escena en el panel */
+body.mesa .mb-scene select{width:14em;min-width:0}
+.lg h3{font-size:.95rem;margin:10px 0 4px}#mesa-lado .lg{margin-bottom:16px}.lg .lg-n{white-space:pre-wrap;margin-top:6px}.lg summary{min-height:32px;display:list-item;padding:6px 0}#mesa-lee .lg h2{font-size:1rem;margin:0}
+#lg-f .lg-q{flex:1 1 14em}#lg-f .lg-q input{width:100%}#lg-l li{display:flex;align-items:center;justify-content:space-between;gap:10px}
 /* franja: lo que ven los jugadores */
 #tv-negro{position:fixed;inset:0;z-index:1500;background:#000}#tv-negro.detras{z-index:89}
 :is(#tv-negro,#tv-franja)[hidden]{display:none!important}
@@ -2523,7 +2527,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="dirigir.js?v=2"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="dirigir.js?v=2"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
 <script src="mundo.js?v=6"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
@@ -3667,7 +3671,7 @@ document.addEventListener("click",function(e){var mi=e.target.closest("[data-amb
 document.addEventListener("keydown",function(e){if($("#lightbox").hidden||$("#lb-ctl").hidden||AMBG.L.length<2)return;if(e.key==="ArrowRight")ambShow(AMBG.i+1);else if(e.key==="ArrowLeft")ambShow(AMBG.i-1)});
 function drawPlaces(){var s=story(),el=$("#sd-places");if(!s)return;var L=s.places||[];
   el.innerHTML=L.length?L.map(function(p){var ok=p.map&&mapHasImg(p.map);return'<div class="note"><div class="rowb"><span style="min-width:0"><b style="overflow-wrap:anywhere">'+esc(p.title)+'</b>'+ambMini(p.map,p.title)+'</span><span><span class="badge '+(ok?"ok":"pause")+'">'+(ok?"Con mapa":"Falta el mapa")+'</span> <button type="button" class="ghost dm" data-place-rm="'+p.id+'" aria-label="Quitar lugar" style="min-height:24px;padding:0 6px">✕</button></span></div>'+
-    (p.mapHint?'<p>'+esc(p.mapHint)+'</p>':"")+'<span class="bar dm" style="gap:6px"><button type="button" class="ghost" data-place-gen="'+p.id+'" style="min-height:28px;padding:0 8px;font-size:.8rem">Generar mapa</button>'+
+    (p.mapHint?'<p>'+esc(p.mapHint)+'</p>':"")+'<span class="bar dm" style="gap:6px"><button type="button" class="ghost" data-place-gen="'+p.id+'" style="min-height:28px;padding:0 8px;font-size:.8rem">Generar mapa</button><button type="button" class="ghost" data-lg-ed="'+esc(p.id)+'" style="min-height:28px;padding:0 8px;font-size:.8rem">'+(LG&&LG.limpia(p.enc).length?"Combate: "+esc(LG.resumen(LG.limpia(p.enc))):"Preparar un combate")+'</button>'+
     (S.maps.length?'<select data-place-map="'+p.id+'" id="pm-'+p.id+'" aria-label="Mapa del lugar" style="min-height:28px;padding:0 6px;font-size:.8rem;max-width:16em"><option value="">Sin mapa asignado</option>'+S.maps.map(function(m){return'<option value="'+m.id+'"'+(p.map===m.id?" selected":"")+'>Mapa: '+esc(m.name)+'</option>'}).join("")+'</select>':"")+'</span></div>'}).join("")
     :'<p class="sub">Los sitios donde ocurre la historia: posadas, calles, guaridas. Cada uno necesita su mapa para poder mover las figuras.</p>';ambFill(el)}
 $("#sd-places").addEventListener("click",function(e){var g=e.target.closest("[data-place-gen]"),r=e.target.closest("[data-place-rm]");
@@ -5126,7 +5130,7 @@ function mesaHtml(){var s=story();if(!s)return'<div class="mb-t"><b>No hay histo
   var acts=[];
   if(zero&&!live)acts.push('<button type="button" class="pri" data-mesa="zero">Contar la Sesión 0</button>');
   if(!live)acts.push('<button type="button" class="'+(zero?"":"pri")+'" data-mesa="start">'+(started(s)?"Seguir jugando":"Empezar a jugar")+'</button>');
-  if((s.places||[]).length)acts.push('<label class="mb-scene"><select id="mesa-scene" aria-label="Cambiar de escena"><option value="">Cambiar de escena…</option>'+s.places.map(function(p){return'<option value="'+p.id+'">'+esc(p.title)+(p.map&&mapName(p.map)?"":" · sin mapa")+'</option>'}).join("")+'</select></label>');
+  if((s.places||[]).length)acts.push('<label class="mb-scene"><select id="mesa-scene" aria-label="Cambiar de escena"><option value="">Cambiar de escena…</option>'+s.places.map(function(p){return'<option value="'+p.id+'">'+esc(p.title)+(p.map&&mapName(p.map)?p.map===S.mapId?" (estáis aquí)":"":" · sin mapa")+'</option>'}).join("")+'</select></label>');
   if(live)acts.push('<button type="button" data-mesa="end">Terminar la sesión</button>');
   return'<div class="mb-t"><b>'+esc(s.title)+'</b><span class="sub">'+(ch?"Capítulo "+(i+1)+": "+esc(ch.title):"Sin capítulo en curso")+(live?" · en juego desde hace "+(mins<60?mins+" min":Math.floor(mins/60)+" h "+(mins%60)+" min"):"")+'</span></div><div class="mb-acts">'+acts.join("")+'</div>'}
 function mesaSide(){return DIRIGIR.panel(mesaLeft,{combate:mesaCombat(),narroYo:coachManual&&!inArtifact&&!canAsk()})}
@@ -5147,7 +5151,7 @@ var route0=route;route=function(){mesa=location.hash==="#mesa";document.body.cla
   [].forEach.call(document.querySelectorAll(".side nav a"),function(a){if(a.getAttribute("href")==="#mesa")a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})};
 var drawAutoM=drawAuto;drawAuto=function(){drawAutoM();if(mesa)mesaDraw()};
 function sceneGo(id){var s=story();if(!s)return;var pl=null;(s.places||[]).forEach(function(p){if(p.id===id)pl=p});if(!pl)return;needMap(pl.title);var a=sonEntra(pl);
-  spotCero();logAct("Escena: "+pl.title);touch();mapMsg("Escena: «"+pl.title+"». Grupo y PNJ del lugar colocados"+(a?", ambiente «"+AMB[a]+"»":"")+".");if(mesa)route()}
+  if(!mesaCombat())mesaLeft="lado";spotCero();logAct("Escena: "+pl.title);touch();mapMsg("Escena: «"+pl.title+"». Grupo y PNJ del lugar colocados"+(a?", ambiente «"+AMB[a]+"»":"")+".");if(mesa)route()}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-mesa],[data-mesa-left]");if(!b)return;var s=story();
   if(b.dataset.mesaLeft){mesaLeft=b.dataset.mesaLeft;mesaDraw();return}
   var k=b.dataset.mesa;if(!s)return;
@@ -5156,6 +5160,55 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-mesa
   else if(k==="end")$("#ia-endses").click();
   setTimeout(function(){if(location.hash!=="#mesa"&&(k==="zero"||k==="start"))location.hash="mesa";mesaDraw()},50)});
 document.addEventListener("change",function(e){if(e.target.id==="mesa-scene"&&e.target.value){var v=e.target.value;e.target.value="";e.target.blur();sceneGo(v)}});
+/* ---- la escena en pantalla (lugar.js): su texto, su gente y su combate, juntos en el panel ---- */
+var LG=window.LUGAR,lgKey="",lgHit=null,lgId="",lgL=[];
+function lgNombres(){return BL().map(function(m){return m[0]})}
+function lgAhora(){var s=story();return s&&LG?LG.ahora(s,S.mapId,curChap(s)):null}
+/* leer el texto con toda la lista de criaturas cuesta: se guarda lo último mientras no cambie nada de lo que se lee */
+function lgCombate(s,a){var i=curChap(s),c=s.chapters[i]||{},N=lgNombres(),k=JSON.stringify([a.k,a.o.id,a.o.title,a.o.note,a.o.read,a.o.mapHint,a.o.enc,a.o.encT,i,c.foes,c.note,(s.places||[]).map(function(p){return p.title}),(s.mons||[]).map(function(m){return m[0]})]);
+  if(k!==lgKey){lgKey=k;lgHit=LG.combate(s,a,i,N)}return lgHit}
+function lgOcupado(){var C=S.combat;return!!mesaCombat()||!C.over&&C.list.some(function(c){return!isPc(c)&&!c.ally})}
+function lgCombateHtml(s,a,todo){if(lgOcupado())return"";var x=lgCombate(s,a),p=a.k==="p",c=s.chapters[curChap(s)]||{},ed=p?'<button type="button" class="ghost" data-lg-ed="'+esc(a.o.id)+'">'+(x.L.length||x.de==="guardado"?"Cambiar":"Preparar un combate")+'</button>':"";
+  if(!x.L.length&&!todo)return"";if(!x.L.length&&!p&&!c.foes)return"";
+  return'<div class="lg-c"><h3>Combate</h3>'+(x.L.length?'<p><b>'+esc(LG.resumen(x.L))+'</b></p>':"")+
+    (x.faltan?'<p class="sub warn">Ya no están en tus criaturas: '+esc(x.faltan.join(", "))+'.</p>':"")+
+    '<p class="sub">'+(x.L.length?x.hecho?"Ya se ha jugado.":x.de==="texto"?"Lo nombra tu texto. Revisa las cantidades antes de empezar.":"Preparado para este lugar.":x.de==="guardado"?"Aquí no hay combate previsto.":"El texto no nombra criaturas en este lugar.")+(x.L.length&&!roster().length?" Faltan personajes en la historia.":"")+'</p>'+
+    '<div class="bar">'+(x.L.length&&roster().length?'<button type="button" data-lg-va>'+(x.hecho?"Volver a jugarlo":"Empezar el combate")+'</button>':"")+ed+'</div>'+
+    (c.foes?'<details><summary>Notas de enemigos del capítulo</summary><p class="lg-n">'+esc(c.foes)+'</p></details>':"")+'</div>'}
+function lgTexto(k,o){return o.read?'<p class="ra-tx">'+esc(o.read)+'</p><div class="bar"><button type="button" class="tts" data-ra-say="'+k+":"+o.id+'">Leer en voz alta</button><button type="button" data-ra-show="'+k+":"+o.id+'">Enseñar a jugadores</button><button type="button" class="ghost" data-ra-edit="'+k+":"+o.id+'">Editar</button></div>':
+  '<div class="bar"><button type="button" class="ghost" data-ra-edit="'+k+":"+o.id+'">+ Texto para leer en voz alta</button></div>'}
+function lgPnj(n){return'<li><span class="t"><b>'+esc(n.name||"Sin nombre")+'</b>'+(n.role?'<span class="sub">'+esc(n.role)+'</span>':"")+'</span><button type="button" class="ghost" data-ho-npc="'+esc(n.id)+'">Enseñar</button></li>'}
+function lgGente(s,a){var de=function(L){return s.npcs.filter(function(n){return L.indexOf(n.id)>=0})},T=curMap().tokens.map(function(t){return String(t.ref||"")}).filter(function(r){return r.indexOf("npc:")===0}).map(function(r){return r.slice(4)}),
+    G=LG.gente(s,a,chapNpcs(s).map(function(n){return n.id}),a.k==="p"?T:[]),A=de(G.aqui),R=de(G.resto);
+  return'<div class="lg-g"><h3>'+(a.k==="p"?"Quién está aquí":"PNJ del capítulo")+'</h3>'+(A.length?'<ul class="ml-list">'+A.map(lgPnj).join("")+'</ul>':'<p class="sub">'+(a.k==="p"?"Ningún PNJ tiene figura en este mapa ni sale en el texto del lugar.":"Ningún PNJ está asignado al capítulo en curso.")+'</p>')+
+    (R.length?'<details><summary>Otros del capítulo ('+R.length+')</summary><ul class="ml-list">'+R.map(lgPnj).join("")+'</ul></details>':"")+'</div>'}
+function escenaHtml(gente){var s=story(),a=lgAhora();if(!s||players||!a)return"";var c=s.chapters[curChap(s)];
+  return'<div class="mb-read lg dm"><h2>'+esc(a.o.title)+'</h2>'+lgTexto(a.k,a.o)+(a.k==="p"&&c&&c.read?'<details><summary>Texto del capítulo</summary>'+lgTexto("c",c)+'</details>':"")+
+    (gente?lgGente(s,a):"")+lgCombateHtml(s,a,gente)+'</div>'}
+mesaLeeHtml=function(){return escenaHtml(false)};
+/* Empieza el combate de la escena. En un lugar queda guardado con lo que se ha jugado, aunque saliera del texto. */
+function lgEmpieza(){var s=story(),a=lgAhora();if(!s||!a||lgOcupado())return;var x=lgCombate(s,a),B=BL(),G=x.L.map(function(e){return[B.filter(function(m){return m[0]===e.n})[0],e.q]}).filter(function(g){return g[0]});
+  if(!G.length||!buildEncounter(G,0,false))return;if(a.k==="p"){a.o.enc=x.L.concat(LG.limpia(a.o.enc).filter(function(e){return(x.faltan||[]).indexOf(e.n)>=0}));a.o.encT=Date.now()}
+  stopSpeak();mesaLeft="auto";touch(false);route();draw()}
+(function(){var d=document.createElement("div");d.id="lg-dlg";d.className="dlg";d.hidden=true;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","lg-h");
+  d.innerHTML='<div class="dlg-in"><div class="rowb"><h2 id="lg-h"></h2><button type="button" class="ghost" data-lg-x aria-label="Cerrar">✕</button></div><p id="lg-de" class="sub"></p><ul id="lg-l" class="list"></ul>'+
+    '<form id="lg-f" class="bar" autocomplete="off"><label class="lg-q">Criatura<input id="lg-n" list="lg-dl" maxlength="80"></label><label>Cuántas<input id="lg-c" type="number" min="1" max="12" value="1" inputmode="numeric"></label><button type="submit">Añadir</button></form><datalist id="lg-dl"></datalist>'+
+    '<p id="lg-m" class="sub" role="status"></p><div class="bar"><button type="button" class="pri" data-lg-ok>Guardar</button></div></div>';document.body.appendChild(d);
+  $("#lg-f").addEventListener("submit",function(e){e.preventDefault();var t=$("#lg-n").value.trim(),m=t?monByName(t):null;if(!m){$("#lg-m").textContent=t?"«"+t+"» no está en tus criaturas. Elige una de la lista o créala antes en «Criaturas».":"Escribe una criatura.";$("#lg-n").focus();return}
+    var L=LG.limpia(lgL.concat([{n:m[0],q:$("#lg-c").value}]));$("#lg-m").textContent=L.length===lgL.length&&!lgL.some(function(x){return x.n===m[0]})?"Caben seis clases de criatura como mucho.":"";lgL=L;$("#lg-n").value="";$("#lg-c").value="1";lgPinta();$("#lg-n").focus()});
+  d.addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();lgCierra()}})})();
+var lgFoco=null;
+function lgCierra(){$("#lg-dlg").hidden=true;var b=lgFoco&&[].filter.call(document.querySelectorAll('[data-lg-ed="'+lgFoco+'"]'),function(x){return x.offsetWidth>0})[0];if(b)b.focus();lgFoco=null}
+function lgPinta(){$("#lg-l").innerHTML=lgL.map(function(x,i){return'<li><span class="t">'+esc(LG.resumen([x]))+'</span><button type="button" class="ghost" data-lg-rm="'+i+'" aria-label="Quitar '+esc(x.n)+'">Quitar</button></li>'}).join("")||'<li><span class="sub">Sin criaturas. Si lo guardas así, el panel no propondrá ningún combate aquí.</span></li>'}
+function lgAbre(id){var s=story(),p=s&&(s.places||[]).filter(function(x){return x.id===id})[0];if(!p)return;var x=LG.combate(s,{k:"p",o:p},curChap(s),lgNombres());lgId=id;lgFoco=id;lgL=x.de==="guardado"?LG.limpia(p.enc):x.L;
+  $("#lg-h").textContent="Combate en «"+p.title+"»";$("#lg-de").textContent=x.de==="texto"&&x.L.length?"Estas criaturas salen de tu texto. Corrige lo que haga falta.":"";$("#lg-m").textContent="";
+  $("#lg-dl").innerHTML=lgNombres().map(function(n){return'<option value="'+esc(n)+'">'}).join("");lgPinta();$("#lg-dlg").hidden=false;$("#lg-n").focus()}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-lg-ed],[data-lg-va],[data-lg-x],[data-lg-ok],[data-lg-rm]");if(!b)return;
+  if(b.hasAttribute("data-lg-va"))lgEmpieza();
+  else if(b.hasAttribute("data-lg-ed"))lgAbre(b.getAttribute("data-lg-ed"));
+  else if(b.hasAttribute("data-lg-x"))lgCierra();
+  else if(b.hasAttribute("data-lg-rm")){var i=+b.getAttribute("data-lg-rm");lgL=lgL.filter(function(x,k){return k!==i});lgPinta();$("#lg-n").focus()}
+  else{stEdit(function(s){s.places=s.places.map(function(p){if(p.id!==lgId)return p;var q=Object.assign({},p,{enc:lgL});if(JSON.stringify(p.enc)!==JSON.stringify(lgL))delete q.encT;return q})});mesaDraw();lgCierra()}});
 setInterval(function(){if(mesa&&document.activeElement&&document.activeElement.id!=="mesa-scene")mesaDraw()},30000);
 window.addEventListener("hashchange",function(){masPon(false)});
 /* ---- objetos para los jugadores ---- */
@@ -7814,12 +7867,6 @@ $("#ra-ai").onclick=function(){var f=raFind(raKey),m=$("#ra-msg");if(!f)return;i
     " Describe solo lo que perciben los sentidos, en segunda persona del plural y en presente. No reveles secretos, no nombres al villano, no decidas qué hacen los personajes y no añadas títulos ni comentarios: devuelve solo el texto.";
   run(p,function(){}).then(function(r){if(r&&r.text){$("#ra-text").value=clean(r.text).replace(/^["«]|["»]$/g,"");raCount();m.textContent="Propuesta de la IA. Revísala antes de guardar."}else m.textContent="La IA no ha devuelto texto."+(r&&r.err?" "+r.err:"")},function(){m.textContent="No se ha podido consultar a la IA."})};
 /* Lo que se lee en voz alta va en el panel, con la narración o con «En la mesa», y no encima del mapa. */
-{mesaLeeHtml=function(){var s=story();if(!s||players)return"";var i=curChap(s),ch=i>=0?s.chapters[i]:null,o="";
-  if(ch)o+=ch.read?'<span class="eyebrow">Para leer en voz alta · '+esc(ch.title)+'</span><p class="ra-tx">'+esc(ch.read)+'</p><div class="bar"><button type="button" class="tts" data-ra-say="c:'+ch.id+'">Leer en voz alta</button><button type="button" data-ra-show="c:'+ch.id+'">Enseñar a jugadores</button><button type="button" class="ghost" data-ra-edit="c:'+ch.id+'">Editar</button></div>':
-    '<div class="bar"><button type="button" class="ghost" data-ra-edit="c:'+ch.id+'">+ Texto para leer al empezar «'+esc(cut(ch.title,40))+'»</button></div>';
-  var P=(s.places||[]).filter(function(p){return p.read});
-  if(P.length)o+='<div class="bar" style="gap:6px"><span class="sub">Lugares con texto preparado:</span>'+P.map(function(p){return'<button type="button" class="ghost ra-b" data-ra-edit="p:'+p.id+'">'+esc(cut(p.title,28))+'</button>'}).join("")+'</div>';
-  return o?'<div class="mb-read dm">'+o+'</div>':""}}
 (function(){var d=document.createElement("div");d.id="mesa-lee";$("#ia-modes").parentNode.insertBefore(d,$("#ia-modes"))})();
 document.addEventListener("click",function(e){var b;
   if(b=e.target.closest("[data-ra-edit]")){raOpen(b.getAttribute("data-ra-edit"));return}
@@ -9833,10 +9880,9 @@ var DIR=window.DIRIGIR||null;
   lado.addEventListener("click",function(e){var r=e.target.closest("[data-lado-rest]");if(r){var b=$(r.dataset.ladoRest==="largo"?"#btn-rest":"#btn-srest");if(b)b.click();ladoDraw()}});
   lado.addEventListener("input",function(e){if(e.target.id!=="ml-notas")return;var st=story();if(!st)return;var v=e.target.value.slice(0,4000);if(v.trim())st.quick=v;else delete st.quick;touch(false)})})();
 function ladoDraw(){var el=$("#mesa-lado"),s=story();if(!el||!DIR)return;if(!s){pinta(el,'<p class="sub">Elige una historia para jugar.</p>');return}
-  var G=DIR.grupo(roster(),S.combat.list),N=chapNpcs(s),Q=DIR.misiones(s.quests),foco=document.activeElement&&document.activeElement.id==="ml-notas";
-  var html=mesaLeeHtml()+'<div class="ml-sec"><h2>Grupo</h2>'+(G.length?'<ul class="ml-list">'+G.map(function(p){var r=DIR.pct(p);return'<li><span class="t"><b>'+esc(p.n)+'</b><span class="sub">'+p.hp+' / '+p.max+' PG</span></span><div class="bar2 hp"><i class="'+(r<=25?"low":r<=60?"half":"")+'" style="width:'+r+'%"></i></div>'+(p.estados.length?'<span class="chips">'+p.estados.map(function(k){return'<span class="chip">'+esc(k)+'</span>'}).join("")+'</span>':"")+'</li>'}).join("")+'</ul>':'<p class="sub">No hay personajes en esta historia.</p>')+
+  var G=DIR.grupo(roster(),S.combat.list),Q=DIR.misiones(s.quests),foco=document.activeElement&&document.activeElement.id==="ml-notas";
+  var html=escenaHtml(true)+'<div class="ml-sec"><h2>Grupo</h2>'+(G.length?'<ul class="ml-list">'+G.map(function(p){var r=DIR.pct(p);return'<li><span class="t"><b>'+esc(p.n)+'</b><span class="sub">'+p.hp+' / '+p.max+' PG</span></span><div class="bar2 hp"><i class="'+(r<=25?"low":r<=60?"half":"")+'" style="width:'+r+'%"></i></div>'+(p.estados.length?'<span class="chips">'+p.estados.map(function(k){return'<span class="chip">'+esc(k)+'</span>'}).join("")+'</span>':"")+'</li>'}).join("")+'</ul>':'<p class="sub">No hay personajes en esta historia.</p>')+
     '<div class="bar"><button type="button" data-lado-rest="corto">Descanso corto</button><button type="button" data-lado-rest="largo">Descanso largo</button></div>'+(s.live?spotHtml():"")+'</div>'+
-    '<div class="ml-sec"><h2>PNJ del capítulo</h2>'+(N.length?'<ul class="ml-list">'+N.map(function(n){return'<li><span class="t"><b>'+esc(n.name||"Sin nombre")+'</b>'+(n.role?'<span class="sub">'+esc(n.role)+'</span>':"")+'</span><button type="button" class="ghost" data-ho-npc="'+esc(n.id)+'">Enseñar</button></li>'}).join("")+'</ul>':'<p class="sub">Ningún PNJ está asignado al capítulo en curso.</p>')+'</div>'+
     '<div class="ml-sec"><h2>Misiones abiertas</h2>'+(Q.length?'<ul class="ml-list">'+Q.map(function(q){return'<li><span class="t"><b>'+esc(q.t)+'</b>'+(q.de?'<span class="sub">Encargo de '+esc(q.de)+'</span>':"")+'</span></li>'}).join("")+'</ul>':'<p class="sub">No hay misiones abiertas.</p>')+'</div>'+
     '<div class="ml-sec"><h2><label for="ml-notas">Notas de la sesión</label></h2><textarea id="ml-notas" rows="5" placeholder="Nombres improvisados, deudas, lo que prometieron"></textarea></div>';
   if(foco)return;pinta(el,html);$("#ml-notas").value=s.quick||""}
