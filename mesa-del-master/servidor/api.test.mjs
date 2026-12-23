@@ -1416,6 +1416,25 @@ test("la pausa la pide cualquiera, no se guarda quién y solo la quita el máste
   assert.equal(await ve(a.token), 0);
 });
 
+test("las reacciones las ve toda la mesa unos segundos y no entran en el chat", async () => {
+  const { env, api, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const r = "mesas/" + id + "/reaccion", ve = async (k) => (await api("GET", "mesas/" + id + "/chat", undefined, k)).data;
+  assert.deepEqual((await ve(clave)).reac, []);
+  const uno = await api("POST", r, { k: "risa" }, a.token);
+  assert.equal(uno.estado, 200);
+  const d = await ve(clave);
+  assert.deepEqual(d.reac, [{ j: a.id, k: "risa", t: uno.data.t }]);
+  assert.equal(d.mensajes.length, 0);
+  assert.equal((await api("POST", r, { k: "fuego" }, a.token)).estado, 429);
+  assert.equal((await api("POST", r, { k: "fuego" }, clave)).estado, 200);
+  assert.deepEqual((await ve(a.token)).reac.map((x) => x.j).sort(), [a.id, "dm"].sort());
+  assert.equal((await api("POST", r, { k: "otra" }, clave)).estado, 400);
+  assert.equal((await api("POST", r, { k: "risa" })).estado, 401);
+  env.DB.raw.prepare("UPDATE reacciones SET t=t-60000").run();
+  assert.deepEqual((await ve(clave)).reac, []);
+});
+
 test("el color de los dados lo elige cada jugador y lo ve toda la mesa", async () => {
   const { env, api, id, clave } = await montar();
   const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;

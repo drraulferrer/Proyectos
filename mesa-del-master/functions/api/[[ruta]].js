@@ -58,6 +58,8 @@ export const LIM = {
   trazo: 200, // puntos por dibujo
   dados: 100, // dados por tirada
   pausa: 6 * 36e5, // una pausa olvidada se quita sola
+  reaccion: 15000, // lo que se sirve: tres consultas del chat
+  reaccionCada: 2000,
   habla: 25000, // ms que vale el aviso de que alguien habla por el micrófono; su página lo renueva cada 10 s
   modelo: 900000, // caracteres de una figura 3D ya reducida
   modelos: 16, // figuras por mesa
@@ -486,6 +488,7 @@ async function crearMesa(db, env, req) {
     await conDados(db, () => db.prepare("DELETE FROM dados WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conLimites(db, () => db.prepare("DELETE FROM limites WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conPausas(db, () => db.prepare("DELETE FROM pausas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await conReacciones(db, () => db.prepare("DELETE FROM reacciones WHERE mesa NOT IN (SELECT id FROM mesas)").run());
   } catch (e) {
     console.error("limpieza de ambientaciones:", e && e.message);
   }
@@ -545,6 +548,7 @@ async function borrarMesa(db, mesa) {
   await conDados(db, () => db.prepare("DELETE FROM dados WHERE mesa=?").bind(mesa.id).run());
   await conLimites(db, () => db.prepare("DELETE FROM limites WHERE mesa=?").bind(mesa.id).run());
   await quitarPausa(db, mesa);
+  await conReacciones(db, () => db.prepare("DELETE FROM reacciones WHERE mesa=?").bind(mesa.id).run());
   await db.batch([
     db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id),
@@ -582,6 +586,23 @@ async function entrar(db, mesa, req) {
     .bind(id, mesa.id, await resumen(token), nombre, pj, "", Date.now())
     .run();
   return bien({ id, token });
+}
+
+/* Reacciones: una fila por persona, que se reescribe. Viven unos segundos y no pasan por el chat, que lee el máster IA. */
+const REACCIONES = "CREATE TABLE IF NOT EXISTS reacciones (mesa TEXT NOT NULL, j TEXT NOT NULL, k TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY(mesa,j))";
+const conReacciones = (db, fn) => conTabla(db, "reacciones", REACCIONES, fn);
+async function reaccionesDe(db, mesa) {
+  const r = await conReacciones(db, () => db.prepare("SELECT j,k,t FROM reacciones WHERE mesa=? AND t>? ORDER BY t").bind(mesa.id, Date.now() - LIM.reaccion).all());
+  return r.results || [];
+}
+async function reaccionar(db, mesa, q, req) {
+  miembro(q);
+  const k = (await cuerpo(req, 200)).k, j = q.dm ? "dm" : q.j.id, t = Date.now();
+  if (!VIVO.reac(k)) throw new Fallo(400, "Esa reacción no existe.");
+  const antes = await conReacciones(db, () => db.prepare("SELECT t FROM reacciones WHERE mesa=? AND j=?").bind(mesa.id, j).first());
+  if (antes && t - antes.t < LIM.reaccionCada) throw new Fallo(429, "Espera un par de segundos entre reacciones.");
+  await db.prepare("INSERT OR REPLACE INTO reacciones(mesa,j,k,t) VALUES(?,?,?,?)").bind(mesa.id, j, k, t).run();
+  return bien({ t });
 }
 
 /* Límites y pausa (limites.js). El máster nunca recibe quién marcó qué, y de la pausa no se guarda quién la pide. */
@@ -695,6 +716,7 @@ async function leerChat(db, mesa, q, url) {
     hablan: ((await conHablando(db, () => db.prepare("SELECT jugador FROM hablando WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.habla).all())).results || []).map((h) => h.jugador),
     vista: await vistaId(db, mesa, q),
     pausa: await pausaDe(db, mesa),
+    reac: await reaccionesDe(db, mesa),
     pruebas: q.dm ? [] : await pruebasDe(db, mesa, q.j.id),
     t: mesa.t,
     yo: q.dm ? "dm" : q.j.id,
@@ -1494,6 +1516,7 @@ export async function atender(req, env) {
     const q = await quien(db, mesa, req);
     if (p.length === 2 && M === "PUT") return soloDm(q), await publicar(db, mesa, req);
     if (p.length === 2 && M === "DELETE") return soloDm(q), await borrarMesa(db, mesa);
+    if (p.length === 3 && p[2] === "reaccion" && M === "POST") return await reaccionar(db, mesa, q, req);
     if (p.length === 3 && p[2] === "limites" && M === "GET") return await verLimites(db, mesa, q);
     if (p.length === 3 && p[2] === "limites" && M === "PUT") return await ponerLimites(db, mesa, q, req);
     if (p.length === 3 && p[2] === "pausa" && M === "PUT") return await pedirPausa(db, mesa, q);
