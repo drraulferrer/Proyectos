@@ -1966,7 +1966,8 @@ label{display:flex;flex-direction:column;gap:3px}
   .tb-sw[aria-pressed=true]{border-color:#fff}
   .tb-tk{cursor:pointer}
   /* la página que ven los jugadores */
-  body.ps-on>*:not(#ps){display:none!important}
+  body.ps-on>*:not(#ps):not(#nueva-v){display:none!important}
+  #nueva-v button{min-height:44px}
   body.ps-on{overflow:auto}
   #ps{min-height:100dvh;background:radial-gradient(120% 80% at 50% 0%,#231b2e 0%,var(--bg) 60%);color:var(--ink);font-family:var(--body);padding:max(18px,env(safe-area-inset-top,0px)) 14px 40px;display:flex;flex-direction:column;align-items:center;gap:18px}
   #ps h1,#ps h2{font-family:var(--display);font-weight:500;letter-spacing:.02em;margin:0;overflow-wrap:anywhere}
@@ -9729,9 +9730,19 @@ route();draw();
 })();
 </script>
 
+<script src="version.js?v=1"></script>
 <script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&!(window.claude&&window.claude.use)){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
-navigator.serviceWorker.addEventListener("message",function(e){if(!e.data||e.data.t!=="version"||document.getElementById("nueva-v"))return;
-  var b=document.createElement("div");b.id="nueva-v";b.setAttribute("role","status");b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:95;display:flex;gap:10px;align-items:center;padding:8px 10px 8px 14px;border-radius:12px;background:var(--raised);border:1px solid var(--brass);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:.9rem;max-width:calc(100vw - 24px)";
+navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.t==="version")nuevaV()})}
+function nuevaV(luego){if(document.getElementById("nueva-v"))return;
+  var b=document.createElement("div");b.id="nueva-v";b.setAttribute("role","status");b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:95;display:flex;gap:10px;align-items:center;padding:8px 10px 8px 14px;border-radius:12px;background:var(--raised);border:1px solid var(--brass);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:.9rem;width:max-content;max-width:calc(100vw - 24px)";
   var t=document.createElement("span");t.textContent="Hay una versión nueva.";var ok=document.createElement("button");ok.type="button";ok.className="pri";ok.textContent="Actualizar";ok.onclick=function(){location.reload()};
-  var no=document.createElement("button");no.type="button";no.className="ghost";no.textContent="Luego";no.onclick=function(){b.remove()};b.appendChild(t);b.appendChild(ok);b.appendChild(no);document.body.appendChild(b)})}</script>
+  var no=document.createElement("button");no.type="button";no.className="ghost";no.textContent="Luego";no.onclick=function(){b.remove();if(luego)luego()};b.appendChild(t);b.appendChild(ok);b.appendChild(no);document.body.appendChild(b)}
+/* con la app ya abierta (version.js): al volver a primer plano, al recuperar la red y cada diez minutos */
+(function(){if(!window.VERSION||!/^https?:$/.test(location.protocol)||window.claude&&window.claude.use)return;var sinApi=false;
+  function marca(){return fetch("./",{method:"HEAD",cache:"no-store"}).then(function(r){return r.ok&&r.headers.get("etag")||""})} // la copia de GitHub Pages no tiene servidor
+  function pide(){return sinApi?marca():fetch("api/version",{cache:"no-store"}).then(function(r){if(r.status===404){sinApi=true;return marca()}return r.ok?r.json().then(function(j){return j&&j.data&&j.data.p||""}):""})}
+  var V=VERSION.vigila({pide:pide,ahora:function(){return Date.now()},avisa:function(){nuevaV(V.luego)}});
+  function vuelve(){if(document.visibilityState!=="visible")return;V.mira(true);setTimeout(function(){V.mira()},8000)} // al despertar, el iPhone tarda en tener red
+  V.mira();document.addEventListener("visibilitychange",vuelve);addEventListener("pageshow",function(e){if(e.persisted)vuelve()});addEventListener("online",vuelve);
+  setInterval(function(){if(document.visibilityState==="visible")V.mira()},VERSION.CADA)})();</script>
 </body></html>
