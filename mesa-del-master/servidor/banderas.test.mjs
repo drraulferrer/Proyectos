@@ -125,3 +125,28 @@ test("el encargo de ideas usa solo lo confirmado, no reescribe la historia y no 
   assert.match(t, /no cambies/i);
   assert.equal(B.ideas([{ name: "Otro" }], "", "x"), "");
 });
+
+test("lo que escribe el jugador se limpia: tres líneas por tipo, sin repetir y sin nada más", () => {
+  assert.deepEqual(B.delJugador({ luce: "Mentir a la cara\n\n mentir a la cara \nTrepar\nCantar\nOtra", conflicto: ["Mi hermana", 4, { t: "x" }], z: 1 }), { luce: ["Mentir a la cara", "Trepar", "Cantar"], conflicto: ["Mi hermana"] });
+  assert.deepEqual(B.delJugador(null), { luce: [], conflicto: [] });
+  assert.equal(B.delJugador({ luce: ["a".repeat(500)] }).luce[0].length, B.LIM.t);
+});
+
+test("lo del jugador entra sin confirmar, quita sitio a lo automático y nunca a lo confirmado", () => {
+  const a = { luce: [{ t: "Uno", de: "máster", ok: true }, { t: "Dos", de: "ficha", ok: false }, { t: "Tres", de: "ia", ok: false }], conflicto: [], rev: { nivel: 2, h: "x" } };
+  const r = B.recibir(a, { luce: ["Trepar", "uno"], conflicto: ["Mi hermana"] });
+  assert.deepEqual(r.b.luce.map((x) => [x.t, x.de, x.ok]), [["Uno", "máster", true], ["Trepar", "jugador", false], ["Dos", "ficha", false]]);
+  assert.deepEqual(r.b.conflicto, [{ t: "Mi hermana", de: "jugador", ok: false }]);
+  assert.deepEqual(r.b.rev, a.rev);
+  assert.equal(r.fuera, 0);
+  assert.equal(a.luce.length, 3);
+});
+
+test("si el jugador cambia de idea se va lo que no se había confirmado, y se dice lo que no cabe", () => {
+  const uno = B.recibir(null, { luce: ["Trepar", "Cantar"], conflicto: [] }).b;
+  uno.luce[0].ok = true;
+  assert.deepEqual(B.recibir(uno, { luce: ["Nadar"], conflicto: [] }).b.luce.map((x) => [x.t, x.ok]), [["Trepar", true], ["Nadar", false]]);
+  const llena = { luce: ["a", "b", "c"].map((t) => ({ t, de: "máster", ok: true })), conflicto: [] };
+  const r = B.recibir(llena, { luce: ["Nadar"], conflicto: [] });
+  assert.deepEqual([r.b.luce.length, r.fuera], [3, 1]);
+});

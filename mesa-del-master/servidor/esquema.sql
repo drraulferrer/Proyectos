@@ -45,6 +45,14 @@ CREATE TABLE IF NOT EXISTS sesiones (
   caduca INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS sesiones_cuenta ON sesiones(cuenta);
+-- Navegadores que ya han entrado en cada cuenta: no les afecta el bloqueo que provoquen otros. El servidor también la crea solo si falta.
+CREATE TABLE IF NOT EXISTS equipos (
+  token TEXT PRIMARY KEY,         -- SHA-256 de la clave que guarda el navegador
+  cuenta TEXT NOT NULL,
+  t INTEGER NOT NULL,             -- última vez que entró
+  fallos INTEGER NOT NULL DEFAULT 0,
+  tfallo INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS paneles (
   cuenta TEXT PRIMARY KEY,
   datos TEXT NOT NULL,            -- el panel del máster, en JSON
@@ -123,6 +131,8 @@ CREATE TABLE IF NOT EXISTS sonidos (mesa TEXT PRIMARY KEY, datos TEXT NOT NULL, 
 -- Qué puede cada jugador en la votación de fechas. Se vacía al fijar una. El servidor también la crea solo si falta.
 CREATE TABLE IF NOT EXISTS votos (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, v TEXT NOT NULL, t INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS dados (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, c INTEGER NOT NULL);
+-- Lo que cada jugador quiere que su personaje luzca o explore (banderas.js). El servidor también la crea solo si falta.
+CREATE TABLE IF NOT EXISTS banderas (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, pj TEXT NOT NULL, v TEXT NOT NULL, t INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS limites (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, v TEXT NOT NULL);
 -- Lo que sale del prólogo de origen (origen.js), con la respuesta de cada jugador. El servidor también la crea solo si falta.
 CREATE TABLE IF NOT EXISTS origenes (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, v TEXT NOT NULL);

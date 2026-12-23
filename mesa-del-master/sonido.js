@@ -161,7 +161,21 @@
   function publico(x) {
     x = esObj(x) ? x : {};
     var a = hayAmb(x.a) ? x.a : "silencio", mio = typeof x.m === "string" && MIO.test(x.m) || x.mio === true;
-    return { a: a, c: ajustes(a, x.c), m: hayMus(x.m) ? x.m : "", mio: mio };
+    var p = { a: a, c: ajustes(a, x.c), m: hayMus(x.m) ? x.m : "", mio: mio }, fx = efectosDe(x.fx);
+    if (fx.length) p.fx = fx;
+    return p;
+  }
+  /* Los efectos de los botones: cada uno con la hora en que se pulsó, que lo distingue de los demás. */
+  function efectosDe(L) {
+    return (Array.isArray(L) ? L : []).filter(function (f) { return esObj(f) && hayEf(f.k) && typeof f.i === "number" && isFinite(f.i) && f.i > 0; })
+      .map(function (f) { return { i: Math.floor(f.i), k: f.k }; }).slice(-5);
+  }
+  function recientes(L, ahora) { return efectosDe(L).filter(function (f) { return ahora - f.i < 30000; }); }
+  /* Qué tiene que tocar un móvil: lo posterior a lo último que vio. Al entrar (v null) no suena lo de antes. */
+  function nuevos(L, v) {
+    L = efectosDe(L);
+    var u = L.reduce(function (n, f) { return Math.max(n, f.i); }, v || 0);
+    return { v: u, L: v == null ? [] : L.filter(function (f) { return f.i > v; }).map(function (f) { return f.k; }) };
   }
   function frase(x) {
     var p = publico(x), a = p.a === "silencio" ? "" : AMBIENTES[p.a].n, m = p.m ? "la música «" + MUSICAS[p.m].n + "»" : "";
@@ -219,12 +233,12 @@
     return '<div class="ml-sec"><div class="son-f"><h2>Ambiente</h2><button type="button" data-son="parar">Parar todo</button></div><select data-son="amb" aria-label="Ambiente">' + opc(listaAmb(), e.a) + "</select>" + deslizador("a", "Volumen", V.a) + panelCapas(e) +
       (g.TIEMPO ? '<label class="son-cl">Tiempo en la escena<select data-son="cl">' + opc(g.TIEMPO.opciones(), e.cl || "") + "</select></label>" : "") + "</div>" +
       '<div class="ml-sec"><h2>Música</h2><select data-son="mus" aria-label="Música">' + opc([["", "Sin música"]].concat(M), e.m || "") + "</select>" + deslizador("m", "Volumen", V.m) + "</div>" +
-      (e.sitio ? '<p class="sub">Los jugadores oyen el ambiente y la música si lo activan en su página. Los efectos y tus audios solo suenan aquí.</p>' : "") +
+      (e.sitio ? '<p class="sub">Los jugadores oyen el ambiente, la música y los efectos si lo activan en su página. Los efectos les llegan unos segundos después. Tus audios solo suenan aquí.</p>' : "") +
       panelLugar(e) +
       '<div class="ml-sec"><h2>Efectos</h2>' + deslizador("e", "Volumen", V.e) + (fxM.length ? "<h3>Tuyos</h3>" + botones(fxM, e.mios) : "") +
       GRUPOS.map(function (g2) { return "<h3>" + g2.n + "</h3>" + botones(delGrupo(g2.id).map(function (x) { return x.id; })); }).join("") + "</div>" + panelMios(e);
   }
 
   g.SONIDO = { COLA: COLA, EFECTOS: EFECTOS, GRUPOS: GRUPOS, AMBIENTES: AMBIENTES, MUSICAS: MUSICAS, MIO: MIO, delGrupo: delGrupo, archivos: archivos, ajustes: ajustes, capas: capas,
-    deLugar: deLugar, porLugar: porLugar, publico: publico, frase: frase, pedido: pedido, encargo: encargo, panel: panel };
+    deLugar: deLugar, porLugar: porLugar, publico: publico, recientes: recientes, nuevos: nuevos, frase: frase, pedido: pedido, encargo: encargo, panel: panel };
 })(typeof window !== "undefined" ? window : globalThis);

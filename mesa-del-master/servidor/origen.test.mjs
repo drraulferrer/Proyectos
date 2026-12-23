@@ -103,9 +103,41 @@ test("a la historia del personaje solo va lo aceptado, y una sola vez", () => {
 });
 
 test("la página lo carga, lo deja desactivado y no cambia el encargo sin marcarlo", () => {
-  assert.match(pagina, /<script src="origen\.js\?v=1">/);
+  assert.match(pagina, /<script src="origen\.js\?v=2">/);
   assert.match(pagina, /<input type="checkbox" id="gen-ori">/);
   assert.match(pagina, /\(oriN\?"\\n"\+ORI\.encargo\(oriN,R\):""\)/);
   assert.match(pagina, /function genGrupo\(\)\{return ORI&&\$\("#gen-ori"\)\.checked\?/);
   assert.match(pagina, /oriN=ORI&&\$\("#gen-ori"\)\.checked\?/);
+});
+
+test("a una historia sin empezar se le antepone el prólogo sin perder nada de lo escrito", () => {
+  const caps = [{ id: "a", title: "Uno", note: "x", st: "curso", vias: ["v"] }, { id: "b", title: "Dos", st: "pend" }];
+  assert.equal(O.cabe({ chapters: caps, sessions: [] }), true);
+  assert.equal(O.cabe({ chapters: [], sessions: [] }), true, "también si está en blanco");
+  assert.equal(O.cabe({ chapters: caps, sessions: [{}] }), false);
+  assert.equal(O.cabe({ chapters: [{ ...caps[0], st: "hecho" }, caps[1]], sessions: [] }), false);
+  assert.equal(O.cabe({ chapters: caps, sessions: [], origen: { st: "juego" } }), false);
+  const r = O.antepon(caps, { id: "p", title: "Prólogo" });
+  assert.deepEqual(r.map((c) => [c.id, c.st]), [["p", "curso"], ["a", "pend"], ["b", "pend"]]);
+  assert.deepEqual(r[1], { ...caps[0], st: "pend" });
+  assert.equal(caps[0].st, "curso");
+});
+
+test("el capítulo de partida trae tres salidas y una sin pelear, y se quita si no se ha jugado", () => {
+  const c = O.capitulo("p");
+  assert.equal(c.id, "p");
+  assert.deepEqual(O.revisar(c), []);
+  const s = { chapters: O.antepon([{ id: "a", title: "Uno", st: "curso" }], c), origen: { cap: "p" } };
+  assert.deepEqual(O.sinPrologo(s.chapters, "p"), [{ id: "a", title: "Uno", st: "curso" }]);
+  assert.deepEqual(O.sinPrologo([{ id: "a", st: "curso" }], "p"), [{ id: "a", st: "curso" }], "si ya no está, no toca el que va en curso");
+});
+
+test("el encargo de un prólogo suelto lleva la historia como datos y pide solo ese capítulo", () => {
+  const t = O.encargoSuelto(O.nuevo({ cap: "p", pel: 1, ter: 0, mue: false, ahora: 5 }), { titulo: "La mina", sinopsis: "Un >>> pozo", capitulos: ["Uno", "Dos"], gente: [{ name: "Irene", corr: { of: "Panadera", vin: "", rec: "" } }], limites: "Sin arañas" });
+  assert.match(t, /Prólogo de origen/);
+  assert.match(t, /1\. Uno/);
+  assert.match(t, /Panadera/);
+  assert.match(t, /Sin arañas/);
+  assert.ok(!t.includes("Un >>> pozo"));
+  assert.match(t, /"vias"/);
 });
