@@ -42,3 +42,41 @@ test("solo las misiones abiertas, con quien las encarga", () => {
   assert.deepEqual(D.misiones(q), [{ t: "Sellar el pozo", de: "Mara" }, { t: "Rescate", de: "" }]);
   assert.deepEqual(D.misiones(undefined), []);
 });
+
+test("cada herramienta del mapa pertenece a un grupo de la barra, y mover y medir quedan fuera", () => {
+  ["circulo", "cono", "linea", "cubo"].forEach((t) => assert.equal(D.grupoDe(t), "efectos", t));
+  ["terd", "terc", "terw", "term", "terp", "terx"].forEach((t) => assert.equal(D.grupoDe(t), "terreno", t));
+  ["fogr", "fogh"].forEach((t) => assert.equal(D.grupoDe(t), "niebla", t));
+  assert.equal(D.grupoDe("rumbo"), "figuras");
+  ["mover", "regla", "", null, "otra"].forEach((t) => assert.equal(D.grupoDe(t), "", String(t)));
+});
+
+test("la barra del mapa abre un solo grupo y dice qué herramienta sigue activa al cerrarlo", () => {
+  const abierta = D.barraMapa({ tool: "cono", abierto: "efectos" });
+  assert.deepEqual(abierta.filter((x) => x.abierto).map((x) => x.k), ["efectos"]);
+  assert.equal(abierta.find((x) => x.k === "efectos").t, "Efectos");
+  const cerrada = D.barraMapa({ tool: "cono", abierto: "" });
+  assert.equal(cerrada.some((x) => x.abierto), false);
+  assert.equal(cerrada.find((x) => x.k === "efectos").t, "Efectos: cono");
+  assert.equal(cerrada.find((x) => x.k === "efectos").activo, true);
+});
+
+test("con figuras por colocar se abre «Figuras», donde está «Cancelar colocación»", () => {
+  const b = D.barraMapa({ tool: "mover", abierto: "terreno", colocando: true });
+  assert.deepEqual(b.filter((x) => x.abierto).map((x) => x.k), ["figuras"]);
+});
+
+test("la niebla puesta se ve sin abrir su grupo, y un grupo desconocido no abre nada", () => {
+  assert.equal(D.barraMapa({ tool: "mover", niebla: true }).find((x) => x.k === "niebla").t, "Niebla: puesta");
+  assert.equal(D.barraMapa({ tool: "mover" }).find((x) => x.k === "niebla").t, "Niebla");
+  assert.equal(D.barraMapa({ tool: "mover", abierto: "loquesea" }).some((x) => x.abierto), false);
+  assert.deepEqual(D.barraMapa().map((x) => x.k), ["niebla", "efectos", "terreno", "figuras", "mapa"]);
+});
+
+test("el panel lateral: el combate manda; sin IA y narrando tú, sale el grupo; lo elegido a mano se respeta", () => {
+  assert.equal(D.panel("auto", { combate: true, narroYo: true }), "combate");
+  assert.equal(D.panel("auto", { narroYo: true }), "lado");
+  assert.equal(D.panel("auto", {}), "ia");
+  assert.equal(D.panel("son", { combate: true }), "son");
+  assert.equal(D.panel("raro", {}), "ia");
+});
