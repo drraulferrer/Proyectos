@@ -1307,6 +1307,38 @@ test("el sonido de la mesa lo pone el máster, lo oye quien ha entrado y se borr
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM sonidos").get().n, 0);
 });
 
+test("lo que enseña el máster llega a todos o a un solo jugador, y se retira", async () => {
+  const { env, api, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const b = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Beto" })).data;
+  const r = "mesas/" + id + "/vista", chat = "mesas/" + id + "/chat";
+  const carta = { id: "v1", t: "La carta", x: "Uno\nDos", img: "data:image/jpeg;base64,AAAA" };
+  assert.equal((await api("PUT", r, carta, a.token)).estado, 403);
+  assert.equal((await api("PUT", r, carta)).estado, 403);
+  assert.equal((await api("PUT", r, { id: "v1" }, clave)).estado, 400);
+  assert.equal((await api("PUT", r, carta, clave)).estado, 200);
+  assert.deepEqual((await api("GET", r, undefined, a.token)).data.v, { ...carta, s: "", solo: false });
+  assert.equal((await api("GET", chat, undefined, b.token)).data.vista, "v1");
+  assert.notEqual((await api("GET", r)).estado, 200);
+  // secreto para Ana: a Beto no le llega ni el identificador
+  assert.equal((await api("PUT", r, { ...carta, id: "v2", para: "nadie" }, clave)).estado, 404);
+  assert.equal((await api("PUT", r, { ...carta, id: "v2", para: a.id }, clave)).estado, 200);
+  assert.equal((await api("GET", r, undefined, a.token)).data.v.solo, true);
+  assert.equal((await api("GET", r, undefined, b.token)).data.v, null);
+  assert.equal((await api("GET", chat, undefined, a.token)).data.vista, "v2");
+  assert.equal((await api("GET", chat, undefined, b.token)).data.vista, "");
+  assert.equal((await api("DELETE", r, undefined, a.token)).estado, 403);
+  assert.equal((await api("DELETE", r, undefined, clave)).estado, 200);
+  assert.equal((await api("GET", chat, undefined, a.token)).data.vista, "");
+  // si el máster se la deja puesta, caduca
+  await api("PUT", r, carta, clave);
+  env.DB.raw.prepare("UPDATE vistas SET t=?").run(Date.now() - LIM.vista - 1);
+  assert.equal((await api("GET", chat, undefined, a.token)).data.vista, "");
+  await api("PUT", r, carta, clave);
+  assert.equal((await api("DELETE", "mesas/" + id, undefined, clave)).estado, 200);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM vistas").get().n, 0);
+});
+
 test("votar fechas: solo las propuestas, cada uno las suyas, y al fijar una queda apuntado quien puede", async () => {
   const { env, api, id, clave } = await montar();
   const A = "2027-01-09T18:00", B = "2027-01-10", r = "mesas/" + id + "/votos";
