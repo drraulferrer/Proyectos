@@ -2464,7 +2464,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
 <script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=7"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
-<script src="mundo.js?v=4"></script>
+<script src="mundo.js?v=5"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
@@ -2790,9 +2790,10 @@ function askJSON(prompt,el,img,ex){if(busy){el.textContent="La IA está ocupada 
   el.textContent="Pensando…";return run(prompt,(ex&&ex.onText)||function(){},img,ex).then(function(r){drawIA();if(r.err){el.textContent=$("#ia-note").textContent||"No se pudo completar.";return null}
     var j=parseJSON(r.text);if(!j){el.textContent="La IA no ha devuelto un resultado legible. Prueba otra vez o con otro modelo.";return null}el.textContent="";return j})}
 function str(v,n){return typeof v==="string"?v.trim().slice(0,n||200):""}
+function frase(v,n){return MU?MU.corta(v,n||200):str(v,n)}
 $("#npc-ai").onclick=function(){var el=$("#npc-msg");
   askJSON(BASE+"\n\nPropón un personaje no jugador nuevo que encaje en esta historia y no repita a los que ya existen. Responde solo con JSON, sin más texto, con esta forma: {\"nombre\":\"\",\"especie\":\"\",\"clase\":\"clase y subclase, u oficio si no tiene clase\",\"papel\":\"\",\"donde\":\"\",\"quiere\":\"\",\"secreto\":\"\"}. Cada valor, una frase corta. "+pnjReglas()+"\n\nESTADO DE LA MESA\n\n"+iaCtx(),el).then(function(j){if(!j)return;
-    $("#n-name").value=str(j.nombre,60);$("#n-sp").value=str(j.especie,40);$("#n-cl").value=str(j.clase,80);$("#n-role").value=str(j.papel,80);$("#n-where").value=str(j.donde,80);$("#n-wants").value=str(j.quiere);$("#n-secret").value=str(j.secreto);
+    $("#n-name").value=str(j.nombre,60);$("#n-sp").value=str(j.especie,40);$("#n-cl").value=str(j.clase,80);$("#n-role").value=frase(j.papel,MU&&MU.PAPEL);$("#n-where").value=frase(j.donde,MU&&MU.DONDE);$("#n-wants").value=frase(j.quiere);$("#n-secret").value=frase(j.secreto);
     el.textContent="Propuesta lista. Cámbiala si quieres y pulsa «Añadir PNJ».";})};
 var impData=null;
 function impShow(){var d=impData,o=$("#imp-out");$("#imp-add").hidden=$("#imp-no").hidden=!d;if(!d){o.innerHTML="";return}
@@ -2800,7 +2801,7 @@ function impShow(){var d=impData,o=$("#imp-out");$("#imp-add").hidden=$("#imp-no
 $("#imp-go").onclick=function(){var t=$("#imp-text").value.trim(),el=$("#imp-msg");if(t.length<40){el.textContent="Pega un texto algo más largo.";return}
   askJSON("Ordena el texto siguiente como material para una campaña de rol. Resume con tus propias palabras, en español, sin copiar frases del texto. Responde solo con JSON, sin más texto, con esta forma: {\"capitulos\":[\"título\"],\"pnj\":[{\"nombre\":\"\",\"especie\":\"\",\"clase\":\"\",\"papel\":\"\",\"donde\":\"\",\"quiere\":\"\",\"secreto\":\"\"}],\"misiones\":[{\"titulo\":\"\",\"encargo\":\"\",\"recompensa\":\"\"}]}. Como máximo 10 capítulos, 12 PNJ y 10 misiones. Deja vacío lo que el texto no diga.\n\nTEXTO:\n"+t.slice(0,12000),el).then(function(j){if(!j)return;
     impData={c:(Array.isArray(j.capitulos)?j.capitulos:[]).map(function(x){return str(x,90)}).filter(Boolean).slice(0,10),
-      n:(Array.isArray(j.pnj)?j.pnj:[]).map(function(x){x=x||{};return{name:str(x.nombre,60),sp:str(x.especie,40),cl:str(x.clase,80),role:str(x.papel,80),where:str(x.donde,80),wants:str(x.quiere),secret:str(x.secreto)}}).filter(function(x){return x.name&&!taskLike(x.name)}).slice(0,12),
+      n:(Array.isArray(j.pnj)?j.pnj:[]).map(function(x){x=x||{};return{name:str(x.nombre,60),sp:str(x.especie,40),cl:str(x.clase,80),role:frase(x.papel,MU&&MU.PAPEL),where:frase(x.donde,MU&&MU.DONDE),wants:frase(x.quiere),secret:frase(x.secreto)}}).filter(function(x){return x.name&&!taskLike(x.name)}).slice(0,12),
       q:(Array.isArray(j.misiones)?j.misiones:[]).map(function(x){x=x||{};return{title:str(x.titulo,90),giver:str(x.encargo,80),reward:str(x.recompensa,80)}}).filter(function(x){return x.title}).slice(0,10)};
     el.textContent=impData.c.length+impData.n.length+impData.q.length?"Revisa lo encontrado y añádelo si te sirve.":"La IA no ha encontrado capítulos, PNJ ni misiones en ese texto.";impShow()})};
 $("#imp-no").onclick=function(){impData=null;impShow();$("#imp-msg").textContent=""};
@@ -6742,7 +6743,7 @@ $("#gen-go").onclick=function(){var el=$("#gen-msg"),oriN=ORI&&$("#gen-ori").che
   genPide(p,el,len,par?{pre:pre,forma:capF}:null).then(function(j){if(!j)return;var A=function(v){return Array.isArray(v)?v:[]};
     genData={title:str(j.titulo,90)||"Historia sin título",zero:str(j.introduccion_jugadores,1800),desc:str(j.descripcion,1500),hook:str(j.escena_inicial,900),cover:COVERS[str(j.portada,20)]?str(j.portada,20):"",
       c:A(j.capitulos).map(function(x){x=typeof x==="string"?{titulo:x}:x||{};var mm=mapByName(str(x.mapa,80));var o={title:str(x.titulo,90),note:str(x.resumen,400),map:mm?mm.id:null,mapHint:str(x.mapa_sugerido,400)},rt=RT?RT.leerCapitulo(x):{};if(!pace){delete rt.k;delete rt.ten;delete rt.rest}if(!foes)delete rt.foes;Object.keys(rt).forEach(function(k){o[k]=rt[k]});return TRM?Object.assign(o,TRM.leerCapitulo(x),{raw:x.picante}):Object.assign(o,{raw:x.picante})}).filter(function(x){return x.title}).slice(0,10).map(function(o,i){var raw=o.raw;delete o.raw;if(picR)o.pic=PIC.leer(CODICE,raw,picR[i]);return o}),
-      n:A(j.pnj).map(function(x){x=x||{};return{name:str(x.nombre,60),sp:str(x.especie,40),cl:str(x.clase,80),role:str(x.papel,80),where:str(x.donde,80),wants:str(x.quiere),secret:str(x.secreto),cn:num(x.capitulo)}}).filter(function(x){return x.name&&!taskLike(x.name)}).slice(0,8),
+      n:A(j.pnj).map(function(x){x=x||{};return{name:str(x.nombre,60),sp:str(x.especie,40),cl:str(x.clase,80),role:frase(x.papel,MU&&MU.PAPEL),where:frase(x.donde,MU&&MU.DONDE),wants:frase(x.quiere),secret:frase(x.secreto),cn:num(x.capitulo)}}).filter(function(x){return x.name&&!taskLike(x.name)}).slice(0,8),
       q:A(j.misiones).map(function(x){x=x||{};return{title:str(x.titulo,90),giver:str(x.encargo,80),reward:str(x.recompensa,200),main:x.principal===true,cn:num(x.capitulo),steps:(RT?RT.leerHitos(x.hitos,5):A(x.hitos).map(function(h){return{x:str(h,160)}}).filter(function(h){return h.x}).slice(0,5)).map(function(h){var o={id:uid(),x:h.x,done:false};if(pace&&h.d)o.d=h.d;return o}),src:"plan"}}).filter(function(x){return x.title}).slice(0,8),pl:A(j.lugares).slice(0,10),mons:CR?CR.leer(j.criaturas):[],hooks:RT&&RT.leerGanchos?RT.leerGanchos(j.ganchos):[]};genData.trama=TRM?TRM.leer(j,R):null;genData.lim=lim;if(oriN)genData.ori=oriN;genData.mu=muE.forma?MU.leerNuevo(j,S.world):null;
     el.textContent=j.faltan&&j.faltan.length?PTS.aviso(j.faltan):genData.c.length?"Revisa la propuesta. Si no te convence, pulsa otra vez «Generar historia».":"La IA ha devuelto una historia sin capítulos. Prueba otra vez o con otro modelo.";genShow()})};
 $("#gen-no").onclick=function(){genData=null;genShow();$("#gen-msg").textContent=$("#gen-seg").textContent=""};
@@ -7311,7 +7312,7 @@ function pdS(){return PD||(PD={res:null,pick:"",src:"",t:0,x:""})}
 function pdNpcs(){var s=story();return s?s.npcs.filter(function(n){return n.st!=="muerto"}):[]}
 function pdNpc(){var id=$("#pd-npc").value;return pdNpcs().filter(function(n){return n.id===id})[0]||null}
 function pdDraw(){var box=$("#pd"),L=pdNpcs(),sel=$("#pd-npc"),cur=sel.value,d=pdS();box.hidden=!PJ||!L.length;if(box.hidden)return;
-  sel.innerHTML=L.map(function(n){return'<option value="'+esc(n.id)+'">'+esc(n.name+(n.role?" ("+n.role+")":""))+'</option>'}).join("");
+  sel.innerHTML=L.map(function(n){return'<option value="'+esc(n.id)+'">'+esc(n.name+(n.role?" ("+frase(n.role,80)+")":""))+'</option>'}).join("");
   if(L.some(function(n){return n.id===cur}))sel.value=cur;
   $("#pd-go").disabled=busy;$("#pd-last").hidden=!S.ia.log.some(function(x){return x.r==="u"});
   var out=$("#pd-out"),n=pdNpc();if(!d.res||!n){out.innerHTML="";return}
