@@ -941,7 +941,7 @@ section.tab{display:flex;flex-direction:column;gap:20px}
 button{font:inherit;font-weight:600;min-height:38px;padding:6px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--raised);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--brass)}
 button:disabled{opacity:.5;cursor:default}
-button.pri{background:var(--brass);border-color:var(--brass);color:var(--brass-ink);font-weight:700}
+button.pri,a.btn.pri{background:var(--brass);border-color:var(--brass);color:var(--brass-ink);font-weight:700}
 button.ghost{background:transparent;border-color:transparent;color:var(--muted)}
 input,select,textarea{font:inherit;color:var(--ink);background:var(--raised);border:1px solid var(--line);border-radius:var(--r);padding:6px 10px;min-height:38px;min-width:0}
 input::placeholder,textarea::placeholder{color:var(--faint)}
@@ -1977,6 +1977,8 @@ label{display:flex;flex-direction:column;gap:3px}
   .ps-letter label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:700;color:#5d4a22}
   .ps-letter input,.ps-letter select{background:#fbf4e0;color:#2a1d0c;border:1px solid #b9a678;min-height:44px}
   .ps-rsvp{display:flex;gap:8px;flex-wrap:wrap}
+  .ps-fe{display:flex;flex-direction:column;gap:18px}.fe-dia{display:flex;flex-direction:column;gap:6px}.fe-dia .ps-rsvp{flex-wrap:nowrap;gap:6px}.fe-dia .ps-rsvp button{flex:1 1 0;padding:6px 4px}.ps-letter .fe-dia .sub{color:#5b4526}
+  .fe-fila{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--divider)}.fe-fila>div:first-child{flex:1 1 14em;min-width:0}.fe-fila span.sub{display:block}
   .ps-rsvp button{flex:1 1 6em;min-height:44px}
   .ps-letter .ps-rsvp button{background:#fbf4e0;color:#2a1d0c;border-color:#b9a678}
   .ps-rsvp button[aria-pressed="true"]{background:var(--brass)!important;border-color:var(--brass)!important;color:var(--brass-ink)!important;font-weight:700}
@@ -2126,6 +2128,18 @@ label{display:flex;flex-direction:column;gap:3px}
         <label class="wide">Mensaje<textarea id="sj-texto" maxlength="1200" placeholder="Hace tres noches que nadie vuelve del camino del norte…"></textarea></label>
         <div class="bar"><button type="button" id="sj-ia">Proponer el mensaje con la IA</button><span class="sub" id="sj-ia-msg" role="status"></span></div>
         <label class="wide">Firma<input id="sj-firma" maxlength="60" placeholder="Vuestro máster"></label>
+      </div>
+      <div class="card">
+        <h3>Proponer fechas</h3>
+        <label class="ck"><input id="sj-fe" type="checkbox"> Que los jugadores voten la fecha</label>
+        <p class="sub">Mientras está activado, la invitación enseña la votación en lugar de la próxima sesión.</p>
+        <div id="sj-fe-on" class="stack" style="gap:12px" hidden>
+          <form id="sj-fe-f" class="bar" style="align-items:flex-end"><label>Día<input id="sj-fe-d" type="date" required></label><label>Hora<input id="sj-fe-h" type="time"></label><button type="submit">Añadir fecha</button></form>
+          <div id="sj-fe-l"></div>
+          <div class="bar" id="sj-fe-env"><a class="btn pri" id="sj-fe-wa" target="_blank" rel="noopener">Enviar por WhatsApp</a><button type="button" id="sj-fe-copy">Copiar el enlace de la votación</button></div>
+        </div>
+        <div class="bar" id="sj-fe-av" hidden><a class="btn" id="sj-fe-avw" target="_blank" rel="noopener">Avisar de la fecha por WhatsApp</a></div>
+        <p class="sub" id="sj-fe-msg" role="status"></p>
       </div>
       <div class="card">
         <h3>Un sobre con nombre</h3>
@@ -2318,12 +2332,12 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=4"></script><script src="secciones.js?v=3"></script><script src="banderas.js?v=1"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=4"></script><script src="secciones.js?v=4"></script><script src="banderas.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="calendario.js?v=1"></script><script src="recursos.js?v=3"></script>
+<script src="tiradas.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="calendario.js?v=1"></script><script src="fechas.js?v=1"></script><script src="recursos.js?v=3"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=4"></script><script src="invitacion.js?v=1"></script><script src="hoja.js?v=5"></script>
 <script>
 (function(){
@@ -7685,6 +7699,12 @@ function psSafe(html){var doc=new DOMParser().parseFromString("<body>"+String(ht
     walk(c)})})(doc.body);
   return doc.body.innerHTML}
 function psStr(v,n){return typeof v==="string"?v.slice(0,n):""}
+/* ---- votación de fechas (fechas.js): el máster propone en s.invite.fechas={on,L} y se publica en snap.fe ---- */
+var FE=window.FECHAS||null;
+function feAbiertas(s){var f=s&&s.invite&&s.invite.fechas;return FE&&f&&f.on?FE.limpia(f.L,FE.hoy()):[]}
+function feTag(j){return j.fe&&Object.keys(j.fe).length?'<span class="sj-r si">Ha votado</span>':'<span class="sj-r">Sin votar</span>'}
+function feNombres(t,L){return L.length?'<span class="sub">'+t+": "+esc(L.join(", "))+'</span>':""}
+function feQuien(x){return feNombres("Pueden",x.si)+feNombres("Quizá",x.quiza)+feNombres("No pueden",x.no)}
 /* Lo que se publica: lo mismo que el diario, que ya deja fuera los secretos. */
 function psSnap(s){var inv=s.invite||{},c=coverOf(s),nx=s.next||{};
   var o={v:1,title:cut(s.title,120),system:cut(s.system,80),cover:PS_IMG.test(c)?c:"img/castillo.jpg",
@@ -7696,6 +7716,7 @@ function psSnap(s){var inv=s.invite||{},c=coverOf(s),nx=s.next||{};
   var niv=guNivel(s);if(niv>1)o.niv=niv;
   // el códice ilustrado solo se abre en las historias +18
   if(s.adult){o.adult=1;var pr=window.CODICEJUG?CODICEJUG.propias(CODICE,{pox:POX.concat(S.g18&&S.g18.pox||[]),pos:POS.concat(S.g18&&S.g18.pos||[])}):null;if(pr)o.g18=pr}
+  var fe=feAbiertas(s);if(fe.length){o.fe=fe;o.next={date:"",time:""}}
   // la portada propia cuenta como cambio: si no, cambiarla no activaba «Publicar»
   var pk=psPoK(s);if(pk)o.po=pk;return o}
 function psHash(o){var t=JSON.stringify(o),h=5381;for(var i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+"."+t.length}
@@ -7780,7 +7801,7 @@ function sjPing(){sjSrv="…";psApi("GET","ping").then(function(d){sjSrv=d&&d.db
 function sjSheetHtml(j){var x=sjSheetOf(String(j.id)),s=story();if(!x||!s||!HJ)return"";var ya=sjInParty(s,x.ficha.nombre);
   return'<p class="sub" style="margin:4px 0 0">Ha enviado a '+esc(HJ.resumen(x.ficha))+(ya?". Ya está en el grupo.":'. <button type="button" data-sj-pc="'+esc(x.id)+'">Añadir al grupo</button>')+'</p>'}
 function sjPeople(){var el=$("#sj-players");if(!el)return;
-  el.innerHTML=sjPlayers.length?sjPlayers.map(function(j){return'<div class="sj-who"><div><b>'+esc(j.nombre)+'</b>'+psRsvpTag(j.rsvp)+sjAsigna(j)+(j.pide?'<div class="bar"><span class="sub">Pide llevar a '+esc(j.pide)+'</span><button type="button" data-sj-pj="'+esc(j.id)+'" data-sj-ok="1">Aprobar</button><button type="button" class="ghost" data-sj-pj="'+esc(j.id)+'" data-sj-ok="0">Rechazar</button></div>':"")+sjSheetHtml(j)+sjGuHtml(j)+'</div><button type="button" class="ghost" data-sj-out="'+esc(j.id)+'" aria-label="Sacar a '+esc(j.nombre)+' de la mesa">Sacar</button></div>'}).join(""):'<p class="sub">Todavía nadie. Pásales el enlace.</p>'}
+  el.innerHTML=sjPlayers.length?sjPlayers.map(function(j){return'<div class="sj-who"><div><b>'+esc(j.nombre)+'</b>'+(feAbiertas(story()).length?feTag(j):psRsvpTag(j.rsvp))+sjAsigna(j)+(j.pide?'<div class="bar"><span class="sub">Pide llevar a '+esc(j.pide)+'</span><button type="button" data-sj-pj="'+esc(j.id)+'" data-sj-ok="1">Aprobar</button><button type="button" class="ghost" data-sj-pj="'+esc(j.id)+'" data-sj-ok="0">Rechazar</button></div>':"")+sjSheetHtml(j)+sjGuHtml(j)+'</div><button type="button" class="ghost" data-sj-out="'+esc(j.id)+'" aria-label="Sacar a '+esc(j.nombre)+' de la mesa">Sacar</button></div>'}).join(""):'<p class="sub">Todavía nadie. Pásales el enlace.</p>'}
 /* El máster elige el personaje de cada jugador entre los del grupo de la historia; los que ya lleva otro salen desactivados. */
 function sjAsigna(j){var s=story(),N=s?djParty(s).map(function(p){return String(p.name||"").trim()}).filter(Boolean):[],ot=sjPlayers.filter(function(x){return x.id!==j.id&&x.pj}).map(function(x){return x.pj.toLowerCase()});
   if(j.pj&&N.map(function(n){return n.toLowerCase()}).indexOf(j.pj.toLowerCase())<0)N.unshift(j.pj);
@@ -7807,7 +7828,29 @@ function sjDraw(){var tab=$("#tab-sitio");if(!tab||tab.hidden)return;var s=story
   $("#sj-publish").disabled=!dirty&&!!m.t;
   var tb=m.tab||{};$("#sj-tb-on").checked=!!tb.on;$("#sj-tb-mv").checked=!!tb.mv;$("#sj-tb-dr").checked=!!tb.dr;$("#sj-tb-mv").disabled=$("#sj-tb-dr").disabled=!tb.on;tbNote();
   if(sjFor!==m.id){sjFor=m.id;sjPlayers=[];SJG=null;sjPropDraw();sjPeople()}
-  sjBad="";sjChat(m)}
+  sjFe(s,m);sjBad="";sjChat(m)}
+function sjFe(s,m){if(!FE)return;var f=s.invite&&s.invite.fechas||{},L=FE.limpia(f.L,FE.hoy()),r=FE.recuento(sjPlayers,L),link=psLink(m.id),fija=!f.on&&FE.clave(s.next&&s.next.date,s.next&&s.next.time);if(fija&&fija.slice(0,10)<FE.hoy())fija="";
+  $("#sj-fe").checked=!!f.on;$("#sj-fe-on").hidden=!f.on;$("#sj-fe-d").min=FE.hoy();
+  $("#sj-fe-env").hidden=!L.length||!m.t;$("#sj-fe-wa").href=FE.whatsapp(FE.mensaje({titulo:s.title,claves:L,enlace:FE.enlace(link)}));
+  $("#sj-fe-av").hidden=!fija||!m.t;if(fija)$("#sj-fe-avw").href=FE.whatsapp(FE.aviso({titulo:s.title,clave:fija,lugar:s.invite&&s.invite.lugar,enlace:link}));
+  var h=!L.length?'<p class="sub">Añade al menos dos fechas para que haya algo que elegir.</p>':r.filas.map(function(x){var ok=r.mejores.indexOf(x.k)>=0;
+    return'<div class="fe-fila"><div><b>'+esc(FE.texto(x.k))+'</b>'+(ok?'<span class="sj-r si">La que mejor va</span>':"")+feQuien(x)+'</div><div class="bar"><button type="button"'+(ok?' class="pri"':"")+' data-fe-fija="'+x.k+'">Fijar</button><button type="button" class="ghost" data-fe-quita="'+x.k+'" aria-label="Quitar '+esc(FE.texto(x.k))+'">Quitar</button></div></div>'}).join("")+
+    (sjPlayers.length?r.faltan.length?'<p class="sub">Faltan por votar: '+esc(r.faltan.join(", "))+'.</p>':'<p class="sub">Han votado todos los que han entrado.</p>':"")+(m.t?"":'<p class="sub">Para enviarla, antes tienes que pulsar «Publicar cambios» en «Enlaces».</p>');
+  var el=$("#sj-fe-l");if(el.getAttribute("data-h")!==h){el.setAttribute("data-h",h);el.innerHTML=h}}
+function sjFePon(fn,t){stEdit(function(s){var o=s.invite||{},f=o.fechas||{},n={on:!!f.on,L:FE.limpia(f.L,FE.hoy())};fn(n);s.invite=Object.assign({},o,{fechas:n})},false);$("#sj-fe-msg").textContent=t||"";sjDraw()}
+/* Publica ya la invitación, sin esperar a que deje de cambiar: quien abra el enlace tiene que ver lo mismo que el mensaje. */
+function sjFeYa(){var s=story(),m=sjMesa(s);if(!s||!m||!m.t)return Promise.resolve();PSA.h=psInvH(psSnap(s));return Promise.resolve(psAuto(s,m))}
+if(FE){
+$("#sj-fe").onchange=function(){var v=this.checked;sjFePon(function(n){n.on=v})};
+$("#sj-fe-f").addEventListener("submit",function(e){e.preventDefault();var k=FE.clave($("#sj-fe-d").value,$("#sj-fe-h").value),el=$("#sj-fe-msg"),s=story(),f=s&&s.invite&&s.invite.fechas,L=FE.limpia(f&&f.L,FE.hoy());
+  if(!k||k.slice(0,10)<FE.hoy()){el.textContent="Elige un día de hoy en adelante.";return}if(L.indexOf(k)>=0){el.textContent="Esa fecha ya está en la lista.";return}if(L.length>=FE.MAX){el.textContent="Caben "+FE.MAX+" fechas. Quita alguna para añadir otra.";return}
+  sjFePon(function(n){n.L=n.L.concat([k])},FE.texto(k)+", añadida.")});
+$("#sj-fe-l").addEventListener("click",function(e){var b=e.target.closest("button"),s=story(),m=sjMesa(s);if(!b||!m)return;var q=b.dataset.feQuita,k=b.dataset.feFija,el=$("#sj-fe-msg");
+  if(q){sjFePon(function(n){n.L=n.L.filter(function(x){return x!==q})},FE.texto(q)+", quitada.");return}
+  if(!k||!confirm("La sesión será: "+FE.texto(k)+". Se cierra la votación y quien dijo que podía queda apuntado como «Voy». ¿Fijarla?"))return;b.disabled=true;
+  psApi("POST","mesas/"+m.id+"/votos/fijar",{k:k},m.clave).then(function(){var y=story();if(!y||y.id!==s.id)return;var p=FE.parte(k);stEdit(function(x){x.next=Object.assign({},x.next,{date:p.f,time:p.h})});sjFePon(function(n){n.on=false;n.L=[]},"Fecha fijada: "+FE.texto(k)+".");return sjFeYa()},function(er){b.disabled=false;el.textContent=er.message})});
+$("#sj-fe-wa").addEventListener("click",function(){sjFeYa()});$("#sj-fe-avw").addEventListener("click",function(){sjFeYa()});
+$("#sj-fe-copy").onclick=function(){var m=sjMesa(story());if(!m)return;sjFeYa();psCopy(FE.enlace(psLink(m.id)),function(){$("#sj-fe-msg").textContent="Enlace copiado."})}}
 /* El chat del máster escucha siempre que la historia abierta tenga sitio: así las tiradas de los jugadores ruedan en su pantalla esté en la pestaña que esté. */
 var sjBad="",sjSheets=[],sjSheetsT=0,sjSheetsFor="";
 /* Las notas de los personajes, como las ve cada jugador en su Diario: el máster las lee todas, escribe las suyas y borra. */
@@ -7825,7 +7868,7 @@ $("#sj-notas").addEventListener("click",function(e){var b=e.target.closest("[dat
   psApi("DELETE","mesas/"+m.id+"/notas/"+id,undefined,m.clave).then(function(){SJN.L=SJN.L.filter(function(n){return n.id!==id});sjNotasDraw()},function(er){$("#sj-nota-msg").textContent=er.message})});
 function sjChat(m){if(sjBad===m.id)return;chStart($("#sj-chat"),{id:m.id,tk:m.clave,dm:true,always:true,onInfo:function(d,err){
     if(err){chNote(err.status===404?"Esta mesa ya no existe en el servidor.":"La clave de máster de este navegador no vale para esta mesa.");sjBad=m.id;if(CH.timer)clearInterval(CH.timer);CH.timer=0;return}
-    sjPlayers=Array.isArray(d.jugadores)?d.jugadores:[];sjFichas(m);sjGuias(m);sjPeople()}})}
+    sjPlayers=Array.isArray(d.jugadores)?d.jugadores:[];sjFichas(m);sjGuias(m);sjPeople();var sf=story();if(sf&&sjMesa(sf)===m)sjFe(sf,m)}})}
 function sjFichas(m,ya){if(!HJ||(!ya&&sjSheetsFor===m.id&&Date.now()-sjSheetsT<20000))return;sjSheetsFor=m.id;sjSheetsT=Date.now();
   psApi("GET","mesas/"+m.id+"/ficha",undefined,m.clave).then(function(d){if(sjSheetsFor!==m.id)return;var n=sjSheets.length;sjSheets=(Array.isArray(d&&d.fichas)?d.fichas:[]).map(function(x){return{id:String(x.id||""),nombre:psStr(x.nombre,40),ficha:HJ.limpia(x.ficha)}}).filter(function(x){return x.ficha});
     if(sjSheets.length>n&&n>=0&&sjSheetsSeen===m.id)msg("Un jugador ha enviado su personaje. Está en «Sitio de jugadores».");sjSheetsSeen=m.id;sjPeople()},function(){})}
@@ -7961,11 +8004,11 @@ function psAuto(s,m){if(!m.t||PSA.busy)return;var snap=psSnap(s),h=psInvH(snap);
   $("#sj-para-copy").onclick=function(){var n=INV?INV.nombre($("#sj-para").value):"";if(!n){msg("Escribe antes el nombre de quien recibe el sobre.");return}psCopy($("#sj-para-link").value,function(){msg("Enlace de "+n+" copiado.")})};
   $("#sj-ia").onclick=function(){var btn=this,s0=story(),el=$("#sj-ia-msg");if(!s0||!INV)return;var inv=s0.invite||{};
     if(inv.texto&&!confirm("La propuesta sustituye el mensaje que hay escrito. ¿Seguir?"))return;btn.disabled=true;
-    askJSON(INV.encargo(s0,{nivel:INV.paraJugadores(s0.franja,s0.lvl),lugar:inv.lugar,cuando:psWhen(s0.next),grupo:djParty(s0).map(function(p){return p.name})}),el).then(function(j){btn.disabled=false;if(!j)return;var t=INV.leer(j),s1=story();
+    askJSON(INV.encargo(s0,{nivel:INV.paraJugadores(s0.franja,s0.lvl),lugar:inv.lugar,cuando:feAbiertas(s0).length?"":psWhen(s0.next),grupo:djParty(s0).map(function(p){return p.name})}),el).then(function(j){btn.disabled=false;if(!j)return;var t=INV.leer(j),s1=story();
       if(!t||!s1||s1.id!==s0.id){el.textContent="La IA no ha devuelto un mensaje. Prueba otra vez.";return}
-      stEdit(function(s){var o=s.invite||{};s.invite={lugar:o.lugar||"",texto:t,firma:o.firma||""}},false);sjDraw();
+      stEdit(function(s){var o=s.invite||{};s.invite=Object.assign({},o,{texto:t})},false);sjDraw();
       el.textContent=(INV.primera(s0)?"Propuesta de primera sesión, escrita con la introducción para jugadores.":"Propuesta escrita con las últimas sesiones registradas.")+" Retócala y pulsa «Publicar cambios»."},function(){btn.disabled=false})};
-  ["lugar","texto","firma"].forEach(function(k){$("#sj-"+k).onchange=function(){var v=this.value.trim();stEdit(function(s){var o=s.invite||{};s.invite={lugar:o.lugar||"",texto:o.texto||"",firma:o.firma||""};s.invite[k]=v},false);sjDraw()}});
+  ["lugar","texto","firma"].forEach(function(k){$("#sj-"+k).onchange=function(){var v=this.value.trim();stEdit(function(s){var o=s.invite||{};s.invite=Object.assign({},o);s.invite[k]=v},false);sjDraw()}});
   $("#sj-players").addEventListener("click",function(e){var a=e.target.closest("[data-sj-pc]"),s=story(),x=a&&sjSheetOf(a.getAttribute("data-sj-pc"));if(!a||!s||!x||!HJ||sjInParty(s,x.ficha.nombre))return;
     var p=HJ.aPc(x.ficha,x.nombre);p.id=uid();p.story=s.id;p.status="activo";p.pp=10;p.init=0;p.rv=true;if(PG&&x.ficha.conj||PG&&x.ficha.equipo)p.clsf=guRasgos(p.cls,p.level,p.sub,libros());sheetCalc(p);S.party.push(p);logAct("Personaje recibido de "+x.nombre+": "+p.name);touch();draw();
     msg(p.name+" ya está en el grupo. Revisa su ficha en «Personajes» y publica para que su jugador la vea completa.");sjPeople()});
@@ -8716,7 +8759,29 @@ if(GU){document.addEventListener("click",function(e){var b=e.target.closest&&e.t
 /* Envía la ficha y pide llevar ese personaje; el máster lo aprueba si hace falta. */
 function psFichaPon(f){var mine=psMine(),nm=f.nombre.slice(0,40);return psFichaSend(f).then(function(){PS.pjForm=false;PS.pjMsg="Ficha enviada. El máster la verá en su panel.";
   if(mine&&mine.pj!==nm)return psApi("PATCH","mesas/"+PS.id+"/yo",{pj:nm},PS.me.token).then(function(d){mine.pj=d.pj;mine.pide=d.pide;if(d.pide)PS.pjMsg="Ficha enviada. Llevarás a "+d.pide+" cuando el máster lo apruebe."},function(er){PS.pjMsg="Ficha enviada, pero no se ha podido poner el personaje a tu nombre: "+er.message})})}
-function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(sn.next);
+/* ---- la votación de fechas en la página del jugador ---- */
+function feDe(){return FE&&PS.snap?FE.limpia(PS.snap.fe,FE.hoy()):[]}
+function feVotos(){var mine=psMine();return FE.votos(PS.fe||(mine&&mine.fe),feDe())}
+function feHtml(){var L=feDe(),v=feVotos(),yo=PS.me&&PS.me.id,r=FE.recuento(PS.players.filter(function(j){return j.id!==yo}),L);
+  return'<div class="ps-fe">'+r.filas.map(function(x){return'<div class="fe-dia" role="group" aria-label="'+esc(FE.texto(x.k))+'"><b>'+esc(FE.texto(x.k))+'</b>'+feQuien(x)+'<div class="ps-rsvp">'+FE.RESP.map(function(o){return'<button type="button" data-fe="'+x.k+'" data-fe-v="'+o[0]+'" aria-pressed="'+(v[x.k]===o[0])+'">'+o[1]+'</button>'}).join("")+'</div></div>'}).join("")+'</div>'}
+function feCaja(){if(!feDe().length)return"";return'<div class="ps-box"><h2>¿Qué días puedes jugar?</h2>'+feHtml()+'<p class="sub" role="status">'+esc(PS.feMsg||"Se guarda al marcarlo. Puedes cambiarlo hasta que el máster fije la fecha.")+'</p></div>'}
+/* Antes de entrar se guarda en la página y viaja al enviar el formulario; dentro, cada toque se manda. */
+function feToca(b){var k=b.getAttribute("data-fe"),x=b.getAttribute("data-fe-v"),v=feVotos();if(v[k]===x)delete v[k];else v[k]=x;PS.fe=v;
+  if(!PS.me){[].forEach.call(b.parentNode.children,function(c){c.setAttribute("aria-pressed",v[k]===c.getAttribute("data-fe-v"))});return}
+  PS.feMsg="";psSite();var n=$('#ps-p-mesa [data-fe="'+k+'"][data-fe-v="'+x+'"]');if(n)n.focus({preventScroll:true});feManda()}
+function feManda(){if(PS.feBusy)return;var v=PS.fe,yo=PS.me;PS.feBusy=true;
+  return psApi("PUT","mesas/"+PS.id+"/votos",{v:v},yo.token).then(function(d){PS.feBusy=false;if(PS.fe!==v)return feManda();var mine=psMine();if(mine)mine.fe=d.v;PS.fe=null;PS.feMsg="Guardado.";if(PS.built)psSite()},
+    function(er){PS.feBusy=false;PS.fe=null;PS.feMsg="No se ha guardado: "+er.message;if(PS.built)psSite();if(er.status===409)psLoad()})}
+document.addEventListener("click",function(e){var b=FE&&e.target.closest&&e.target.closest("#ps [data-fe]");if(b)feToca(b)});
+function psEntra(nombre,pj){return psApi("POST","mesas/"+PS.id+"/jugadores",{nombre:nombre,pj:pj}).then(function(d){if(!/^[0-9a-f]{12}$/.test(d.id)||!/^j_[0-9a-f]{48}$/.test(d.token))throw new Error("El servidor ha devuelto un acceso que no es válido.");PS.me={id:d.id,token:d.token};try{localStorage.setItem(psKey(),JSON.stringify(PS.me))}catch(er){}})}
+/* El enlace de la votación (#fechas=1) se salta el sobre: nombre, días y enviar. */
+function psRapida(){var root=$("#ps"),sn=PS.snap||{};
+  root.innerHTML='<article class="ps-letter"><h1>'+esc(psStr(sn.title,120)||"Una nueva aventura")+'</h1><p>¿Qué días puedes jugar?</p><form id="ps-fe-f" autocomplete="off">'+feHtml()+'<label>Tu nombre<input id="ps-name" maxlength="40" required autocomplete="given-name"></label><button type="submit" class="pri">Enviar mis fechas</button><p class="ps-err" id="ps-jmsg" role="alert"></p></form>'+
+    '<div class="bar"><button type="button" id="ps-fe-inv">Ver la invitación</button></div><p class="dj-m">Tu nombre y tus fechas los ven el máster y el resto del grupo. No hace falta cuenta: este navegador recordará quién eres.</p></article>';
+  $("#ps-fe-inv").onclick=function(){PS.para=PS.para||$("#ps-name").value.trim().slice(0,40);PS.rapida=false;psRender();window.scrollTo(0,0)};
+  $("#ps-fe-f").addEventListener("submit",function(e){e.preventDefault();var n=$("#ps-name").value.trim(),el=$("#ps-jmsg"),bt=this.querySelector('[type="submit"]');if(!Object.keys(feVotos()).length){el.textContent="Marca al menos un día.";return}if(!n){el.textContent="Escribe tu nombre.";return}
+    bt.disabled=true;el.textContent="";psEntra(n,"").then(feManda).then(function(){PS.note="";psLoad();window.scrollTo(0,0)},function(er){bt.disabled=false;el.textContent=er.message})})}
+function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(sn.next),vota=feDe().length>0;if(PS.rapida&&vota){psRapida();return}
   if(!PS.open){
     root.innerHTML='<button type="button" class="ps-env" id="ps-env" aria-label="Abrir la invitación'+(PS.para?" para "+esc(PS.para):"")+'"><span class="ps-dentro"></span><span class="ps-carta"></span><span class="ps-cuerpo"></span>'+
       '<img class="ps-seal ab" src="img/app/lacre.webp" alt=""><span class="ps-solapa"><span class="ps-cara fr"></span><span class="ps-cara tr"></span><img class="ps-seal ar" src="img/app/lacre.webp" alt=""></span>'+
@@ -8728,17 +8793,17 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
   var party=Array.isArray(sn.party)?sn.party.slice(0,20):[];
   root.innerHTML='<article class="ps-letter"><p class="ps-hi">'+(PS.para?esc(PS.para)+", hay":"Hay")+' un sitio para ti en la mesa de</p><h1>'+esc(psStr(sn.title,120)||"Una nueva aventura")+'</h1>'+
     (sn.system?'<p class="dj-m">'+esc(psStr(sn.system,80))+'</p>':"")+'<img id="ps-cov" src="'+esc(psCover())+'" alt="">'+
-    (when?'<p class="ps-when">'+esc(when)+'</p>'+psCalBtn(sn):'<p class="dj-m">La fecha de la próxima sesión está por decidir.</p>')+
+    (when?'<p class="ps-when">'+esc(when)+'</p>'+psCalBtn(sn):'<p class="dj-m">La fecha de la próxima sesión está por decidir.'+(vota?" Más abajo puedes marcar qué días te vienen bien.":"")+'</p>')+
     (inv.lugar?'<p>'+esc(psStr(inv.lugar,120))+'</p>':"")+(sn.lvl?'<p class="ps-lvl">'+esc(psStr(sn.lvl,240))+'</p>':"")+(sn.adult?'<p class="ps-lvl">Historia para mayores de 18 años.</p>':"")+(inv.texto?'<p class="ps-tx">'+esc(psStr(inv.texto,1200))+'</p>':"")+(inv.firma?'<p class="ps-sig">'+esc(psStr(inv.firma,60))+'</p>':"")+
     '<form id="ps-join" autocomplete="off"><label>Tu nombre<input id="ps-name" maxlength="40" required autocomplete="given-name" value="'+esc(PS.para)+'"></label>'+
     '<label>Tu personaje<select id="ps-pc"><option value="">Todavía no lo sé</option>'+party.map(function(p){var n=psStr(p&&p.name,60);return n?'<option value="'+esc(n)+'">'+esc(n)+(p.info?" · "+esc(psStr(p.info,90)):"")+'</option>':""}).join("")+(HJ?'<option value="\u0001mio">Traigo mi propio personaje</option>':"")+'</select></label>'+
     (GU&&HJ?'<div class="ps-guia" id="ps-guia" data-gu="inv"></div>':"")+
     '<div id="ps-mio" hidden><p class="dj-m">Rellena lo que sepas: el máster recibe la ficha, la revisa y la añade al grupo. Podrás cambiarla después en la pestaña «Personaje».</p>'+psFichaForm("psm-",null)+'</div>'+
-    '<p class="dj-k" style="margin:0">¿Vienes?</p>'+psRsvpBtns(PS.rsvp)+
+    (vota?'<p class="dj-k" style="margin:0">¿Qué días puedes jugar?</p>'+feHtml():'<p class="dj-k" style="margin:0">¿Vienes?</p><div id="ps-voy">'+psRsvpBtns(PS.rsvp)+'</div>')+
     '<button type="submit" class="pri">Entrar en la mesa</button><p class="ps-err" id="ps-jmsg" role="alert"></p>'+
     ''+psCodigo(PS.id)+'<p class="dj-m"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p>'+
     '<p class="dj-m">Tu nombre y tu respuesta los ven el máster y el resto del grupo. No hace falta cuenta ni contraseña: este navegador recordará quién eres.</p></form></article>';
-  root.querySelector(".ps-rsvp").addEventListener("click",function(e){var b=e.target.closest("[data-ps-rsvp]");if(!b)return;var v=b.getAttribute("data-ps-rsvp");PS.rsvp=PS.rsvp===v?"":v;
+  if(!vota)$("#ps-voy").addEventListener("click",function(e){var b=e.target.closest("[data-ps-rsvp]");if(!b)return;var v=b.getAttribute("data-ps-rsvp");PS.rsvp=PS.rsvp===v?"":v;
     [].forEach.call(this.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x.getAttribute("data-ps-rsvp")===PS.rsvp)})});
   $("#ps-pc").onchange=function(){$("#ps-mio").hidden=this.value!=="\u0001mio";var q=$("#ps-guia");if(q)q.hidden=this.value!==""};guDraw();
   $("#ps-join").addEventListener("submit",function(e){e.preventDefault();var name=$("#ps-name").value.trim(),pj=$("#ps-pc").value,el=$("#ps-jmsg"),bt=this.querySelector('[type="submit"]'),mio=null;if(!name){el.textContent="Escribe tu nombre.";return}
@@ -8746,8 +8811,9 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
     var gu=pj===""&&PS.gu&&PS.gu.modo?PS.gu:null,gr=null;
     if(gu&&gu.modo==="yo"&&gu.fin){mio=HJ.limpia(gu.f);if(!mio){el.textContent="Ponle nombre a tu personaje.";return}pj=mio.nombre.slice(0,40)}else if(gu)gr=GU.limpia(gu.r);
     bt.disabled=true;el.textContent="";
-    psApi("POST","mesas/"+PS.id+"/jugadores",{nombre:name,pj:pj}).then(function(d){if(!/^[0-9a-f]{12}$/.test(d.id)||!/^j_[0-9a-f]{48}$/.test(d.token))throw new Error("El servidor ha devuelto un acceso que no es válido.");PS.me={id:d.id,token:d.token};try{localStorage.setItem(psKey(),JSON.stringify(PS.me))}catch(er){}if(mio){PS.ficha=mio;psFichaSend(mio).then(null,function(){PS.pjMsg="La ficha no ha llegado al máster. Vuelve a enviarla desde la pestaña «Personaje»."});PS.gu=null}
+    psEntra(name,pj).then(function(){if(mio){PS.ficha=mio;psFichaSend(mio).then(null,function(){PS.pjMsg="La ficha no ha llegado al máster. Vuelve a enviarla desde la pestaña «Personaje»."});PS.gu=null}
       if(gr)guGustos(gr).then(function(){PS.gu=null;PS.pjKey="";if(PS.built)psSite()},function(){if(PS.gu)PS.gu.msg="Tus respuestas no han llegado al máster. Vuelve a enviarlas.";PS.pjKey="";if(PS.built)psSite()});
+      if(vota)return Object.keys(feVotos()).length?feManda():null;
       return PS.rsvp?psApi("PATCH","mesas/"+PS.id+"/yo",{rsvp:PS.rsvp},PS.me.token).then(null,function(){}):null}).then(function(){PS.note="";psLoad()},function(er){bt.disabled=false;el.textContent=er.message})})}
 function psSiteBuild(){var root=$("#ps");PS.built=true;if(TB.v3){TB.v3.cerrar();TB.v3=null}TB.d3=false;
   root.innerHTML='<header class="ps-hd" id="ps-hd"><div><p class="dj-k" style="color:var(--brass)">Mesa de juego</p><h1 id="ps-title"></h1><p id="ps-next"></p><div id="ps-cal"></div><p id="ps-iam" class="sub"></p><div id="ps-myrsvp"></div></div></header><div class="ps-son" id="ps-son"></div>'+
@@ -8791,21 +8857,21 @@ function psBook(turn){var P=psPages(),one=djOne.matches,step=one?1:2,book=$("#ps
   $("#ps-dtabs").innerHTML=DJT.filter(function(t){return have[t[0]]}).map(function(t){return'<button type="button" data-dj-tab="'+t[0]+'" aria-pressed="'+(t[0]===cur)+'">'+t[1]+'</button>'}).join("");
   $("#ps-prev").disabled=PS.pg<=0;$("#ps-next-pg").disabled=PS.pg+step>=P.length;
   $("#ps-pos").textContent=one||!P[PS.pg+1]?"Página "+(PS.pg+1)+" de "+P.length:"Páginas "+(PS.pg+1)+" y "+(PS.pg+2)+" de "+P.length}
-function psSite(){if(!PS.built)psSiteBuild();var sn=PS.snap||{},inv=sn.inv||{},mine=psMine(),when=psWhen(sn.next);
+function psSite(){if(!PS.built)psSiteBuild();var sn=PS.snap||{},inv=sn.inv||{},mine=psMine(),when=psWhen(sn.next),vota=feDe().length>0;
   document.title=(psStr(sn.title,120)||"Mesa de juego")+" · Crónicas";
   $("#ps-hd").style.backgroundImage='url("'+psCover()+'")';
   $("#ps-title").textContent=psStr(sn.title,120)||"Mesa de juego";
   $("#ps-cal").innerHTML=psCalBtn(sn);$("#ps-codigo").innerHTML=psCodigo(PS.id);
-  $("#ps-next").textContent=when?"Próxima sesión: "+when+(inv.lugar?" · "+psStr(inv.lugar,120):""):"La próxima sesión está por decidir.";
+  $("#ps-next").textContent=when?"Próxima sesión: "+when+(inv.lugar?" · "+psStr(inv.lugar,120):""):vota?"El grupo está votando la fecha de la próxima sesión.":"La próxima sesión está por decidir.";
   $("#ps-iam").textContent=mine?"Eres "+mine.nombre+(mine.pj?" y llevas a "+mine.pj:"")+"."+(mine.pide?" El máster tiene que aprobar que lleves a "+mine.pide+".":""):"";
-  var box=$("#ps-myrsvp"),cur=mine?mine.rsvp:"";if(box.getAttribute("data-v")!==cur){box.setAttribute("data-v",cur);box.innerHTML=cur==="si"?"":psRsvpBtns(cur)}
+  var box=$("#ps-myrsvp"),cur=vota?"vota":mine?mine.rsvp:"";if(box.getAttribute("data-v")!==cur){box.setAttribute("data-v",cur);box.innerHTML=cur==="si"||cur==="vota"?"":psRsvpBtns(cur)}
   if(PS.tab==="tablero"&&!TB.st)PS.tab="mesa";$("#ps-tab-tb").hidden=!TB.st;if(PS.tab==="codice"&&!sn.adult)PS.tab="mesa";$("#ps-tab-cod").hidden=!sn.adult;
   ["mesa","pj","tablero","diario","chat","codice"].forEach(function(k){$("#ps-p-"+k).hidden=PS.tab!==k;$('[data-ps-tab="'+k+'"]').setAttribute("aria-pressed",PS.tab===k)});
   $("#ps-dot").hidden=!PS.unread;if(PS.tab==="diario"&&(PS.dv||"notas")==="notas")PS.notaNueva=false;$("#ps-dot-n").hidden=!PS.notaNueva;$("#ps-dot-p").hidden=!guNueva();
   var dv=PS.dv||"notas";$("#ps-notas").hidden=dv!=="notas";$("#ps-libro").hidden=dv!=="libro";[].forEach.call(document.querySelectorAll("[data-ps-dv]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-ps-dv")===dv)});
   if(PS.tab==="mesa"){var party=Array.isArray(sn.party)?sn.party.slice(0,20):[];
-    var pm=(guNueva()?'<div class="ps-box"><h2>Tienes una propuesta de personaje</h2><p style="margin:0">El máster te propone a '+esc(HJ.resumen(PS.gd.propuesta))+'.</p><div class="bar"><button type="button" class="pri" data-gu-ver="1">Ver el personaje</button></div></div>':"")+(inv.texto?'<div class="ps-box"><h2>Del máster</h2><p style="white-space:pre-wrap;margin:0;overflow-wrap:anywhere">'+esc(psStr(inv.texto,1200))+'</p>'+(inv.firma?'<p class="sub" style="text-align:right">'+esc(psStr(inv.firma,60))+'</p>':"")+'</div>':"")+
-      '<div class="ps-box"><h2>Quién viene</h2>'+(mine&&mine.rsvp==="si"?'<details class="ps-cambia"><summary>Cambiar mi respuesta</summary>'+psRsvpBtns("si")+'</details>':"")+(PS.players.length?PS.players.map(function(j){var t='<b>'+esc(j.nombre)+'</b>'+(j.pj?' <span class="sub">lleva a '+esc(j.pj)+'</span>':"");return'<div class="sj-who">'+psCompB(j.pj,t)+psRsvpTag(j.rsvp)+'</div>'}).join(""):'<p class="sub">Aún no ha entrado nadie más.</p>')+'</div>'+
+    var pm=feCaja()+(guNueva()?'<div class="ps-box"><h2>Tienes una propuesta de personaje</h2><p style="margin:0">El máster te propone a '+esc(HJ.resumen(PS.gd.propuesta))+'.</p><div class="bar"><button type="button" class="pri" data-gu-ver="1">Ver el personaje</button></div></div>':"")+(inv.texto?'<div class="ps-box"><h2>Del máster</h2><p style="white-space:pre-wrap;margin:0;overflow-wrap:anywhere">'+esc(psStr(inv.texto,1200))+'</p>'+(inv.firma?'<p class="sub" style="text-align:right">'+esc(psStr(inv.firma,60))+'</p>':"")+'</div>':"")+
+      '<div class="ps-box"><h2>Quién viene</h2>'+(mine&&mine.rsvp==="si"&&!vota?'<details class="ps-cambia"><summary>Cambiar mi respuesta</summary>'+psRsvpBtns("si")+'</details>':"")+(PS.players.length?PS.players.map(function(j){var t='<b>'+esc(j.nombre)+'</b>'+(j.pj?' <span class="sub">lleva a '+esc(j.pj)+'</span>':"");return'<div class="sj-who">'+psCompB(j.pj,t)+(vota?feTag(j):psRsvpTag(j.rsvp))+'</div>'}).join(""):'<p class="sub">Aún no ha entrado nadie más.</p>')+'</div>'+
       '<div class="ps-box"><h2>El grupo</h2>'+(party.length?party.map(function(p){return'<div class="sj-who">'+psCompB(p&&p.name,'<b>'+esc(psStr(p&&p.name,60))+'</b> <span class="sub">'+esc(psStr(p&&p.info,90))+'</span>')+'</div>'}).join(""):'<p class="sub">El máster todavía no ha añadido personajes a esta historia.</p>')+'</div>';
     // si no ha cambiado nada no se repinta: el foco se queda donde estaba al cerrar la ficha de un compañero
     if(PS.mesaH!==pm||!$("#ps-p-mesa").firstChild){PS.mesaH=pm;$("#ps-p-mesa").innerHTML=pm}}
@@ -8993,7 +9059,7 @@ function psRender(){if(PS.me)psSite();else{PS.built=false;psInvite()}}
 function psLoad(){psApi("GET","mesas/"+PS.id).then(function(d){PS.snap=d.snap&&typeof d.snap==="object"?d.snap:null;PS.t=+d.t||0;PS.players=Array.isArray(d.jugadores)?d.jugadores:[];psRender()},
   function(e){psFail(e.status===404?"Este enlace no corresponde a ninguna mesa. Puede que el máster la haya cerrado.":e.message)})}
 (function(){var m=/[?&]m=([a-z0-9]{12})(?:&|$)/.exec(location.search);if(!m||inArtifact)return;
-  PS.id=m[1];PS.para=INV?INV.leerPara(location.hash):"";try{var me=JSON.parse(localStorage.getItem(psKey())||"null");if(me&&/^[0-9a-f]{12}$/.test(me.id)&&/^j_[0-9a-f]{48}$/.test(me.token))PS.me={id:me.id,token:me.token}}catch(e){}
+  PS.id=m[1];PS.para=INV?INV.leerPara(location.hash):"";PS.rapida=!!(FE&&FE.leer(location.hash));try{var me=JSON.parse(localStorage.getItem(psKey())||"null");if(me&&/^[0-9a-f]{12}$/.test(me.id)&&/^j_[0-9a-f]{48}$/.test(me.token))PS.me={id:me.id,token:me.token}}catch(e){}
   psCfg={srv:"",mesas:{}}; /* la página de jugadores habla siempre con el servidor de su propia dirección */
   var root=document.createElement("div");root.id="ps";root.setAttribute("role","main");document.body.appendChild(root);document.body.classList.add("ps-on");
   root.innerHTML='<p class="ps-hint" style="margin-top:20vh">Abriendo la mesa…</p>';psLoad();

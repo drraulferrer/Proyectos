@@ -1306,3 +1306,41 @@ test("el sonido de la mesa lo pone el máster, lo oye quien ha entrado y se borr
   assert.equal((await api("DELETE", "mesas/" + id, undefined, clave)).estado, 200);
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM sonidos").get().n, 0);
 });
+
+test("votar fechas: solo las propuestas, cada uno las suyas, y al fijar una queda apuntado quien puede", async () => {
+  const { env, api, id, clave } = await montar();
+  const A = "2027-01-09T18:00", B = "2027-01-10", r = "mesas/" + id + "/votos";
+  const ana = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const bru = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Bru" })).data;
+  const ces = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ces" })).data;
+  await api("PATCH", "mesas/" + id + "/yo", { rsvp: "si" }, ces.token);
+  assert.equal((await api("PUT", r, { v: { [A]: "si" } }, ana.token)).estado, 409, "sin votación abierta no se vota");
+  await api("PUT", "mesas/" + id, { snap: { title: "T", fe: [A, B] } }, clave);
+  assert.deepEqual((await api("PUT", r, { v: { [A]: "si", [B]: "no", "2030-01-01": "si" } }, ana.token)).data.v, { [A]: "si", [B]: "no" });
+  assert.equal((await api("PUT", r, { v: { [A]: "quiza" } }, bru.token)).estado, 200);
+  assert.equal((await api("PUT", r, { v: { [A]: "si" } })).estado, 401);
+  assert.equal((await api("PUT", r, { v: { [A]: "si" } }, clave)).estado, 401);
+  const orden = (d) => d.jugadores.slice().sort((x, y) => x.nombre.localeCompare(y.nombre)); // creados en el mismo milisegundo, pueden venir en otro orden
+  const L = orden((await api("GET", "mesas/" + id)).data);
+  assert.deepEqual(L.map((j) => j.fe), [{ [A]: "si", [B]: "no" }, { [A]: "quiza" }, undefined]);
+  assert.deepEqual(orden((await api("GET", "mesas/" + id + "/chat", undefined, clave)).data)[0].fe, { [A]: "si", [B]: "no" });
+  assert.equal((await api("POST", r + "/fijar", { k: A }, ana.token)).estado, 403);
+  assert.equal((await api("POST", r + "/fijar", { k: "mañana" }, clave)).estado, 400);
+  assert.equal((await api("POST", r + "/fijar", { k: A }, clave)).estado, 200);
+  const D = orden((await api("GET", "mesas/" + id)).data);
+  assert.deepEqual(D.map((j) => [j.nombre, j.rsvp, j.fe]), [["Ana", "si", undefined], ["Bru", "quiza", undefined], ["Ces", "", undefined]]);
+});
+
+test("los votos se van con el jugador y con la mesa", async () => {
+  const { env, api, id, clave } = await montar();
+  const A = "2027-01-09", n = () => env.DB.raw.prepare("SELECT COUNT(*) AS n FROM votos").get().n;
+  await api("PUT", "mesas/" + id, { snap: { fe: [A] } }, clave);
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const b = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Bru" })).data;
+  for (const x of [a, b]) await api("PUT", "mesas/" + id + "/votos", { v: { [A]: "si" } }, x.token);
+  assert.equal(n(), 2);
+  await api("DELETE", "mesas/" + id + "/jugadores/" + a.id, undefined, clave);
+  assert.equal(n(), 1);
+  await api("DELETE", "mesas/" + id, undefined, clave);
+  assert.equal(n(), 0);
+});
