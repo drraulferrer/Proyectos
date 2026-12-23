@@ -1378,6 +1378,44 @@ test("pedir una tirada: cada uno ve la suya, el servidor tira con el modificador
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM pruebas").get().n, 0);
 });
 
+test("los límites: cada jugador ve los suyos y el máster la suma, sin nombres", async () => {
+  const { env, api, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const b = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Beto" })).data;
+  const r = "mesas/" + id + "/limites";
+  assert.deepEqual((await api("GET", r, undefined, a.token)).data, { mio: null });
+  assert.equal((await api("PUT", r, { t: { sangre: 2, raro: 2 }, x: "Payasos" }, a.token)).estado, 200);
+  await api("PUT", r, { t: { sangre: 1, bichos: 1 } }, b.token);
+  assert.deepEqual((await api("GET", r, undefined, a.token)).data, { mio: { t: { sangre: 2 }, x: "Payasos" } });
+  const dm = (await api("GET", r, undefined, clave)).data;
+  assert.deepEqual(dm, { suma: { t: { sangre: 2, bichos: 1 }, x: ["Payasos"], n: 2 }, de: 2 });
+  assert.ok(!JSON.stringify(dm).includes(a.id));
+  assert.equal((await api("PUT", r, { t: {} }, clave)).estado, 403);
+  assert.equal((await api("GET", r)).estado, 401);
+  await api("DELETE", "mesas/" + id + "/jugadores/" + a.id, undefined, clave);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM limites").get().n, 1);
+});
+
+test("la pausa la pide cualquiera, no se guarda quién y solo la quita el máster", async () => {
+  const { env, api, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const r = "mesas/" + id + "/pausa", ve = async (k) => (await api("GET", "mesas/" + id + "/chat", undefined, k)).data.pausa;
+  assert.equal(await ve(a.token), 0);
+  assert.equal((await api("PUT", r, {}, a.token)).estado, 200);
+  const t = await ve(clave);
+  assert.ok(t > 0);
+  await api("PUT", r, {}, a.token);
+  assert.equal(await ve(a.token), t);
+  assert.deepEqual(Object.keys(env.DB.raw.prepare("SELECT * FROM pausas").get()).sort(), ["mesa", "t"]);
+  assert.equal((await api("DELETE", r, undefined, a.token)).estado, 403);
+  assert.equal((await api("PUT", r, {})).estado, 401);
+  assert.equal((await api("DELETE", r, undefined, clave)).estado, 200);
+  assert.equal(await ve(a.token), 0);
+  await api("PUT", r, {}, clave);
+  env.DB.raw.prepare("UPDATE pausas SET t=1").run();
+  assert.equal(await ve(a.token), 0);
+});
+
 test("el color de los dados lo elige cada jugador y lo ve toda la mesa", async () => {
   const { env, api, id, clave } = await montar();
   const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
