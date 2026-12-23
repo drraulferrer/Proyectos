@@ -11,12 +11,31 @@
   var RUINA = /destru|arras|hundid|abandon|quemad|en ruinas/;
   var n = 0;
 
+  var PAPEL = 200, DONDE = 120;
+  var PAPEL_VIEJO = 70;   /* antes se guardaban 80 letras, a veces a media palabra */
   function id() { n += 1; return "m" + Date.now().toString(36) + n.toString(36) + Math.random().toString(36).slice(2, 6); }
   function txt(v, max) { return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max || 200) : ""; }
+  /* Lo que no cabe se corta en el final de una frase o, si no lo hay cerca, entre dos palabras: nunca a media palabra. */
+  function corta(v, max) {
+    var t = typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "", abre = function (x) { return x.split("«").length > x.split("»").length; };
+    if (t.length <= max) return t;
+    var c = t.slice(0, max - 1), f = (c.match(/^.*[.!?»](?= |$)/) || [""])[0];
+    if (/[.!?]»?$/.test(f) && f.length >= max / 2 && !abre(f)) return f;
+    if (t.charAt(max - 1) !== " " && c.indexOf(" ") > 0) c = c.slice(0, c.lastIndexOf(" "));
+    if (abre(c) && c.length + 2 > max) c = c.slice(0, Math.max(c.lastIndexOf(" "), 0) || max - 2);
+    c = c.replace(/[\s,;:.«(]+$/, "");
+    return c + (abre(c) ? "…»" : "…");
+  }
   function lista(v) { return Array.isArray(v) ? v : []; }
   function obj(v) { return v && typeof v === "object" && !Array.isArray(v) ? v : null; }
   function clave(t) { return String(t == null ? "" : t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9ñ]+/g, " ").trim(); }
   function buscar(L, nombre) { var k = clave(nombre); if (!k) return null; for (var i = 0; i < L.length; i++) if (clave(L[i].name) === k) return L[i]; return null; }
+  /* El mismo papel, uno de los dos cortado o con menos detalle. */
+  function mismoPapel(a, b) {
+    var x = clave(a), y = clave(b), c = x.length < y.length ? x : y, l = c === x ? y : x;
+    return l.indexOf(c) === 0 && (l.length === c.length || l.charAt(c.length) === " " || c.length >= PAPEL_VIEJO);
+  }
+  function papelDe(viejo, nuevo) { return !viejo || (nuevo.length > viejo.length && mismoPapel(viejo, nuevo)) ? nuevo : viejo; }
   function copia(o, cambios) { var r = {}, k; for (k in o) if (Object.prototype.hasOwnProperty.call(o, k)) r[k] = o[k]; for (k in cambios) if (Object.prototype.hasOwnProperty.call(cambios, k)) r[k] = cambios[k]; return r; }
   function sinRepetir(L, max) { var vistos = {}; return L.filter(function (x) { var k = clave(x.name); if (!k || vistos[k]) return false; vistos[k] = true; return true; }).slice(0, max); }
 
@@ -106,7 +125,7 @@
       regions: regions,
       places: sinRepetir(lista(o.places).map(function (p) { p = obj(p) || {}; return { id: txt(p.id, 40) || id(), name: txt(p.name, 60), kind: txt(p.kind, 30).toLowerCase() || "lugar", region: reg(p.region), desc: txt(p.desc, 400), st: txt(p.st, 40).toLowerCase(), by: txt(p.by, 90) }; }), MAX.places),
       factions: sinRepetir(lista(o.factions).map(function (f) { f = obj(f) || {}; return { id: txt(f.id, 40) || id(), name: txt(f.name, 60), desc: txt(f.desc, 400), where: txt(f.where, 80) }; }), MAX.factions),
-      people: sinRepetir(lista(o.people).map(function (p) { p = obj(p) || {}; return { id: txt(p.id, 40) || id(), name: txt(p.name, 60), role: txt(p.role, 80), where: txt(p.where, 80), wants: txt(p.wants, 200), secret: txt(p.secret, 200), st: ESTADOS.indexOf(p.st) >= 0 ? p.st : "neutral", from: lista(p.from).map(function (x) { return txt(x, 90); }).filter(Boolean).slice(-12) }; }), MAX.people),
+      people: sinRepetir(lista(o.people).map(function (p) { p = obj(p) || {}; return { id: txt(p.id, 40) || id(), name: txt(p.name, 60), role: corta(p.role, PAPEL), where: corta(p.where, DONDE), wants: corta(p.wants, 200), secret: corta(p.secret, 200), st: ESTADOS.indexOf(p.st) >= 0 ? p.st : "neutral", from: lista(p.from).map(function (x) { return txt(x, 90); }).filter(Boolean).slice(-12) }; }), MAX.people),
       facts: lista(o.facts).map(function (f) { f = obj(f) || {}; var x = txt(f.x, 300); return x ? { t: typeof f.t === "number" && isFinite(f.t) ? f.t : 0, s: txt(f.s, 90), x: x } : null; }).filter(Boolean).slice(-MAX.facts),
       pins: pines(o.pins)
     };
@@ -184,10 +203,10 @@
     lista(s && s.npcs).forEach(function (x) {
       x = obj(x) || {}; var nombre = txt(x.name, 60), st = ESTADOS.indexOf(x.st) >= 0 ? x.st : "neutral"; if (!nombre) return;
       var i = people.indexOf(buscar(people, nombre));
-      if (i < 0) { people.push({ name: nombre, role: txt(x.role, 80), where: txt(x.where, 80), wants: txt(x.wants, 200), secret: txt(x.secret, 200), st: st, from: titulo ? [titulo] : [] }); nuevos += 1; return; }
+      if (i < 0) { people.push({ name: nombre, role: corta(x.role, PAPEL), where: corta(x.where, DONDE), wants: corta(x.wants, 200), secret: corta(x.secret, 200), st: st, from: titulo ? [titulo] : [] }); nuevos += 1; return; }
       var p = people[i], st2 = p.st === "muerto" ? "muerto" : st;
       if (st2 !== p.st) cambios.push(p.name + " pasa a " + st2);
-      people[i] = copia(p, { role: p.role || txt(x.role, 80), where: txt(x.where, 80) || p.where, wants: p.wants || txt(x.wants, 200), secret: p.secret || txt(x.secret, 200), st: st2, from: titulo && p.from.indexOf(titulo) < 0 ? p.from.concat([titulo]) : p.from });
+      people[i] = copia(p, { role: papelDe(p.role, corta(x.role, PAPEL)), where: corta(x.where, DONDE) || p.where, wants: p.wants || corta(x.wants, 200), secret: p.secret || corta(x.secret, 200), st: st2, from: titulo && p.from.indexOf(titulo) < 0 ? p.from.concat([titulo]) : p.from });
     });
     lista(s && s.places).forEach(function (x) {
       x = obj(x) || {}; var nombre = txt(x.title, 60); if (!nombre || buscar(places, nombre)) return;
@@ -210,7 +229,7 @@
     lista(s.npcs).forEach(function (x) {
       var p = buscar(w.people, x && x.name); if (!p) return;
       if (p.st === "muerto" && x.st !== "muerto") C.push({ k: "muerto", t: p.name + " murió" + (p.from.length ? " en «" + p.from[p.from.length - 1] + "»" : "") + " y aquí aparece con vida." });
-      else if (p.role && txt(x.role, 80) && clave(p.role) !== clave(x.role)) C.push({ k: "papel", t: p.name + " es «" + p.role + "» en el mundo y «" + txt(x.role, 80) + "» en esta historia." });
+      else if (p.role && txt(x.role) && !mismoPapel(p.role, x.role)) C.push({ k: "papel", t: p.name + " es «" + p.role + "» en el mundo y «" + corta(x.role, PAPEL) + "» en esta historia." });
     });
     var todo = " " + clave([s.title, s.desc].concat(lista(s.npcs).map(function (x) { return x && x.where; }), lista(s.places).map(function (x) { return x && x.title; })).join(" . ")) + " ";
     w.places.forEach(function (p) { if (p.st && RUINA.test(p.st) && p.by !== txt(s.title, 90) && todo.indexOf(" " + clave(p.name) + " ") >= 0) C.push({ k: "lugar", t: p.name + " consta como «" + p.st + "» y la historia lo usa." }); });
@@ -266,7 +285,7 @@
     };
   }
 
-  g.MUNDO = {
+  g.MUNDO = { corta: corta, PAPEL: PAPEL, DONDE: DONDE,
     MAX: MAX, ESTADOS: ESTADOS, clave: clave, semilla: semilla, normalizar: normalizar, ctx: ctx, encargo: encargo, leerNuevo: leerNuevo, ampliar: ampliar,
     absorber: absorber, situar: situar, choques: choques, apuntar: apuntar, promptHechos: promptHechos, leerHechos: leerHechos, aplicarHechos: aplicarHechos,
     gaceta: gaceta, promptAmpliar: promptAmpliar, leerAmpliacion: leerAmpliacion

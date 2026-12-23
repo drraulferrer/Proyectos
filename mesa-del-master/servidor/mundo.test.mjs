@@ -145,3 +145,38 @@ test("ampliar con IA pide una región o un lugar que no repita lo que hay", () =
   assert.ok(w2.places.some((x) => x.name === "Vítrea"));
   assert.equal(M.leerAmpliacion(null, w), null);
 });
+
+const delfina = "Guardiana de las aguas, furiosa y deslenguada: «A mí me han meado en el salón, fíjate tú, y encima vienen a pedir favores».";
+
+test("un texto que cabe se queda igual y uno largo no se parte a media palabra", () => {
+  assert.equal(M.corta(delfina, 200), delfina);
+  assert.equal(M.corta("  Farero \n retirado ", 200), "Farero retirado");
+  for (const x of [null, undefined, 7, {}]) assert.equal(M.corta(x, 80), "");
+  const c = M.corta(delfina, 80);
+  assert.ok(c.length <= 80, c);
+  assert.equal(c, "Guardiana de las aguas, furiosa y deslenguada: «A mí me han meado en el salón…»");
+  assert.equal(M.corta(c, 80), c, "cortar dos veces da lo mismo");
+});
+
+test("si cabe una frase entera se corta en su punto, y una palabra enorme no se pasa del límite", () => {
+  assert.equal(M.corta("Cuida el faro desde hace años. Nadie sabe que apagó la luz aquella noche.", 50), "Cuida el faro desde hace años.");
+  assert.equal(M.corta("Sí. Vigila la puerta norte del castillo y cobra a quien pasa.", 40), "Sí. Vigila la puerta norte del castillo…");
+  const x = M.corta("a".repeat(300), 80);
+  assert.ok(x.length <= 80 && x.endsWith("…"));
+});
+
+test("el mundo guarda entera la descripción de una persona", () => {
+  const w = M.normalizar({ name: "W", people: [{ name: "Delfina", role: delfina }] });
+  assert.equal(w.people[0].role, delfina);
+});
+
+test("completar un papel que se guardó cortado no es una contradicción y el mundo se queda con el completo", () => {
+  const w = M.normalizar({ name: "W", people: [{ name: "Delfina", role: delfina.slice(0, 80) }] });
+  const s = historia({ id: "h2", title: "Otra", npcs: [{ name: "Delfina", role: delfina, st: "neutral" }] });
+  assert.deepEqual(M.choques(w, s), []);
+  const w2 = M.absorber(w, s).world;
+  assert.equal(w2.people[0].role, delfina);
+  const corto = historia({ id: "h3", title: "Tercera", npcs: [{ name: "Delfina", role: delfina.slice(0, 80), st: "neutral" }] });
+  assert.deepEqual(M.choques(w2, corto), []);
+  assert.equal(M.absorber(w2, corto).world.people[0].role, delfina, "un papel cortado no pisa el completo");
+});
