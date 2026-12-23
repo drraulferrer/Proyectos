@@ -1979,6 +1979,11 @@ label{display:flex;flex-direction:column;gap:3px}
   .ps-hi{font-style:italic;color:#5d4a22}
   .ps-lvl{font-size:.95rem;color:#5d4a22}
   .ps-hint{color:var(--muted);font-size:.9rem;text-align:center}
+  [data-ps-pase] summary{min-height:44px;line-height:44px;cursor:pointer}
+  [data-ps-pase] button{min-height:44px;margin-top:10px}
+  .ps-hint[data-ps-pase] .ps-err{color:#f0a090}
+  .ps-letter .ps-hint[data-ps-pase]{color:inherit}
+  .ps-letter .ps-hint[data-ps-pase] .ps-err{color:#8a2318}
   .ps-letter{width:min(620px,100%);background:#efe2c2 url("img/app/papel.jpg") center/100% 100%;color:#2a1d0c;border-radius:3px;padding:34px 30px;font-family:"Cormorant Garamond",var(--read);font-style:italic;font-weight:500;font-size:1.3rem;line-height:1.55;box-shadow:0 22px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:10px;animation:ps-rise .5s ease-out}
   @keyframes ps-rise{from{opacity:0;transform:translateY(28px)}}
   @media (prefers-reduced-motion:reduce){.ps-letter{animation:none}.ps-env,.ps-seal,.ps-solapa,.ps-env .ps-carta{transition:none}}
@@ -2377,7 +2382,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=2"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="recursos.js?v=3"></script>
+<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=2"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=3"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=4"></script><script src="invitacion.js?v=1"></script><script src="hoja.js?v=5"></script>
 <script>
 (function(){
@@ -8914,7 +8919,7 @@ function tbBind(){var sv=$("#tb-svg");
 /* ---- la página de los jugadores: se abre con ?m=código y tapa todo lo demás ---- */
 var PS={id:"",me:null,snap:null,t:0,players:[],tab:"mesa",pg:0,open:false,rsvp:"",note:"",unread:false,built:false,para:"",ficha:null,modo:"n",pjKey:"",pjForm:false,pjMsg:"",gu:null,gd:null,guT:0};
 function psKey(){return LS+"-ps-"+PS.id}
-function psForget(){PS.me=null;PS.built=false;PS.ficha=null;PS.pjKey="";PS.pjForm=false;PS.gu=null;PS.gd=null;TB.st=null;TB.v=0;if(TB.v3){TB.v3.cerrar();TB.v3=null}TB.d3=false;try{localStorage.removeItem(psKey())}catch(e){}}
+function psForget(){PS.me=null;PS.built=false;PS.ficha=null;PS.pjKey="";PS.pjForm=false;PS.gu=null;PS.gd=null;TB.st=null;TB.v=0;if(TB.v3){TB.v3.cerrar();TB.v3=null}TB.d3=false;try{localStorage.removeItem(psKey());localStorage.removeItem(aviK())}catch(e){}}
 function psMine(){for(var i=0;i<PS.players.length;i++)if(PS.me&&PS.players[i].id===PS.me.id)return PS.players[i];return null}
 function psPages(){var P=PS.snap&&Array.isArray(PS.snap.pages)?PS.snap.pages:[];return P.slice(0,200).map(function(p){return{tab:psStr(p&&p.tab,8),html:psSafe(p&&p.html)}})}
 function psCover(){var po=(PS.rec&&PS.rec.po||PS.snap&&PS.snap.po)||"";
@@ -9044,7 +9049,7 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
   if(!PS.open){
     root.innerHTML='<button type="button" class="ps-env" id="ps-env" aria-label="Abrir la invitación'+(PS.para?" para "+esc(PS.para):"")+'"><span class="ps-dentro"></span><span class="ps-carta"></span><span class="ps-cuerpo"></span>'+
       '<img class="ps-seal ab" src="img/app/lacre.webp" alt=""><span class="ps-solapa"><span class="ps-cara fr"></span><span class="ps-cara tr"></span><img class="ps-seal ar" src="img/app/lacre.webp" alt=""></span>'+
-      '<span class="ps-to'+(PS.para.length>18?" lg":"")+'">Para '+(PS.para?esc(PS.para):"quien se atreva")+'</span></button><p class="ps-hint">Toca el sello para abrir la invitación.</p>'+(PS.note?'<p class="ps-hint" role="status">'+esc(PS.note)+'</p>':"");
+      '<span class="ps-to'+(PS.para.length>18?" lg":"")+'">Para '+(PS.para?esc(PS.para):"quien se atreva")+'</span></button><p class="ps-hint">Toca el sello para abrir la invitación.</p>'+psPaseHtml()+(PS.note?'<p class="ps-hint" role="status">'+esc(PS.note)+'</p>':"");
     $("#ps-env").onclick=function(){var b=this,reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;if(b.classList.contains("rompe"))return;
       function abre(){PS.open=true;psRender()}if(reduce){abre();return}
       // lacre partido, solapa arriba (a medio giro pasa detrás de la carta), carta fuera y el sobre se aparta
@@ -9060,7 +9065,7 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
     '<div id="ps-mio" hidden><p class="dj-m">Rellena lo que sepas: el máster recibe la ficha, la revisa y la añade al grupo. Podrás cambiarla después en la pestaña «Personaje».</p>'+psFichaForm("psm-",null)+'</div>'+
     (vota?'<p class="dj-k" style="margin:0">¿Qué días puedes jugar?</p>'+feHtml():'<p class="dj-k" style="margin:0">¿Vienes?</p><div id="ps-voy">'+psRsvpBtns(PS.rsvp)+'</div>')+
     '<button type="submit" class="pri">Entrar en la mesa</button><p class="ps-err" id="ps-jmsg" role="alert"></p>'+
-    ''+psCodigo(PS.id)+'<p class="dj-m"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p>'+
+    ''+psCodigo(PS.id)+psPaseHtml()+'<p class="dj-m"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p>'+
     '<p class="dj-m">Tu nombre y tu respuesta los ven el máster y el resto del grupo. No hace falta cuenta ni contraseña: este navegador recordará quién eres.</p></form></article>';
   if(!vota)$("#ps-voy").addEventListener("click",function(e){var b=e.target.closest("[data-ps-rsvp]");if(!b)return;var v=b.getAttribute("data-ps-rsvp");PS.rsvp=PS.rsvp===v?"":v;
     [].forEach.call(this.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x.getAttribute("data-ps-rsvp")===PS.rsvp)})});
@@ -9087,7 +9092,7 @@ function psSiteBuild(){var root=$("#ps");PS.built=true;if(TB.v3){TB.v3.cerrar();
       '<div id="ps-libro"><div class="dj-tabs" id="ps-dtabs" role="group" aria-label="Secciones del diario"></div><div class="dj-book" id="ps-book"></div><div class="dj-nav"><button type="button" id="ps-prev">← Anterior</button><span id="ps-pos" role="status"></span><button type="button" id="ps-next-pg">Siguiente →</button></div></div></div>'+
     '<div class="ps-pane" id="ps-p-tablero"><figure class="tb-amb" id="tb-amb" hidden><img alt="La escena"></figure><div id="tb-cb"></div><details class="ps-box tb-mapd" id="tb-mapd" open><summary>Mapa</summary><div class="tb-bar" id="tb-bar"></div><div id="tb-3d" hidden></div><div class="tb-wrap" id="tb-wrap"><div class="tb-stage" id="tb-stage"><img id="tb-img" alt="" hidden><svg id="tb-svg" xmlns="http://www.w3.org/2000/svg"></svg></div></div><p class="sub" id="tb-msg" role="status"></p></details></div>'+
     '<div class="ps-pane" id="ps-p-chat"><div class="ps-box"><div id="ps-chat"></div></div></div><div class="ps-pane" id="ps-p-codice" hidden></div>'+
-    '<div id="ps-pide" role="alert" hidden></div><details id="ps-lim" class="ps-box" hidden><summary>Tus límites</summary><div id="ps-lim-c"></div></details><div id="ps-codigo" class="ps-box"></div><label id="ps-desp" class="ps-hint" style="flex-direction:row;justify-content:center;align-items:center;gap:8px;min-height:44px" hidden><input type="checkbox" id="ps-desp-c"> Mantener la pantalla encendida</label><p class="ps-hint"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p><p class="ps-hint"><button type="button" class="ghost" id="ps-leave">Salir de esta mesa en este navegador</button></p>';
+    '<div id="ps-pide" role="alert" hidden></div><details id="ps-lim" class="ps-box" hidden><summary>Tus límites</summary><div id="ps-lim-c"></div></details><div id="ps-codigo" class="ps-box"></div><label id="ps-desp" class="ps-hint" style="flex-direction:row;justify-content:center;align-items:center;gap:8px;min-height:44px" hidden><input type="checkbox" id="ps-desp-c"> Mantener la pantalla encendida</label><div id="ps-avi" hidden><label class="ps-hint" style="flex-direction:row;justify-content:center;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="ps-avi-c"> Avisos con la app cerrada</label><p class="ps-hint" id="ps-avi-m" role="status"></p><p class="ps-hint"><button type="button" class="ghost" id="ps-pase">Seguir en otro sitio</button></p><p class="ps-hint" id="ps-pase-m" role="status"></p></div><p class="ps-hint"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p><p class="ps-hint"><button type="button" class="ghost" id="ps-leave">Salir de esta mesa en este navegador</button></p>';
   root.querySelector(".ps-tabs").addEventListener("click",function(e){var b=e.target.closest("[data-ps-tab]");if(!b)return;var antes=PS.tab;PS.tab=b.getAttribute("data-ps-tab");if(PS.tab==="chat")PS.unread=false;psSite();if(antes!==PS.tab)window.scrollTo(0,0);
     if(PS.tab==="chat"){var l=$("#ps-chat .ch-list");if(l)l.scrollTop=l.scrollHeight}});
   function rsvpClick(e){var b=e.target.closest("[data-ps-rsvp]");if(!b||!PS.me)return;var mine=psMine(),v=b.getAttribute("data-ps-rsvp");if(mine&&mine.rsvp===v)v="";
@@ -9097,14 +9102,14 @@ function psSiteBuild(){var root=$("#ps");PS.built=true;if(TB.v3){TB.v3.cerrar();
   $("#ps-prev").onclick=function(){go(-1)};$("#ps-next-pg").onclick=function(){go(1)};
   $("#ps-dtabs").addEventListener("click",function(e){var b=e.target.closest("[data-dj-tab]");if(!b)return;var P=psPages(),k=b.getAttribute("data-dj-tab");for(var i=0;i<P.length;i++)if(P[i].tab===k){PS.pg=i;break}psBook(true)});
   if(djOne.addEventListener)djOne.addEventListener("change",function(){if(PS.built)psBook()});
-  $("#ps-leave").onclick=function(){if(!confirm("Este navegador olvidará quién eres en esta mesa. Tu nombre seguirá en la lista hasta que el máster lo quite. ¿Salir?"))return;if(PSN.on)psSonPon(false);chStop();psForget();PS.open=false;psRender()};
+  $("#ps-leave").onclick=function(){if(!confirm("Este navegador olvidará quién eres en esta mesa. Tu nombre seguirá en la lista hasta que el máster lo quite. ¿Salir?"))return;if(PSN.on)psSonPon(false);chStop();aviPon(false).catch(function(){});psForget();PS.open=false;psRender()};
   $("#ps-p-diario").addEventListener("click",function(e){var b=e.target.closest("[data-ps-dv]");if(b){PS.dv=b.getAttribute("data-ps-dv");psSite();return}
     var d=e.target.closest("[data-ps-nota-rm]");if(d)psNotaRm(+d.getAttribute("data-ps-nota-rm"))});
   $("#ps-nota-f").addEventListener("submit",function(e){e.preventDefault();psNotaAdd()});
-  tbBind();psPjBind();PS.pjKey="";PSO={L:[],t:0,va:false,x:{},m:""};recPoll();psNotasPoll();guPoll(true);oriPoll(true);if(!PS.recT)PS.recT=setInterval(function(){if(!document.hidden){recPoll();psNotasPoll();guPoll();oriPoll()}},8000);
+  tbBind();psPjBind();PS.pjKey="";PSO={L:[],t:0,va:false,x:{},m:""};aviEntra();recPoll();psNotasPoll();guPoll(true);oriPoll(true);if(!PS.recT)PS.recT=setInterval(function(){if(!document.hidden){recPoll();psNotasPoll();guPoll();oriPoll()}},8000);
   if(HJ)psApi("GET","mesas/"+PS.id+"/ficha",undefined,PS.me.token).then(function(d){var f=HJ.limpia(d&&d.ficha);if(f){PS.ficha=f;PS.pjKey="";if(PS.built)psSite()}},function(){});
   chStart($("#ps-chat"),{id:PS.id,tk:PS.me.token,always:true,onInfo:function(d,err,fresh){
-    if(err){chStop();psForget();PS.open=false;PS.note=err.status===404?"Esta mesa ya no existe.":"El máster te ha sacado de la mesa, o este navegador ha perdido tu acceso. Puedes volver a entrar.";if(err.status===404)psFail(PS.note);else psRender();return}
+    if(err){chStop();psForget();PS.open=false;PS.note=err.status===404?"Esta mesa ya no existe.":"El máster te ha sacado de la mesa, has seguido en otro sitio o este navegador ha perdido tu acceso. Puedes volver a entrar.";if(err.status===404)psFail(PS.note);else psRender();return}
     psVista(d.vista);psPide(d.pruebas);psPausa(d.pausa);PS.players=Array.isArray(d.jugadores)?d.jugadores:[];if(fresh&&PS.tab!=="chat")PS.unread=true;
     if((+d.t||0)!==PS.t)psLoad();else psSite()}})}
 function psBook(turn){var P=psPages(),one=djOne.matches,step=one?1:2,book=$("#ps-book");if(!book)return;
@@ -9126,7 +9131,7 @@ function psSite(){if(!PS.built)psSiteBuild();var sn=PS.snap||{},inv=sn.inv||{},m
   var box=$("#ps-myrsvp"),cur=vota?"vota":mine?mine.rsvp:"";if(box.getAttribute("data-v")!==cur){box.setAttribute("data-v",cur);box.innerHTML=cur==="si"||cur==="vota"?"":psRsvpBtns(cur)}
   if(PS.tab==="tablero"&&!TB.st)PS.tab="mesa";$("#ps-tab-tb").hidden=!TB.st;if(PS.tab==="codice"&&!sn.adult)PS.tab="mesa";$("#ps-tab-cod").hidden=!sn.adult;
   ["mesa","pj","tablero","diario","chat","codice"].forEach(function(k){$("#ps-p-"+k).hidden=PS.tab!==k;$('[data-ps-tab="'+k+'"]').setAttribute("aria-pressed",PS.tab===k)});
-  $("#ps-codigo").hidden=$("#ps-lim").hidden=PS.tab!=="mesa";$("#ps-desp").hidden=PS.tab!=="mesa"||!DSP.puede();$("#ps-desp-c").checked=dspSi();DSP.mira();psLimDraw();$("#ps-dot").hidden=!PS.unread;if(PS.tab==="diario"&&(PS.dv||"notas")==="notas")PS.notaNueva=false;$("#ps-dot-n").hidden=!PS.notaNueva;$("#ps-dot-p").hidden=!guNueva()&&!oriPide1();
+  $("#ps-codigo").hidden=$("#ps-lim").hidden=PS.tab!=="mesa";$("#ps-desp").hidden=PS.tab!=="mesa"||!DSP.puede();$("#ps-avi").hidden=PS.tab!=="mesa";$("#ps-desp-c").checked=dspSi();DSP.mira();psLimDraw();$("#ps-dot").hidden=!PS.unread;if(PS.tab==="diario"&&(PS.dv||"notas")==="notas")PS.notaNueva=false;$("#ps-dot-n").hidden=!PS.notaNueva;$("#ps-dot-p").hidden=!guNueva()&&!oriPide1();
   var dv=PS.dv||"notas";$("#ps-notas").hidden=dv!=="notas";$("#ps-libro").hidden=dv!=="libro";[].forEach.call(document.querySelectorAll("[data-ps-dv]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-ps-dv")===dv)});
   if(PS.tab==="mesa"){var party=Array.isArray(sn.party)?sn.party.slice(0,20):[];
     var pm=feCaja()+(guNueva()?'<div class="ps-box"><h2>Tienes una propuesta de personaje</h2><p style="margin:0">El máster te propone a '+esc(HJ.resumen(PS.gd.propuesta))+'.</p><div class="bar"><button type="button" class="pri" data-gu-ver="1">Ver el personaje</button></div></div>':"")+(inv.texto?'<div class="ps-box"><h2>Del máster</h2><p style="white-space:pre-wrap;margin:0;overflow-wrap:anywhere">'+esc(psStr(inv.texto,1200))+'</p>'+(inv.firma?'<p class="sub" style="text-align:right">'+esc(psStr(inv.firma,60))+'</p>':"")+'</div>':"")+
@@ -9278,6 +9283,31 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 /* ---- la pantalla no se apaga en la partida (despierta.js): el móvil de quien juega y la pantalla de mesa ---- */
 function dspSi(){try{return localStorage.getItem(LS+"-desp")!=="0"}catch(e){return true}}
 function dspMesa(){return/^#(mapa|combate)-completo$/.test(location.hash)&&!document.body.classList.contains("ps-on")}
+/* Avisos con la app cerrada: apagados hasta que el jugador marca la casilla, y por mesa. */
+function aviK(){return LS+"-avi-"+PS.id}
+function aviSi(){try{return localStorage.getItem(aviK())==="1"}catch(e){return false}}
+function aviNota(t){var m=$("#ps-avi-m"),c=$("#ps-avi-c"),e=AVISAR.mira(window);if(!m)return;c.checked=e==="si"&&aviSi();c.disabled=e!=="si";m.textContent=t||AVISAR.NOTA[e]||(c.checked?"Te avisamos si hay fecha, si falta tu voto o si el máster te manda una propuesta.":"")}
+function aviSub(){return Promise.race([navigator.serviceWorker.ready,new Promise(function(x,no){setTimeout(function(){no(new Error("Recarga la página y prueba otra vez."))},8000)})]).then(function(r){return r.pushManager.getSubscription().then(function(s){return{r:r,s:s}})})}
+function aviPon(si){var ruta="mesas/"+PS.id+"/avisos",tk=PS.me&&PS.me.token,k=aviK();
+  if(!si){if(!aviSi())return Promise.resolve();try{localStorage.removeItem(k)}catch(e){}
+    var otra=Object.keys(localStorage).some(function(x){return x.indexOf(LS+"-avi-")===0});
+    return aviSub().then(function(x){if(!x.s)return;return psApi("DELETE",ruta,{e:x.s.endpoint},tk).then(null,function(){}).then(function(){return otra?null:x.s.unsubscribe()})})}
+  return psApi("GET",ruta,undefined,tk).then(function(d){return aviSub().then(function(x){var pide=function(){return x.r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:AVISAR.clave(d.clave)})};
+    return x.s?pide().catch(function(){return x.s.unsubscribe().then(pide)}):pide()})}).then(function(s){return psApi("PUT",ruta,AVISAR.datos(s),tk)}).then(function(){try{localStorage.setItem(k,"1")}catch(e){}})}
+/* Al entrar se renueva la dirección: el navegador puede haberla cambiado. */
+function aviEntra(){aviNota();if(aviSi()&&AVISAR.mira(window)==="si"&&Notification.permission==="granted")aviPon(true).catch(function(){})}
+document.addEventListener("change",function(e){if(e.target.id!=="ps-avi-c")return;var c=e.target,si=c.checked;c.disabled=true;
+  (si?Promise.resolve(Notification.requestPermission()).then(function(p){if(p==="granted")return aviPon(true);if(p!=="denied")throw new Error("Sin tu permiso no pueden llegar avisos.")}):aviPon(false)).then(function(){aviNota()},function(er){aviNota("No se han podido "+(si?"activar":"desactivar")+" los avisos. "+(er&&er.message||""))})});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&PS.me&&PS.built)aviNota()}); /* al volver de los ajustes del móvil */
+/* Dentro de la carta el código está en el formulario de entrar: Intro usa el código y no crea otro jugador. */
+document.addEventListener("keydown",function(e){if(e.key!=="Enter"||!e.target.matches||!e.target.matches("[data-pase-c]"))return;e.preventDefault();e.target.closest("[data-ps-pase]").querySelector("[data-pase-b]").click()});
+/* Seguir siendo el mismo jugador en otro navegador, con un código de un solo uso. */
+function psPaseHtml(){return'<details class="ps-hint" data-ps-pase><summary>Ya estoy en esta mesa</summary><label>Código de «Seguir en otro sitio»<input data-pase-c maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false"></label><button type="button" data-pase-b>Entrar con el código</button><p class="ps-err" role="alert"></p></details>'}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#ps-pase,[data-pase-b]");if(!b)return;b.disabled=true;
+  if(b.id==="ps-pase"){psApi("POST","mesas/"+PS.id+"/pase",{},PS.me.token).then(function(d){$("#ps-pase-m").textContent="Tu código es "+AVISAR.pase(d.c)+". Abre la mesa donde quieras seguir y escríbelo en «Ya estoy en esta mesa». Vale diez minutos y, al usarlo, sales de aquí."},function(er){$("#ps-pase-m").textContent=er.message}).then(function(){b.disabled=false});return}
+  var d=b.closest("[data-ps-pase]"),er=d.querySelector(".ps-err"),c=d.querySelector("[data-pase-c]").value.trim();er.textContent="";
+  if(!c){er.textContent="Escribe el código.";b.disabled=false;return}
+  psApi("PUT","mesas/"+PS.id+"/pase",{c:c}).then(function(x){if(!/^[0-9a-f]{12}$/.test(x.id)||!/^j_[0-9a-f]{48}$/.test(x.token))throw new Error("El servidor ha devuelto un acceso que no es válido.");PS.me={id:x.id,token:x.token};try{localStorage.setItem(psKey(),JSON.stringify(PS.me))}catch(z){}PS.note="";psLoad();window.scrollTo(0,0)}).catch(function(z){er.textContent=z.message;b.disabled=false})});
 window.DSP=DESPIERTA.crea({nav:navigator,doc:document,ahora:Date.now,siempre:dspMesa,quiere:function(){return dspMesa()||!!PS.me&&PS.built&&dspSi()}});
 document.addEventListener("visibilitychange",function(){DSP.vive()});document.addEventListener("pointerup",function(){DSP.vive()});window.addEventListener("hashchange",function(){DSP.mira()});setInterval(function(){DSP.mira()},60000);DSP.mira();
 document.addEventListener("change",function(e){if(e.target.id!=="ps-desp-c")return;try{localStorage.setItem(LS+"-desp",e.target.checked?"1":"0")}catch(z){}DSP.mira()});
@@ -9384,6 +9414,7 @@ function psLoad(){psApi("GET","mesas/"+PS.id).then(function(d){PS.snap=d.snap&&t
   PS.id=m[1];PS.para=INV?INV.leerPara(location.hash):"";PS.rapida=!!(FE&&FE.leer(location.hash));try{var me=JSON.parse(localStorage.getItem(psKey())||"null");if(me&&/^[0-9a-f]{12}$/.test(me.id)&&/^j_[0-9a-f]{48}$/.test(me.token))PS.me={id:me.id,token:me.token}}catch(e){}
   psCfg={srv:"",mesas:{}}; /* la página de jugadores habla siempre con el servidor de su propia dirección */
   var root=document.createElement("div");root.id="ps";root.setAttribute("role","main");document.body.appendChild(root);document.body.classList.add("ps-on");
+  var mf=document.querySelector('link[rel="manifest"]');if(mf)mf.href="api/mesas/"+PS.id+"/manifest"; /* instalada desde aquí, la app se abre en esta mesa */
   root.innerHTML='<p class="ps-hint" style="margin-top:20vh">Abriendo la mesa…</p>';psLoad();
   /* la invitación abierta en otra pestaña se pone al día al volver a ella, sin borrar lo que se haya escrito */
   document.addEventListener("visibilitychange",function(){if(document.hidden||PS.me||!PS.snap)return;

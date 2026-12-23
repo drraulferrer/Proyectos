@@ -128,3 +128,8 @@ CREATE TABLE IF NOT EXISTS limites (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL
 CREATE TABLE IF NOT EXISTS origenes (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, v TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS pausas (mesa TEXT PRIMARY KEY, t INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS reacciones (mesa TEXT NOT NULL, j TEXT NOT NULL, k TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY(mesa,j));
+-- Avisos con la app cerrada (servidor/avisos.mjs): un móvil por fila y la llave con la que el servidor los firma. También se crean solas.
+CREATE TABLE IF NOT EXISTS avisos (punto TEXT NOT NULL, jugador TEXT NOT NULL, mesa TEXT NOT NULL, p TEXT NOT NULL, a TEXT NOT NULL, t INTEGER NOT NULL, voto INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(punto,jugador));
+CREATE TABLE IF NOT EXISTS llaves_aviso (id INTEGER PRIMARY KEY CHECK(id=1), pub TEXT NOT NULL, jwk TEXT NOT NULL);
+-- Código de un solo uso para seguir siendo el mismo jugador en otro navegador; solo su resumen.
+CREATE TABLE IF NOT EXISTS pases (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, c TEXT NOT NULL, t INTEGER NOT NULL);
