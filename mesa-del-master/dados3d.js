@@ -142,9 +142,9 @@ function fuera(p, dir, w, h, r) {
   return Math.min(lx, ly);
 }
 
-function crear(p, r, destino, dir, w, h) {
+function crear(p, r, destino, dir, w, h, tono) {
   const m = molde(p.s, p.tipo), radio = r * TAM[p.s];
-  const mat = new THREE.MeshPhysicalMaterial({ color: p.tipo === "decenas" ? COLOR.decenas : COLOR.cuerpo, roughness: 0.38, metalness: 0.05, clearcoat: 0.6, clearcoatRoughness: 0.25, envMapIntensity: 0.5 });
+  const mat = new THREE.MeshPhysicalMaterial({ color: tono ? new THREE.Color(tono).multiplyScalar(p.tipo === "decenas" ? 0.6 : 1) : p.tipo === "decenas" ? COLOR.decenas : COLOR.cuerpo, roughness: 0.38, metalness: 0.05, clearcoat: 0.6, clearcoatRoughness: 0.25, envMapIntensity: 0.5 });
   const cuerpo = new THREE.Mesh(m.geo, mat); cuerpo.castShadow = true;
   const g = new THREE.Group(); g.add(cuerpo, m.numeros.clone()); g.scale.setScalar(radio); g.visible = false;
   const p1 = new THREE.Vector2(destino[0], destino[1]), lado = new THREE.Vector2(-dir.y, dir.x);
@@ -198,7 +198,8 @@ function cuadro(ahora) {
   T.raf = requestAnimationFrame(cuadro);
 }
 
-/* Lanza la tirada: [{s:lados, v:valor, x:descartado, c:"crit"|"fumble"}]. Devuelve false si no puede dibujarla. */
+/* Lanza la tirada: [{s:lados, v:valor, x:descartado, c:"crit"|"fumble"}]. opts.tono: color del cuerpo, "#rrggbb".
+   Devuelve false si no puede dibujarla. */
 export function lanzar(tirada, opts) {
   if (!valida(tirada)) return false;
   try {
@@ -208,7 +209,7 @@ export function lanzar(tirada, opts) {
     const w = window.innerWidth, h = window.innerHeight, ps = piezas(tirada), sitio = rejilla(ps.length, w, h);
     ajustar(w, h);
     const a = azar(0, Math.PI * 2), dir = new THREE.Vector2(Math.cos(a), Math.sin(a));
-    const dados = ps.map((p, i) => crear(p, sitio.r, sitio.puntos[i], dir, w, h));
+    const dados = ps.map((p, i) => crear(p, sitio.r, sitio.puntos[i], dir, w, h, opts && opts.tono));
     for (const d of dados) E.escena.add(d.g);
     tanda = { dados, inicio: performance.now(), fin: 0, raf: 0, reloj: 0, alAcabar: opts && opts.fin, espera: (opts && opts.espera) || ESPERA };
     E.lienzo.style.opacity = "1";

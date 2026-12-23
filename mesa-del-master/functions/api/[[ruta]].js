@@ -175,10 +175,10 @@ async function mesaDe(db, id) {
 /* Los votos solo se leen si lo publicado lleva una votación: la lista se pide cada pocos segundos. */
 async function lista(db, mesa) {
   const id = mesa.id;
-  const r = await conPedidos(db, () =>
-    db.prepare("SELECT j.id,j.nombre,j.pj,COALESCE(p.pj,'') AS pide,j.rsvp FROM jugadores j LEFT JOIN pedidos_pj p ON p.jugador=j.id AND p.mesa=j.mesa WHERE j.mesa=? ORDER BY j.t").bind(id).all()
-  );
-  const L = r.results || [];
+  const r = await conDados(db, () => conPedidos(db, () =>
+    db.prepare("SELECT j.id,j.nombre,j.pj,COALESCE(p.pj,'') AS pide,j.rsvp,d.c AS dado FROM jugadores j LEFT JOIN pedidos_pj p ON p.jugador=j.id AND p.mesa=j.mesa LEFT JOIN dados d ON d.jugador=j.id WHERE j.mesa=? ORDER BY j.t,j.rowid").bind(id).all()
+  ));
+  const L = (r.results || []).map(({ dado, ...j }) => (dado == null ? j : { ...j, dado }));
   if (!/"fe":\[/.test(mesa.snap || "")) return L;
   const v = await conVotos(db, () => db.prepare("SELECT jugador,v FROM votos WHERE mesa=?").bind(id).all());
   const de = new Map((v.results || []).map((x) => [x.jugador, objeto(x.v)]));
@@ -204,6 +204,8 @@ async function conTabla(db, nombre, sql, fn) {
 }
 const PEDIDOS = "CREATE TABLE IF NOT EXISTS pedidos_pj (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, pj TEXT NOT NULL, t INTEGER NOT NULL)";
 const conPedidos = (db, fn) => conTabla(db, "pedidos_pj", PEDIDOS, fn);
+const DADOS = "CREATE TABLE IF NOT EXISTS dados (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, c INTEGER NOT NULL)";
+const conDados = (db, fn) => conTabla(db, "dados", DADOS, fn);
 const TAREAS = "CREATE TABLE IF NOT EXISTS tareas_meshy (id TEXT PRIMARY KEY, mesa TEXT NOT NULL, t INTEGER NOT NULL)";
 const HABLANDO = "CREATE TABLE IF NOT EXISTS hablando (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, t INTEGER NOT NULL)";
 const conHablando = (db, fn) => conTabla(db, "hablando", HABLANDO, fn);
@@ -479,6 +481,7 @@ async function crearMesa(db, env, req) {
     await conVotos(db, () => db.prepare("DELETE FROM votos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conVistas(db, () => db.prepare("DELETE FROM vistas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await conDados(db, () => db.prepare("DELETE FROM dados WHERE mesa NOT IN (SELECT id FROM mesas)").run());
   } catch (e) {
     console.error("limpieza de ambientaciones:", e && e.message);
   }
@@ -535,6 +538,7 @@ async function borrarMesa(db, mesa) {
   await conVotos(db, () => db.prepare("DELETE FROM votos WHERE mesa=?").bind(mesa.id).run());
   await conVistas(db, () => db.prepare("DELETE FROM vistas WHERE mesa=?").bind(mesa.id).run());
   await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa=?").bind(mesa.id).run());
+  await conDados(db, () => db.prepare("DELETE FROM dados WHERE mesa=?").bind(mesa.id).run());
   await db.batch([
     db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id),
@@ -572,6 +576,15 @@ async function entrar(db, mesa, req) {
     .bind(id, mesa.id, await resumen(token), nombre, pj, "", Date.now())
     .run();
   return bien({ id, token });
+}
+
+/* El color de los dados: un número de la paleta de tiradas.js. */
+async function colorDado(db, mesa, q, req) {
+  if (!q || !q.j) throw new Fallo(403, "Esto es para los jugadores de la mesa.");
+  const c = (await cuerpo(req, 100)).c;
+  if (!Number.isInteger(c) || c < 0 || c > 7) throw new Fallo(400, "Ese color no está en la paleta.");
+  await conDados(db, () => db.prepare("INSERT OR REPLACE INTO dados(jugador,mesa,c) VALUES(?,?,?)").bind(q.j.id, mesa.id, c).run());
+  return bien({ c });
 }
 
 async function cambiarYo(db, mesa, q, req) {
@@ -1438,6 +1451,7 @@ export async function atender(req, env) {
     const q = await quien(db, mesa, req);
     if (p.length === 2 && M === "PUT") return soloDm(q), await publicar(db, mesa, req);
     if (p.length === 2 && M === "DELETE") return soloDm(q), await borrarMesa(db, mesa);
+    if (p.length === 3 && p[2] === "dado" && M === "PUT") return await colorDado(db, mesa, q, req);
     if (p.length === 3 && p[2] === "yo" && M === "PATCH") return await cambiarYo(db, mesa, q, req);
     if (p.length === 3 && p[2] === "ficha" && M === "PUT") return await guardarFicha(db, mesa, q, req);
     if (p.length === 3 && p[2] === "ficha" && M === "GET") return await verFichas(db, mesa, q);
@@ -1534,6 +1548,7 @@ export async function atender(req, env) {
       await conGuias(db, () => db.prepare("DELETE FROM guias WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
+      await conDados(db, () => db.prepare("DELETE FROM dados WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conVotos(db, () => db.prepare("DELETE FROM votos WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await db.prepare("DELETE FROM jugadores WHERE mesa=? AND id=?").bind(mesa.id, String(p[3]).slice(0, 20)).run();
       return bien({});

@@ -77,3 +77,17 @@ test("una tirada propia que vuelve por el chat se reconoce una sola vez", () => 
   assert.equal(T.apunta(L, null, t).length, 1);
   assert.equal(T.repetida(null, null, t).si, false);
 });
+
+test("cada jugador tiene su color de dados: el que elige o el que le toca por orden", () => {
+  const J = [{ id: "a" }, { id: "b", dado: 5 }, { id: "c", dado: 99 }];
+  assert.equal(T.COLORES.length, 8);
+  assert.ok(T.COLORES.every((c) => c[0] && /^#[0-9a-f]{6}$/.test(c[1])));
+  assert.equal(new Set(T.COLORES.map((c) => c[1])).size, 8);
+  assert.equal(T.colorDe(J, "a"), 0);
+  assert.equal(T.colorDe(J, "b"), 5);
+  assert.equal(T.colorDe(J, "c"), 2);
+  assert.equal(T.colorDe(J, "dm"), -1);
+  assert.equal(T.colorDe(null, "a"), -1);
+  assert.equal(T.tono(5), T.COLORES[5][1]);
+  for (const x of [-1, 8, "5; color:red", null, 1.5]) assert.equal(T.tono(x), "");
+});
