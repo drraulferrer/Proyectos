@@ -29,7 +29,7 @@ Hoy, "Pantalla de jugadores" abre `#jugadores`: la aplicación entera con el men
 
 Hoy, "Mesa de juego" (`#mesa`) ya junta el mapa, la narración o el combate y una barra con Sesión 0, Jugar y Cerrar. Es la base de esta pantalla.
 
-**Barra superior:** historia y capítulo en curso, tiempo de sesión, "Abrir la pantalla de mesa", "Enseñar", Buscar (`/`), Dados, Ambiente y Terminar la sesión.
+**Barra superior:** historia y capítulo en curso, tiempo de sesión, "Abrir la pantalla de mesa", "Enseñar", Buscar (`/`), Dados, Ambiente (con «Más sonidos») y Terminar la sesión. Al lado del mapa, «Narración», «Combate», «En la mesa» o «Sonido».
 
 **Centro:** el mapa.
 

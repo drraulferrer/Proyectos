@@ -1290,3 +1290,19 @@ test("la tabla de guías se crea sola en una base que todavía no la tiene", asy
   env.DB.raw.exec("DROP TABLE guias");
   assert.equal((await api("DELETE", "mesas/" + id, undefined, clave)).estado, 200);
 });
+
+test("el sonido de la mesa lo pone el máster, lo oye quien ha entrado y se borra con la mesa", async () => {
+  const { env, api, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const r = "mesas/" + id + "/sonido";
+  assert.deepEqual((await api("GET", r, undefined, a.token)).data.s, { a: "silencio", c: {}, m: "", mio: false });
+  assert.equal((await api("PUT", r, { a: "bosque" }, a.token)).estado, 403);
+  assert.equal((await api("PUT", r, { a: "bosque" })).estado, 403);
+  assert.equal((await api("PUT", r, { a: "taberna", c: { base: [0.5, 1] }, m: "fiesta", x: "<img>" }, clave)).estado, 200);
+  assert.deepEqual((await api("GET", r, undefined, a.token)).data.s, { a: "taberna", c: { base: [0.5, 1] }, m: "fiesta", mio: false });
+  assert.notEqual((await api("GET", r)).estado, 200);
+  env.DB.raw.prepare("UPDATE sonidos SET t=?").run(Date.now() - 6 * 60000);
+  assert.equal((await api("GET", r, undefined, a.token)).data.s.a, "silencio", "caduca si el máster cierra la página");
+  assert.equal((await api("DELETE", "mesas/" + id, undefined, clave)).estado, 200);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM sonidos").get().n, 0);
+});

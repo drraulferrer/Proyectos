@@ -118,3 +118,5 @@ CREATE TABLE IF NOT EXISTS hablando (jugador TEXT PRIMARY KEY, mesa TEXT NOT NUL
 -- Quien llega sin personaje: lo que contesta en la invitación y la propuesta que le manda el máster.
 -- estado: '' (solo respuestas), 'nueva', 'si' (aceptada) o 'no' (pide cambios, en nota). El servidor también la crea solo si falta.
 CREATE TABLE IF NOT EXISTS guias (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, gustos TEXT NOT NULL DEFAULT '', propuesta TEXT NOT NULL DEFAULT '', estado TEXT NOT NULL DEFAULT '', nota TEXT NOT NULL DEFAULT '', t INTEGER NOT NULL);
+-- Ambiente y música que suenan en la mesa, para la página de los jugadores. El servidor también la crea solo si falta.
+CREATE TABLE IF NOT EXISTS sonidos (mesa TEXT PRIMARY KEY, datos TEXT NOT NULL, t INTEGER NOT NULL);
