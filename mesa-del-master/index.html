@@ -3644,8 +3644,9 @@ $("#ch-cards").addEventListener("click",function(e){if(!BF)return;var t=e.target
     bfSet(p,BF.mezclar(p.banderas,nu),false);return}
   if(d.bfIa){p=pc(d.bfIa);if(!p)return;bfIa(p)}});
 function bfIa(p){var m=$("#bf-m-"+p.id),s=storyById(p.story);if(busy){if(m)m.textContent="La IA está ocupada.";return}if(m)m.textContent="Pensando propuestas…";
-  run(BF.pedido(p,pcCtx0(p),s&&s.limites)).then(function(r){drawIA();var j=r&&r.text&&!r.err?parseJSON(r.text):null,nu=j?BF.lee(j):null;bfOpen[p.id]=true;
-    if(!nu||(!nu.luce.length&&!nu.conflicto.length)){var mm=$("#bf-m-"+p.id);if(mm)mm.textContent="La IA no ha devuelto propuestas que se puedan leer. Prueba otra vez o escríbelas a mano.";return}
+  run(BF.pedido(p,pcCtx0(p),s&&s.limites)).then(function(r){drawIA();var j=r&&r.text&&!r.err?parseJSON(r.text):null,nu=j?BF.lee(j):null,mm=$("#bf-m-"+p.id);bfOpen[p.id]=true;
+    if(r&&r.err){if(mm)mm.textContent=$("#ia-note").textContent||"No se pudo completar.";return}
+    if(!nu||(!nu.luce.length&&!nu.conflicto.length)){if(mm)mm.textContent="La IA no ha devuelto propuestas que se puedan leer. Prueba otra vez o escríbelas a mano.";return}
     bfSet(p,BF.mezclar(p.banderas,nu),false)})}
 /* en la sesión 0: los límites de la mesa y las banderas de quien juega */
 function bfZero(s){if(!BF)return;var lim=s.limites||"",v=$("#z-lim-v");v.hidden=!lim.trim()||!players;v.innerHTML=lim.trim()?"<b>Límites de la mesa:</b> "+esc(lim):"";
@@ -7084,7 +7085,7 @@ function lead(m){var t=BASE+"\n\n"+MODES[m].rules;
 function turns(m){var out=[{role:"user",content:lead(m)}];
   S.ia.log.slice(-30).forEach(function(x){out.push({role:x.r==="a"?"assistant":"user",content:x.t})});return out}
 function run(input,onText,img,ex){busy=true;ctl=new AbortController();note("Pensando…");iaButtons();
-  var o={cache:false,signal:ctl.signal,onText:function(u){note("Escribiendo…");onText(u.text)}};if(img){if(inArtifact)o.images=[img.blob];else o.img=img.url}if(ex&&ex.esfuerzo&&!useSample())o.esfuerzo=ex.esfuerzo;
+  var o={cache:false,signal:ctl.signal,onText:function(u){note("Escribiendo…");if(onText)onText(u.text)}};if(img){if(inArtifact)o.images=[img.blob];else o.img=img.url}if(ex&&ex.esfuerzo&&!useSample())o.esfuerzo=ex.esfuerzo;
   return (useSample()?sample:other)(input,o).then(
     function(r){busy=false;note(r.truncated?"La respuesta se cortó por longitud.":"");return{text:r.text}},
     function(e){busy=false;var c=(e&&e.code)||"upstream_error";if(inArtifact&&GONE.indexOf(c)>=0)sample=null;
