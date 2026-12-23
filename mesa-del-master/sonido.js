@@ -216,7 +216,8 @@
   }
   function panel(e) {
     var V = e.vol || {}, M = listaMus(e.mios), fxM = (e.mios || []).filter(function (x) { return x.t === "e"; }).map(function (x) { return "mio:" + x.id; });
-    return '<div class="ml-sec"><div class="son-f"><h2>Ambiente</h2><button type="button" data-son="parar">Parar todo</button></div><select data-son="amb" aria-label="Ambiente">' + opc(listaAmb(), e.a) + "</select>" + deslizador("a", "Volumen", V.a) + panelCapas(e) + "</div>" +
+    return '<div class="ml-sec"><div class="son-f"><h2>Ambiente</h2><button type="button" data-son="parar">Parar todo</button></div><select data-son="amb" aria-label="Ambiente">' + opc(listaAmb(), e.a) + "</select>" + deslizador("a", "Volumen", V.a) + panelCapas(e) +
+      (g.TIEMPO ? '<label class="son-cl">Tiempo en la escena<select data-son="cl">' + opc(g.TIEMPO.opciones(), e.cl || "") + "</select></label>" : "") + "</div>" +
       '<div class="ml-sec"><h2>Música</h2><select data-son="mus" aria-label="Música">' + opc([["", "Sin música"]].concat(M), e.m || "") + "</select>" + deslizador("m", "Volumen", V.m) + "</div>" +
       (e.sitio ? '<p class="sub">Los jugadores oyen el ambiente y la música si lo activan en su página. Los efectos y tus audios solo suenan aquí.</p>' : "") +
       panelLugar(e) +
