@@ -73,3 +73,56 @@ test("lo enseñado en una historia no se queda al abrir otra", () => {
   assert.equal(M.enPantalla({ id: "h1", st: "s1" }, "", "s2"), false);
   assert.equal(M.enPantalla({ id: "h1" }, "", "s2"), true, "lo guardado antes de este cambio no lleva historia");
 });
+
+const base = { titulo: "La campana hundida", hayMapa: true, mapa: "Muelle", niebla: true, abierta: true };
+
+test("la franja dice qué enseña la pantalla: mapa con o sin niebla, escena de combate o portada", () => {
+  assert.equal(M.viendo(base).t, "el mapa «Muelle», con niebla");
+  assert.equal(M.viendo({ ...base, niebla: false }).t, "el mapa «Muelle» entero, sin niebla");
+  assert.equal(M.viendo({ ...base, escena: true }).t, "la escena del combate");
+  assert.equal(M.viendo({ ...base, hayMapa: false }).t, "el título de la historia");
+});
+
+test("lo enseñado manda sobre el mapa y se puede retirar", () => {
+  const v = M.viendo({ ...base, enseña: { n: "La carta sellada", t: 50 } });
+  assert.equal(v.t, "«La carta sellada»");
+  assert.equal(v.retira, true);
+  assert.equal(M.viendo(base).retira, false);
+});
+
+test("en negro no se ve nada, salvo lo que se enseñe después", () => {
+  const antes = M.viendo({ ...base, negro: 100, enseña: { n: "Carta", t: 50 } });
+  assert.equal(antes.t, "la pantalla en negro");
+  assert.equal(antes.negro, true);
+  assert.equal(antes.retira, true, "lo de debajo se puede retirar sin destaparlo");
+  const despues = M.viendo({ ...base, negro: 100, enseña: { n: "Carta", t: 150 } });
+  assert.equal(despues.t, "«Carta» sobre negro");
+  assert.equal(despues.negro, true);
+});
+
+test("tapa: 2 lo cubre todo, 1 queda detrás de lo enseñado, 0 no hay negro", () => {
+  assert.equal(M.tapa(0, null), 0);
+  assert.equal(M.tapa(100, null), 2);
+  assert.equal(M.tapa(100, { t: 50 }), 2);
+  assert.equal(M.tapa(100, { t: 150 }), 1);
+  ["", "x", null, undefined, -3].forEach((n) => assert.equal(M.tapa(n, null), 0, String(n)));
+});
+
+test("con la pantalla cerrada la franja solo sale si hay algo enseñado o si no se puede saber", () => {
+  assert.equal(M.viendo({ ...base, abierta: false }).sale, false);
+  assert.equal(M.viendo({ ...base, abierta: false, enseña: { n: "Carta", t: 1 } }).sale, true);
+  assert.equal(M.viendo({ ...base, abierta: null }).sale, true);
+  assert.equal(M.viendo(base).sale, true);
+});
+
+test("lo que ve un solo jugador se dice aparte y no cambia lo que ve la pantalla", () => {
+  const v = M.viendo({ ...base, solo: { n: "Nota", a: "Ana" } });
+  assert.equal(v.t, "el mapa «Muelle», con niebla");
+  assert.equal(v.solo, "Solo Ana ve «Nota»");
+  assert.equal(v.retira, true);
+});
+
+test("el nombre del mapa se enseña sin espacios sobrantes, y sin nombre también se entiende", () => {
+  assert.equal(M.viendo({ ...base, mapa: "prueba " }).t, "el mapa «prueba», con niebla");
+  assert.equal(M.viendo({ ...base, mapa: "  " }).t, "el mapa «sin nombre», con niebla");
+});

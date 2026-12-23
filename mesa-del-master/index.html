@@ -2500,6 +2500,17 @@ body.mesa #mj-vista{display:flex}
   body.jugar #mj-bar button{flex:none}
   body.mesa .mb-acts{flex:1 1 100%}
 }
+/* franja: lo que ven los jugadores */
+#tv-negro{position:fixed;inset:0;z-index:1500;background:#000}#tv-negro.detras{z-index:89}
+:is(#tv-negro,#tv-franja)[hidden]{display:none!important}
+#tv-franja{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;--fi:clamp(0px,1.6vw,18px);--fm:1180px;width:calc(100% - 2*var(--fi));max-width:calc(var(--fm) - 2*var(--fi));margin:-10px auto 12px;padding:4px 4px 4px 16px;border:1px solid var(--line);border-radius:var(--rc);background:var(--surface)}
+body:is(.mesa,.side-off) #tv-franja{--fm:1700px}body.side-off.mesa #tv-franja{max-width:none}
+#tv-franja.negro{border-color:var(--warn)}
+#tv-franja .fr-t{flex:1 1 14em;min-width:0;overflow-wrap:anywhere}#tv-franja .fr-t .sub{margin-left:12px}#tv-franja button{min-height:42px}
+body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!important}
+#mesa-views:not([hidden])~#tv-franja{margin-top:0}
+@media (min-width:1101px){body.mesa.con-franja #board{height:calc(100dvh - 262px)}body.mesa.con-franja :is(#tab-ia,#tab-combate,#mesa-lado,#mesa-son){max-height:calc(100dvh - 238px)}}
+@media (max-width:1100px){body.mesa #tv-franja{position:sticky;top:env(safe-area-inset-top,0px);z-index:29}}
 </style>
 <script src="saneo.js?v=5"></script><script src="cuadricula.js?v=1"></script><script src="muros.js?v=1"></script><script src="marcha.js?v=2"></script>
 <script src="libro.js?v=9"></script>
@@ -2512,7 +2523,7 @@ body.mesa #mj-vista{display:flex}
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=2"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="dirigir.js?v=2"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
 <script src="mundo.js?v=6"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
@@ -4889,7 +4900,7 @@ function peleaUI(){var el=$("#pelea"),st=$("#cb-stage"),bar=$("#pelea-bar"),C=S.
   if(v!=="escena")return;var m=curMap(),s=story(),art=PE2.fondo(s&&s.arte,C.art,C.list.filter(function(c){return!isPc(c)&&!c.ally&&!peOculta(c)}).map(peBase)),k=art?"arte-"+art:"mapa-"+m.id+(m.amb||"")+(m.src?1:0);if(el.dataset.k===k)return;el.dataset.k=k;peFondo(null,k,false);
   function lugar(){peLugar(m,function(u){peFondo(u||null,k,false)})}if(art)peImg(k,function(u){if(u)peFondo(u,k,true);else lugar()});else lugar()}
 $("#pelea-bar").addEventListener("click",function(e){var b=e.target.closest("[data-pelea]");if(!b)return;
-  if(tv||players)peLoc={de:PE2.vista(S.combat),cid:S.combat.id||"",v:b.dataset.pelea};else{S.combat.vista=b.dataset.pelea;touch(false)}peleaUI();drawSvg()});
+  if(tv||players)peLoc={de:PE2.vista(S.combat),cid:S.combat.id||"",v:b.dataset.pelea};else{S.combat.vista=b.dataset.pelea;touch(false)}peleaUI();drawSvg();negroTv();frDraw()});
 $("#pelea-voz").checked=nvOn;$("#pelea-voz").addEventListener("change",function(){nvOn=this.checked;try{localStorage.setItem(LS+"-narra",nvOn?"1":"0")}catch(e){}if(!nvOn){stopSpeak();if(stBusy){clearTimeout(stT);stT=setTimeout(stagePlay,400)}}});
 $("#pelea-kie").addEventListener("change",function(){$("#kie-arte").checked=this.checked;kieSave();if(this.checked&&!S.combat.art&&!S.combat.over)ilustra()});
 /* al empezar un combate, automático o manual. Solo aquí: si se pidiera al dibujar, dos pestañas abiertas pagarían dos veces. */
@@ -5156,7 +5167,7 @@ function hoQuita(){if(!tv&&!players)document.dispatchEvent(new CustomEvent("vist
   if(!tv){S.show=null;touch();hoList()}}
 window.addEventListener("storage",function(e){if(e.key!==HO_RET||!e.newValue)return;hoSeen=e.newValue;
   if(players)hoDraw();else if(S.show&&S.show.id===hoSeen){document.dispatchEvent(new CustomEvent("vista-quita"));S.show=null;touch(!typing());hoChip();hoList()}});
-function hoChip(){var c=$("#ho-chip");if(!c){c=document.createElement("div");c.id="ho-chip";c.setAttribute("role","status");document.body.appendChild(c)}
+function hoChip(){frDraw();negroTv();var c=$("#ho-chip");if(!c){c=document.createElement("div");c.id="ho-chip";c.setAttribute("role","status");document.body.appendChild(c)}
   var pv=!players&&hoSolo(),on=!players&&hoOn()||!!pv;c.hidden=!on;c.innerHTML=on?'<span>'+(pv?"Solo para "+esc(pv.a):"Enseñando")+': <b>'+esc(pv?pv.n:hoLabel(S.show))+'</b></span><button type="button" data-ho="clear">Retirar</button>':""}
 (function(){var d=document.createElement("div");d.id="ho-dlg";d.className="dlg";d.hidden=true;d.setAttribute("role","dialog");d.setAttribute("aria-label","Enseñar a los jugadores");
   d.innerHTML='<div class="dlg-in"><div class="rowb"><h2>Enseñar a los jugadores</h2><button type="button" class="ghost" data-ho="close" aria-label="Cerrar">✕</button></div>'+
@@ -5227,6 +5238,29 @@ function tvDraw(){var el=$("#tv-hud");if(!tv){if(el)el.hidden=true;return}
     (hay?"":'<div class="tv-idle"><h1>'+esc(r.titulo||"Crónicas")+'</h1>'+(r.capitulo?'<p>'+esc(r.capitulo)+'</p>':"")+'</div>')+
     (T?'<ol class="tv-turnos" aria-label="Orden de iniciativa">'+T.map(function(x){return'<li class="'+(x.ahora?"ahora ":"")+(x.estado==="Caído"?"caido":"")+'"><b>'+esc(x.n)+'</b><span>'+esc(x.tipo)+(x.estado?" · "+esc(x.estado):"")+'</span></li>'}).join("")+'</ol>':"")+
     (fs?"":'<button type="button" class="tv-fs" data-tv-fs>Pantalla completa</button>')}
+/* Franja del máster: qué ven los jugadores, y la pantalla en negro. El negro va en su propia clave: es de este navegador, no de la partida. */
+var NEGRO=LS+"-negro",TVVE=LS+"-tv-ve",tvAbierta=null;
+function negroDe(){try{return+localStorage.getItem(NEGRO)||0}catch(e){return 0}}
+function negroPon(on){try{if(on)localStorage.setItem(NEGRO,String(Date.now()));else localStorage.removeItem(NEGRO)}catch(e){undoShowMsg("Este navegador no deja guardar datos, y la pantalla no se puede poner en negro.")}frDraw()}
+function negroTv(){var el=$("#tv-negro");if(!tv){if(el)el.hidden=true;return}
+  if(!el){el=document.createElement("div");el.id="tv-negro";document.body.appendChild(el)}
+  var n=MESATV.tapa(negroDe(),hoOn()?S.show:null);el.hidden=!n;el.classList.toggle("detras",n===1);
+  try{var v=peVista()||"";if(localStorage.getItem(TVVE)!==v)localStorage.setItem(TVVE,v)}catch(e){}}
+function frEscena(){var v=PE2?peVista():"";if(!v||!tvAbierta)return v==="escena";try{var w=localStorage.getItem(TVVE);return(w||v)==="escena"}catch(e){return v==="escena"}}
+function frDraw(){var el=$("#tv-franja");if(players||inArtifact||!story()){if(el)el.hidden=true;document.body.classList.remove("con-franja");return}
+  if(!el){el=document.createElement("div");el.id="tv-franja";el.setAttribute("role","status");el.setAttribute("aria-label","Lo que ven los jugadores");var m=document.querySelector("main");m.parentNode.insertBefore(el,m)}
+  var B=document.body.classList,m0=curMap(),v=MESATV.viendo({titulo:story().title,hayMapa:tvHayMapa(),mapa:m0.name,niebla:!!fogOf(m0).on,escena:frEscena(),"enseña":hoOn()?{n:hoLabel(S.show),t:S.show.t}:null,solo:hoSolo(),negro:negroDe(),abierta:tvAbierta}),
+    on=v.sale&&(B.contains("jugar")||B.contains("taller"));
+  el.hidden=!on;B.toggle("con-franja",on);el.classList.toggle("negro",v.negro);if(!on)return;
+  pinta(el,'<span class="fr-t">'+(tvAbierta===false?'La pantalla de mesa está cerrada':'Los jugadores ven <b>'+esc(v.t)+'</b>')+(v.solo?'<span class="sub">'+esc(v.solo)+'</span>':tvAbierta===false&&hoOn()?'<span class="sub">Enseñando «'+esc(hoLabel(S.show))+'»</span>':"")+'</span>'+
+    (v.retira?'<button type="button" data-ho="clear">Retirar</button>':"")+(tvAbierta!==true?'<button type="button" data-fr="abre">Abrir la pantalla</button>':"")+
+    (tvAbierta!==false||v.negro?'<button type="button" data-fr="negro" aria-pressed="'+v.negro+'">'+(v.negro?"Quitar el negro":"Dejar en negro")+'</button>':""))}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-fr]");if(!b)return;if(b.dataset.fr==="abre")playersBtn();else negroPon(!negroDe())});
+window.addEventListener("storage",function(e){if(e.key===NEGRO||e.key===TVVE){negroTv();frDraw()}});
+/* La pantalla de mesa guarda un cerrojo mientras vive y el panel mira si está. Se suelta solo al cerrarla. */
+(function(){var K=navigator.locks;if(!K||!K.query)return;if(tv){K.request(TVVE,{mode:"shared"},function(){return new Promise(function(){})}).catch(function(){});return}
+  function mira(){if(document.hidden||players)return;K.query().then(function(q){var a=(q.held||[]).some(function(x){return x.name===TVVE});if(a!==tvAbierta){tvAbierta=a;frDraw()}},function(){tvAbierta=null})}
+  mira();setInterval(mira,2500);document.addEventListener("visibilitychange",mira)})();
 function tvHayMapa(){var m=null;S.maps.forEach(function(x){if(x.id===S.mapId)m=x});return!!(m&&(m.src||(m.tokens||[]).length))}
 
 /* ---- protagonismo por escena ---- */
@@ -5300,7 +5334,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-coac
 function coachDraw(){if(players){$("#coach-panel").innerHTML="";$("#coach-ia").innerHTML="";return}$("#coach-panel").innerHTML=coachHtml(false);$("#coach-ia").innerHTML="";var sp=$("#spot-ia");if(sp)sp.innerHTML=mesa?"":spotHtml()}
 (function(){var w=$("#ia-whobar");if(w){var d=document.createElement("div");d.id="spot-ia";d.style.flex="1 1 100%";w.appendChild(d)}})();
 var mesaHtmlW=mesaHtml;mesaHtml=function(){var s=story(),g=coachHtml(true);return mesaHtmlW()+(s&&recHay(s)?'<button type="button" data-rec-open>En la sesión anterior…</button>':"")+(s?'<button type="button" data-ho-open>Enseñar a los jugadores</button>'+(apNet&&apNet.mesa(s)?'<button type="button" data-pt-open>Pedir una tirada</button>':""):"")+(g?'<div class="mb-coach">'+g+'</div>':"")};
-var drawW=draw;draw=function(){drawW();coachDraw();hoDraw();hoChip();if(!$("#ho-dlg").hidden)hoList()};
+var drawW=draw;draw=function(){drawW();coachDraw();hoDraw();hoChip();negroTv();frDraw();if(!$("#ho-dlg").hidden)hoList()};
 var drawIAC=drawIA;drawIA=function(){drawIAC();coachDraw();if(mesa)mesaDraw()};
 var drawRollsC=drawRolls;drawRolls=function(){drawRollsC();coachDraw();if(mesa)mesaDraw()};
 /* ---- misiones como objetivos del juego ---- */
@@ -9811,7 +9845,7 @@ var routeDir=route;route=function(){routeDir();if(!DIR)return;var h=location.has
   var vp=$("#side-prep");if(vp)vp.href=story()?"#historia":"#historias";
   var ma=$('.side nav a[href="#mapas"]');if(ma){if(h==="#mapas")ma.setAttribute("aria-current","page");else ma.removeAttribute("aria-current")}
   var ml=$("#mesa-lado");if(ml&&h!=="#mesa")ml.hidden=true;var ms=$("#mesa-son");if(ms&&h!=="#mesa")ms.hidden=true;
-  if(h==="#mapas"){var mv=$("#mesa-views");if(mv)mv.hidden=true}};
+  if(h==="#mapas"){var mv=$("#mesa-views");if(mv)mv.hidden=true}frDraw()};
 
 /* ---- taller de mapas (taller.js): tres pasos, y en cada uno solo lo suyo ---- */
 var TLP="base";
@@ -9846,7 +9880,7 @@ function mjDraw(){var el=$("#mj-bar");if(!el)return;var foco=document.activeElem
   pinta(el,[["mover","Mover"],["regla","Regla"]].map(function(x){return'<button type="button" data-mj-tool="'+x[0]+'" aria-pressed="'+(TOOL===x[0])+'">'+x[1]+'</button>'}).join("")+
     B.map(function(x){return'<button type="button" data-mj="'+x.k+'" class="'+(x.activo?"activo":"")+'" aria-expanded="'+x.abierto+'">'+esc(x.t)+'</button>'}).join(""));
   if(foco){var q=foco.mjTool?'[data-mj-tool="'+foco.mjTool+'"]':'[data-mj="'+foco.mj+'"]',n=el.querySelector(q);if(n)n.focus()}
-  var a=$("#map-3d"),b=document.querySelector("[data-mj-3d]");b.textContent=a.textContent;b.disabled=a.disabled;b.title=a.title;b.hidden=a.hidden}
+  var a=$("#map-3d"),b=document.querySelector("[data-mj-3d]");b.textContent=a.textContent;b.disabled=a.disabled;b.title=a.title;b.hidden=a.hidden;frDraw()}
 
 /* ---- Crear: Inicio y un botón para jugar ---- */
 (function(){var nav=$(".side nav");if(!nav)return;
