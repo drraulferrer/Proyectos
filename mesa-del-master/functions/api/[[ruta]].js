@@ -14,6 +14,7 @@ import "../../recursos.js";
 import "../../guia.js";
 import "../../sonido.js";
 import "../../fechas.js";
+import "../../vivo.js";
 
 const HOJA = globalThis.HOJA;
 const NUBE = globalThis.NUBE;
@@ -22,6 +23,7 @@ const REC = globalThis.RECURSOS;
 const GUIA = globalThis.GUIA;
 const SON = globalThis.SONIDO;
 const FE = globalThis.FECHAS;
+const VIVO = globalThis.VIVO;
 
 export const LIM = {
   snap: 300000, // bytes de lo publicado
@@ -58,6 +60,7 @@ export const LIM = {
   modelo: 900000, // caracteres de una figura 3D ya reducida
   modelos: 16, // figuras por mesa
   sonido: 5 * 60000, // ms que vale lo que suena sin que la app del máster lo repita
+  vista: 6 * 3600000, // ms que sigue en los móviles algo enseñado si el máster no lo retira
   notaGuia: 300, // caracteres de lo que pide cambiar quien rechaza una propuesta
   ficha: 9000, // bytes del personaje que envía un jugador, con sus conjuros y su equipo
   imagen: NUBE.MAX, // bytes de una imagen guardada en la cuenta
@@ -473,6 +476,7 @@ async function crearMesa(db, env, req) {
     await conNotas(db, () => db.prepare("DELETE FROM notas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conSonidos(db, () => db.prepare("DELETE FROM sonidos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conVotos(db, () => db.prepare("DELETE FROM votos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await conVistas(db, () => db.prepare("DELETE FROM vistas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
   } catch (e) {
     console.error("limpieza de ambientaciones:", e && e.message);
   }
@@ -527,6 +531,7 @@ async function borrarMesa(db, mesa) {
   await conNotas(db, () => db.prepare("DELETE FROM notas WHERE mesa=?").bind(mesa.id).run());
   await conSonidos(db, () => db.prepare("DELETE FROM sonidos WHERE mesa=?").bind(mesa.id).run());
   await conVotos(db, () => db.prepare("DELETE FROM votos WHERE mesa=?").bind(mesa.id).run());
+  await conVistas(db, () => db.prepare("DELETE FROM vistas WHERE mesa=?").bind(mesa.id).run());
   await db.batch([
     db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id),
@@ -630,6 +635,7 @@ async function leerChat(db, mesa, q, url) {
     mensajes: filas.map((m) => ({ id: m.id, de: m.de, nombre: m.nombre, dm: !!m.dm, secreta: m.dm === 2, texto: m.texto, t: m.t })),
     jugadores: await lista(db, mesa),
     hablan: ((await conHablando(db, () => db.prepare("SELECT jugador FROM hablando WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.habla).all())).results || []).map((h) => h.jugador),
+    vista: await vistaId(db, mesa, q),
     t: mesa.t,
     yo: q.dm ? "dm" : q.j.id,
     primero: vivos.a || 0,
@@ -1033,6 +1039,35 @@ async function verSonido(db, mesa, q) {
   }
   return bien({ s: SON.publico(s) });
 }
+/* Lo que el máster enseña en los móviles: una cosa cada vez, para todos o para un solo jugador (para = su id).
+   A quien no va dirigida no le llega ni que existe. */
+const VISTAS = "CREATE TABLE IF NOT EXISTS vistas (mesa TEXT PRIMARY KEY, id TEXT NOT NULL, para TEXT NOT NULL, datos TEXT NOT NULL, t INTEGER NOT NULL)";
+const conVistas = (db, fn) => conTabla(db, "vistas", VISTAS, fn);
+const vistaDe = (db, mesa, q, campos) =>
+  conVistas(db, () => db.prepare("SELECT " + campos + " FROM vistas WHERE mesa=? AND t>? AND (para='' OR para=? OR ?=1)").bind(mesa.id, Date.now() - LIM.vista, q.dm ? "" : q.j.id, q.dm ? 1 : 0).first());
+async function vistaId(db, mesa, q) {
+  const f = await vistaDe(db, mesa, q, "id");
+  return f ? f.id : "";
+}
+async function verVista(db, mesa, q) {
+  miembro(q);
+  const f = await vistaDe(db, mesa, q, "para,datos");
+  const v = f && VIVO.vista(objeto(f.datos));
+  return bien({ v: v ? { ...v, solo: !!f.para } : null });
+}
+async function ponerVista(db, mesa, req) {
+  const b = await cuerpo(req, VIVO.MAX.img + 40000);
+  const v = VIVO.vista(b);
+  if (!v) throw new Fallo(400, "No hay nada que enseñar.");
+  const para = typeof b.para === "string" ? b.para.slice(0, 20) : "";
+  if (para && !(await db.prepare("SELECT id FROM jugadores WHERE id=? AND mesa=?").bind(para, mesa.id).first())) throw new Fallo(404, "Ese jugador ya no está en la mesa.");
+  await conVistas(db, () => db.prepare("INSERT INTO vistas(mesa,id,para,datos,t) VALUES(?,?,?,?,?) ON CONFLICT(mesa) DO UPDATE SET id=excluded.id, para=excluded.para, datos=excluded.datos, t=excluded.t").bind(mesa.id, v.id, para, JSON.stringify(v), Date.now()).run());
+  return bien({});
+}
+async function quitarVista(db, mesa) {
+  await conVistas(db, () => db.prepare("DELETE FROM vistas WHERE mesa=?").bind(mesa.id).run());
+  return bien({});
+}
 /* Las notas del diario de cada personaje. «auto» las manda la app del máster en cuanto salen en la partida
    (misiones, hitos, hechos y lo que un PNJ le dice a alguien); «dm», las escribe el máster; «mano», el jugador. pj vacío es para todo el grupo.
    Cada jugador ve las del grupo, las que el máster deja a su personaje y las suyas; el máster, todas. */
@@ -1397,6 +1432,11 @@ export async function atender(req, env) {
     if (p.length === 4 && p[2] === "votos" && p[3] === "fijar" && M === "POST") return soloDm(q), await fijarFecha(db, mesa, req);
     if (p.length === 3 && p[2] === "sonido" && M === "PUT") return soloDm(q), await publicarSonido(db, mesa, req);
     if (p.length === 3 && p[2] === "sonido" && M === "GET") return await verSonido(db, mesa, q);
+    if (p.length === 3 && p[2] === "vista") {
+      if (M === "GET") return await verVista(db, mesa, q);
+      if (M === "PUT") return soloDm(q), await ponerVista(db, mesa, req);
+      if (M === "DELETE") return soloDm(q), await quitarVista(db, mesa);
+    }
     if (p[2] === "notas") {
       if (p.length === 3 && M === "GET") return await verNotas(db, mesa, q, url);
       if (p.length === 3 && M === "POST") return await ponerNotas(db, mesa, q, req);

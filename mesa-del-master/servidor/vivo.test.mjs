@@ -1,0 +1,29 @@
+/* Pruebas de vivo.js: lo que el máster enseña en los móviles. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import "../vivo.js";
+const V = globalThis.VIVO;
+
+test("lo enseñado conserva los saltos de línea, recorta y quita caracteres de control", () => {
+  const v = V.vista({ id: "abc1", t: " La\ncarta ", s: "PNJ", x: "Uno\r\nDos\u0007\n\n\n\nTres", img: "" });
+  assert.deepEqual(v, { id: "abc1", t: "La carta", s: "PNJ", x: "Uno\nDos\n\nTres", img: "" });
+  assert.equal(V.vista({ id: "a", t: "x".repeat(500), x: "y".repeat(9000) }).x.length, V.MAX.texto);
+});
+
+test("sin nada que enseñar o con un identificador raro no hay vista", () => {
+  for (const o of [null, 5, [], {}, { id: "a" }, { id: "../x", t: "Hola" }, { t: "Hola" }]) assert.equal(V.vista(o), null);
+});
+
+test("la imagen es de la propia app o un dato de imagen; lo demás se descarta", () => {
+  const con = (img) => V.vista({ id: "a", t: "T", img }).img;
+  assert.equal(con("img/pnj/ordul.webp"), "img/pnj/ordul.webp");
+  assert.equal(con("data:image/jpeg;base64,AAAA"), "data:image/jpeg;base64,AAAA");
+  for (const m of ["https://malo.test/a.png", "img/../x.png", "javascript:alert(1)", "data:text/html;base64,AAAA", "data:image/svg+xml;base64,AAAA", 7]) assert.equal(con(m), "");
+});
+
+test("la página carga vivo.js y el texto del diálogo habla de los móviles", () => {
+  const h = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(h, /<script src="vivo\.js\?v=\d+"><\/script>/);
+  assert.match(h, /id="ho-para"/);
+});
