@@ -301,7 +301,7 @@ canvas.tiempo{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 @keyframes rec-in{from{opacity:0;transform:translateY(12px)}}@keyframes rec-zoom{from{transform:scale(1)}to{transform:scale(1.14)}}
 @media (prefers-reduced-motion:reduce){.rec>img,.rec-tx p{animation:none}}
 .ho-card{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:min(900px,100%);max-height:100%;text-align:center}
-.ho-card img{max-height:70dvh;max-width:100%;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.7);border:3px solid var(--brass)}
+.ho-card img,.ho-card video{max-height:70dvh;max-width:100%;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.7);border:3px solid var(--brass)}
 .ho-card h2{font-family:var(--display);font-size:clamp(1.6rem,4vw,3rem);margin:0;color:#f3e6c4}
 .ho-card.paper .ho-tx{background:#efe2c2;color:#2a1d0c;padding:clamp(20px,5vw,48px);border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.7);max-width:70ch;text-align:left}
 .ho-card.paper h2{color:#2a1d0c}
@@ -1967,7 +1967,7 @@ label{display:flex;flex-direction:column;gap:3px}
   .sj-who>div{min-width:0;overflow-wrap:anywhere}
   .ps-comp-b{flex:1 1 auto;min-width:0;min-height:44px;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}.ps-comp-b b{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
   #ps-comp{width:min(92vw,26rem);max-height:88vh;overflow:auto;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--sunk);color:inherit}#ps-comp::backdrop{background:rgba(0,0,0,.7)}
-  #ps #ps-vista.es-rec{width:100vw;height:100dvh;max-height:none;margin:0;overflow:auto}#ps-vista{width:min(94vw,900px);max-width:none;max-height:92dvh;overflow:auto;padding:0;border:0;background:none;color:var(--ink)}#ps-vista[open]{animation:ho-in .5s ease-out}#ps-vista::backdrop{background:rgba(5,4,9,.9)}#ps-vista .ho-card{max-height:none}#ps-vista .ho-card img{max-height:58dvh}#ps-vista .ho-solo{margin:14px 0 0;font-size:.95rem;color:var(--brass)}#ps-vista .paper .ho-solo{color:#6b4a12}#ps-vista .paper .sub{color:#5a4526}@media (prefers-reduced-motion:reduce){#ps-vista[open]{animation:none}}
+  #ps #ps-vista.es-rec{width:100vw;height:100dvh;max-height:none;margin:0;overflow:auto}#ps-vista{width:min(94vw,900px);max-width:none;max-height:92dvh;overflow:auto;padding:0;border:0;background:none;color:var(--ink)}#ps-vista[open]{animation:ho-in .5s ease-out}#ps-vista::backdrop{background:rgba(5,4,9,.9)}#ps-vista .ho-card{max-height:none}#ps-vista .ho-card img,.ho-card video{max-height:58dvh}#ps-vista .ho-solo{margin:14px 0 0;font-size:.95rem;color:var(--brass)}#ps-vista .paper .ho-solo{color:#6b4a12}#ps-vista .paper .sub{color:#5a4526}@media (prefers-reduced-motion:reduce){#ps-vista[open]{animation:none}}
   #ps-pide{position:fixed;z-index:59;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--brass);border-radius:var(--r);background:var(--surface);color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.6)}#ps-pide p{margin:0;flex:1 1 12em}#ps-pide button{flex:1 0 auto;min-height:48px}@media (min-width:821px){#ps-pide{bottom:20px}}
   .pt-j{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px}.pt-j legend{padding:0;margin-bottom:4px}#pt-f{display:flex;flex-direction:column;gap:12px}
   #ps-comp h2{margin:0}#ps-comp h2+.sub{margin:4px 0 12px}#ps-comp .ps-ret img{max-height:40vh}#ps-comp .tiles{margin-bottom:12px}#ps-comp small{color:var(--muted)}#ps-comp .ps-ini{margin:0 0 12px;text-align:center}#ps-comp .ps-ini[aria-hidden]{font-size:3rem;line-height:1.4}
@@ -2589,7 +2589,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=2"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=2"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
 <script src="mundo.js?v=6"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
@@ -5316,9 +5316,12 @@ function hoShow(h,para){var s=story();h.id=uid();h.t=Date.now();if(s)h.st=s.id;i
 function hoPic(h,cb){if(h.k==="npc"){var n=npcById(h.ref);return n?npcPic(n):""}if(h.k==="mon")return monPic(h.ref);if(h.k==="rec"){var rs=S.stories.filter(function(x){return x.id===h.st})[0]||story();return rs?coverOf(rs):""}if(h.k==="img"){if(hoUrl[h.ref])return hoUrl[h.ref];if(hoUrl[h.ref]===undefined){hoUrl[h.ref]=null;idbGet("ho-"+h.ref).then(function(b){if(b){hoUrl[h.ref]=URL.createObjectURL(b);if(cb)cb()}},function(){})}return""}return""}
 /* Apertura «En la sesión anterior…»: portada a pantalla completa y las frases del resumen, una a una. La usan la pantalla de mesa y el móvil. */
 function recHtml(t,s,x,u,idT,btn){return'<div class="rec">'+(u?'<img src="'+esc(u)+'" alt="">':"")+'<div class="rec-tx"><h2'+(idT?' id="'+idT+'"':"")+'>'+esc(t)+'</h2>'+(s?'<p class="rec-s">'+esc(s)+'</p>':"")+String(x||"").split("\n").filter(function(f){return f.trim()}).slice(0,8).map(function(f,i){return'<p style="animation-delay:'+(1.6+i*3.2)+'s">'+esc(f)+'</p>'}).join("")+btn+'</div></div>'}
-function hoDraw(){var v=$("#ho-view"),h=S.show;if(!players||!hoOn()){v.hidden=true;v.dataset.rec="";return}var u=hoPic(h,hoDraw),n=h.k==="npc"?npcById(h.ref):null;v.classList.toggle("es-rec",h.k==="rec");
+function hoDraw(){var v=$("#ho-view"),h=S.show;if(!players||!hoOn()){v.hidden=true;v.dataset.rec="";if(v.dataset.ent){v.dataset.ent="";v.innerHTML=""}return}var u=hoPic(h,hoDraw),n=h.k==="npc"?npcById(h.ref):null;v.classList.toggle("es-rec",h.k==="rec");
+  // un PNJ con entrada en vídeo: en la pantalla de mesa sale el vídeo en vez de la foto, y no se reinicia al repintar
+  var ek=n&&ENT?ENT.sale({tv:tv,pnj:n,quieto:entQuieto(),"enseña":h.id}):"",eu=ek?entSrc(n,hoDraw):"";if(ek&&eu&&v.dataset.ent===ek&&!v.hidden)return;v.dataset.ent=ek&&eu?ek:"";
   if(h.k==="rec"){var rk=h.id+u;if(v.dataset.rec!==rk||v.hidden){v.dataset.rec=rk;v.innerHTML=recHtml(h.title,(story()||{}).title,h.text,u,"",'<button type="button" data-ho="seen">'+(tv?"Retirar":"Cerrar")+'</button>');v.hidden=false}return}v.dataset.rec="";
-  v.innerHTML='<div class="ho-card'+(u?" pic":" paper")+'">'+(u?'<img src="'+esc(u)+'" alt="">':"")+'<div class="ho-tx"><h2>'+esc(h.title||(n?n.name:h.ref)||"")+'</h2>'+(n&&n.role?'<p class="sub">'+esc(n.role)+'</p>':"")+(h.text&&!(n&&h.text===n.role)?'<p class="ho-body">'+esc(h.text)+'</p>':"")+'</div>'+'<button type="button" data-ho="seen">'+(tv?"Retirar":"Cerrar")+'</button>'+'</div>';v.hidden=false}
+  v.innerHTML='<div class="ho-card'+(u||eu?" pic":" paper")+'">'+(ek&&eu?'<video src="'+esc(eu)+'"'+(u?' poster="'+esc(u)+'"':"")+' muted autoplay playsinline></video>':u?'<img src="'+esc(u)+'" alt="">':"")+'<div class="ho-tx"><h2>'+esc(h.title||(n?n.name:h.ref)||"")+'</h2>'+(n&&n.role?'<p class="sub">'+esc(n.role)+'</p>':"")+(h.text&&!(n&&h.text===n.role)?'<p class="ho-body">'+esc(h.text)+'</p>':"")+'</div>'+'<button type="button" data-ho="seen">'+(tv?"Retirar":"Cerrar")+'</button>'+'</div>';v.hidden=false;
+  var ev=v.querySelector("video");if(ev){ev.muted=true;var ep=ev.play();if(ep&&ep.catch)ep.catch(function(){})}}
 function hoList(){var s=story(),L=s?(s.hand||[]).slice().reverse():[],n=$("#ho-now");if(!$("#ho-list"))return;
   var pv=hoSolo();hoPara();
   n.innerHTML=hoOn()||pv?'<div class="ho-cur"><span>'+(pv?"Ahora, solo para "+esc(pv.a):"Ahora se está enseñando")+': <b>'+esc(pv?pv.n:hoLabel(S.show))+'</b></span><button type="button" data-ho="clear">Retirar</button></div>':"";
@@ -5340,6 +5343,44 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-ho],
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!$("#ho-dlg").hidden)$("#ho-dlg").hidden=true;else if(!$("#ho-view").hidden)hoQuita()}});
 function undoShowMsg(t){var u=$("#undo");u.querySelector("span").textContent=t;u.querySelector("button").hidden=true;u.hidden=false;clearTimeout(undoT);undoT=setTimeout(function(){u.hidden=true;u.querySelector("button").hidden=false},3500)}
 var npcCtlH=npcCtl;npcCtl=function(n){var h=npcCtlH(n),i=h.lastIndexOf("</span>");return h.slice(0,i)+'<button type="button" class="ghost" data-ho-npc="'+n.id+'" style="min-height:28px;padding:0 8px;font-size:.8rem">Enseñar a los jugadores</button>'+h.slice(i)};
+/* ---- entrada en vídeo de un PNJ (entrada-jefe.js): Kie.ai anima su retrato y la pantalla de mesa lo pone al enseñarlo.
+   El vídeo se queda en este navegador, que es el que abre la pantalla de mesa. La tarea de Kie se apunta en el PNJ (n.ent.job):
+   si se recarga la página, el vídeo se recoge al volver y no se paga dos veces. ---- */
+var ENT=window.ENTRADAJEFE||null,entVivo={},entFallo={},entUrl={},ENT_LIM=15*60000,ENT_SIN="Para crearla hace falta tu clave de Kie.ai, en «Generador de imágenes».";
+function entQuieto(){return!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
+function entNpc(sid,nid){var s=storyById(sid);return s?(s.npcs||[]).filter(function(n){return n.id===nid})[0]||null:null}
+function entAqui(sid){var s=story();return!!(s&&s.id===sid)}
+function entDi(sid,x){var e=$("#npc-msg");if(e&&entAqui(sid))e.textContent=x}
+function entPinta(sid){if(!entAqui(sid))return;if(typing())pendingDraw=true;else draw()}
+function entPon(sid,nid,fn){var n=entNpc(sid,nid);if(!n)return;fn(n);touch(false);entPinta(sid)}
+function entSuelta(n){if(!n.ent)return;var t=Object.assign({},n.ent);delete t.job;delete t.t;if(t.v)n.ent=t;else delete n.ent}
+function entSrc(n,cb){var k=n.id+"|"+n.ent.v;if(entUrl[k]!==undefined)return entUrl[k]||"";entUrl[k]=null;idbGet(ENT.clave(n.id)).then(function(b){entUrl[k]=b?URL.createObjectURL(b):"";if(b&&cb)cb()},function(){entUrl[k]=""});return""}
+function entEmpieza(sid,nid){if(entVivo[nid])return;entVivo[nid]=1;delete entFallo[nid];entDi(sid,"Enviando el retrato a Kie.ai…");entPinta(sid);
+  idbGet("npc-"+nid).then(function(b){if(!b)throw{aqui:"No se ha podido leer el retrato de este PNJ."};return kieSube(b)}).then(function(url){return kieApi("/api/v1/jobs/createTask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(ENT.encargo(url))})})
+    .then(function(d){var id=d&&d.taskId;if(!id)throw{msg:"no ha devuelto tarea"};delete entVivo[nid];entPon(sid,nid,function(n){n.ent=Object.assign({},n.ent||{},{job:String(id),t:Date.now()})});entSigue(sid,nid)},
+      function(e){delete entVivo[nid];entPinta(sid);entDi(sid,e&&e.aqui?e.aqui:kieErr(e))})}
+/* Pregunta a Kie por la tarea apuntada hasta que termina; después descarga el vídeo y lo guarda. */
+function entSigue(sid,nid){var n0=entNpc(sid,nid),j=n0&&n0.ent&&n0.ent.job;if(!j||!ENT||entVivo[nid]||!kie.key)return;entVivo[nid]=1;delete entFallo[nid];entPinta(sid);
+  function fin(msg,suelta){delete entVivo[nid];if(suelta)entPon(sid,nid,entSuelta);else{entFallo[nid]=1;entPinta(sid)}entDi(sid,msg)}
+  (function mira(){kieApi("/api/v1/jobs/recordInfo?taskId="+encodeURIComponent(j)).then(function(x){var n=entNpc(sid,nid);
+    if(!n||!n.ent||n.ent.job!==j){delete entVivo[nid];return}
+    if(x.state==="success"){var u=[];try{u=JSON.parse(x.resultJson||"{}").resultUrls||[]}catch(e){}
+      if(!u[0]){fin("Kie.ai no ha devuelto el vídeo.",true);return}
+      entDi(sid,"Descargando el vídeo…");
+      fetch(u[0]).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){if(!ENT.cabe(b.size))throw 0;return idbPut(ENT.clave(nid),b)}).then(function(){
+        delete entVivo[nid];entPon(sid,nid,function(y){y.ent={v:Date.now()}});entDi(sid,"Entrada lista. Sale en la pantalla de mesa cuando enseñes a "+(n.name||"este PNJ")+" a los jugadores.")},
+        function(){fin("No se ha podido descargar el vídeo. Pulsa «Reintentar su entrada». No se cobra otra vez.",false)})}
+    else if(x.state==="fail")fin("Kie.ai no ha podido hacer el vídeo"+(x.failMsg?" ("+String(x.failMsg).slice(0,120)+")":"")+".",true);
+    else if(Date.now()-(+n.ent.t||0)>ENT_LIM)fin("Kie.ai tarda demasiado. Mira en tu cuenta de Kie.ai si el vídeo ha salido.",true);
+    else{entDi(sid,"Kie.ai está haciendo la entrada ("+Math.round((Date.now()-(+n.ent.t||Date.now()))/1000)+" s). Suele tardar de dos a cuatro minutos y puedes seguir con otra cosa.");setTimeout(mira,5000)}},
+    function(e){fin(kieErr(e),false)})})()}
+function entClic(id){var s=story(),n=npcById(id);if(!s||!n||!ENT)return;var e=ENT.estado(n),q=n.name||"este PNJ";if(e==="haciendo"){delete entFallo[id];if(!kie.key){entDi(s.id,ENT_SIN);return}entSigue(s.id,id);return}if(e==="hecho"){if(!confirm("¿Quitar la entrada en vídeo de "+q+"?"))return;idbDel(ENT.clave(id));entPon(s.id,id,function(x){delete x.ent});entDi(s.id,"Entrada quitada.");return}if(!kieOn()){entDi(s.id,ENT_SIN);return}if(!confirm("Crear la entrada de "+q+" gasta "+ENT.coste().texto+" y tarda unos minutos. ¿Seguir?"))return;entEmpieza(s.id,id)}
+var npcCtlE=npcCtl;npcCtl=function(n){var h=npcCtlE(n);if(!ENT||n.pic!=="propia")return h;var b=ENT.boton(ENT.estado(n),!entVivo[n.id]),i=h.lastIndexOf("</span>");
+  return h.slice(0,i)+'<button type="button" class="ghost'+(b.kie?" kie-only":"")+'" data-npc-ent="'+n.id+'"'+(b.off?" disabled":"")+' style="min-height:28px;padding:0 8px;font-size:.8rem">'+b.texto+'</button>'+h.slice(i)};
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-npc-ent]");if(b)entClic(b.dataset.npcEnt)});
+// si la página se recargó con una entrada en marcha, se recoge sola
+setTimeout(function(){var s=story();if(!s||!ENT||players)return;(s.npcs||[]).forEach(function(n){if(ENT.estado(n)==="haciendo")entSigue(s.id,n.id)})},5000);
+/* ---- fin de la entrada en vídeo ---- */
 var drawMonsH=drawMons;drawMons=function(){drawMonsH();[].forEach.call(document.querySelectorAll("#sd-mons [data-mon-rm]"),function(g){var b=document.createElement("button");b.type="button";b.className="ghost dm";b.dataset.hoMon=g.dataset.monRm;b.textContent="Enseñar a los jugadores";b.style.cssText="min-height:24px;padding:0 6px";g.parentNode.insertBefore(b,g)})};
 var drawLootH=drawLoot;drawLoot=function(){drawLootH();[].forEach.call(document.querySelectorAll("#sd-loot [data-loot-rm]"),function(r){var b=document.createElement("button");b.type="button";b.className="ghost dm";b.dataset.hoLoot=r.dataset.lootRm;b.textContent="Enseñar";b.style.cssText="min-height:24px;padding:0 8px";r.parentNode.insertBefore(b,r)})};
 
@@ -8340,7 +8381,7 @@ function traSigue(sid){var s=storyById(sid),j=s&&s.tra&&s.tra.job;if(!j||!TRA||t
         delete traVivo[sid];traVer={k:"",url:""};traPon(sid,function(y){y.tra={v:Date.now()}});var y=storyById(sid);
         if(traAqui(sid))traDi(y&&sjMesa(y)?"Tráiler listo. Sale en la invitación en unos segundos.":"Tráiler listo. Saldrá en la invitación cuando crees el sitio de jugadores.")},
         function(e){fin(e&&e.aqui?e.aqui:"No se ha podido descargar el vídeo. Pulsa «Reintentar». No se cobra otra vez.",false)})}
-    else if(x.state==="fail")fin("Kie.ai no ha podido hacer el vídeo"+(x.failMsg?" ("+String(x.failMsg).slice(0,120)+")":"")+". Los intentos fallidos no se cobran.",true);
+    else if(x.state==="fail")fin("Kie.ai no ha podido hacer el vídeo"+(x.failMsg?" ("+String(x.failMsg).slice(0,120)+")":"")+".",true);
     else if(Date.now()-(+s1.tra.t||0)>TRA_LIM)fin("Kie.ai tarda demasiado. Mira en tu cuenta de Kie.ai si el vídeo ha salido.",true);
     else{if(traAqui(sid))traDi("Kie.ai está haciendo el vídeo ("+Math.round((Date.now()-(+s1.tra.t||Date.now()))/1000)+" s). Suele tardar de tres a cinco minutos y puedes seguir con otra cosa.");setTimeout(mira,5000)}},
     function(e){fin(kieErr(e),false)})})()}
@@ -10227,7 +10268,7 @@ function ficPliega(root,datos,resume){if(!root)return;all(".note",root).forEach(
   var chico=function(e){if(e)e.removeAttribute("style");return e},t=ficNodo("span","t");t.innerHTML="<b>"+esc(R.t)+"</b>"+(R.x?"<span>"+esc(R.x)+"</span>":"");
   var cab=ficNodo("summary","",[mini,t]);var ce=ficNodo("span","sub");ce.textContent=R.e;cab.appendChild(ce);if(mapa)cab.appendChild(mapa);
   var sel=[q("[data-npc-chap]"),q("[data-npc-follow]")&&q("[data-npc-follow]").closest("label"),q("[data-place-map]")].map(chico),
-    bot=[q("[data-npc-ed],[data-mon-ed]"),q("[data-place-gen]"),q("[data-ho-npc],[data-ho-mon]"),est,q("[data-it-bot]"),q("[data-it-gen]")].map(chico),img=[q(".rowb .mpic[data-full]"),q(".amb-mini"),q("[data-npc-pic]")].concat(all(".rowb .mpic[data-full]",n).slice(1)).map(function(e){return e&&e.tagName==="SELECT"?chico(e):e}),
+    bot=[q("[data-npc-ed],[data-mon-ed]"),q("[data-place-gen]"),q("[data-ho-npc],[data-ho-mon]"),est,q("[data-it-bot]"),q("[data-it-gen]")].map(chico),img=[q(".rowb .mpic[data-full]"),q(".amb-mini"),q("[data-npc-pic]"),q("[data-npc-ent]")].concat(all(".rowb .mpic[data-full]",n).slice(1)).map(function(e){return e&&/^(SELECT|BUTTON)$/.test(e.tagName)?chico(e):e}),
     fila=function(L){return L.some(Boolean)?ficNodo("div","bar",L):null},fs=[fila(sel),fila(img),fila(bot)];
   all(".rowb",n).forEach(function(x){x.remove()});all(".bar",n).forEach(function(x){if(!x.children.length)x.remove()});
   var o=datos[i],caja=q("fieldset[data-sj]"),rep=[o.role,o.where].filter(Boolean).join(" | "),gen=bot[1];
