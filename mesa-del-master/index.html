@@ -1845,6 +1845,8 @@ label{display:flex;flex-direction:column;gap:3px}
   .ps-comp-b{flex:1 1 auto;min-width:0;min-height:44px;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}.ps-comp-b b{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
   #ps-comp{width:min(92vw,26rem);max-height:88vh;overflow:auto;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--sunk);color:inherit}#ps-comp::backdrop{background:rgba(0,0,0,.7)}
   #ps-vista{width:min(94vw,900px);max-width:none;max-height:92dvh;overflow:auto;padding:0;border:0;background:none;color:var(--ink)}#ps-vista[open]{animation:ho-in .5s ease-out}#ps-vista::backdrop{background:rgba(5,4,9,.9)}#ps-vista .ho-card{max-height:none}#ps-vista .ho-card img{max-height:58dvh}#ps-vista .ho-solo{margin:14px 0 0;font-size:.95rem;color:var(--brass)}#ps-vista .paper .ho-solo{color:#6b4a12}#ps-vista .paper .sub{color:#5a4526}@media (prefers-reduced-motion:reduce){#ps-vista[open]{animation:none}}
+  #ps-pide{position:fixed;z-index:59;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--brass);border-radius:var(--r);background:var(--surface);color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.6)}#ps-pide p{margin:0;flex:1 1 12em}#ps-pide button{flex:1 0 auto;min-height:48px}@media (min-width:821px){#ps-pide{bottom:20px}}
+  .pt-j{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px}.pt-j legend{padding:0;margin-bottom:4px}#pt-f{display:flex;flex-direction:column;gap:12px}
   #ps-comp h2{margin:0}#ps-comp h2+.sub{margin:4px 0 12px}#ps-comp .ps-ret img{max-height:40vh}#ps-comp .tiles{margin-bottom:12px}#ps-comp small{color:var(--muted)}#ps-comp .ps-ini{margin:0 0 12px;text-align:center}#ps-comp .ps-ini[aria-hidden]{font-size:3rem;line-height:1.4}
   .sj-r{display:inline-block;font:700 .7rem/1 var(--body);padding:3px 8px;border-radius:999px;background:var(--raised);color:var(--muted);margin-left:6px;vertical-align:middle}
   .sj-r.si{background:var(--ok-soft);color:var(--heal)}.sj-r.no{background:var(--pause-soft);color:var(--hurt)}.sj-r.quiza{background:var(--gold-soft);color:var(--warn)}
@@ -2345,7 +2347,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=2"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=1"></script><script src="recursos.js?v=3"></script>
+<script src="tiradas.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=2"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=2"></script><script src="recursos.js?v=3"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=4"></script><script src="invitacion.js?v=1"></script><script src="hoja.js?v=5"></script>
 <script>
 (function(){
@@ -4019,7 +4021,7 @@ function rollsFromText(t){var n=0,M=[];pend=pend.filter(function(x){return x.res
   if(TR)M=TR.leer(t,hideLv());else{var re=/\[TIRADA:\s*([^\]|]+)\|([^\]|]+)\|[^\]\d]*(\d+)[^\]]*\]/gi,m;while((m=re.exec(String(t||""))))M.push({quien:m[1].trim(),que:m[2].trim().slice(0,50),cd:int(m[3],10),motivo:"",oculta:false})}
   M.forEach(function(q){var P=pcByName(q.quien),L=P?[P]:/todos|grupo|cada/i.test(q.quien)?roster():[];
     L.forEach(function(p){var z=rollMod(p,q.que);pend.push({id:uid(),pc:p.id,what:q.que,dc:int(q.cd,10),m:z.m,txt:z.txt,res:null,why:q.motivo,hid:q.oculta});n++})});
-  drawRolls();return n}
+  drawRolls();if(n)document.dispatchEvent(new CustomEvent("tiradas-nuevas"));return n}
 function rollObj(x){var p=pc(x.pc);return{quien:p?p.name||"Sin nombre":"Alguien",que:x.what,cd:x.dc,tot:x.res.tot,d20:x.res.r,mod:sgn(x.m),motivo:x.why||""}}
 function rollLine(x,ver){var o=rollObj(x);if(TR){o.oculta=!!x.hid&&!ver;return TR.linea(o)}return o.quien+" saca "+o.tot+" en "+o.que+" (d20: "+o.d20+" "+o.mod+") contra CD "+o.cd+": "+(o.tot>=o.cd?"éxito":"fallo")+"."}
 function drawRolls(){var el=$("#ia-rolls");if(!el)return;var L=pend.filter(function(x){return pc(x.pc)});el.hidden=!L.length||S.ia.mode==="copiloto";if(el.hidden)return;
@@ -4027,7 +4029,7 @@ function drawRolls(){var el=$("#ia-rolls");if(!el)return;var L=pend.filter(funct
     var tap=x.hid&&!x.see;
     return'<div class="rollc"><p><b>'+esc(p.name||"Sin nombre")+'</b>: '+esc(x.what)+(tap?", dificultad oculta":", CD "+x.dc)+(x.hid?' <button type="button" class="ghost dm" data-roll-see="'+x.id+'" style="min-height:28px;padding:0 8px;font-size:.8rem">'+(x.see?"Tapar la CD":"Ver la CD")+'</button>':"")+'</p>'+(x.why?'<p class="sub" style="color:var(--ink)">Para '+esc(x.why)+'.</p>':"")+
       (x.res?'<p class="sub" style="color:var(--ink)">'+esc(rollLine(x,x.see))+(helpOn?' Se suma al d20 el modificador de la ficha ('+esc(x.txt)+'); '+(tap?"la dificultad está oculta: lo sabréis por lo que ocurra.":"si el total iguala o supera la CD, lo consigue."):"")+'</p>':
-      x.rod?'<p class="sub" role="status">Tirando…</p>':'<p class="sub">Tira 1d20 y suma '+sgn(x.m)+' ('+esc(x.txt)+').</p><div class="bar"><button type="button" class="pri" data-roll="'+x.id+'">Que tire el panel</button><label>Modificador<input type="number" id="rm-'+x.id+'" value="'+x.m+'" style="width:5em"></label><label>Si tiráis con dados, el d20<input type="number" min="1" max="20" id="rd-'+x.id+'" placeholder="14" style="width:5em"></label><button type="button" data-roll-own="'+x.id+'">Aplicar mi dado</button></div>')+'</div>'}).join("")+
+      x.rod?'<p class="sub" role="status">Tirando…</p>':(apNet&&apNet.movil?apNet.movil(x):"")+'<p class="sub">Tira 1d20 y suma '+sgn(x.m)+' ('+esc(x.txt)+').</p><div class="bar"><button type="button" class="pri" data-roll="'+x.id+'">Que tire el panel</button><label>Modificador<input type="number" id="rm-'+x.id+'" value="'+x.m+'" style="width:5em"></label><label>Si tiráis con dados, el d20<input type="number" min="1" max="20" id="rd-'+x.id+'" placeholder="14" style="width:5em"></label><button type="button" data-roll-own="'+x.id+'">Aplicar mi dado</button></div>')+'</div>'}).join("")+
     (L.some(function(x){return x.res==null})?'<div class="bar"><button type="button" class="ghost" id="rolls-skip">Descartar estas tiradas</button></div>':"")}
 function rollDone(){drawRolls();var L=pend.filter(function(x){return pc(x.pc)});if(!L.length||L.some(function(x){return x.res==null}))return;
   var H=L.filter(function(x){return x.hid}),t="Resultados de las tiradas, hechas con los modificadores de cada ficha: "+L.map(function(x){return rollLine(x,false)}).join(" ")+(TR&&H.length?" "+TR.aviso(H.length):""),hs=story();
@@ -5032,7 +5034,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-coac
 (function(){var k=document.createElement("div");k.id="coach-panel";$("#kpis").parentNode.insertBefore(k,$("#kpis"));var i=document.createElement("div");i.id="coach-ia";$("#ia-modes").parentNode.insertBefore(i,$("#ia-modes"))})();
 function coachDraw(){if(players){$("#coach-panel").innerHTML="";$("#coach-ia").innerHTML="";return}$("#coach-panel").innerHTML=coachHtml(false);$("#coach-ia").innerHTML="";var sp=$("#spot-ia");if(sp)sp.innerHTML=mesa?"":spotHtml()}
 (function(){var w=$("#ia-whobar");if(w){var d=document.createElement("div");d.id="spot-ia";d.style.flex="1 1 100%";w.appendChild(d)}})();
-var mesaHtmlW=mesaHtml;mesaHtml=function(){var s=story();return mesaHtmlW()+(s?'<button type="button" data-ho-open>Enseñar a los jugadores</button>':"")+'<div class="mb-coach">'+coachHtml(true)+'</div>'+(s&&s.live?'<div class="mb-spot">'+spotHtml()+'</div>':"")};
+var mesaHtmlW=mesaHtml;mesaHtml=function(){var s=story();return mesaHtmlW()+(s?'<button type="button" data-ho-open>Enseñar a los jugadores</button>'+(apNet&&apNet.mesa(s)?'<button type="button" data-pt-open>Pedir una tirada</button>':""):"")+'<div class="mb-coach">'+coachHtml(true)+'</div>'+(s&&s.live?'<div class="mb-spot">'+spotHtml()+'</div>':"")};
 var drawW=draw;draw=function(){drawW();coachDraw();hoDraw();hoChip();if(!$("#ho-dlg").hidden)hoList()};
 var drawIAC=drawIA;drawIA=function(){drawIAC();coachDraw();if(mesa)mesaDraw()};
 var drawRollsC=drawRolls;drawRolls=function(){drawRollsC();coachDraw();if(mesa)mesaDraw()};
@@ -6974,10 +6976,11 @@ function apPost(text){var s=story(),A=apS(),cfg=s&&sjMesaAp(s);if(!s||S.ia.mode!
   if(s.live&&RT&&RT.avanza){s.live.sa=RT.avanza(text)?0:(s.live.sa|0)+1;touch(false)}
   if(!apOn("chat")||!cfg){apDraw();return}
   var P=PL.trocear(clean(text),600).slice(0,6),W=pend.filter(function(x){return x.res==null&&pc(x.pc)});
-  if(W.length)P.push("Tiradas pendientes: "+W.map(function(x){return(pc(x.pc).name||"Sin nombre")+", "+x.what+(x.hid?", dificultad oculta":" con CD "+x.dc)}).join("; ").slice(0,480)+". Tirad 1d20 con el botón d20; el panel suma el modificador.");
+  if(W.length)P.push("Tiradas pendientes: "+W.map(function(x){return(pc(x.pc).name||"Sin nombre")+", "+x.what+(x.hid?", dificultad oculta":" con CD "+x.dc)}).join("; ").slice(0,480)+". Si te sale el aviso en la mesa, tira desde ahí. Si no, tira 1d20 con el botón d20 y el panel suma el modificador.");
   (function go(i){if(i>=P.length){A.err="";apDraw();return}apNet.api("POST","mesas/"+cfg.id+"/chat",{texto:P[i]},cfg.clave).then(function(){go(i+1)},function(e){A.err="La narración no ha llegado al chat: "+e.message;apDraw()})})(0)}
 /* una tirada de d20 hecha en el chat resuelve la que el narrador le pidió a ese personaje */
-function apDado(d){var A=apS(),R=rollParse(d.texto),p=pcByName(d.pj),K=R&&R.L?R.L.filter(function(x){return x.s===20&&!x.x}):[],q=p?pend.filter(function(x){return x.pc===p.id&&x.res==null&&!x.rod})[0]:null;
+function apDado(d){if(/^🎲 [^·]{1,30} \(pedida\) · /.test(d.texto))return; /* la pidió el panel: llega por su sitio, con el modificador ya puesto */
+  var A=apS(),R=rollParse(d.texto),p=pcByName(d.pj),K=R&&R.L?R.L.filter(function(x){return x.s===20&&!x.x}):[],q=p?pend.filter(function(x){return x.pc===p.id&&x.res==null&&!x.rod})[0]:null;
   if(q&&K.length===1){q.res={r:K[0].v,tot:K[0].v+q.m};rollDone();return}
   if(!A.buf.length)A.t0=Date.now();A.buf.push(d.pj+" tira en el chat: "+String(d.texto).slice(3,200));A.buf=PL.acotar(A.buf);A.t=Date.now()}
 /* Han hablado varios: el motor reúne lo dicho en una decisión del grupo. Va al chat, para que todos la vean, y es lo que resuelve el narrador.
@@ -7799,9 +7802,52 @@ function chRoll(got){var m=null;got.forEach(function(x){if(String(x.texto).index
   diceFx(R.sides,R.total,(m.secreta?"Tirada oculta · ":"")+m.nombre+" · "+R.detail,R.cls,false,R.L)}
 function diceWho(){var s=story(),cfg=s&&sjMesa(s),h=$("#dice-hide");$("#dice-hide-l").hidden=!cfg;
   $("#dice-who").textContent=!cfg?"Sin sitio de jugadores, la tirada solo sale en esta pantalla.":h.checked?"Tirada oculta: solo la ves tú.":"Los jugadores ven rodar esta tirada en su pantalla."}
-apNet={mesa:sjMesa,api:psApi,jugadores:function(s){var m=sjMesa(s);return m&&VIJ.id===m.id?VIJ.L:[]},trae:function(s,fn){var m=sjMesa(s);if(m)psApi("GET","mesas/"+m.id).then(function(d){VIJ={id:m.id,L:Array.isArray(d&&d.jugadores)?d.jugadores:[]};fn()},function(){})},solo:function(s){var m=sjMesa(s);return m&&m.vi&&m.vi.a?m.vi:null}};
+apNet={mesa:sjMesa,api:psApi,jugadores:function(s){var m=sjMesa(s);return m&&VIJ.id===m.id?VIJ.L:[]},trae:function(s,fn,mal){var m=sjMesa(s);if(m)psApi("GET","mesas/"+m.id).then(function(d){VIJ={id:m.id,t:Date.now(),L:Array.isArray(d&&d.jugadores)?d.jugadores:[]};fn()},mal||function(){})},solo:function(s){var m=sjMesa(s);return m&&m.vi&&m.vi.a?m.vi:null}};
 /* ---- enseñar en los móviles (vivo.js): se manda al momento lo que el máster enseña y se retira a la vez ---- */
-var VIQ=Promise.resolve(),VIJ={id:"",L:[]};
+var VIQ=Promise.resolve(),VIJ={id:"",L:[],t:0};
+/* ---- pedir tiradas a los móviles (vivo.js): las del máster IA (pend) y las que pide el máster a mano ---- */
+var PT={id:"",L:[],t:0,de:{},busy:false,err:""};
+function ptJug(nom){var k=flat(nom||"");return k?VIJ.L.filter(function(j){return j.pj&&flat(j.pj)===k})[0]:null}
+function ptTrae(){var m=sjMesa(story());if(m&&(VIJ.id!==m.id||Date.now()-VIJ.t>20000)&&!VIJ.va){VIJ.va=true;apNet.trae(story(),function(){VIJ.va=false;drawRolls()},function(){VIJ.va=false})}}
+apNet.movil=function(x){var p=pc(x.pc),j=p&&sjMesa(story())?ptJug(p.name):null;if(!sjMesa(story()))return"";ptTrae();if(!j)return"";
+  return x.mov?'<p class="sub" role="status" style="color:var(--ink)">'+esc(j.nombre)+' tiene el aviso en su móvil. <button type="button" class="ghost" data-pt-quita="'+x.id+'">Retirar el aviso</button></p>':'<div class="bar"><button type="button" class="pri" data-pt-pend="'+x.id+'">Pedírsela a '+esc(j.nombre)+' en su móvil</button></div>'};
+function ptPend(X){var L=X.map(function(x){var p=pc(x.pc),j=p&&ptJug(p.name),e=$("#rm-"+x.id);if(!j||x.mov||x.res||x.rod)return null;if(e)x.m=int(e.value,x.m);return{x:x,o:{id:x.id,j:j.id,que:x.what,why:x.why||"",m:x.m,cd:x.dc,ver:!x.hid}}}).filter(Boolean);if(!L.length)return;
+  L.forEach(function(q){q.x.mov=q.o.j;PT.de[q.o.id]=1});drawRolls();ptPide(L.map(function(q){return q.o})).catch(function(er){L.forEach(function(q){q.x.mov="";delete PT.de[q.o.id]});drawRolls();msg("La tirada no ha llegado al móvil: "+er.message)})}
+document.addEventListener("tiradas-nuevas",function(){var s=story();if(!sjMesa(s)||typeof apOn!=="function"||!apOn("chat"))return;apNet.trae(s,function(){ptPend(pend)})});
+function ptPide(L){var m=sjMesa(story());return psApi("POST","mesas/"+m.id+"/pruebas",{L:L},m.clave).then(ptLee)}
+function ptLee(){var s=story(),m=sjMesa(s);clearTimeout(PT.t);if(!m||PT.busy)return;PT.busy=true;
+  return psApi("GET","mesas/"+m.id+"/pruebas",undefined,m.clave).then(function(d){PT.busy=false;PT.err="";PT.id=m.id;PT.L=Array.isArray(d&&d.L)?d.L:[];var toca=false;
+    PT.L.forEach(function(r){if(!PT.de[r.id])return;var x=pend.filter(function(q){return q.id===r.id})[0];
+      if(r.d==null){if(!x||x.res||x.rod){delete PT.de[r.id];ptQuita(r.id)}return}
+      delete PT.de[r.id];if(x&&!x.res&&!x.rod){x.res={r:r.d,tot:r.tot};toca=true}});
+    if(toca)rollDone();ptDraw();if(PT.L.some(function(r){return r.d==null}))PT.t=setTimeout(ptLee,3000)},
+  function(er){PT.busy=false;PT.err="No se puede leer si han tirado: "+er.message;ptDraw();PT.t=setTimeout(ptLee,8000)})}
+function ptQuita(id){var m=sjMesa(story());if(!m)return;psApi("DELETE","mesas/"+m.id+"/pruebas/"+encodeURIComponent(id),undefined,m.clave).then(ptLee,function(er){msg("No se ha podido retirar la tirada: "+er.message)})}
+(function(){var d=document.createElement("div");d.id="pt-dlg";d.className="dlg";d.hidden=true;d.setAttribute("role","dialog");d.setAttribute("aria-label","Pedir una tirada");
+  var op=function(L){return L.map(function(n){return'<option>'+esc(n)+'</option>'}).join("")},ab=ABK.map(function(k){return ABL[k]});
+  d.innerHTML='<div class="dlg-in"><div class="rowb"><h2>Pedir una tirada</h2><button type="button" class="ghost" data-pt-x aria-label="Cerrar">✕</button></div><form id="pt-f" autocomplete="off">'+
+    '<div class="fgrid"><label>Prueba<select id="pt-que"><optgroup label="Habilidades">'+op(SKL.map(function(x){return x[0]}))+'</optgroup><optgroup label="Salvaciones">'+op(ab.map(function(n){return"Salvación de "+n}))+'</optgroup><optgroup label="Características">'+op(ab)+'</optgroup></select></label>'+
+    '<label>CD, si la hay<input id="pt-cd" type="number" min="1" max="99" inputmode="numeric"></label><label>Dado<select id="pt-modo"><option value="n">Normal</option><option value="adv">Con ventaja</option><option value="dis">Con desventaja</option></select></label></div>'+
+    '<label class="wide">Para qué, si quieres contarlo<input id="pt-why" maxlength="90" placeholder="oír si alguien os sigue"></label><fieldset id="pt-j" class="pt-j"></fieldset>'+
+    '<label class="ck" id="pt-hid-l"><input type="checkbox" id="pt-hid"> Ocultarles la dificultad</label>'+
+    '<div class="bar"><button type="submit" class="pri">Pedir la tirada</button><span id="pt-msg" class="sub" role="status"></span></div></form><div id="pt-res" aria-live="polite"></div></div>';document.body.appendChild(d);
+  $("#pt-que").value="Percepción";
+  $("#pt-que").onchange=ptQuien;
+  $("#pt-f").addEventListener("submit",function(e){e.preventDefault();var que=$("#pt-que").value,g=uid(),b=this.querySelector('[type="submit"]'),n=$("#pt-msg"),L=[].slice.call(d.querySelectorAll("#pt-j input:checked")).map(function(c){return{id:g+"-"+c.value,j:c.value,que:que,why:$("#pt-why").value,m:+c.getAttribute("data-m"),cd:$("#pt-cd").value,ver:!(hideLv()>=1&&$("#pt-hid").checked),modo:$("#pt-modo").value}});
+    if(!L.length){n.textContent="Marca quién tira.";return}b.disabled=true;n.textContent="Enviando…";
+    ptPide(L).then(function(){n.textContent=L.length>1?"Les ha llegado al móvil.":"Le ha llegado al móvil."},function(er){n.textContent="No se ha enviado: "+er.message}).then(function(){b.disabled=false})})})();
+function ptQuien(){var q=$("#pt-que").value,ya={};[].forEach.call($("#pt-dlg").querySelectorAll("#pt-j input"),function(c){ya[c.value]=c.checked});
+  $("#pt-j").innerHTML=VIJ.L.length?'<legend>Quién tira</legend>'+VIJ.L.map(function(j){var p=j.pj?pcByName(j.pj):null,z=p?rollMod(p,q):{m:0};return'<label class="ck"><input type="checkbox" value="'+esc(j.id)+'" data-m="'+z.m+'"'+(ya[j.id]===false?"":" checked")+'> '+esc(j.pj||j.nombre)+(j.pj?" ("+esc(j.nombre)+")":", sin personaje")+' <b>'+sgn(z.m)+'</b></label>'}).join(""):'<p class="sub">Todavía no ha entrado nadie en la mesa. Manda la invitación desde «Sitio de jugadores».</p>'}
+function ptDraw(){var el=$("#pt-res"),s=story(),m=sjMesa(s);if(!el||$("#pt-dlg").hidden)return;var G={},O=[];if(m&&PT.id===m.id)PT.L.forEach(function(r){var k=/-[^-]+$/.test(r.id)?r.id.replace(/-[^-]+$/,""):r.id;if(!G[k]){G[k]=[];O.unshift(k)}G[k].push(r)});
+  var nom=function(id){var j=VIJ.L.filter(function(x){return x.id===id})[0];return j?j.pj||j.nombre:"Alguien"};
+  el.innerHTML=(PT.err?'<p class="sub warn">'+esc(PT.err)+'</p>':"")+O.slice(0,6).map(function(k){var L=G[k],r0=L[0],gr=VIVO.grupo(L);return'<h3>'+esc(r0.que)+(r0.cd!=null?", CD "+r0.cd:"")+(r0.cd!=null&&!r0.ver?" oculta":"")+'</h3>'+(gr?'<p class="sub">'+gr+'</p>':"")+'<ul class="list">'+L.map(function(r){var ok=VIVO.logra(r.tot,r.cd);
+    return'<li><span class="t">'+esc(nom(r.j))+'</span>'+(r.d==null?'<span class="sub">Sin tirar</span> <button type="button" class="ghost" data-pt-quita="'+esc(r.id)+'">Retirar</button>':'<b>'+r.tot+'</b> <span class="sub">'+(ok==null?"":ok?"Lo consigue":"Falla")+(r.d===20?(ok==null?"":", ")+"20 natural":r.d===1?(ok==null?"":", ")+"1 natural":"")+'</span>')+'</li>'}).join("")+'</ul>'}).join("")}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-pt-open],[data-pt-x],[data-pt-pend],[data-pt-quita]");if(!b)return;
+  if(b.hasAttribute("data-pt-x")){$("#pt-dlg").hidden=true;return}
+  if(b.hasAttribute("data-pt-pend")){ptPend(pend.filter(function(x){return x.id===b.getAttribute("data-pt-pend")}));return}
+  if(b.hasAttribute("data-pt-quita")){var id=b.getAttribute("data-pt-quita");pend.forEach(function(x){if(x.id===id)x.mov=""});delete PT.de[id];drawRolls();ptQuita(id);return}
+  $("#pt-dlg").hidden=false;$("#pt-msg").textContent="";$("#pt-hid-l").hidden=hideLv()<1;ptQuien();ptDraw();apNet.trae(story(),function(){ptQuien();ptDraw()});ptLee();$("#pt-que").focus()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("#pt-dlg").hidden)$("#pt-dlg").hidden=true});
 function viImg(d){if(/^img\//.test(d.img))return Promise.resolve(d.img);var b=d.idb?idbGet(d.idb):d.img?fetch(d.img).then(function(r){return r.blob()}):null;
   return b?b.then(function(x){return x?psEncoge(x,1100):null}).catch(function(){return null}):Promise.resolve("")}
 document.addEventListener("vista-nueva",function(e){var d=e.detail,m=sjMesa(d.s),el=$("#ho-msg"),j=VIJ.L.filter(function(x){return x.id===d.para})[0];if(!m||!window.VIVO)return;
@@ -8880,7 +8926,7 @@ function psSiteBuild(){var root=$("#ps");PS.built=true;if(TB.v3){TB.v3.cerrar();
       '<div id="ps-libro"><div class="dj-tabs" id="ps-dtabs" role="group" aria-label="Secciones del diario"></div><div class="dj-book" id="ps-book"></div><div class="dj-nav"><button type="button" id="ps-prev">← Anterior</button><span id="ps-pos" role="status"></span><button type="button" id="ps-next-pg">Siguiente →</button></div></div></div>'+
     '<div class="ps-pane" id="ps-p-tablero"><figure class="tb-amb" id="tb-amb" hidden><img alt="La escena"></figure><div id="tb-cb"></div><details class="ps-box tb-mapd" id="tb-mapd" open><summary>Mapa</summary><div class="tb-bar" id="tb-bar"></div><div id="tb-3d" hidden></div><div class="tb-wrap" id="tb-wrap"><div class="tb-stage" id="tb-stage"><img id="tb-img" alt="" hidden><svg id="tb-svg" xmlns="http://www.w3.org/2000/svg"></svg></div></div><p class="sub" id="tb-msg" role="status"></p></details></div>'+
     '<div class="ps-pane" id="ps-p-chat"><div class="ps-box"><div id="ps-chat"></div></div></div><div class="ps-pane" id="ps-p-codice" hidden></div>'+
-    '<div id="ps-codigo" class="ps-box"></div><p class="ps-hint"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p><p class="ps-hint"><button type="button" class="ghost" id="ps-leave">Salir de esta mesa en este navegador</button></p>';
+    '<div id="ps-pide" role="alert" hidden></div><div id="ps-codigo" class="ps-box"></div><p class="ps-hint"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p><p class="ps-hint"><button type="button" class="ghost" id="ps-leave">Salir de esta mesa en este navegador</button></p>';
   root.querySelector(".ps-tabs").addEventListener("click",function(e){var b=e.target.closest("[data-ps-tab]");if(!b)return;var antes=PS.tab;PS.tab=b.getAttribute("data-ps-tab");if(PS.tab==="chat")PS.unread=false;psSite();if(antes!==PS.tab)window.scrollTo(0,0);
     if(PS.tab==="chat"){var l=$("#ps-chat .ch-list");if(l)l.scrollTop=l.scrollHeight}});
   function rsvpClick(e){var b=e.target.closest("[data-ps-rsvp]");if(!b||!PS.me)return;var mine=psMine(),v=b.getAttribute("data-ps-rsvp");if(mine&&mine.rsvp===v)v="";
@@ -8898,7 +8944,7 @@ function psSiteBuild(){var root=$("#ps");PS.built=true;if(TB.v3){TB.v3.cerrar();
   if(HJ)psApi("GET","mesas/"+PS.id+"/ficha",undefined,PS.me.token).then(function(d){var f=HJ.limpia(d&&d.ficha);if(f){PS.ficha=f;PS.pjKey="";if(PS.built)psSite()}},function(){});
   chStart($("#ps-chat"),{id:PS.id,tk:PS.me.token,always:true,onInfo:function(d,err,fresh){
     if(err){chStop();psForget();PS.open=false;PS.note=err.status===404?"Esta mesa ya no existe.":"El máster te ha sacado de la mesa, o este navegador ha perdido tu acceso. Puedes volver a entrar.";if(err.status===404)psFail(PS.note);else psRender();return}
-    psVista(d.vista);PS.players=Array.isArray(d.jugadores)?d.jugadores:[];if(fresh&&PS.tab!=="chat")PS.unread=true;
+    psVista(d.vista);psPide(d.pruebas);PS.players=Array.isArray(d.jugadores)?d.jugadores:[];if(fresh&&PS.tab!=="chat")PS.unread=true;
     if((+d.t||0)!==PS.t)psLoad();else psSite()}})}
 function psBook(turn){var P=psPages(),one=djOne.matches,step=one?1:2,book=$("#ps-book");if(!book)return;
   if(!P.length){book.className="dj-book one";book.innerHTML='<div class="dj-pg"><p class="dj-m">El máster todavía no ha publicado el diario.</p></div>';$("#ps-dtabs").innerHTML="";$("#ps-pos").textContent="";$("#ps-prev").disabled=$("#ps-next-pg").disabled=true;return}
@@ -9056,6 +9102,18 @@ function psCompHtml(D){var f=function(n){return Number(n).toLocaleString("es-ES"
     (D.car?'<div class="tiles">'+D.car.map(function(x){return'<div><span>'+esc(x.n)+'</span><b>'+sgn(x.m)+'</b><small>'+x.v+'</small></div>'}).join("")+'</div>':'<p class="sub">El máster no ha rellenado sus características.</p>')+
     (D.px!=null&&D.niv?D.sig?psBarra("Experiencia (nivel "+D.niv+")",D.px,D.sig,D.px>=D.sig?"Ya puede subir al nivel "+(D.niv+1)+".":"Le faltan "+f(D.sig-D.px)+" PX para el nivel "+(D.niv+1)+"."):'<p><b>Experiencia</b>: '+f(D.px)+' PX, nivel '+D.niv+', el máximo.</p>':D.niv?'<p><b>Nivel</b>: '+D.niv+'</p>':"")+
     '<div class="bar"><button type="button" data-ps-comp-x="1">Cerrar</button></div>'}
+/* ---- tirada que pide el máster: sale sobre cualquier pestaña y el dado lo tira el servidor con el modificador de la ficha ---- */
+var PSP={L:[],res:null,va:false,k:""};
+function psPide(L){var n=(Array.isArray(L)?L:[]).filter(function(x){return x&&typeof x.id==="string"}).map(function(x){return{id:x.id.slice(0,40),que:psStr(x.que,30),why:psStr(x.why,90),m:psNum(x.m,0)|0,modo:x.modo,cd:x.cd==null?null:psNum(x.cd,10)|0}});
+  if(!PSP.va&&n.some(function(x){return!PSP.L.some(function(y){return y.id===x.id})})){PSP.res=null;try{if(navigator.vibrate)navigator.vibrate(150)}catch(e){}}if(!PSP.va)PSP.L=n;psPideDraw()}
+function psPideDraw(){var el=$("#ps-pide");if(!el)return;var x=PSP.L[0],r=PSP.res,k=JSON.stringify([x,r,PSP.va,PSP.L.length]);if(k===PSP.k&&el.innerHTML)return;PSP.k=k;el.hidden=!x&&!r;if(el.hidden){el.innerHTML="";return}
+  el.innerHTML=r?'<p><b>'+esc(r.t)+'</b></p><button type="button" data-psp="ok">'+(x?"Siguiente tirada":"Vale")+'</button>':
+    '<p>El máster te pide <b>'+esc(x.que)+'</b>'+(x.why?" para "+esc(x.why):"")+'.'+(x.cd!=null?" CD "+x.cd+".":"")+'</p><button type="button" class="pri" data-psp="tira"'+(PSP.va?" disabled":"")+'>'+(PSP.va?"Tirando…":"Tirar d20 "+(x.m?sgn(x.m):"")+(x.modo==="adv"?" con ventaja":x.modo==="dis"?" con desventaja":""))+'</button>'}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-psp]");if(!b||!PS.me)return;if(b.getAttribute("data-psp")==="ok"){PSP.res=null;psPideDraw();return}
+  var x=PSP.L[0];if(!x||PSP.va)return;PSP.va=true;psPideDraw();
+  function fin(t){PSP.va=false;PSP.L=PSP.L.filter(function(y){return y.id!==x.id});PSP.res={t:t};psPideDraw()}
+  psApi("POST","mesas/"+PS.id+"/pruebas/"+encodeURIComponent(x.id),{},PS.me.token).then(function(d){chPoll(); /* el dado se ve rodar al llegar al chat: el resultado, después */
+    setTimeout(function(){var ok=VIVO.logra(d.tot,d.cd==null?null:d.cd);fin("Sacas "+(d.tot|0)+" en "+x.que+"."+(ok==null?"":ok?" Superas la CD "+(d.cd|0)+".":" No llegas a la CD "+(d.cd|0)+"."))},2200)},function(er){if(er.status===404||er.status===409)fin(er.message);else{PSP.va=false;psPideDraw();alert(er.message)}})});
 /* ---- lo que enseña el máster: se abre solo una vez; cerrarlo no lo retira y se puede volver a abrir desde la cabecera ---- */
 var PSV={id:"",v:null,pide:"",vista:""};try{PSV.vista=localStorage.getItem(LS+"-ps-vista")||""}catch(e){}
 function psVista(id){id=/^[A-Za-z0-9_-]{1,40}$/.test(String(id||""))?String(id):"";if(id===PSV.id||id&&id===PSV.pide)return;

@@ -1339,6 +1339,45 @@ test("lo que enseña el máster llega a todos o a un solo jugador, y se retira",
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM vistas").get().n, 0);
 });
 
+test("pedir una tirada: cada uno ve la suya, el servidor tira con el modificador del máster y solo una vez", async () => {
+  const { env, api, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const b = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Beto" })).data;
+  const r = "mesas/" + id + "/pruebas", chat = "mesas/" + id + "/chat";
+  const L = [{ id: "p1", j: a.id, que: "Percepción", why: "oír pasos", m: 3, cd: 13, ver: true }, { id: "p2", j: b.id, que: "Sigilo", m: -1, cd: 15, ver: false, modo: "dis" }];
+  assert.equal((await api("POST", r, { L }, a.token)).estado, 403);
+  assert.equal((await api("POST", r, { L: [] }, clave)).estado, 400);
+  assert.equal((await api("POST", r, { L: [{ ...L[0], j: "nadie" }] }, clave)).estado, 404);
+  assert.equal((await api("POST", r, { L }, clave)).estado, 200);
+  assert.deepEqual((await api("GET", chat, undefined, a.token)).data.pruebas, [{ id: "p1", que: "Percepción", why: "oír pasos", m: 3, modo: "n", cd: 13 }]);
+  // con la dificultad oculta, al móvil no llega la CD
+  assert.deepEqual((await api("GET", chat, undefined, b.token)).data.pruebas, [{ id: "p2", que: "Sigilo", why: "", m: -1, modo: "dis" }]);
+  assert.equal((await api("POST", r + "/p1", {}, b.token)).estado, 404);
+  assert.equal((await api("POST", r + "/p1", {}, clave)).estado, 403);
+  const t = (await api("POST", r + "/p1", { m: 99 }, a.token)).data;
+  assert.equal(t.tot, t.d + 3);
+  assert.equal(t.cd, 13);
+  assert.equal((await api("POST", r + "/p1", {}, a.token)).estado, 409);
+  const s = (await api("POST", r + "/p2", {}, b.token)).data;
+  assert.equal(s.tot, s.d - 1);
+  assert.equal("cd" in s, false);
+  assert.equal((await api("GET", r, undefined, a.token)).estado, 403);
+  const D = (await api("GET", r, undefined, clave)).data.L;
+  assert.deepEqual(D.map((x) => [x.id, x.j, x.d, x.tot, x.cd]), [["p1", a.id, t.d, t.tot, 13], ["p2", b.id, s.d, s.tot, 15]]);
+  const M = (await api("GET", chat, undefined, a.token)).data;
+  assert.deepEqual(M.pruebas, []);
+  assert.equal(M.mensajes.length, 2);
+  assert.match(M.mensajes[0].texto, /^🎲 Percepción \(pedida\) · 1d20\+3: \[\d+\] \+ 3 = \d+$/);
+  assert.match(M.mensajes[1].texto, /^🎲 Sigilo \(pedida\) · d20 con desventaja: \[\d+, \d+\] − 1 = -?\d+$/);
+  // retirar una sin tirar
+  await api("POST", r, { L: [{ ...L[0], id: "p3" }] }, clave);
+  assert.equal((await api("DELETE", r + "/p3", undefined, a.token)).estado, 403);
+  assert.equal((await api("DELETE", r + "/p3", undefined, clave)).estado, 200);
+  assert.equal((await api("POST", r + "/p3", {}, a.token)).estado, 404);
+  assert.equal((await api("DELETE", "mesas/" + id, undefined, clave)).estado, 200);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM pruebas").get().n, 0);
+});
+
 test("votar fechas: solo las propuestas, cada uno las suyas, y al fijar una queda apuntado quien puede", async () => {
   const { env, api, id, clave } = await montar();
   const A = "2027-01-09T18:00", B = "2027-01-10", r = "mesas/" + id + "/votos";

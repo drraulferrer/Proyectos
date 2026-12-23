@@ -27,3 +27,19 @@ test("la página carga vivo.js y el texto del diálogo habla de los móviles", (
   assert.match(h, /<script src="vivo\.js\?v=\d+"><\/script>/);
   assert.match(h, /id="ho-para"/);
 });
+
+test("una tirada pedida se limpia: modificador, CD y modo dentro de lo posible", () => {
+  assert.deepEqual(V.prueba({ id: "p1", j: "a1", que: "Percepción", why: "ver la trampa", m: 3, cd: 13, ver: true, modo: "adv" }), { id: "p1", j: "a1", que: "Percepción", why: "ver la trampa", m: 3, cd: 13, ver: true, modo: "adv" });
+  assert.deepEqual(V.prueba({ id: "p1", j: "a1", que: "Sigilo <b>", m: "x", cd: 900, modo: "otro" }), { id: "p1", j: "a1", que: "Sigilo b", why: "", m: 0, cd: 99, ver: false, modo: "n" });
+  assert.equal(V.prueba({ id: "p1", j: "a1", que: "Sigilo", cd: "" }).cd, null);
+  for (const o of [null, { id: "p1", que: "Sigilo" }, { id: "p1", j: "a", que: "" }, { id: "?", j: "a", que: "Sigilo" }]) assert.equal(V.prueba(o), null);
+});
+
+test("el desenlace compara con la CD y se calla si no la hay", () => {
+  assert.equal(V.logra(13, 13), true);
+  assert.equal(V.logra(12, 13), false);
+  assert.equal(V.logra(12, null), null);
+  assert.equal(V.grupo([{ tot: 15, cd: 13 }, { tot: 4, cd: 13 }, { tot: null, cd: 13 }]), "1 de 3 lo consigue. Falta 1 por tirar.");
+  assert.equal(V.grupo([{ tot: 15, cd: 13 }, { tot: 14, cd: 13 }]), "2 de 2 lo consiguen.");
+  assert.equal(V.grupo([{ tot: 15, cd: null }, { tot: 14, cd: null }]), "");
+});
