@@ -1977,6 +1977,8 @@ label{display:flex;flex-direction:column;gap:3px}
   .ps-letter label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:700;color:#5d4a22}
   .ps-letter input,.ps-letter select{background:#fbf4e0;color:#2a1d0c;border:1px solid #b9a678;min-height:44px}
   .ps-rsvp{display:flex;gap:8px;flex-wrap:wrap}
+  #ps-cal{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ps-letter .ps-reu{align-self:flex-start;background:#fbf4e0;color:#2a1d0c;border-color:#b9a678}
+  #reu-dlg{border:0;padding:0;background:none;color:inherit;width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px)}#reu-dlg::backdrop{background:rgba(0,0,0,.6)}#reu-dlg textarea{width:100%}
   .ps-fe{display:flex;flex-direction:column;gap:18px}.fe-dia{display:flex;flex-direction:column;gap:6px}.fe-dia .ps-rsvp{flex-wrap:nowrap;gap:6px}.fe-dia .ps-rsvp button{flex:1 1 0;padding:6px 4px}.ps-letter .fe-dia .sub{color:#5b4526}
   .fe-fila{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--divider)}.fe-fila>div:first-child{flex:1 1 14em;min-width:0}.fe-fila span.sub{display:block}
   .ps-rsvp button{flex:1 1 6em;min-height:44px}
@@ -2118,6 +2120,11 @@ label{display:flex;flex-direction:column;gap:3px}
         <div class="sj-link"><input id="sj-link" readonly aria-label="Enlace del sitio"><button type="button" id="sj-copy">Copiar</button><a class="btn" id="sj-open" target="_blank" rel="noopener">Abrir</a></div><div id="sj-codigo"></div>
         <div class="bar"><button type="button" class="pri" id="sj-publish">Publicar cambios</button><span class="sub" id="sj-pub" role="status"></span></div>
         <p class="sub">La invitación (portada, fecha, lugar, mensaje y grupo) se publica sola unos segundos después de cada cambio. Las páginas del diario llegan a los jugadores cuando pulsas «Publicar cambios». Qué personas, lugares y sesiones se enseñan se elige en «Diario».</p>
+      </div>
+      <div class="card">
+        <h3>Videollamada</h3>
+        <p class="sub" id="sj-reu"></p>
+        <div class="bar"><button type="button" data-reu-abre>Crear reunión o invitar</button></div>
       </div>
       <div class="card">
         <h3>Invitación</h3>
@@ -2332,12 +2339,12 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=4"></script><script src="secciones.js?v=4"></script><script src="banderas.js?v=1"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=4"></script><script src="secciones.js?v=5"></script><script src="banderas.js?v=1"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="calendario.js?v=1"></script><script src="fechas.js?v=1"></script><script src="recursos.js?v=3"></script>
+<script src="tiradas.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=2"></script><script src="reunion.js?v=1"></script><script src="recursos.js?v=3"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=4"></script><script src="invitacion.js?v=1"></script><script src="hoja.js?v=5"></script>
 <script>
 (function(){
@@ -2545,7 +2552,7 @@ function drawPanel(){var s=story(),act=0,ses=0,hrs=0,R=roster();
       '<div class="rowb" style="align-items:center"><span>'+meta(s)+'</span><span class="bar">'+startBtn(s)+'<button type="button" data-story="'+s.id+'">Abrir</button></span></div></div></div>';
     $("#p-next").innerHTML='<div class="card"><span class="eyebrow">Próxima sesión</span><div><h2 style="font-size:1.25rem">'+(s.next.date?esc(fdate(s.next.date)):"Sin fecha")+'</h2><p class="sub">'+(s.next.time?esc(s.next.time)+" | ":"")+esc(s.title)+'</p></div>'+
       '<div style="border-top:1px solid var(--divider);padding-top:12px" class="stack" style="gap:8px"><span class="sub">Jugadores en mesa</span><div class="chips">'+(R.length?R.map(function(x){return pcAva(x,1)}).join(""):'<span class="sub">Ninguno todavía</span>')+'</div></div>'+
-      '<p class="sub dm">La fecha se cambia en «Resumen», dentro de la historia.</p></div>'}
+      '<div class="bar dm"><button type="button" data-reu-abre>Videollamada</button></div><p class="sub dm">La fecha se cambia en «Resumen», dentro de la historia.</p></div>'}
   $("#p-act").innerHTML=S.activity.length?S.activity.slice(0,6).map(function(a){return'<li><span class="dot"></span><span class="t">'+esc(a.x)+'<time>'+ago(a.t)+'</time></span></li>'}).join(""):'<li><span class="t sub">Aquí irá apareciendo lo que registres: sesiones, personajes y notas.</span></li>';
   $("#p-party").innerHTML=R.length?R.slice(0,5).map(function(x){return'<li>'+pcAva(x)+'<span class="t"><b>'+esc(x.name||"Sin nombre")+'</b><small>'+esc(pcSub(x))+'</small></span><span class="badge done">Nv '+esc(x.level)+'</span></li>'}).join(""):'<li><span class="t sub">Añade personajes en «Personajes» y asígnalos a la historia.</span></li>'}
 
@@ -4798,13 +4805,16 @@ function sdApply(){var me=HN.menu(sdTab),sub=$("#sd-sub");
 sdApply();
 
 /* ---- resumen: lo que define la historia y lo que le falta ---- */
+/* El enlace de la videollamada (reunion.js), en s.reu: el mismo para todas las sesiones hasta que se cambie. */
+function reuDe(s){return window.REUNION&&s?REUNION.limpia(s.reu):""}
 function resFila(t,x,b){return'<div class="res-fila"><b>'+t+'</b><span>'+x+'</span>'+b+'</div>'}
 function resDraw(){var s=story(),el=$("#sd-res"),fa=$("#sd-falta");if(!s||!el)return;var R=roster(),bt=function(p,t){return'<button type="button" class="dm" data-sdir="'+p+'">'+t+'</button>'},lim=typeof s.limites==="string"&&s.limites.trim(),fr=$("#st-franja option:checked");
   el.innerHTML=resFila("Personajes",R.length?esc(R.map(function(p){return p.name||"sin nombre"}).join(", ")):"Ninguno todavía",'<a class="btn" href="#personajes">'+(R.length?"Ver":"Añadir")+'</a>')+
     resFila("Nivel",s.franja&&fr?esc(fr.textContent):"Sin definir",bt("edit","Cambiar"))+
     resFila("Sesión 0",(s.zero&&s.zero.trim()?"Introducción escrita":"Introducción sin escribir")+(players?"":lim?", límites definidos":", límites sin definir"),'<button type="button" data-sdir="s0">Abrir</button>')+
     resFila("De qué va",s.desc&&s.desc.trim()?esc(s.desc.trim().slice(0,160))+(s.desc.trim().length>160?"…":""):"Sin escribir",bt("edit","Cambiar"))+
-    resFila("Próxima sesión",s.next&&s.next.date?esc(fdate(s.next.date)+(s.next.time?", "+s.next.time:"")):"Sin fecha",bt("edit","Cambiar"));
+    resFila("Próxima sesión",s.next&&s.next.date?esc(fdate(s.next.date)+(s.next.time?", "+s.next.time:"")):"Sin fecha",bt("edit","Cambiar"))+
+    resFila("Videollamada",reuDe(s)?esc(REUNION.servicio(reuDe(s))):"Sin enlace",'<button type="button" class="dm" data-reu-abre>'+(reuDe(s)?"Invitar":"Crear")+'</button>');
   var F=HN.faltan(storyCheck(s),4);trmDraw(s);grpDraw(s);confDraw();
   fa.innerHTML=(F.lista.length?'<ul class="res-falta">'+F.lista.map(function(x){return'<li><span>'+esc(x.t)+'</span>'+(x.f&&x.f[0]?'<button type="button" data-cohfix="'+esc(x.f[0][0])+'">'+esc(x.f[0][1])+'</button>':"")+'</li>'}).join("")+'</ul>':'<p class="sub">No hay avisos pendientes.</p>')+
     '<div class="bar"><button type="button" data-sdir="rev">'+(F.total>F.lista.length?"Ver los "+F.total+" avisos y revisar con IA":"Revisar con IA")+'</button></div>'}
@@ -7717,12 +7727,13 @@ function psSnap(s){var inv=s.invite||{},c=coverOf(s),nx=s.next||{};
   // el códice ilustrado solo se abre en las historias +18
   if(s.adult){o.adult=1;var pr=window.CODICEJUG?CODICEJUG.propias(CODICE,{pox:POX.concat(S.g18&&S.g18.pox||[]),pos:POS.concat(S.g18&&S.g18.pos||[])}):null;if(pr)o.g18=pr}
   var fe=feAbiertas(s);if(fe.length){o.fe=fe;o.next={date:"",time:""}}
+  var reu=reuDe(s);if(reu)o.reu=reu;
   // la portada propia cuenta como cambio: si no, cambiarla no activaba «Publicar»
   var pk=psPoK(s);if(pk)o.po=pk;return o}
 function psHash(o){var t=JSON.stringify(o),h=5381;for(var i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+"."+t.length}
 /* «Añadir al calendario»: el .ics se arma en la página (calendario.js) y se descarga sin pasar por ningún servidor. */
 function psCalBtn(sn){var nx=sn&&sn.next||{};return window.CALENDARIO&&CALENDARIO.ics({fecha:nx.date})?'<button type="button" class="ps-cal" data-ps-cal="1">Añadir al calendario</button>':""}
-function psCal(){var sn=PS.snap||{},nx=sn.next||{},inv=sn.inv||{},t=window.CALENDARIO?CALENDARIO.ics({titulo:psStr(sn.title,120),fecha:nx.date,hora:nx.time,lugar:psStr(inv.lugar,120),enlace:location.origin+location.pathname+"?m="+encodeURIComponent(PS.id||""),uid:(PS.id||"mesa")+"-"+(nx.date||"")}):"";if(!t)return;
+function psCal(){var sn=PS.snap||{},nx=sn.next||{},inv=sn.inv||{},t=window.CALENDARIO?CALENDARIO.ics({titulo:psStr(sn.title,120),fecha:nx.date,hora:nx.time,lugar:psStr(inv.lugar,120),reunion:reuDe(sn),enlace:location.origin+location.pathname+"?m="+encodeURIComponent(PS.id||""),uid:(PS.id||"mesa")+"-"+(nx.date||"")}):"";if(!t)return;
   var u=URL.createObjectURL(new Blob([t],{type:"text/calendar;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download=CALENDARIO.nombre(sn.title);document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-ps-cal]");if(b)psCal()});
 /* El código de la mesa, para entrar desde www.cronicasdnd.com («Me han invitado») si se pierde el enlace. */
@@ -7828,11 +7839,11 @@ function sjDraw(){var tab=$("#tab-sitio");if(!tab||tab.hidden)return;var s=story
   $("#sj-publish").disabled=!dirty&&!!m.t;
   var tb=m.tab||{};$("#sj-tb-on").checked=!!tb.on;$("#sj-tb-mv").checked=!!tb.mv;$("#sj-tb-dr").checked=!!tb.dr;$("#sj-tb-mv").disabled=$("#sj-tb-dr").disabled=!tb.on;tbNote();
   if(sjFor!==m.id){sjFor=m.id;sjPlayers=[];SJG=null;sjPropDraw();sjPeople()}
-  sjFe(s,m);sjBad="";sjChat(m)}
+  sjFe(s,m);var ru=reuDe(s);$("#sj-reu").textContent=ru?"Los jugadores ven el botón para entrar por "+REUNION.servicio(ru)+" en la invitación y en su sitio.":"Todavía no hay enlace.";sjBad="";sjChat(m)}
 function sjFe(s,m){if(!FE)return;var f=s.invite&&s.invite.fechas||{},L=FE.limpia(f.L,FE.hoy()),r=FE.recuento(sjPlayers,L),link=psLink(m.id),fija=!f.on&&FE.clave(s.next&&s.next.date,s.next&&s.next.time);if(fija&&fija.slice(0,10)<FE.hoy())fija="";
   $("#sj-fe").checked=!!f.on;$("#sj-fe-on").hidden=!f.on;$("#sj-fe-d").min=FE.hoy();
   $("#sj-fe-env").hidden=!L.length||!m.t;$("#sj-fe-wa").href=FE.whatsapp(FE.mensaje({titulo:s.title,claves:L,enlace:FE.enlace(link)}));
-  $("#sj-fe-av").hidden=!fija||!m.t;if(fija)$("#sj-fe-avw").href=FE.whatsapp(FE.aviso({titulo:s.title,clave:fija,lugar:s.invite&&s.invite.lugar,enlace:link}));
+  $("#sj-fe-av").hidden=!fija||!m.t;if(fija)$("#sj-fe-avw").href=FE.whatsapp(FE.aviso({titulo:s.title,clave:fija,lugar:s.invite&&s.invite.lugar,reunion:reuDe(s),enlace:link}));
   var h=!L.length?'<p class="sub">Añade al menos dos fechas para que haya algo que elegir.</p>':r.filas.map(function(x){var ok=r.mejores.indexOf(x.k)>=0;
     return'<div class="fe-fila"><div><b>'+esc(FE.texto(x.k))+'</b>'+(ok?'<span class="sj-r si">La que mejor va</span>':"")+feQuien(x)+'</div><div class="bar"><button type="button"'+(ok?' class="pri"':"")+' data-fe-fija="'+x.k+'">Fijar</button><button type="button" class="ghost" data-fe-quita="'+x.k+'" aria-label="Quitar '+esc(FE.texto(x.k))+'">Quitar</button></div></div>'}).join("")+
     (sjPlayers.length?r.faltan.length?'<p class="sub">Faltan por votar: '+esc(r.faltan.join(", "))+'.</p>':'<p class="sub">Han votado todos los que han entrado.</p>':"")+(m.t?"":'<p class="sub">Para enviarla, antes tienes que pulsar «Publicar cambios» en «Enlaces».</p>');
@@ -8759,6 +8770,28 @@ if(GU){document.addEventListener("click",function(e){var b=e.target.closest&&e.t
 /* Envía la ficha y pide llevar ese personaje; el máster lo aprueba si hace falta. */
 function psFichaPon(f){var mine=psMine(),nm=f.nombre.slice(0,40);return psFichaSend(f).then(function(){PS.pjForm=false;PS.pjMsg="Ficha enviada. El máster la verá en su panel.";
   if(mine&&mine.pj!==nm)return psApi("PATCH","mesas/"+PS.id+"/yo",{pj:nm},PS.me.token).then(function(d){mine.pj=d.pj;mine.pide=d.pide;if(d.pide)PS.pjMsg="Ficha enviada. Llevarás a "+d.pide+" cuando el máster lo apruebe."},function(er){PS.pjMsg="Ficha enviada, pero no se ha podido poner el personaje a tu nombre: "+er.message})})}
+/* ---- videollamada: ventana propia, para usarla en cualquier momento y sin depender del sitio de jugadores ---- */
+function reuBtn(sn){var u=reuDe(sn);return u?'<a class="btn ps-reu" data-reu-ir target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">Entrar en la videollamada ('+esc(REUNION.servicio(u))+')</a>':""}
+function reuTexto(s){var m=sjMesa(s),n=s.next||{},k=FE?FE.clave(n.date,n.time):"";return REUNION.mensaje({titulo:s.title,cuando:k&&k.slice(0,10)>=FE.hoy()&&!feAbiertas(s).length?FE.texto(k):"",enlace:reuDe(s),sitio:m&&m.t?psLink(m.id):""})}
+function reuPinta(aviso){var d=$("#reu-dlg"),s=story(),u=reuDe(s);if(!d||!s)return;var t=u?reuTexto(s):"";
+  d.innerHTML='<div class="dlg-in"><div class="rowb"><h2>Videollamada</h2><button type="button" class="ghost" data-reu="cerrar" aria-label="Cerrar">✕</button></div>'+
+    (u?'<p>El grupo juega por <b>'+esc(REUNION.servicio(u))+'</b>. El enlace se queda para las próximas sesiones hasta que lo cambies.</p><div class="bar"><a class="btn pri" data-reu-ir target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">Entrar en la videollamada</a></div>'+
+      '<h3>Invitar</h3><label class="wide">Mensaje<textarea id="reu-tx" rows="7">'+esc(t)+'</textarea></label><div class="bar"><button type="button" data-reu="wa">WhatsApp</button><button type="button" data-reu="correo">Correo</button>'+(navigator.share?'<button type="button" data-reu="otra">Otra aplicación</button>':"")+'<button type="button" data-reu="copia">Copiar el mensaje</button></div>':"")+
+    (u?'<details><summary>Cambiar o quitar el enlace</summary>':"")+'<div class="stack" style="gap:12px"><p>Crea la reunión en Google Meet, copia su enlace y pégalo aquí. También vale uno de Zoom, Discord u otro servicio.</p><div class="bar"><a class="btn'+(u?"":" pri")+'" target="_blank" rel="noopener noreferrer" href="'+REUNION.NUEVA+'">Crear reunión en Google Meet</a></div>'+
+    '<form id="reu-f" class="stack" style="gap:8px"><label class="wide">Enlace de la reunión<input id="reu-u" inputmode="url" maxlength="300" autocomplete="off" placeholder="https://meet.google.com/abc-defg-hij" value="'+esc(u)+'"></label><div class="bar"><button type="submit"'+(u?"":' class="pri"')+'>Guardar el enlace</button>'+(u?'<button type="button" class="ghost" data-reu="quita">Quitar el enlace</button>':"")+'</div></form></div>'+(u?'</details>':"")+
+    '<p class="sub" id="reu-msg" role="status">'+esc(aviso||"")+'</p></div>'}
+function reuPon(u,aviso){stEdit(function(s){if(u)s.reu=u;else delete s.reu});sjDraw();reuPinta(aviso);sjFeYa()}
+document.addEventListener("click",function(e){if(!window.REUNION||!e.target.closest||!e.target.closest("[data-reu-abre]")||!story())return;var d=$("#reu-dlg");
+  if(!d){d=document.createElement("dialog");d.id="reu-dlg";d.setAttribute("aria-label","Videollamada");document.body.appendChild(d);
+    d.addEventListener("submit",function(ev){ev.preventDefault();var u=REUNION.limpia($("#reu-u").value);if(!u){$("#reu-msg").textContent="Ese enlace no sirve. Copia el de la reunión ya creada: empieza por https://";$("#reu-u").focus();return}reuPon(u,"Enlace guardado.")});
+    d.addEventListener("click",function(ev){if(ev.target===d){d.close();return}var b=ev.target.closest("[data-reu]"),s=story();if(!b||!s)return;var k=b.dataset.reu,x=$("#reu-tx"),t=x?x.value:"";
+      if(k==="cerrar")d.close();
+      else if(k==="quita"){if(confirm("¿Quitar el enlace? Los jugadores dejarán de ver el botón para entrar."))reuPon("","Enlace quitado.")}
+      else if(k==="wa")window.open(FE.whatsapp(t),"_blank","noopener");
+      else if(k==="correo")location.href=REUNION.correo("Videollamada de "+s.title,t);
+      else if(k==="otra")navigator.share({text:t}).catch(function(er){if(er&&er.name!=="AbortError")$("#reu-msg").textContent="No se ha podido compartir. Copia el mensaje."});
+      else if(k==="copia"){x.select();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){$("#reu-msg").textContent="Mensaje copiado."},function(){$("#reu-msg").textContent="Selecciona el mensaje y cópialo a mano."});else $("#reu-msg").textContent="Selecciona el mensaje y cópialo a mano."}})}
+  reuPinta();d.showModal()});
 /* ---- la votación de fechas en la página del jugador ---- */
 function feDe(){return FE&&PS.snap?FE.limpia(PS.snap.fe,FE.hoy()):[]}
 function feVotos(){var mine=psMine();return FE.votos(PS.fe||(mine&&mine.fe),feDe())}
@@ -8793,7 +8826,7 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
   var party=Array.isArray(sn.party)?sn.party.slice(0,20):[];
   root.innerHTML='<article class="ps-letter"><p class="ps-hi">'+(PS.para?esc(PS.para)+", hay":"Hay")+' un sitio para ti en la mesa de</p><h1>'+esc(psStr(sn.title,120)||"Una nueva aventura")+'</h1>'+
     (sn.system?'<p class="dj-m">'+esc(psStr(sn.system,80))+'</p>':"")+'<img id="ps-cov" src="'+esc(psCover())+'" alt="">'+
-    (when?'<p class="ps-when">'+esc(when)+'</p>'+psCalBtn(sn):'<p class="dj-m">La fecha de la próxima sesión está por decidir.'+(vota?" Más abajo puedes marcar qué días te vienen bien.":"")+'</p>')+
+    (when?'<p class="ps-when">'+esc(when)+'</p>'+psCalBtn(sn):'<p class="dj-m">La fecha de la próxima sesión está por decidir.'+(vota?" Más abajo puedes marcar qué días te vienen bien.":"")+'</p>')+reuBtn(sn)+
     (inv.lugar?'<p>'+esc(psStr(inv.lugar,120))+'</p>':"")+(sn.lvl?'<p class="ps-lvl">'+esc(psStr(sn.lvl,240))+'</p>':"")+(sn.adult?'<p class="ps-lvl">Historia para mayores de 18 años.</p>':"")+(inv.texto?'<p class="ps-tx">'+esc(psStr(inv.texto,1200))+'</p>':"")+(inv.firma?'<p class="ps-sig">'+esc(psStr(inv.firma,60))+'</p>':"")+
     '<form id="ps-join" autocomplete="off"><label>Tu nombre<input id="ps-name" maxlength="40" required autocomplete="given-name" value="'+esc(PS.para)+'"></label>'+
     '<label>Tu personaje<select id="ps-pc"><option value="">Todavía no lo sé</option>'+party.map(function(p){var n=psStr(p&&p.name,60);return n?'<option value="'+esc(n)+'">'+esc(n)+(p.info?" · "+esc(psStr(p.info,90)):"")+'</option>':""}).join("")+(HJ?'<option value="\u0001mio">Traigo mi propio personaje</option>':"")+'</select></label>'+
@@ -8861,7 +8894,7 @@ function psSite(){if(!PS.built)psSiteBuild();var sn=PS.snap||{},inv=sn.inv||{},m
   document.title=(psStr(sn.title,120)||"Mesa de juego")+" · Crónicas";
   $("#ps-hd").style.backgroundImage='url("'+psCover()+'")';
   $("#ps-title").textContent=psStr(sn.title,120)||"Mesa de juego";
-  $("#ps-cal").innerHTML=psCalBtn(sn);$("#ps-codigo").innerHTML=psCodigo(PS.id);
+  $("#ps-cal").innerHTML=reuBtn(sn)+psCalBtn(sn);$("#ps-codigo").innerHTML=psCodigo(PS.id);
   $("#ps-next").textContent=when?"Próxima sesión: "+when+(inv.lugar?" · "+psStr(inv.lugar,120):""):vota?"El grupo está votando la fecha de la próxima sesión.":"La próxima sesión está por decidir.";
   $("#ps-iam").textContent=mine?"Eres "+mine.nombre+(mine.pj?" y llevas a "+mine.pj:"")+"."+(mine.pide?" El máster tiene que aprobar que lleves a "+mine.pide+".":""):"";
   var box=$("#ps-myrsvp"),cur=vota?"vota":mine?mine.rsvp:"";if(box.getAttribute("data-v")!==cur){box.setAttribute("data-v",cur);box.innerHTML=cur==="si"||cur==="vota"?"":psRsvpBtns(cur)}

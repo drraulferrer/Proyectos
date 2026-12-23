@@ -58,7 +58,7 @@
     return "¿Cuándo jugamos a «" + o.titulo + "»? Marca los días que puedes:\n\n" + limpia(o.claves).map(function (k) { return "- " + texto(k); }).join("\n") + "\n\n" + o.enlace;
   }
   function aviso(o) {
-    return "Ya hay fecha para «" + o.titulo + "»: " + texto(o.clave) + "." + (o.lugar ? "\nDónde: " + o.lugar + "." : "") + "\n\nLa invitación: " + o.enlace;
+    return "Ya hay fecha para «" + o.titulo + "»: " + texto(o.clave) + "." + (o.lugar ? "\nDónde: " + o.lugar + "." : "") + (o.reunion ? "\nVideollamada: " + o.reunion : "") + "\n\nLa invitación: " + o.enlace;
   }
   function whatsapp(t) { return "https://wa.me/?text=" + encodeURIComponent(t); }
 
