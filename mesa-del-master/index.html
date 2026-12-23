@@ -2455,7 +2455,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="saneo.js?v=5"></script><script src="cuadricula.js?v=1"></script><script src="muros.js?v=1"></script><script src="marcha.js?v=2"></script>
 <script src="libro.js?v=9"></script>
 <script src="escena.js?v=6"></script>
-<script src="ritmo.js?v=6"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="visor-grupo.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script><script src="metas.js?v=1"></script>
+<script src="ritmo.js?v=7"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="visor-grupo.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script><script src="metas.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=5"></script>
 <script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=1"></script><script src="companero.js?v=1"></script><script src="dotacion.js?v=1"></script>
@@ -3057,7 +3057,7 @@ function chapHtml(c){var bt='style="min-height:28px;padding:0 8px;font-size:.8re
     resFila("Mapa",sel+(c.mapHint&&!mapName(c.map)?'<small class="sub" style="display:block">Conviene: '+esc(c.mapHint)+'</small>':""),'<button type="button" class="dm" data-chap-gen="'+c.id+'" '+bt+'>Generar mapa</button>')+
     escHtml(c)+
     '<details class="dm ops" data-ops="cap-'+c.id+'"><summary>Editar este capítulo</summary><div class="stack" style="gap:10px;padding-top:8px">'+
-    [["title","Título",120],["note","Qué pasa",2000],["leer","Para leer en voz alta",2000],["vias","Maneras de afrontarlo, una por línea",3000],["pistas","Pistas y dónde se consiguen, una por línea",3000],["checks","Guía de tiradas",1200],["ends","Desenlaces",1200],["foes","Enemigos",600]].filter(function(f){return TRM||f[0]!=="vias"&&f[0]!=="pistas"}).map(function(f){return'<label class="wide">'+f[1]+(f[0]==="title"?'<input data-chap-f="title" data-id="'+c.id+'" maxlength="'+f[2]+'" value="'+esc(c.title)+'">':'<textarea data-chap-f="'+f[0]+'" data-id="'+c.id+'" maxlength="'+f[2]+'" rows="3">'+esc(Array.isArray(c[f[0]])?c[f[0]].join("\n"):c[f[0]]||"")+'</textarea>')+'</label>'}).join("")+
+    [["title","Título",120],["note","Qué pasa",2000],["leer","Para leer en voz alta",2000],["vias","Maneras de afrontarlo, una por línea",3000],["pistas","Pistas y dónde se consiguen, una por línea",3000],["checks","Guía de tiradas",1200],["ends","Desenlaces",1200],["foes","Enemigos",900]].filter(function(f){return TRM||f[0]!=="vias"&&f[0]!=="pistas"}).map(function(f){return'<label class="wide">'+f[1]+(f[0]==="title"?'<input data-chap-f="title" data-id="'+c.id+'" maxlength="'+f[2]+'" value="'+esc(c.title)+'">':'<textarea data-chap-f="'+f[0]+'" data-id="'+c.id+'" maxlength="'+f[2]+'" rows="3">'+esc(Array.isArray(c[f[0]])?c[f[0]].join("\n"):c[f[0]]||"")+'</textarea>')+'</label>'}).join("")+
     (picOn(story())?'<label class="wide">Enfermedades y posturas, una por línea (nombre: escena)<textarea data-chap-pic="'+c.id+'" maxlength="3000" rows="3">'+esc(PIC.aTexto(c.pic))+'</textarea></label>':"")+
     '<div>'+chapRitmo(c)+'</div><div class="bar"><button type="button" class="ghost hurt" data-chap-rm="'+c.id+'">Quitar este capítulo</button></div></div></details>'}
 $("#sd-chaps").addEventListener("change",function(e){var d=e.target.dataset;if(!d.chapF)return;var v=e.target.value.trim();if(d.chapF==="title"&&!v){drawStory();return}
@@ -5317,7 +5317,7 @@ function storyCheck(s){var I=[],add=function(l,t,f){I.push({l:l,t:t,f:f||[]})},R
         add("info","«"+q.title+"» no está vinculada a ningún capítulo.",best?[["qchap:"+q.id+":"+best.id,"Vincular a «"+best.title+"»"],["tab:mis","Elegir otro"]]:[["tab:mis","Vincularla"]])}
       if(q.src==="sesion"&&!q.parent&&!q.main)add("warn","«"+q.title+"» surgió en la partida y no sirve a ninguna misión planteada.",[["tab:mis","Vincularla"]])});
     s.chapters.forEach(function(c,i){if(!s.quests.some(function(q){return q.chap===c.id}))add("info","El capítulo "+(i+1)+", «"+c.title+"», no hace avanzar ninguna misión.",[["tab:mis","Vincular una misión"]])})}
-  if(RT)RT.revisar(s.chapters,s.quests.filter(function(q){return q.st==="abierta"})).forEach(function(w){add(w.l,w.t,[["tab:cap","Ver los capítulos"]])});
+  if(RT)RT.revisar(s.chapters,s.quests.filter(function(q){return q.st==="abierta"})).forEach(function(w){add(w.l,w.t,[w.cap!=null?["foes:"+s.chapters[w.cap].id,"Completar los enemigos"]:["tab:cap","Ver los capítulos"]])});
   if(TRM)TRM.revisar(s.trama,s.chapters).forEach(function(w){add(w.l,w.t,/^El capítulo/.test(w.t)?[["tab:cap","Ver los capítulos"]]:[])});
   if(ELN)ELN.avisos(s.trama,grpR(s)).forEach(function(t){add("warn",t,[["vinc","Ver los vínculos"]])});
   if(OB&&(s.items||[]).length)OB.revisar(s.items,{libros:expRaw(),pnj:s.npcs,botin:(s.loot||[]).map(function(o){return o.x}),
@@ -5331,8 +5331,12 @@ function storyCheck(s){var I=[],add=function(l,t,f){I.push({l:l,t:t,f:f||[]})},R
   (s.facts||[]).forEach(function(f){if(!/muer|murió|asesinad|fallec|cadáver/i.test(f.x))return;s.npcs.forEach(function(n){if(n.st!=="muerto"&&sameName(f.x,n.name)&&new RegExp(nmz(n.name).split(" ").filter(function(w){return w.length>=4})[0]||"#","i").test(nmz(f.x)))add("warn","Según los hechos, «"+n.name+"» ha muerto, pero sigue marcado como vivo.",[["npcdead:"+n.id,"Marcarlo como muerto"]])})});
   if(!(s.places||[]).length)add("info","La historia no tiene lugares: el máster no sabe qué mapas cargar.",[["tab:lug","Añadir lugares"]]);
   return I}
+/* Abre un capítulo por el campo que hay que completar. */
+function capCampo(id,campo){var s=story();if(!s)return;advSel[s.id]=id;sdIr("cap");drawStory();
+  var t=$('#sd-chaps textarea[data-chap-f="'+campo+'"][data-id="'+id+'"]');if(!t)return;t.closest("details").open=true;t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);t.scrollIntoView({block:"center"})}
 function cohFix(k){var s=story();if(!s)return;var P=k.split(":"),a=P[0];
   if(a==="tab"){sdIr(P[1]||"mis");return}
+  if(a==="foes"){capCampo(P[1],"foes");return}
   if(a==="vinc"){sdIr("res");var vu=$("#sd-union-t");if(vu.hidden)vu=$("#sd-conf-t");if(vu){vu.tabIndex=-1;vu.focus({preventScroll:true});vu.scrollIntoView({block:"start"})}return}
   if(a==="hitos"){sdIr("mis");qHitosIA(P[1]);return}
   stEdit(function(s){if(a==="main")s.quests.forEach(function(q){q.main=q.id===P[1]});
