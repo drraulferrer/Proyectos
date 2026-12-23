@@ -2594,8 +2594,8 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=3"></script>
-<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=4"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=6"></script><script src="fichapdf.js?v=1"></script>
+<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=4"></script>
+<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=4"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=7"></script><script src="oficial.js?v=1"></script><script src="pdfbase.js?v=1"></script><script src="fichapdf.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -4493,7 +4493,7 @@ function clsOf(p){return flat(p.cls)}
 function featList(p){var c=clsOf(p),l=int(p.level,1),F=[];
   if(/barbar/.test(c))F.push({k:"rage",n:"Furia",max:l>=6?4:l>=3?3:2,t:"acción adicional; +2 al daño cuerpo a cuerpo y mitad del daño de los ataques hasta el final del combate",rest:"l"});
   if(/guerrer|luchador/.test(c)){F.push({k:"wind",n:"Tomar aliento",max:l>=4?3:2,t:"acción adicional; recupera 1d10 + nivel PG",rest:"s"});if(l>=2)F.push({k:"surge",n:"Acción súbita",max:1,t:"te da una acción más este turno",rest:"s"})}
-  if(/palad/.test(c))F.push({k:"lay",n:"Imposición de manos",max:1,t:"acción; cura 5 PG por nivel a quien elijas en «Curar a»",rest:"l"});
+  if(/palad/.test(c))F.push({k:"lay",n:"Imposición de manos",max:1,t:"acción adicional; cura 5 PG por nivel a quien elijas en «Curar a»",rest:"l"});
   if(/bard/.test(c))F.push({k:"insp",n:"Inspiración bárdica",max:Math.max(1,p.full?abMod(p,"car"):2),t:"acción adicional; el aliado de «Curar a» suma 1d6 a su próximo ataque",rest:"l"});
   if(/clerig/.test(c)&&l>=2)F.push({k:"turn",n:"Expulsar muertos vivientes",max:l>=6?3:2,t:"acción; cada no muerto tira SAB o huye",rest:"s"});
   if(/monje/.test(c)&&l>=2)F.push({k:"flurry",n:"Ráfaga de golpes",max:l,t:"acción adicional; dos golpes sin arma contra el objetivo",rest:"s"});
@@ -4538,7 +4538,7 @@ $("#cb-auto").addEventListener("click",function(e){var b=e.target.closest("[data
     if(k==="rage"){use();addCond(c,"En furia");clog(v.name+" entra en furia: +2 al daño cuerpo a cuerpo y recibe la mitad del daño de los ataques hasta el final del combate.");why("La furia es una acción adicional: no gasta la acción, así que todavía puede atacar este turno.");return"again"}
     if(k==="wind"){use();var h=d(10)+l;mend(c,h);clog(v.name+" toma aliento y recupera "+h+" PG. Queda con "+hpOf(c)+".");why("Tomar aliento es una acción adicional: todavía puede actuar este turno.");return"again"}
     if(k==="surge"){use();c.extra=1;clog(v.name+" usa Acción súbita: este turno tiene una acción más.");return"again"}
-    if(k==="lay"){var t=find($("#au-heal-t").value);if(!t)return false;use();mend(t,5*l);clog(v.name+" impone las manos sobre "+view(t).name+" y le cura "+5*l+" PG. Queda con "+hpOf(t)+".");return}
+    if(k==="lay"){var t=find($("#au-heal-t").value);if(!t)return false;use();mend(t,5*l);clog(v.name+" impone las manos sobre "+view(t).name+" y le cura "+5*l+" PG. Queda con "+hpOf(t)+".");why("Imponer las manos es una acción adicional: todavía puede actuar este turno.");return"again"}
     if(k==="insp"){var t2=find($("#au-heal-t").value);if(!t2||t2===c){clog("La inspiración bárdica es para un aliado: elígelo en «Curar a».");return false}use();addCond(t2,"Inspirado");clog(v.name+" inspira a "+view(t2).name+": sumará 1d6 a su próximo ataque.");return"again"}
     if(k==="turn"){var U=foes().filter(function(x){return/esqueleto|zombi|necrofago|espectro|momia|vampir|fantasma|no muerto/.test(flat(x.base||x.name))});if(!U.length){clog("No hay muertos vivientes que expulsar en este combate.");return false}use();var dc=p.sdc==null?13:p.sdc;
       clog(v.name+" alza su símbolo sagrado: cada muerto viviente tira salvación de SAB contra CD "+dc+".");U.forEach(function(x){var r=d(20),m=saveMod(x,"SAB"),ok=r+m>=dc;if(!ok){x.fled="huye";addCond(x,"Huido")}clog("  "+view(x).name+" tira "+r+" "+sgn(m)+" = "+(r+m)+": "+(ok?"resiste.":"huye expulsado."))});return}
@@ -4657,9 +4657,13 @@ function sheetFromFields(F,text){var o={},ab={},any=false,k;
     else if(/^wpn\d*atkbonus/.test(k)&&o.ataque==null&&sgnNum(F[k])!=null)o.ataque=sgnNum(F[k]);
     else if(/^wpn\d*damage/.test(k)&&!o.dano){var dm=/\d+d\d+(\s*[+-]\s*\d+)?/.exec(String(F[k]).replace(/−/g,"-"));if(dm)o.dano=dm[0].replace(/\s/g,"")}}
   /* la ficha en PDF de esta app trae su lista de conjuros: en el resto del texto hay nombres de otros */
-  var tl=" "+String(F.spellnames||text||"").toLowerCase()+" ",sp2=[];Object.keys(SPEN).forEach(function(en){if(tl.indexOf(en)>=0&&sp2.indexOf(SPEN[en])<0)sp2.push(SPEN[en])});
+  var suyos=Object.keys(F).filter(function(k){return/^spellname\d+$/.test(k)}).map(function(k){return F[k]}).join("\n"),tl=" "+String(F.spellnames||suyos||text||"").toLowerCase()+" ",sp2=[];Object.keys(SPEN).forEach(function(en){if(tl.indexOf(en)>=0&&sp2.indexOf(SPEN[en])<0)sp2.push(SPEN[en])});
   SPELLS.forEach(function(x){if(tl.indexOf(x[0].toLowerCase())>=0&&sp2.indexOf(x[0])<0)sp2.push(x[0])});if(/\bsleep\b/.test(tl)&&sp2.indexOf("Sueño")<0)sp2.push("Sueño");if(/\bweb\b/.test(tl)&&sp2.indexOf("Telaraña")<0)sp2.push("Telaraña");
-  if(sp2.length)o.conjuros=sp2;return o}
+  if(sp2.length)o.conjuros=sp2;o.oficial=OFICIAL.deBeyond(F);return o}
+/* Lo que solo sale en la hoja de 2024: idiomas, aspecto, páginas del manual, dotes, maestrías, equipo y los conjuros que el combate no conoce. */
+function sheetOficial(p,x){if(!x)return;var ofi=RECURSOS.oficial(Object.assign({},p.ofi,x.ofi,{pag:Object.assign({},p.ofi&&p.ofi.pag,x.ofi.pag),peso:Object.assign({},p.ofi&&p.ofi.peso,x.ofi.peso)}));if(ofi)p.ofi=ofi;
+  var sinPar=function(n){return OFICIAL.llave(String(n).replace(/\s*\(.*$/,""))},une=function(k,L){if(!L.length)return;var A=Array.isArray(p[k])?p[k]:[];p[k]=A.concat(L.filter(function(n){return!A.some(function(y){return OFICIAL.enSrd(y)===OFICIAL.enSrd(n)||k==="feats"&&sinPar(y)===sinPar(n)})}))};
+  une("spells",x.conj);une("feats",x.dotes);if(x.ofi.mae&&!(p.mae&&p.mae.length))p.mae=x.ofi.mae.slice();if(!mochOf(p).length&&x.moch.length)p.mochila=x.moch}
 function sheetApply(p,j){var n=0,c=j.caracteristicas;sheet(p);
   if(c&&typeof c==="object"){ABK.forEach(function(a){var v=num(c[a]!=null?c[a]:c[ABN[a]]!=null?c[ABN[a]]:c[ABEN[a][0]]);if(v>=1&&v<=30){p.ab[a]=v;n++}})}
   if(Array.isArray(j.salvaciones))p.sv=ABK.filter(function(a){return j.salvaciones.some(function(x){var f=flat(x);return f===a||f.indexOf(flat(ABL[a]))===0||ABEN[a].some(function(q){return f.indexOf(q)===0})})});
@@ -4667,6 +4671,7 @@ function sheetApply(p,j){var n=0,c=j.caracteristicas;sheet(p);
   if(num(j.velocidad_m)>0)p.speed=parseFloat(String(j.velocidad_m).replace(",","."))||9;
   if(typeof j.caracteristica_conjuros==="string"){var cf=flat(j.caracteristica_conjuros);ABK.forEach(function(a){if(cf===a||cf.indexOf(flat(ABL[a]))===0||ABEN[a].some(function(q){return cf.indexOf(q)===0}))p.cast=a})}
   if(Array.isArray(j.conjuros))p.spells=SPELLS.map(function(x){return x[0]}).filter(function(nm){return j.conjuros.some(function(q){var f=flat(q);return f===flat(nm)||SPEN[String(q).toLowerCase().trim()]===nm})});
+  sheetOficial(p,j.oficial);
   if(n>=3){p.full=true;var keep={init:p.init,pp:p.pp};sheetCalc(p);if(keep.init)p.init=keep.init;if(keep.pp&&keep.pp!==10)p.pp=keep.pp}
   if(j.ataque!=null&&sgnNum(j.ataque)!=null&&sgnNum(j.ataque)!==0)p.atk=sgnNum(j.ataque);if(j.dano&&/\d+d\d+/.test(j.dano))p.dmg=String(j.dano).replace(/\s/g,"").slice(0,20);
   if(num(j.cd_conjuros)>0)p.sdc=num(j.cd_conjuros);if(j.ataque_conjuros!=null&&sgnNum(j.ataque_conjuros))p.satk=sgnNum(j.ataque_conjuros);
@@ -7204,6 +7209,9 @@ function fromFields(F){function g(){for(var i=0;i<arguments.length;i++){var v=F[
 function addImported(j,how){var el=$("#ch-msg"),s=story(),mx=num(j.pg_max),hp=j.pg_actuales==null||j.pg_actuales===""?mx:num(j.pg_actuales);
   if(!str(j.nombre,60)){el.textContent="No he encontrado el nombre del personaje. Prueba con el PDF que exporta D&D Beyond.";return}
   var p={id:uid(),name:str(j.nombre,60),race:BEY.especie(str(j.especie,60)),cls:BEY.clase(str(j.clase,60)),bg:BEY.trasfondo(str(j.trasfondo,60)),look:str(j.aspecto,400),bio:str(j.historia,3000),player:str(j.jugador,40),level:Math.max(1,num(j.nivel)||1),ac:num(j.ca)||10,max:mx||10,hp:mx?Math.min(mx,hp||mx):10,pp:num(j.percepcion_pasiva)||10,init:num(j.iniciativa),story:chFilter||(s?s.id:""),status:"activo",isNew:true};
+  /* si ya está en el grupo, se puede completar su ficha sin tocar nivel, vida ni lo que lleva escrito */
+  var ya=j.oficial&&S.party.filter(function(q){return flat(q.name)===flat(p.name)&&(!p.story||!q.story||q.story===p.story)})[0];
+  if(ya&&confirm("Ya tienes a «"+ya.name+"».\n\nAceptar: completar su ficha con las dotes, los conjuros, los idiomas, el aspecto y las páginas del manual de este PDF. No cambia su nivel ni su vida, y su mochila solo se llena si está vacía.\n\nCancelar: añadirlo como un personaje nuevo.")){sheetOficial(ya,j.oficial);touch();el.textContent="Ficha de «"+ya.name+"» completada con el PDF.";return}
   var shm=sheetApply(p,j);S.party.push(p);chEdit=p.id;shOpen=p.id;chQ="";$("#ch-q").value="";touch();el.textContent="«"+p.name+"» importado "+how+". "+shm+" Revisa los datos y pulsa «Listo».";
   pcVer(p.id)}
 /* los importados antes de que se tradujeran los nombres: clase, especie y trasfondo en español, y con la clase, sus conjuros */
@@ -7279,13 +7287,21 @@ function pcImagenes(p){var u=p.ref?pcRefUrl(p):"",hay=p.ref||p.body||p.pic;
     '<div class="bar"><button type="button" data-pc-body="'+p.id+'">Cuerpo entero y avatar con Kie.ai</button><button type="button" data-pc-kie="'+p.id+'">Solo el retrato con Kie.ai</button>'+(window.FGB&&FGB.meshy()?'<button type="button" data-fg-meshy="'+p.id+'">'+(FGB.id(p)?"Nueva figura 3D":"Generar figura 3D")+'</button>':"")+'</div>'+
     '<div class="bar"><button type="button" class="ghost" data-pc-pic="'+p.id+'">'+(p.pic?"Cambiar retrato":"Subir retrato")+'</button><button type="button" class="ghost" data-pc-bodyup="'+p.id+'">'+(p.body?"Cambiar cuerpo entero":"Subir cuerpo entero")+'</button><button type="button" class="ghost" data-fg-up="'+p.id+'">Importar figura .glb</button><button type="button" class="ghost" data-pc-gen="'+p.id+'">Crear el prompt</button></div></fieldset>'}
 /* al editar, la tarjeta es el formulario, desde arriba y a todo el ancho */
+/* lo que la hoja de 2024 pide y no se usa en las partidas: solo sale en la ficha en PDF de su jugador */
+var OFABRE={},OFC=[["tam","Tamaño",30],["alin","Alineamiento",40],["idi","Idiomas",200],["herr","Herramientas",200]],OFT=[["asp","Aspecto",600],["his","Historia y personalidad",2400]];
+function ofHtml(p){var x=p.ofi||{};return'<details class="pc-bio" data-of-box="'+p.id+'"'+(OFABRE[p.id]?" open":"")+'><summary>Datos para la ficha en PDF</summary><p class="sub">Salen en la ficha que descarga su jugador, que también los lee. No escribas aquí nada que no deba saber.</p><div class="fgrid">'+
+  OFC.map(function(c){return'<label>'+c[1]+'<input data-of="'+p.id+'" data-k="'+c[0]+'" maxlength="'+c[2]+'" value="'+esc(x[c[0]]||"")+'"></label>'}).join("")+'</div>'+
+  OFT.map(function(c){return'<label class="wide">'+c[1]+'<textarea class="crece" data-of="'+p.id+'" data-k="'+c[0]+'" rows="3" maxlength="'+c[2]+'">'+esc(x[c[0]]||"")+'</textarea></label>'}).join("")+
+  '<label class="ck"><input type="checkbox" data-of="'+p.id+'" data-k="hito"'+(x.hito?" checked":"")+'> Sube de nivel por hitos, sin contar PX</label></details>'}
+$("#ch-cards").addEventListener("input",function(e){var t=e.target,p=t.dataset.of&&pc(t.dataset.of);if(!p)return;var o=Object.assign({},p.ofi);o[t.dataset.k]=t.type==="checkbox"?t.checked:t.value;p.ofi=o;touch(false)});
+document.addEventListener("toggle",function(e){var d=e.target,k=d&&d.getAttribute&&d.getAttribute("data-of-box");if(k)OFABRE[k]=d.open},true);
 function pcForm(p){return'<article class="pcard pc-ed" data-pcard="'+p.id+'"><div class="pc-top">'+pcAva(p)+'<span class="t"><b>'+esc(p.name||"Sin nombre")+'</b><span class="sub">'+esc(pcSub(p))+'</span></span><button type="button" class="pri" data-ch-edit="'+p.id+'">Listo</button></div>'+
     Object.keys(PCL).map(function(k){return'<datalist id="pcl-'+k+'">'+PCL[k](p).map(function(n){return'<option value="'+esc(n)+'">'}).join("")+'</datalist>'}).join("")+
     '<div class="fgrid">'+PF.map(function(c){return'<label>'+c[1]+'<input id="c-'+p.id+'-'+c[0]+'" data-pc="'+p.id+'" data-f="'+c[0]+'" '+(c[2]==="n"?'type="number"':PCL[c[0]]?'list="pcl-'+c[0]+'"':"")+' value="'+esc(p[c[0]]==null?"":p[c[0]])+'"></label>'}).join("")+
       '<label>Campaña en la que juega<select id="c-'+p.id+'-story" data-pc="'+p.id+'" data-f="story"><option value="">Sin historia</option>'+S.stories.map(function(x){return'<option value="'+x.id+'"'+(p.story===x.id?" selected":"")+'>'+esc(x.title)+'</option>'}).join("")+'</select></label>'+
       '<label>Estado<select id="c-'+p.id+'-status" data-pc="'+p.id+'" data-f="status"><option value="activo">Activo</option><option value="pausa"'+(p.status==="pausa"?" selected":"")+'>En pausa</option></select></label></div>'+
       '<label class="wide">Cómo es, para generar su retrato<input id="c-'+p.id+'-look" data-pc="'+p.id+'" data-f="look" value="'+esc(p.look||"")+'" placeholder="Pelirroja, cicatriz en la ceja, armadura de placas abollada, mirada desafiante"></label>'+
-       '<label class="wide">Historia personal y trasfondo<textarea id="c-'+p.id+'-bio" data-pc="'+p.id+'" data-f="bio" rows="5" placeholder="De dónde viene, qué quiere, qué teme, a quién debe algo y qué secreto guarda">'+esc(p.bio||"")+'</textarea></label>'+bfHtml(p)+
+       '<label class="wide">Historia personal y trasfondo<textarea id="c-'+p.id+'-bio" data-pc="'+p.id+'" data-f="bio" rows="5" placeholder="De dónde viene, qué quiere, qué teme, a quién debe algo y qué secreto guarda">'+esc(p.bio||"")+'</textarea></label>'+bfHtml(p)+ofHtml(p)+
       pcImagenes(p)+
       (pcGenId===p.id?'<label class="wide">Prompt para el generador de imágenes<textarea id="pcg-text" style="min-height:7em">'+esc(pcGenText)+'</textarea></label><div class="bar"><button type="button" class="pri" data-pc-copy="1">Copiar el prompt</button></div><p class="sub">Pégalo en tu generador de imágenes, pide formato cuadrado, descarga el resultado y súbelo con «Subir retrato».</p>':"")+
       sheetHtml(p)+fiHtml(p)+'<div class="bar"><button type="button" class="pri" data-ch-edit="'+p.id+'">Listo</button><button type="button" class="ghost hurt" data-rmpc="'+p.id+'">Eliminar personaje</button></div>'+'</article>'}
@@ -8741,7 +8757,7 @@ function recDe(p,s){var F=featList(p),sl=p.full||Array.isArray(p.slots),lv=int(p
   if(window.PERFIL&&s)PERFIL.suyo(p.name,s.items,s.loot).forEach(function(o){var k=String(o.n||"").toLowerCase();if(k&&!ya[k]){ya[k]=1;M.push({n:o.n,c:null,u:o.q||""})}});
   return{px:{niv:lv,px:int(p.xp,0),sig:lv<20?LVX[lv]:0},cans:int(p.cans,0),pg:[int(p.hp,0),int(p.max,0)],dg:[Math.max(0,lv-int(p.hdUsed,0)),lv,hitDie(p.cls)],
     esp:sl?p.slots.map(function(n,i){return[Math.max(0,(+n||0)-(+p.used[i]||0)),+n||0]}):[],
-    ras:F.map(function(f){return{n:f.n,q:Math.max(0,f.max-featUsed(p,f.k)),max:f.max,d:f.rest==="s"?"c":"l",t:f.t}}),pas:passives(p),moch:M}}
+    ras:F.map(function(f){return{n:f.n,q:Math.max(0,f.max-featUsed(p,f.k)),max:f.max,d:f.rest==="s"?"c":"l",t:f.t}}),pas:passives(p),moch:M,ofi:Object.assign({},p.ofi,Array.isArray(p.mae)&&p.mae.length?{mae:p.mae}:{})}}
 /* Cada pocos segundos: recoge lo que han gastado los jugadores y publica los recursos si han cambiado. */
 var RCD={h:"",busy:false};
 function recGasta(s,u){var k=String(u.pj||"").toLowerCase(),raw=String(u.n||""),n=raw.toLowerCase(),hecho=null,m;
@@ -9830,8 +9846,10 @@ function psNotaAdd(){var ta=$("#ps-nota-x"),x=ta.value.trim(),msg=$("#ps-nota-ms
 function psNotaRm(id){if(!PS.me||!confirm("¿Borrar esta nota?"))return;
   psApi("DELETE","mesas/"+PS.id+"/notas/"+id,undefined,PS.me.token).then(function(){PS.notas=(PS.notas||[]).filter(function(n){return n.id!==id});PS.notaKey="";psNotas()},function(er){$("#ps-nota-msg").textContent=er.message})}
 /* ---- pestaña «Personaje»: la hoja que publica el máster, o la que envió el jugador, y sus tiradas ---- */
+/* Una ficha importada no trae la lista de rasgos de su clase: sale de la tabla de la SRD. */
+function psConRasgos(h){var c=h.id&&h.id.cls;return PG&&c&&CC_CL[c]&&!(Array.isArray(h.clsf)&&h.clsf.length)?Object.assign({},h,{cls:c,clsf:guRasgos(c,h.niv,h.id.sub,[])}):h}
 function psHoja(){var sn=PS.snap||{},mine=psMine(),P=Array.isArray(sn.party)?sn.party:[],k=mine&&mine.pj?String(mine.pj).toLowerCase():"";
-  for(var i=0;k&&i<P.length;i++)if(P[i]&&P[i].f&&psStr(P[i].name,60).toLowerCase()===k)return{h:P[i].f,de:"dm"};
+  for(var i=0;k&&i<P.length;i++)if(P[i]&&P[i].f&&psStr(P[i].name,60).toLowerCase()===k)return{h:psConRasgos(P[i].f),de:"dm"};
   if(!PS.ficha||!HJ)return null;var h=HJ.deEnviada(PS.ficha);if(PG&&PS.ficha.equipo){h.cls=PS.ficha.clase;h.clsf=guRasgos(PS.ficha.clase,PS.ficha.nivel,PS.ficha.sub,[])}return{h:h,de:"yo"}}
 /* Lo que el personaje puede gastar, publicado por la app del máster (recursos.js), y los textos del SRD para explicar
    cuándo se usa cada cosa. */
@@ -9841,9 +9859,9 @@ function recPoll(){if(!PS.me||!PS.built||!window.RECURSOS||PS.recBusy)return;PS.
 function psSrd(){if(PS.srd||PS.srdPide)return;PS.srdPide=true;
   Promise.all([fetch("data/srd-conjuros.json").then(function(r){return r.json()}),fetch("data/srd-rasgos.json").then(function(r){return r.json()}),fetch("data/srd-origenes.json").then(function(r){return r.json()},function(){return null})]).then(function(a){var c={},dt={};
     // las dotes de origen vienen en un solo texto: cada una empieza por su nombre y la línea «Dote de origen»
-    var T=String(a[2]&&a[2].dotes_origen||"").split("\n"),cur=null;T.forEach(function(l,i){if(T[i+1]&&T[i+1].trim()==="Dote de origen"){cur=psLlave(l);dt[cur]=[];return}if(cur&&l.trim()!=="Dote de origen")dt[cur].push(l)});
+    var T=String(a[2]&&a[2].dotes_origen||"").split("\n"),cur=null;T.forEach(function(l,i){if(T[i+1]&&T[i+1].trim()==="Dote de origen"){cur=psLlave(l);dt[cur]=[];return}if(/^Dotes /.test(l))cur=null;if(cur&&l.trim()!=="Dote de origen")dt[cur].push(l)});
     Object.keys(dt).forEach(function(k){dt[k]=dt[k].join("\n").trim()});
-    (a[0]&&Array.isArray(a[0].c)?a[0].c:[]).forEach(function(x){if(Array.isArray(x)&&typeof x[0]==="string")c[psLlave(x[0])]=x});PS.srd={c:c,r:a[1]&&a[1].rasgos||{},dt:dt};if(PS.tab==="pj")psPj()},function(){PS.srdPide=false})}
+    (a[0]&&Array.isArray(a[0].c)?a[0].c:[]).forEach(function(x){if(Array.isArray(x)&&typeof x[0]==="string")c[psLlave(x[0])]=x});PS.srd={c:c,r:a[1]&&a[1].rasgos||{},dt:dt,esp:a[2]&&a[2].especies||{}};if(PS.tab==="pj")psPj()},function(){PS.srdPide=false})}
 function psLlave(t){return String(t||"").toLowerCase().replace(/\(.*?\)/g,"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9ñ ]/g," ").replace(/\s+/g," ").trim()}
 function psBarra(et,v,max,nota){var pc=max>0?Math.max(0,Math.min(100,Math.round(v/max*100))):0;return'<div class="ps-bar"><div class="rowb"><b>'+esc(et)+'</b><span>'+esc(v.toLocaleString("es-ES")+" de "+max.toLocaleString("es-ES"))+'</span></div><div class="tb-hp"><i style="width:'+pc+'%"></i></div>'+(nota?'<p class="sub">'+esc(nota)+'</p>':"")+'</div>'}
 function psMin(t){t=String(t);return t.charAt(0).toLowerCase()+t.slice(1)}
@@ -9863,10 +9881,10 @@ var PS_CUANDO=[["accion","Con tu acción","Una por turno. Atacar, lanzar un conj
 /* Todo lo que sabe hacer, con su explicación: lo usan esta pestaña y la ficha en PDF. */
 function psSabeL(h){var R=PS.rec||{},L=[],srd=PS.srd,uso={},vistos={};(R.ras||[]).forEach(function(x){uso[psLlave(x.n)]=x});if(!srd)psSrd();
   function busca(n,mapa){var k=psLlave(n);if(mapa[k])return mapa[k];var r=null;Object.keys(mapa).forEach(function(m){if(!r&&(m.indexOf(k)===0||k.indexOf(m)===0))r=mapa[m]});return r}
-  function usoDe(n){var k=psLlave(n),u=uso[k];if(!u)Object.keys(uso).forEach(function(m){if(!u&&(m.indexOf(k)===0||k.indexOf(m)===0))u=uso[m]});if(u)vistos[psLlave(u.n)]=1;return u}
-  (Array.isArray(h.conj)?h.conj:[]).forEach(function(n){var x=srd&&busca(n,srd.c),lv=x?+x[1]||0:-1;
+  function usoDe(n){var k=psLlave(OFICIAL.enHoja(n)),u=uso[k];if(!u)Object.keys(uso).forEach(function(m){if(!u&&(m.indexOf(k)===0||k.indexOf(m)===0))u=uso[m]});if(u)vistos[psLlave(u.n)]=1;return u}
+  (Array.isArray(h.conj)?h.conj:[]).forEach(function(n){var x=srd&&(srd.c[OFICIAL.enSrd(n)]||busca(n,srd.c)),lv=x?+x[1]||0:-1;
     L.push({n:psStr(n,60),w:x?RECURSOS.cuando(x[4]):"accion",m:x?[(lv?"Conjuro de nivel "+lv:"Truco"),x[4],x[5]&&"alcance "+psMin(x[5]),x[7]&&"dura "+psMin(x[7])].filter(Boolean).join(" · "):"Conjuro",
-      d:x?String(x[8]||""):"",g:x?(lv?"Gasta un espacio de nivel "+lv+" o superior.":"No gasta nada: puedes lanzarlo cuantas veces quieras."):"",lv:lv})});
+      d:x?String(x[8]||""):"",g:x?(lv?"Gasta un espacio de nivel "+lv+" o superior.":"No gasta nada: puedes lanzarlo cuantas veces quieras."):"",lv:lv,srd:x||null})});
   var cl=srd&&h.cls?srd.r[Object.keys(srd.r).filter(function(k){return psLlave(k)===psLlave(h.cls)})[0]]||{}:{},mapa={};Object.keys(cl).forEach(function(k){mapa[psLlave(k)]=[k,cl[k]]});
   (Array.isArray(h.clsf)?h.clsf:[]).forEach(function(n){var x=busca(n,mapa),u=usoDe(n),t=x?String(x[1]):u?u.t:"";L.push({n:psStr(n,60),w:RECURSOS.cuando(t),m:"Rasgo de clase",d:t,u:u})});
   (R.ras||[]).forEach(function(u){if(!vistos[psLlave(u.n)])L.push({n:u.n,w:RECURSOS.cuando(u.t),m:"Rasgo de clase",d:u.t,u:u})});
@@ -10005,7 +10023,8 @@ function psRetrato(){var sn=PS.snap||{},mine=psMine(),k=mine&&mine.pj?String(min
 /* La ficha con todo lo que lleva ganado, en un PDF que se hace en el móvil (fichapdf.js). */
 var FPDF=window.FICHAPDF||null,PDF_SRD="Conjuros y rasgos: SRD 5.2.1 de Wizards of the Coast, licencia CC BY 4.0.";
 function psPdfDatos(X){var h=X.h,sn=PS.snap||{},f=PS.ficha,y=psMine()||{},E=CODICEJUG.estado(CODICE,sn.adult?(psCodMio()||{}).e:null),suya=f&&psStr(f.nombre,60).toLowerCase()===psStr(h.n,60).toLowerCase();
-  return FPDF.datos({h:h,rec:PS.rec,sabe:psSabeL(h),jugador:y.nombre,mesa:sn.title,historia:suya?f.historia:"",equipo:suya?f.equipo:[],cast:castGuess(h.id&&h.id.cls||h.cls||h.sub),estado:E.L.map(function(x){return x.n}),nota:PS.srd?PDF_SRD:""},HJ,SKL)}
+  var id=h.id||{},T=PS.srd&&PS.srd.esp||{},ek=Object.keys(T).filter(function(k){return String(id.esp||"").indexOf(k)===0})[0],tam=ek&&CC_SP[ek]?CC_SP[ek].t:"";
+  return FPDF.datos({h:h,rec:PS.rec,especie:ek?OFICIAL.especie(ek,T[ek]):[],tam:/ o /.test(tam)?"":tam,trasfondo:CC_BG[id.bg],armas:PG?PG.ARMAS:[],maestrias:PG?PG.MAESTRIAS:{},sabe:psSabeL(h),jugador:y.nombre,mesa:sn.title,historia:suya?f.historia:"",equipo:suya?f.equipo:[],cast:castGuess(h.id&&h.id.cls||h.cls||h.sub),estado:E.L.map(function(x){return x.n}),nota:PS.srd?PDF_SRD:""},HJ,SKL)}
 function psPdfBaja(b,n){var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
 /* En un móvil se abre el menú de compartir, desde el que se guarda en Archivos: la app instalada en el iPhone no baja ficheros de otra forma. */
 function psPdf(){var X=psHoja(),m=$("#ps-pdf-m");if(!X||!FPDF)return;

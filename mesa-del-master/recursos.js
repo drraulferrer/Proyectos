@@ -33,9 +33,28 @@
     return { n: txt(x.n, LIM.nombre), c: x.c == null || x.c === "" ? null : ent(x.c, 0, 9999, 0), u: txt(x.u, LIM.uso) };
   }
 
+  function largo(v, n) { return String(typeof v === "string" ? v : "").split("\n").map(function (l) { return txt(l, n); }).filter(Boolean).join("\n").slice(0, n).trim(); }
+  function numeros(m, tope, max) {
+    var o = {};
+    if (esObj(m)) Object.keys(m).slice(0, tope).forEach(function (k) { var v = Number(m[k]); if (/^[a-z0-9ñ |]{1,70}$/.test(k) && isFinite(v) && v > 0 && v <= max) o[k] = v; });
+    return o;
+  }
+  /* Lo que solo sale en la ficha en PDF (oficial.js). Viaja con los recursos porque es de su jugador y no lo ve el resto de la mesa. */
+  function oficial(x) {
+    if (!esObj(x)) return null;
+    var o = {}, pag = numeros(x.pag, 90, 999), peso = numeros(x.peso, LIM.moch, 999), mae = (Array.isArray(x.mae) ? x.mae : []).map(function (n) { return txt(n, LIM.nombre); }).filter(Boolean).slice(0, 8);
+    [["tam", 30], ["alin", 40], ["idi", 200], ["herr", 200], ["asp", 600], ["his", 2400]].forEach(function (c) { var v = largo(x[c[0]], c[1]); if (v) o[c[0]] = v; });
+    if (x.hito === true) o.hito = true;
+    if (mae.length) o.mae = mae;
+    if (Object.keys(pag).length) o.pag = pag;
+    if (Object.keys(peso).length) o.peso = peso;
+    return Object.keys(o).length ? o : null;
+  }
+
   function limpia(r) {
     if (!esObj(r)) return null;
-    var o = {};
+    var o = {}, ofi = oficial(r.ofi);
+    if (ofi) o.ofi = ofi;
     if (esObj(r.px)) o.px = { niv: ent(r.px.niv, 1, 20, 1), px: ent(r.px.px, 0, 1e7, 0), sig: ent(r.px.sig, 0, 1e7, 0) };
     o.cans = ent(r.cans, 0, 6, 0);
     if (Array.isArray(r.pg)) o.pg = [ent(r.pg[0], -999, 9999, 0), ent(r.pg[1], 0, 9999, 0)];
@@ -137,5 +156,5 @@
     return L;
   }
 
-  g.RECURSOS = { LIM: LIM, cansancio: cansancio, cuando: cuando, limpia: limpia, todos: todos, gasta: gasta, objeto: objeto, lanza: lanza, usaRasgo: usaRasgo, nota: nota, notasDe: notasDe };
+  g.RECURSOS = { LIM: LIM, cansancio: cansancio, cuando: cuando, limpia: limpia, oficial: oficial, todos: todos, gasta: gasta, objeto: objeto, lanza: lanza, usaRasgo: usaRasgo, nota: nota, notasDe: notasDe };
 })(typeof window !== "undefined" ? window : globalThis);

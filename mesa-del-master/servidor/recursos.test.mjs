@@ -111,3 +111,10 @@ test("limpia: guarda la clave de la portada de la historia", () => {
 test("nota: las del máster escritas a mano se marcan aparte", () => {
   assert.equal(REC.nota({ x: "Recordad la contraseña", o: "dm" }).o, "dm");
 });
+
+test("los datos de la ficha en PDF viajan limpios y solo si los hay", () => {
+  const o = REC.limpia({ ofi: { alin: "Neutral <b>bueno</b>", his: "Uno\nDos", hito: true, mae: ["Jabalina", 3], pag: { guia: 282, "constructor()": 5, mala: "x" }, peso: { jabalina: 1 }, otra: "no" } }).ofi;
+  assert.deepEqual(o, { alin: "Neutral bbueno/b", his: "Uno\nDos", hito: true, mae: ["Jabalina"], pag: { guia: 282 }, peso: { jabalina: 1 } });
+  assert.equal(REC.limpia({ ofi: { x: 1 } }).ofi, undefined);
+  assert.equal(REC.oficial({ his: "a".repeat(9000) }).his.length, 2400);
+});
