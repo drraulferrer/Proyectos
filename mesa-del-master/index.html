@@ -291,6 +291,13 @@ body.more-open #dice-fab{display:none}
 #ho-chip[hidden],#undo:not([hidden])~#ho-chip{display:none}
 #ho-chip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ho-chip button{flex:none;min-height:40px;border-radius:999px}
 @media (max-width:820px){#ho-chip{left:12px;right:82px;transform:none;max-width:none;bottom:calc(84px + env(safe-area-inset-bottom,0px));justify-content:space-between}}
+#ho-view.es-rec{padding:0;background:#050409}
+.rec{position:relative;width:100%;height:100%;min-height:100dvh;overflow:hidden;display:grid;place-items:center;background:#050409}
+.rec>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;animation:rec-zoom 40s ease-out both}
+.rec-tx{position:relative;max-width:44ch;padding:32px 24px calc(32px + env(safe-area-inset-bottom,0px));text-align:center;color:#f6ecd4;text-shadow:0 2px 14px #000,0 0 3px #000;font-size:clamp(1.15rem,2.6vw,1.9rem);line-height:1.5}
+.rec-tx h2{font-family:var(--display);font-size:clamp(1.8rem,5vw,3.4rem);margin:0;color:#f3e6c4}.rec-tx p{margin:.8em 0 0;animation:rec-in 1.6s ease-out both}.rec-tx .rec-s{font-size:.75em;color:var(--brass);margin-top:.2em}.rec-tx button{margin-top:28px}
+@keyframes rec-in{from{opacity:0;transform:translateY(12px)}}@keyframes rec-zoom{from{transform:scale(1)}to{transform:scale(1.14)}}
+@media (prefers-reduced-motion:reduce){.rec>img,.rec-tx p{animation:none}}
 .ho-card{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:min(900px,100%);max-height:100%;text-align:center}
 .ho-card img{max-height:70dvh;max-width:100%;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.7);border:3px solid var(--brass)}
 .ho-card h2{font-family:var(--display);font-size:clamp(1.6rem,4vw,3rem);margin:0;color:#f3e6c4}
@@ -1844,7 +1851,7 @@ label{display:flex;flex-direction:column;gap:3px}
   .sj-who>div{min-width:0;overflow-wrap:anywhere}
   .ps-comp-b{flex:1 1 auto;min-width:0;min-height:44px;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}.ps-comp-b b{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
   #ps-comp{width:min(92vw,26rem);max-height:88vh;overflow:auto;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--sunk);color:inherit}#ps-comp::backdrop{background:rgba(0,0,0,.7)}
-  #ps-vista{width:min(94vw,900px);max-width:none;max-height:92dvh;overflow:auto;padding:0;border:0;background:none;color:var(--ink)}#ps-vista[open]{animation:ho-in .5s ease-out}#ps-vista::backdrop{background:rgba(5,4,9,.9)}#ps-vista .ho-card{max-height:none}#ps-vista .ho-card img{max-height:58dvh}#ps-vista .ho-solo{margin:14px 0 0;font-size:.95rem;color:var(--brass)}#ps-vista .paper .ho-solo{color:#6b4a12}#ps-vista .paper .sub{color:#5a4526}@media (prefers-reduced-motion:reduce){#ps-vista[open]{animation:none}}
+  #ps #ps-vista.es-rec{width:100vw;height:100dvh;max-height:none;margin:0;overflow:auto}#ps-vista{width:min(94vw,900px);max-width:none;max-height:92dvh;overflow:auto;padding:0;border:0;background:none;color:var(--ink)}#ps-vista[open]{animation:ho-in .5s ease-out}#ps-vista::backdrop{background:rgba(5,4,9,.9)}#ps-vista .ho-card{max-height:none}#ps-vista .ho-card img{max-height:58dvh}#ps-vista .ho-solo{margin:14px 0 0;font-size:.95rem;color:var(--brass)}#ps-vista .paper .ho-solo{color:#6b4a12}#ps-vista .paper .sub{color:#5a4526}@media (prefers-reduced-motion:reduce){#ps-vista[open]{animation:none}}
   #ps-pide{position:fixed;z-index:59;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--brass);border-radius:var(--r);background:var(--surface);color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.6)}#ps-pide p{margin:0;flex:1 1 12em}#ps-pide button{flex:1 0 auto;min-height:48px}@media (min-width:821px){#ps-pide{bottom:20px}}
   .pt-j{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px}.pt-j legend{padding:0;margin-bottom:4px}#pt-f{display:flex;flex-direction:column;gap:12px}
   #ps-comp h2{margin:0}#ps-comp h2+.sub{margin:4px 0 12px}#ps-comp .ps-ret img{max-height:40vh}#ps-comp .tiles{margin-bottom:12px}#ps-comp small{color:var(--muted)}#ps-comp .ps-ini{margin:0 0 12px;text-align:center}#ps-comp .ps-ini[aria-hidden]{font-size:3rem;line-height:1.4}
@@ -2347,7 +2354,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=2"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=2"></script><script src="recursos.js?v=3"></script>
+<script src="tiradas.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=2"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=3"></script><script src="recursos.js?v=3"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=4"></script><script src="invitacion.js?v=1"></script><script src="hoja.js?v=5"></script>
 <script>
 (function(){
@@ -4930,10 +4937,13 @@ function hoPara(){var L=apNet&&apNet.jugadores?apNet.jugadores(story()):[],s=$("
   s.innerHTML='<option value="">Toda la mesa</option>'+L.map(function(j){return'<option value="'+esc(j.id)+'">Solo '+esc(j.nombre)+(j.pj?" ("+esc(j.pj)+")":"")+'</option>'}).join("");s.value=cur;if(s.selectedIndex<0)s.selectedIndex=0}
 function hoShow(h,para){var s=story();h.id=uid();h.t=Date.now();if(s)h.st=s.id;if(para){if(S.show)S.show=null}else S.show=h;if(s){s.hand=(s.hand||[]).filter(function(x){return!(x.k===h.k&&x.ref===h.ref&&x.title===h.title&&x.text===h.text)}).concat([h]).slice(-30)}
   logAct("Enseñado a los jugadores: "+hoLabel(h));touch();var m=$("#ho-msg"),mv=!!(s&&apNet&&apNet.mesa(s));if(m)m.textContent=para?"Enviando…":"Enviado a la pantalla de mesa."+(mv?" Enviando a los móviles…":"");
-  if(mv){var n=h.k==="npc"?npcById(h.ref):null;document.dispatchEvent(new CustomEvent("vista-nueva",{detail:{s:s,para:para||"",img:hoPic(h),idb:h.k==="img"?"ho-"+h.ref:"",n:hoLabel(h),
-    v:{id:h.id,t:h.title||(n?n.name:h.ref)||"",s:n&&n.role||"",x:h.text&&!(n&&h.text===n.role)?h.text:"",img:""}}}))}}
-function hoPic(h,cb){if(h.k==="npc"){var n=npcById(h.ref);return n?npcPic(n):""}if(h.k==="mon")return monPic(h.ref);if(h.k==="img"){if(hoUrl[h.ref])return hoUrl[h.ref];if(hoUrl[h.ref]===undefined){hoUrl[h.ref]=null;idbGet("ho-"+h.ref).then(function(b){if(b){hoUrl[h.ref]=URL.createObjectURL(b);if(cb)cb()}},function(){})}return""}return""}
-function hoDraw(){var v=$("#ho-view"),h=S.show;if(!players||!hoOn()){v.hidden=true;return}var u=hoPic(h,hoDraw),n=h.k==="npc"?npcById(h.ref):null;
+  if(mv){var n=h.k==="npc"?npcById(h.ref):null;document.dispatchEvent(new CustomEvent("vista-nueva",{detail:{s:s,para:para||"",img:hoPic(h),idb:h.k==="img"?"ho-"+h.ref:h.k==="rec"&&s.cover==="propia"?"cover-"+s.id:"",n:hoLabel(h),
+    v:{id:h.id,t:h.title||(n?n.name:h.ref)||"",s:n&&n.role||"",x:h.text&&!(n&&h.text===n.role)?h.text:"",k:h.k,img:""}}}))}}
+function hoPic(h,cb){if(h.k==="npc"){var n=npcById(h.ref);return n?npcPic(n):""}if(h.k==="mon")return monPic(h.ref);if(h.k==="rec"){var rs=S.stories.filter(function(x){return x.id===h.st})[0]||story();return rs?coverOf(rs):""}if(h.k==="img"){if(hoUrl[h.ref])return hoUrl[h.ref];if(hoUrl[h.ref]===undefined){hoUrl[h.ref]=null;idbGet("ho-"+h.ref).then(function(b){if(b){hoUrl[h.ref]=URL.createObjectURL(b);if(cb)cb()}},function(){})}return""}return""}
+/* Apertura «En la sesión anterior…»: portada a pantalla completa y las frases del resumen, una a una. La usan la pantalla de mesa y el móvil. */
+function recHtml(t,s,x,u,idT,btn){return'<div class="rec">'+(u?'<img src="'+esc(u)+'" alt="">':"")+'<div class="rec-tx"><h2'+(idT?' id="'+idT+'"':"")+'>'+esc(t)+'</h2>'+(s?'<p class="rec-s">'+esc(s)+'</p>':"")+String(x||"").split("\n").filter(function(f){return f.trim()}).slice(0,8).map(function(f,i){return'<p style="animation-delay:'+(1.6+i*3.2)+'s">'+esc(f)+'</p>'}).join("")+btn+'</div></div>'}
+function hoDraw(){var v=$("#ho-view"),h=S.show;if(!players||!hoOn()){v.hidden=true;v.dataset.rec="";return}var u=hoPic(h,hoDraw),n=h.k==="npc"?npcById(h.ref):null;v.classList.toggle("es-rec",h.k==="rec");
+  if(h.k==="rec"){var rk=h.id+u;if(v.dataset.rec!==rk||v.hidden){v.dataset.rec=rk;v.innerHTML=recHtml(h.title,(story()||{}).title,h.text,u,"",'<button type="button" data-ho="seen">'+(tv?"Retirar":"Cerrar")+'</button>');v.hidden=false}return}v.dataset.rec="";
   v.innerHTML='<div class="ho-card'+(u?" pic":" paper")+'">'+(u?'<img src="'+esc(u)+'" alt="">':"")+'<div class="ho-tx"><h2>'+esc(h.title||(n?n.name:h.ref)||"")+'</h2>'+(n&&n.role?'<p class="sub">'+esc(n.role)+'</p>':"")+(h.text&&!(n&&h.text===n.role)?'<p class="ho-body">'+esc(h.text)+'</p>':"")+'</div>'+'<button type="button" data-ho="seen">'+(tv?"Retirar":"Cerrar")+'</button>'+'</div>';v.hidden=false}
 function hoList(){var s=story(),L=s?(s.hand||[]).slice().reverse():[],n=$("#ho-now");if(!$("#ho-list"))return;
   var pv=hoSolo();hoPara();
@@ -4958,6 +4968,18 @@ function undoShowMsg(t){var u=$("#undo");u.querySelector("span").textContent=t;u
 var npcCtlH=npcCtl;npcCtl=function(n){var h=npcCtlH(n),i=h.lastIndexOf("</span>");return h.slice(0,i)+'<button type="button" class="ghost" data-ho-npc="'+n.id+'" style="min-height:28px;padding:0 8px;font-size:.8rem">Enseñar a los jugadores</button>'+h.slice(i)};
 var drawMonsH=drawMons;drawMons=function(){drawMonsH();[].forEach.call(document.querySelectorAll("#sd-mons [data-mon-rm]"),function(g){var b=document.createElement("button");b.type="button";b.className="ghost dm";b.dataset.hoMon=g.dataset.monRm;b.textContent="Enseñar";b.style.cssText="min-height:24px;padding:0 6px";g.parentNode.insertBefore(b,g)})};
 var drawLootH=drawLoot;drawLoot=function(){drawLootH();[].forEach.call(document.querySelectorAll("#sd-loot [data-loot-rm]"),function(r){var b=document.createElement("button");b.type="button";b.className="ghost dm";b.dataset.hoLoot=r.dataset.lootRm;b.textContent="Enseñar";b.style.cssText="min-height:24px;padding:0 8px";r.parentNode.insertBefore(b,r)})};
+
+/* ---- apertura «En la sesión anterior…»: sale del resumen de la última sesión que el diario no oculta ---- */
+function recUlt(s){var h=(s.diary||{}).hide||{},L=(s.sessions||[]).map(function(x,i){return{n:i+1,x:x}}).filter(function(e){return!h[e.x.id]&&String(e.x.x||"").trim()});return L.length?L[L.length-1]:null}
+function recHay(s){return!!(window.VIVO&&recUlt(s)&&(!s.live||Date.now()-s.live.t0<18e5))}
+(function(){var d=document.createElement("div");d.id="rec-dlg";d.className="dlg";d.hidden=true;d.setAttribute("role","dialog");d.setAttribute("aria-label","En la sesión anterior");
+  d.innerHTML='<div class="dlg-in"><div class="rowb"><h2>En la sesión anterior…</h2><button type="button" class="ghost" data-rec-x aria-label="Cerrar">✕</button></div><label class="wide">Lo que leerán, una frase por línea<textarea id="rec-t" rows="7" maxlength="1600"></textarea></label><p class="sub" id="rec-de"></p><label class="ck" id="rec-ml"><input type="checkbox" id="rec-m" checked> Poner la música «De viaje»</label><div class="bar"><button type="button" class="pri" data-rec-go>Empezar la apertura</button></div></div>';document.body.appendChild(d)})();
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-rec-open],[data-rec-x],[data-rec-go]");if(!b)return;var d=$("#rec-dlg"),s=story(),u=s&&recUlt(s);
+  if(b.hasAttribute("data-rec-x")||!u){d.hidden=true;return}
+  if(b.hasAttribute("data-rec-open")){$("#rec-t").value=VIVO.frases(u.x.x,4).join("\n");$("#rec-de").textContent="Sale del resumen de la sesión "+u.n+". Quita lo que no quieras contar: el resumen no cambia.";$("#rec-ml").hidden=!!SNS.m;d.hidden=false;$("#rec-t").focus();return}
+  var t=$("#rec-t").value.split("\n").map(function(x){return x.trim()}).filter(Boolean).slice(0,8).join("\n");if(!t){$("#rec-t").focus();return}
+  if(!SNS.m&&$("#rec-m").checked)musPlay("viaje");hoShow({k:"rec",ref:s.id,title:"En la sesión anterior…",text:t});d.hidden=true;undoShowMsg(apNet&&apNet.mesa(s)?"La apertura sale en la pantalla de mesa y en los móviles.":"La apertura sale en la pantalla de mesa.")});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")$("#rec-dlg").hidden=true});
 
 /* ---- pantalla de mesa (mesa-tv.js): la ventana que ve el grupo ---- */
 function tvDraw(){var el=$("#tv-hud");if(!tv){if(el)el.hidden=true;return}
@@ -5034,7 +5056,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-coac
 (function(){var k=document.createElement("div");k.id="coach-panel";$("#kpis").parentNode.insertBefore(k,$("#kpis"));var i=document.createElement("div");i.id="coach-ia";$("#ia-modes").parentNode.insertBefore(i,$("#ia-modes"))})();
 function coachDraw(){if(players){$("#coach-panel").innerHTML="";$("#coach-ia").innerHTML="";return}$("#coach-panel").innerHTML=coachHtml(false);$("#coach-ia").innerHTML="";var sp=$("#spot-ia");if(sp)sp.innerHTML=mesa?"":spotHtml()}
 (function(){var w=$("#ia-whobar");if(w){var d=document.createElement("div");d.id="spot-ia";d.style.flex="1 1 100%";w.appendChild(d)}})();
-var mesaHtmlW=mesaHtml;mesaHtml=function(){var s=story();return mesaHtmlW()+(s?'<button type="button" data-ho-open>Enseñar a los jugadores</button>'+(apNet&&apNet.mesa(s)?'<button type="button" data-pt-open>Pedir una tirada</button>':""):"")+'<div class="mb-coach">'+coachHtml(true)+'</div>'+(s&&s.live?'<div class="mb-spot">'+spotHtml()+'</div>':"")};
+var mesaHtmlW=mesaHtml;mesaHtml=function(){var s=story();return mesaHtmlW()+(s&&recHay(s)?'<button type="button" data-rec-open>En la sesión anterior…</button>':"")+(s?'<button type="button" data-ho-open>Enseñar a los jugadores</button>'+(apNet&&apNet.mesa(s)?'<button type="button" data-pt-open>Pedir una tirada</button>':""):"")+'<div class="mb-coach">'+coachHtml(true)+'</div>'+(s&&s.live?'<div class="mb-spot">'+spotHtml()+'</div>':"")};
 var drawW=draw;draw=function(){drawW();coachDraw();hoDraw();hoChip();if(!$("#ho-dlg").hidden)hoList()};
 var drawIAC=drawIA;drawIA=function(){drawIAC();coachDraw();if(mesa)mesaDraw()};
 var drawRollsC=drawRolls;drawRolls=function(){drawRollsC();coachDraw();if(mesa)mesaDraw()};
@@ -9123,7 +9145,7 @@ function psVistaDraw(abre){var d=$("#ps-vista"),b=$("#ps-vi-b"),v=PSV.v;if(b)b.h
   if(!d){d=document.createElement("dialog");d.id="ps-vista";d.setAttribute("aria-labelledby","ps-vista-t");$("#ps").appendChild(d);
     d.addEventListener("click",function(e){if(e.target===d||e.target.closest("[data-ps-vi-x]"))d.close()});
     d.addEventListener("close",function(){if(!PSV.v)return;PSV.vista=PSV.v.id;try{localStorage.setItem(LS+"-ps-vista",PSV.vista)}catch(e){}})}
-  d.innerHTML='<div class="ho-card'+(v.img?" pic":" paper")+'">'+(v.img?'<img src="'+esc(v.img)+'" alt="">':"")+'<div class="ho-tx"><h2 id="ps-vista-t">'+esc(v.t||"El máster te enseña esto")+'</h2>'+(v.s?'<p class="sub">'+esc(v.s)+'</p>':"")+(v.x?'<p class="ho-body">'+esc(v.x)+'</p>':"")+(v.solo?'<p class="ho-solo">Solo lo ves tú.</p>':"")+'</div><button type="button" data-ps-vi-x>Cerrar</button></div>';
+  d.classList.toggle("es-rec",v.k==="rec");d.innerHTML=v.k==="rec"?recHtml(v.t,PS.snap&&PS.snap.title||"",v.x,v.img,"ps-vista-t",'<button type="button" data-ps-vi-x>Cerrar</button>'):'<div class="ho-card'+(v.img?" pic":" paper")+'">'+(v.img?'<img src="'+esc(v.img)+'" alt="">':"")+'<div class="ho-tx"><h2 id="ps-vista-t">'+esc(v.t||"El máster te enseña esto")+'</h2>'+(v.s?'<p class="sub">'+esc(v.s)+'</p>':"")+(v.x?'<p class="ho-body">'+esc(v.x)+'</p>':"")+(v.solo?'<p class="ho-solo">Solo lo ves tú.</p>':"")+'</div><button type="button" data-ps-vi-x>Cerrar</button></div>';
   if(abre&&!d.open){var c=$("#ps-comp");if(c&&c.open)c.close();d.showModal()}}
 document.addEventListener("click",function(e){if(e.target.id==="ps-vi-b")psVistaDraw(true)});
 function psCompPinta(n){var p=psCompP(n);if(p)$("#ps-comp").innerHTML=psCompHtml(COMPANERO.datos(p,HJ,LVX));return!!p}
