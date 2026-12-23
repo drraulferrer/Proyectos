@@ -44,5 +44,31 @@
     return !h.st || h.st === historia;
   }
 
-  g.MESATV = { turnos: turnos, rotulo: rotulo, esMesa: esMesa, enPantalla: enPantalla };
+  /* Pantalla en negro. negro = cuándo se puso. 2: lo cubre todo. 1: detrás de lo que se enseñó después. 0: no hay negro. */
+  function tapa(negro, show) {
+    var n = Number(negro);
+    if (!(n > 0)) return 0;
+    return show && Number(show.t) > n ? 1 : 2;
+  }
+
+  function queSeVe(x) {
+    if (x.escena) return "la escena del combate";
+    if (!x.hayMapa) return "el título de la historia";
+    return "el mapa «" + (String(x.mapa || "").trim() || "sin nombre").slice(0, 60) + "»" + (x.niebla ? ", con niebla" : " entero, sin niebla");
+  }
+
+  /* Franja del máster: qué ve ahora el grupo en la pantalla de mesa.
+     abierta: true, false o null si el navegador no deja saberlo. sale: si hace falta enseñar la franja. */
+  function viendo(o) {
+    var x = o || {}, e = x["enseña"] || null, n = tapa(x.negro, e), carta = e ? "«" + String(e.n || "").slice(0, 60) + "»" : "";
+    return {
+      t: n === 2 ? "la pantalla en negro" : e ? carta + (n ? " sobre negro" : "") : queSeVe(x),
+      negro: n > 0,
+      retira: !!(e || x.solo),
+      solo: x.solo ? "Solo " + String(x.solo.a || "un jugador").slice(0, 60) + " ve «" + String(x.solo.n || "").slice(0, 60) + "»" : "",
+      sale: x.abierta !== false || !!e || !!x.solo || n > 0,
+    };
+  }
+
+  g.MESATV = { turnos: turnos, rotulo: rotulo, esMesa: esMesa, enPantalla: enPantalla, tapa: tapa, viendo: viendo };
 })(typeof window !== "undefined" ? window : globalThis);
