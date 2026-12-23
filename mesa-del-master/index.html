@@ -1890,9 +1890,33 @@ label{display:flex;flex-direction:column;gap:3px}
   .sj-link input{flex:1 1 16em;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:.86rem}
   .sj-who{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--divider)}
   .sj-who:last-child{border-bottom:0}
-  .eq-l{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 24px}
-  .eq-l li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 12px;padding:7px 0;border-top:1px solid var(--divider);overflow-wrap:anywhere}
-  .eq-l .no{color:var(--hurt)}.eq-l small{display:block;color:var(--muted)}
+  #sj-eq{--vg-g:#c47d2c;--vg-s:#3987e5}
+  #sj-eq .no{color:var(--hurt);fill:var(--hurt)}
+  .vg-top{max-width:480px;margin:8px auto 0}.vg-rueda{display:block;width:100%;height:auto;overflow:visible}
+  .vg-rueda text{font-size:12.5px;fill:var(--ink)}
+  .vg-rueda path{stroke:var(--surface);stroke-width:2;stroke-linejoin:round}.vg-f{fill:var(--raised)}.vg-rueda .vg-r{fill:none;stroke:var(--line);stroke-width:1}
+  .vg-g{fill:var(--vg-g)}.vg-s{fill:var(--vg-s)}
+  .vg-g,.vg-s{transform-origin:190px 150px;animation:vg-abre .45s ease-out}@keyframes vg-abre{from{transform:scale(.6);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.vg-g,.vg-s{animation:none}}
+  .vg-ley{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:8px 0 0;font-size:.88rem;color:var(--muted)}.vg-ley span{display:inline-flex;align-items:center;gap:7px}
+  .vg-ley .g::before,.vg-ley .s::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--vg-g)}.vg-ley .s::before{background:var(--vg-s)}
+  .vg-med{display:inline-block;vertical-align:middle;width:min(180px,34%);height:8px;margin-left:12px;border-radius:4px;background:var(--line);overflow:hidden}.vg-med i{display:block;height:100%;border-radius:4px;background:var(--vg-g)}
+  .vg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .vg-caja{overflow-x:auto;position:relative}.vg-m{width:100%;border-collapse:collapse}
+  .vg-m th,.vg-m td{padding:8px 4px;border:0;border-bottom:1px solid var(--divider);text-align:center;background:none}
+  .vg-m th[scope=row],.vg-m thead th:first-child{position:sticky;left:0;z-index:1;text-align:left;font-weight:500;background:var(--surface);min-width:116px;padding-right:10px}
+  .vg-m small{display:block;color:var(--muted);font-weight:400}
+  .vg-m button{display:flex;flex-direction:column;align-items:center;gap:5px;width:72px;margin:0 auto;padding:4px 2px;border:0;background:none;color:var(--ink);font-size:.84rem;min-height:44px}
+  .vg-m button img,.vg-m button b{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--raised);display:grid;place-items:center;font-size:1.05rem;outline:2px solid transparent;outline-offset:2px}
+  .vg-m button[aria-pressed=true] img,.vg-m button[aria-pressed=true] b{outline-color:var(--vg-s)}
+  .vg-m button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vg-n1,.vg-n2{display:inline-block;box-sizing:border-box;width:16px;height:16px;border-radius:50%;border:2px solid var(--vg-g);vertical-align:middle}.vg-n2{background:var(--vg-g)}.vg-n1{background:linear-gradient(90deg,var(--vg-g) 50%,transparent 50%)}
+  .vg-m .s .vg-n1,.vg-m .s .vg-n2{border-color:var(--vg-s)}.vg-m .s .vg-n2{background:var(--vg-s)}.vg-m .s .vg-n1{background:linear-gradient(90deg,var(--vg-s) 50%,transparent 50%)}
+  @media (max-width:600px){.vg-rueda text{font-size:14.5px}.vg-m small{display:none}.vg-m th,.vg-m td{padding:9px 1px}.vg-m th[scope=row],.vg-m thead th:first-child{min-width:104px;padding-right:4px}.vg-m button{width:44px}.vg-m button img,.vg-m button b{width:34px;height:34px}.vg-m button span{font-size:.75rem}}
+  .vg-h{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 28px}
+  .vg-h li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);align-items:center;gap:4px 12px}.vg-h small{grid-column:2;color:var(--muted);overflow-wrap:anywhere}
+  .vg-b{position:relative;height:8px;border-radius:4px;background:var(--line)}.vg-b i{display:block;height:100%;border-radius:4px;background:var(--vg-g)}
+  .vg-b b{position:absolute;top:50%;width:12px;height:12px;margin:-8px 0 0 -8px;border:2px solid var(--surface);border-radius:50%;background:var(--vg-s);box-sizing:content-box}
   #sj-eq details{margin-top:12px}#sj-eq summary{cursor:pointer;padding:8px 0}
   .sj-who>div{min-width:0;overflow-wrap:anywhere}
   .ps-comp-b{flex:1 1 auto;min-width:0;min-height:44px;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}.ps-comp-b b{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
@@ -2400,7 +2424,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="saneo.js?v=5"></script><script src="cuadricula.js?v=1"></script><script src="muros.js?v=1"></script><script src="marcha.js?v=2"></script>
 <script src="libro.js?v=9"></script>
 <script src="escena.js?v=6"></script>
-<script src="ritmo.js?v=6"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script>
+<script src="ritmo.js?v=6"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="visor-grupo.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=5"></script>
 <script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=1"></script><script src="companero.js?v=1"></script><script src="dotacion.js?v=1"></script>
@@ -8236,9 +8260,9 @@ function sjGuHtml(j){if(!GU||!HJ)return"";var g=sjGuDe(String(j.id)),e=g?g.estad
   return'<div class="sj-gu">'+(e==="no"&&g.propuesta?'<p class="sub">No se queda con '+esc(g.propuesta.nombre)+(g.nota?". Pide: «"+esc(g.nota)+"»":", y no dice por qué.")+'</p>':"")+(T.length?'<p class="sub">Busca personaje. Ha contestado:</p><ul class="sub">'+T.map(function(x){return'<li>'+esc(x)+'</li>'}).join("")+'</ul>':"")+b(e==="no"?"Proponerle otro":"Proponerle un personaje")+'</div>'}
 /* ---- equilibrio del grupo (equilibrio.js) ----
    Cuenta a los personajes de la historia, las fichas que han enviado los jugadores, las propuestas sin contestar y la que se está preparando. */
-var EQ=window.EQUILIBRIO||null,eqHtml="",EQ_HAB=SKL.map(function(x){return x[0]});
+var VG=window.VISORGRUPO||null,EQ=VG&&window.EQUILIBRIO||null,eqHtml="",eqSel=null,eqPara="",EQ_HAB=SKL.map(function(x){return x[0]});
 function eqFicha(f,de){return{nombre:f.nombre,clase:f.clase,conj:f.conj,de:de,hab:Array.isArray(f.sk)?SKL.filter(function(x){return f.sk.indexOf(x[0])>=0}).map(function(x){return[x[0],ccM(f.ab&&f.ab[x[1]])+2+Math.floor((int(f.nivel,1)-1)/4)]}):null}}
-function eqPersona(p){if(p.full)sheet(p);return{nombre:p.name,clase:oriSinClase(p)?"":p.cls,conj:p.full?p.spells:null,de:"",hab:p.full?SKL.map(function(x,i){return p.sk.indexOf(x[0])>=0?[x[0],skillBonus(p,i)]:null}).filter(Boolean):null}}
+function eqPersona(p){if(p.full)sheet(p);return{nombre:p.name,pic:pcPic(p),clase:oriSinClase(p)?"":p.cls,conj:p.full?p.spells:null,de:"",hab:p.full?SKL.map(function(x,i){return p.sk.indexOf(x[0])>=0?[x[0],skillBonus(p,i)]:null}).filter(Boolean):null}}
 /* jid: el jugador cuya propuesta se prepara; lo suyo anterior no cuenta. */
 function eqGrupo(s,jid){var hay=function(id){return id!==jid&&sjPlayers.some(function(j){return String(j.id)===id})};
   return EQ.unicos(djParty(s).map(eqPersona).concat(sjSheets.filter(function(x){return hay(x.id)}).map(function(x){return eqFicha(x.ficha,"ficha enviada")}),sjGuL.filter(function(x){return x.estado==="nueva"&&x.propuesta&&hay(x.id)}).map(function(x){return eqFicha(x.propuesta,"propuesta sin contestar")})))}
@@ -8251,17 +8275,21 @@ function eqRepes(A){return A.repes.map(function(r){return r.clase+" está repeti
 function eqPropuesta(f){var s=story();if(!EQ||!s||!f)return"";var M=eqGrupo(s,SJG.jid),yo=eqFicha(f,""),B=EQ.analiza(M,EQ_HAB),A=EQ.analiza(M.concat([eqBorrador(M,f)]),EQ_HAB);if(!B.n)return"";
   var mas=B.papeles.filter(function(p,i){return!p.quien.length&&A.papeles[i].quien.length}).map(function(p){return p.n}),hab=yo.hab?yo.hab.map(function(h){return h[0]}).filter(function(n){return!B.hab.some(function(h){return h.n===n&&h.quien.length})}):[];
   return'<p class="sub" id="sj-gu-eq">'+esc([mas.length?"Aporta al grupo: "+eqY(mas)+".":"No añade ningún papel que falte.",hab.length?"Habilidades nuevas: "+eqY(hab)+".":"",A.faltan.length?"Seguiría faltando: "+eqY(A.faltan)+".":"Con este personaje, lo básico queda cubierto.",eqRepes(A),EQ.nombreRepetido(M,f.nombre)?"Ya hay otro personaje que se llama "+f.nombre+".":""].filter(Boolean).join(" "))+'</p>'}
-function eqQuien(Q){var a=Q.filter(function(x){return x.nivel>1}).map(function(x){return x.nombre}),b=Q.filter(function(x){return x.nivel===1}).map(function(x){return x.nombre});return[a.length?eqY(a):"",b.length?(a.length?"en parte, ":"En parte, ")+eqY(b):""].filter(Boolean).join("; ")}
 function eqDraw(){var el=$("#sj-eq"),s=story();if(!el||!EQ||!s)return;
-  var M=eqConBorrador(s),A=EQ.analiza(M,EQ_HAB),libre=sjPlayers.filter(function(j){var id=String(j.id),g=sjGuDe(id);return!j.pj&&!sjSheetOf(id)&&!(g&&g.estado==="nueva")&&!(SJG&&SJG.o&&SJG.jid===id)}).length-djParty(s).filter(function(p){var n=String(p.name||"").toLowerCase();return!sjPlayers.some(function(j){return String(j.pj||"").toLowerCase()===n})}).length,k=libre>0?libre:A.n&&A.faltan.length?1:0,C=EQ.completa(M,k,CC_CL,EQ_HAB),nadie='<span class="no">Nadie</span>',pend=M.filter(function(m){return m.de}),
+  var M=eqConBorrador(s),A=EQ.analiza(M,EQ_HAB),libre=sjPlayers.filter(function(j){var id=String(j.id),g=sjGuDe(id);return!j.pj&&!sjSheetOf(id)&&!(g&&g.estado==="nueva")&&!(SJG&&SJG.o&&SJG.jid===id)}).length-djParty(s).filter(function(p){var n=String(p.name||"").toLowerCase();return!sjPlayers.some(function(j){return String(j.pj||"").toLowerCase()===n})}).length,k=libre>0?libre:A.n&&A.faltan.length?1:0,C=EQ.completa(M,k,CC_CL,EQ_HAB),pend=M.filter(function(m){return m.de}),
     np=A.papeles.filter(function(p){return p.quien.length}).length,nh=A.hab.filter(function(h){return h.quien.length}).length,o="";
   if(!A.n)o='<p class="sub">Todavía no hay personajes en esta historia.</p>';
   else o='<p><b>'+(A.ok?"El grupo cubre lo básico y no repite clase.":esc([A.faltan.length?"Falta: "+eqY(A.faltan)+".":"Lo básico está cubierto.",eqRepes(A)].filter(Boolean).join(" ")))+'</b></p>'+(pend.length?'<p class="sub">Cuenta también a '+esc(eqY(pend.map(function(m){return m.nombre+" ("+m.de+")"})))+'.</p>':"");
   if(C.length)o+='<p class="sub">'+(libre>1?"Faltan "+libre+" personajes por crear. ":libre===1?"Falta un personaje por crear. ":"")+(k>1?"Combinaciones que mejor completan el grupo: ":"Clases que mejor completan el grupo: ")+esc(k>1?C.map(function(c){return eqY(c)}).join("; "):eqY(C.map(function(c){return c[0]}),"o"))+'.</p>';
-  if(A.n)o+='<details open><summary><b>Papeles</b>: '+np+' de '+A.papeles.length+'</summary><ul class="eq-l">'+A.papeles.map(function(p){return'<li><span>'+esc(p.n)+'<small>'+esc(p.t)+'</small></span><span>'+(p.quien.length?esc(eqQuien(p.quien)):p.base?nadie:"Nadie")+'</span></li>'}).join("")+'</ul></details>'+
-    '<details open><summary><b>Habilidades</b>: '+nh+' de '+A.hab.length+'</summary>'+(A.sinHab.length?'<p class="sub">No se cuentan las de '+esc(eqY(A.sinHab))+': falta su ficha completa.</p>':"")+'<ul class="eq-l">'+A.hab.map(function(h){return'<li><span>'+esc(h.n)+'</span><span>'+(h.quien.length?h.quien.map(function(q){return esc(q.nombre)+" "+sgn(q.m)}).join(", "):nadie)+'</span></li>'}).join("")+'</ul></details>'+
+  /* el personaje resaltado: el que se ha pulsado o, si no, la propuesta que se prepara */
+  var para=SJG&&SJG.o?SJG.jid:"";if(para&&para!==eqPara)eqSel=null;eqPara=para;
+  var prep=M.filter(function(m){return m.de==="propuesta sin enviar"})[0],hay=M.some(function(m){return m.nombre===eqSel}),sel=hay?eqSel:eqSel===null&&prep?prep.nombre:"";
+  if(A.n)o+='<div class="vg-top">'+VG.rueda(A,sel)+'</div><details open><summary><b>Papeles</b>: '+np+' de '+A.papeles.length+VG.medidor(np,A.papeles.length)+'</summary>'+VG.matriz(M,A,sel)+'</details>'+
+    '<details open><summary><b>Habilidades</b>: '+nh+' de '+A.hab.length+VG.medidor(nh,A.hab.length)+'</summary>'+(A.sinHab.length?'<p class="sub">No se cuentan las de '+esc(eqY(A.sinHab))+': falta su ficha completa.</p>':"")+VG.habilidades(A,sel)+'</details>'+
     (A.sinClase.length?'<p class="sub">Sin clase reconocida: '+esc(eqY(A.sinClase))+'. Sus papeles no se cuentan.</p>':"");
   if(o===eqHtml&&el.innerHTML)return;var ab=[].map.call(el.querySelectorAll("details"),function(d){return d.open});eqHtml=o;el.innerHTML=o;if(ab.length)[].forEach.call(el.querySelectorAll("details"),function(d,i){d.open=ab[i]})}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-eq-sel]");if(!b)return;var n=b.getAttribute("data-eq-sel"),x=($("#sj-eq .vg-caja")||{}).scrollLeft||0;
+  eqSel=b.getAttribute("aria-pressed")==="true"?"":n;eqDraw();var c=$("#sj-eq .vg-caja");if(c)c.scrollLeft=x;[].forEach.call(document.querySelectorAll("[data-eq-sel]"),function(k){if(k.getAttribute("data-eq-sel")===n)k.focus({preventScroll:true})})});
 function sjPropFicha(){var o=SJG&&SJG.o,s=story();return o?GU.ficha({faltan:EQ&&s?EQ.huecosHab(eqGrupo(s,SJG.jid),EQ_HAB):[],clase:o.clase,especie:o.especie,trasfondo:o.trasfondo,nombre:o.nombre,historia:o.historia,papel:SJG.r&&SJG.r.papel,sub:o.sub},o.nivel,guTablas()):null}
 function sjPropDraw(){sjPropPinta();eqDraw()}
 function sjPropPinta(){var el=$("#sj-prop");if(!el)return;el.hidden=!SJG;if(!SJG){el.innerHTML="";return}var o=SJG.o,f=sjPropFicha(),T=guTablas(),L=function(id,t,x,v){return'<label>'+t+ccSel(id,Object.keys(x),v)+'</label>'};
