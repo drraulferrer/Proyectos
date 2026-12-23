@@ -1344,3 +1344,32 @@ test("los votos se van con el jugador y con la mesa", async () => {
   await api("DELETE", "mesas/" + id, undefined, clave);
   assert.equal(n(), 0);
 });
+
+test("al cambiar de día se vacían las respuestas a «¿Vienes?», y con el mismo día se conservan", async () => {
+  const { api, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const pub = (date, x) => api("PUT", "mesas/" + id, { snap: { title: "T", next: { date, time: "18:00" }, ...x } }, clave);
+  const di = (v) => api("PATCH", "mesas/" + id + "/yo", { rsvp: v }, a.token);
+  const va = async () => (await api("GET", "mesas/" + id)).data.jugadores[0].rsvp;
+  await pub(""); await di("si");
+  await pub("2027-01-09");
+  assert.equal(await va(), "si", "contestó antes de que hubiera fecha: se conserva al ponerla");
+  await pub("2027-01-09", { title: "Otro título", next: { date: "2027-01-09", time: "19:30" } });
+  assert.equal(await va(), "si", "mismo día, otra hora");
+  await pub("2027-01-23");
+  assert.equal(await va(), "", "otro día");
+  await di("no"); await pub("");
+  assert.equal(await va(), "", "sin fecha: la respuesta era para el día que se ha quitado");
+});
+
+test("fijar una fecha votada no pierde las respuestas al publicarla", async () => {
+  const { api, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const pub = (snap) => api("PUT", "mesas/" + id, { snap }, clave);
+  await pub({ next: { date: "2027-01-09", time: "" } });
+  await pub({ next: { date: "", time: "" }, fe: ["2027-01-23"] });
+  await api("PUT", "mesas/" + id + "/votos", { v: { "2027-01-23": "si" } }, a.token);
+  await api("POST", "mesas/" + id + "/votos/fijar", { k: "2027-01-23" }, clave);
+  await pub({ next: { date: "2027-01-23", time: "" } });
+  assert.equal((await api("GET", "mesas/" + id)).data.jugadores[0].rsvp, "si");
+});
