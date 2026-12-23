@@ -1890,6 +1890,10 @@ label{display:flex;flex-direction:column;gap:3px}
   .sj-link input{flex:1 1 16em;min-width:0;font-family:ui-monospace,Menlo,monospace;font-size:.86rem}
   .sj-who{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--divider)}
   .sj-who:last-child{border-bottom:0}
+  .eq-l{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 24px}
+  .eq-l li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 12px;padding:7px 0;border-top:1px solid var(--divider);overflow-wrap:anywhere}
+  .eq-l .no{color:var(--hurt)}.eq-l small{display:block;color:var(--muted)}
+  #sj-eq details{margin-top:12px}#sj-eq summary{cursor:pointer;padding:8px 0}
   .sj-who>div{min-width:0;overflow-wrap:anywhere}
   .ps-comp-b{flex:1 1 auto;min-width:0;min-height:44px;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}.ps-comp-b b{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
   #ps-comp{width:min(92vw,26rem);max-height:88vh;overflow:auto;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--sunk);color:inherit}#ps-comp::backdrop{background:rgba(0,0,0,.7)}
@@ -2219,6 +2223,7 @@ label{display:flex;flex-direction:column;gap:3px}
         <div class="sj-link"><input id="sj-para-link" readonly aria-label="Enlace con nombre"><button type="button" id="sj-para-copy">Copiar su enlace</button></div>
       </div>
       <div class="card"><h3>Quién ha entrado</h3><div id="sj-players"><p class="sub">Todavía nadie.</p></div><div id="sj-prop" hidden></div></div>
+      <div class="card"><h3>Equilibrio del grupo</h3><div id="sj-eq"></div></div>
       <div class="card">
         <h3>Tablero en vivo</h3>
         <p class="sub">Enseña a los jugadores, en su móvil, el mapa que tienes abierto en «Mapa», con las fichas y la niebla tal como deben verlas: no reciben las fichas ocultas ni las que tapa la niebla. Se actualiza solo mientras tengas Crónicas abierto.</p>
@@ -2395,7 +2400,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="saneo.js?v=5"></script><script src="cuadricula.js?v=1"></script><script src="muros.js?v=1"></script><script src="marcha.js?v=2"></script>
 <script src="libro.js?v=9"></script>
 <script src="escena.js?v=6"></script>
-<script src="ritmo.js?v=6"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=2"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script>
+<script src="ritmo.js?v=6"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=5"></script>
 <script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=1"></script><script src="companero.js?v=1"></script><script src="dotacion.js?v=1"></script>
@@ -2403,7 +2408,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=5"></script><script src="secciones.js?v=5"></script><script src="banderas.js?v=2"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=5"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
@@ -8134,7 +8139,8 @@ function sjMesa(s){var m=s&&psCfg.mesas[s.id];return m&&m.id&&m.clave?m:null}
 function sjPing(){sjSrv="…";psApi("GET","ping").then(function(d){sjSrv=d&&d.db?"ok":"nodb";sjAlta=!!(d&&d.alta);sjCuentas=!!(d&&d.cuentas);draw()},function(e){sjSrv=e&&e.corte?"corte":"no";sjDraw()})}
 function sjSheetHtml(j){var x=sjSheetOf(String(j.id)),s=story();if(!x||!s||!HJ)return"";var ya=sjInParty(s,x.ficha.nombre);
   return'<p class="sub" style="margin:4px 0 0">Ha enviado a '+esc(HJ.resumen(x.ficha))+(ya?". Ya está en el grupo.":'. <button type="button" data-sj-pc="'+esc(x.id)+'">Añadir al grupo</button>')+'</p>'}
-function sjPeople(){var el=$("#sj-players");if(!el)return;
+function sjPeople(){sjPeoplePinta();eqDraw()}
+function sjPeoplePinta(){var el=$("#sj-players");if(!el)return;
   el.innerHTML=sjPlayers.length?sjPlayers.map(function(j){return'<div class="sj-who"><div><b>'+esc(j.nombre)+'</b>'+(feAbiertas(story()).length?feTag(j):psRsvpTag(j.rsvp))+sjAsigna(j)+(j.pide?'<div class="bar"><span class="sub">Pide llevar a '+esc(j.pide)+'</span><button type="button" data-sj-pj="'+esc(j.id)+'" data-sj-ok="1">Aprobar</button><button type="button" class="ghost" data-sj-pj="'+esc(j.id)+'" data-sj-ok="0">Rechazar</button></div>':"")+sjSheetHtml(j)+sjGuHtml(j)+'</div><button type="button" class="ghost" data-sj-out="'+esc(j.id)+'" aria-label="Sacar a '+esc(j.nombre)+' de la mesa">Sacar</button></div>'}).join(""):'<p class="sub">Todavía nadie. Pásales el enlace.</p>'}
 /* El máster elige el personaje de cada jugador entre los del grupo de la historia; los que ya lleva otro salen desactivados. */
 function sjAsigna(j){var s=story(),N=s?djParty(s).map(function(p){return String(p.name||"").trim()}).filter(Boolean):[],ot=sjPlayers.filter(function(x){return x.id!==j.id&&x.pj}).map(function(x){return x.pj.toLowerCase()});
@@ -8228,18 +8234,48 @@ function sjGuHtml(j){if(!GU||!HJ)return"";var g=sjGuDe(String(j.id)),e=g?g.estad
   if(e!=="no"&&(j.pj||sjSheetOf(String(j.id))))return"";
   var T=g?GU.texto(g.gustos):[];
   return'<div class="sj-gu">'+(e==="no"&&g.propuesta?'<p class="sub">No se queda con '+esc(g.propuesta.nombre)+(g.nota?". Pide: «"+esc(g.nota)+"»":", y no dice por qué.")+'</p>':"")+(T.length?'<p class="sub">Busca personaje. Ha contestado:</p><ul class="sub">'+T.map(function(x){return'<li>'+esc(x)+'</li>'}).join("")+'</ul>':"")+b(e==="no"?"Proponerle otro":"Proponerle un personaje")+'</div>'}
-function sjPropFicha(){var o=SJG&&SJG.o;return o?GU.ficha({clase:o.clase,especie:o.especie,trasfondo:o.trasfondo,nombre:o.nombre,historia:o.historia,papel:SJG.r&&SJG.r.papel,sub:o.sub},o.nivel,guTablas()):null}
-function sjPropDraw(){var el=$("#sj-prop");if(!el)return;el.hidden=!SJG;if(!SJG){el.innerHTML="";return}var o=SJG.o,f=sjPropFicha(),T=guTablas(),L=function(id,t,x,v){return'<label>'+t+ccSel(id,Object.keys(x),v)+'</label>'};
+/* ---- equilibrio del grupo (equilibrio.js) ----
+   Cuenta a los personajes de la historia, las fichas que han enviado los jugadores, las propuestas sin contestar y la que se está preparando. */
+var EQ=window.EQUILIBRIO||null,eqHtml="",EQ_HAB=SKL.map(function(x){return x[0]});
+function eqFicha(f,de){return{nombre:f.nombre,clase:f.clase,conj:f.conj,de:de,hab:Array.isArray(f.sk)?SKL.filter(function(x){return f.sk.indexOf(x[0])>=0}).map(function(x){return[x[0],ccM(f.ab&&f.ab[x[1]])+2+Math.floor((int(f.nivel,1)-1)/4)]}):null}}
+function eqPersona(p){if(p.full)sheet(p);return{nombre:p.name,clase:oriSinClase(p)?"":p.cls,conj:p.full?p.spells:null,de:"",hab:p.full?SKL.map(function(x,i){return p.sk.indexOf(x[0])>=0?[x[0],skillBonus(p,i)]:null}).filter(Boolean):null}}
+/* jid: el jugador cuya propuesta se prepara; lo suyo anterior no cuenta. */
+function eqGrupo(s,jid){var hay=function(id){return id!==jid&&sjPlayers.some(function(j){return String(j.id)===id})};
+  return EQ.unicos(djParty(s).map(eqPersona).concat(sjSheets.filter(function(x){return hay(x.id)}).map(function(x){return eqFicha(x.ficha,"ficha enviada")}),sjGuL.filter(function(x){return x.estado==="nueva"&&x.propuesta&&hay(x.id)}).map(function(x){return eqFicha(x.propuesta,"propuesta sin contestar")})))}
+/* si su nombre ya lo lleva otro, se distingue por el jugador: si no, contaría como el mismo personaje */
+function eqBorrador(M,f){var n=f.nombre||"Sin nombre";return Object.assign(eqFicha(f,"propuesta sin enviar"),{nombre:EQ.nombreRepetido(M,n)?n+" (de "+SJG.nombre+")":n})}
+function eqConBorrador(s){var f=sjPropFicha(),M=eqGrupo(s,SJG?SJG.jid:"");return f?M.concat([eqBorrador(M,f)]):M}
+function eqY(L,o){return L.length<2?L.join(""):L.slice(0,-1).join(", ")+" "+(o||(/^h?[ií](?!e)/i.test(L[L.length-1])?"e":"y"))+" "+L[L.length-1]}
+function eqRepes(A){return A.repes.map(function(r){return r.clase+" está repetido: "+eqY(r.quien)+"."}).join(" ")}
+/* Qué cambia la propuesta que el máster tiene delante. */
+function eqPropuesta(f){var s=story();if(!EQ||!s||!f)return"";var M=eqGrupo(s,SJG.jid),yo=eqFicha(f,""),B=EQ.analiza(M,EQ_HAB),A=EQ.analiza(M.concat([eqBorrador(M,f)]),EQ_HAB);if(!B.n)return"";
+  var mas=B.papeles.filter(function(p,i){return!p.quien.length&&A.papeles[i].quien.length}).map(function(p){return p.n}),hab=yo.hab?yo.hab.map(function(h){return h[0]}).filter(function(n){return!B.hab.some(function(h){return h.n===n&&h.quien.length})}):[];
+  return'<p class="sub" id="sj-gu-eq">'+esc([mas.length?"Aporta al grupo: "+eqY(mas)+".":"No añade ningún papel que falte.",hab.length?"Habilidades nuevas: "+eqY(hab)+".":"",A.faltan.length?"Seguiría faltando: "+eqY(A.faltan)+".":"Con este personaje, lo básico queda cubierto.",eqRepes(A),EQ.nombreRepetido(M,f.nombre)?"Ya hay otro personaje que se llama "+f.nombre+".":""].filter(Boolean).join(" "))+'</p>'}
+function eqQuien(Q){var a=Q.filter(function(x){return x.nivel>1}).map(function(x){return x.nombre}),b=Q.filter(function(x){return x.nivel===1}).map(function(x){return x.nombre});return[a.length?eqY(a):"",b.length?(a.length?"en parte, ":"En parte, ")+eqY(b):""].filter(Boolean).join("; ")}
+function eqDraw(){var el=$("#sj-eq"),s=story();if(!el||!EQ||!s)return;
+  var M=eqConBorrador(s),A=EQ.analiza(M,EQ_HAB),libre=sjPlayers.filter(function(j){var id=String(j.id),g=sjGuDe(id);return!j.pj&&!sjSheetOf(id)&&!(g&&g.estado==="nueva")&&!(SJG&&SJG.o&&SJG.jid===id)}).length-djParty(s).filter(function(p){var n=String(p.name||"").toLowerCase();return!sjPlayers.some(function(j){return String(j.pj||"").toLowerCase()===n})}).length,k=libre>0?libre:A.n&&A.faltan.length?1:0,C=EQ.completa(M,k,CC_CL,EQ_HAB),nadie='<span class="no">Nadie</span>',pend=M.filter(function(m){return m.de}),
+    np=A.papeles.filter(function(p){return p.quien.length}).length,nh=A.hab.filter(function(h){return h.quien.length}).length,o="";
+  if(!A.n)o='<p class="sub">Todavía no hay personajes en esta historia.</p>';
+  else o='<p><b>'+(A.ok?"El grupo cubre lo básico y no repite clase.":esc([A.faltan.length?"Falta: "+eqY(A.faltan)+".":"Lo básico está cubierto.",eqRepes(A)].filter(Boolean).join(" ")))+'</b></p>'+(pend.length?'<p class="sub">Cuenta también a '+esc(eqY(pend.map(function(m){return m.nombre+" ("+m.de+")"})))+'.</p>':"");
+  if(C.length)o+='<p class="sub">'+(libre>1?"Faltan "+libre+" personajes por crear. ":libre===1?"Falta un personaje por crear. ":"")+(k>1?"Combinaciones que mejor completan el grupo: ":"Clases que mejor completan el grupo: ")+esc(k>1?C.map(function(c){return eqY(c)}).join("; "):eqY(C.map(function(c){return c[0]}),"o"))+'.</p>';
+  if(A.n)o+='<details open><summary><b>Papeles</b>: '+np+' de '+A.papeles.length+'</summary><ul class="eq-l">'+A.papeles.map(function(p){return'<li><span>'+esc(p.n)+'<small>'+esc(p.t)+'</small></span><span>'+(p.quien.length?esc(eqQuien(p.quien)):p.base?nadie:"Nadie")+'</span></li>'}).join("")+'</ul></details>'+
+    '<details open><summary><b>Habilidades</b>: '+nh+' de '+A.hab.length+'</summary>'+(A.sinHab.length?'<p class="sub">No se cuentan las de '+esc(eqY(A.sinHab))+': falta su ficha completa.</p>':"")+'<ul class="eq-l">'+A.hab.map(function(h){return'<li><span>'+esc(h.n)+'</span><span>'+(h.quien.length?h.quien.map(function(q){return esc(q.nombre)+" "+sgn(q.m)}).join(", "):nadie)+'</span></li>'}).join("")+'</ul></details>'+
+    (A.sinClase.length?'<p class="sub">Sin clase reconocida: '+esc(eqY(A.sinClase))+'. Sus papeles no se cuentan.</p>':"");
+  if(o===eqHtml&&el.innerHTML)return;var ab=[].map.call(el.querySelectorAll("details"),function(d){return d.open});eqHtml=o;el.innerHTML=o;if(ab.length)[].forEach.call(el.querySelectorAll("details"),function(d,i){d.open=ab[i]})}
+function sjPropFicha(){var o=SJG&&SJG.o,s=story();return o?GU.ficha({faltan:EQ&&s?EQ.huecosHab(eqGrupo(s,SJG.jid),EQ_HAB):[],clase:o.clase,especie:o.especie,trasfondo:o.trasfondo,nombre:o.nombre,historia:o.historia,papel:SJG.r&&SJG.r.papel,sub:o.sub},o.nivel,guTablas()):null}
+function sjPropDraw(){sjPropPinta();eqDraw()}
+function sjPropPinta(){var el=$("#sj-prop");if(!el)return;el.hidden=!SJG;if(!SJG){el.innerHTML="";return}var o=SJG.o,f=sjPropFicha(),T=guTablas(),L=function(id,t,x,v){return'<label>'+t+ccSel(id,Object.keys(x),v)+'</label>'};
   el.innerHTML='<h3>Personaje para '+esc(SJG.nombre)+'</h3>'+(o&&f?'<div class="fgrid"><label>Nombre<input id="sj-gu-n" maxlength="40" value="'+esc(o.nombre)+'"></label>'+L("sj-gu-cl","Clase",T.cl,o.clase)+L("sj-gu-sp","Especie",T.sp,o.especie)+L("sj-gu-bg","Trasfondo",T.bg,o.trasfondo)+'<label>Nivel<input id="sj-gu-lv" type="number" min="1" max="20" value="'+f.nivel+'"></label>'+(f.sub?'<label>Subclase'+ccSel("sj-gu-sub",PG?PG.subclasesDe(o.clase,libros()):[f.sub],f.sub)+'</label>':"")+'</div>'+
-    '<p class="sub" id="sj-gu-num">'+esc(guNumeros(f))+'</p>'+guTrae(f)+'<label class="wide">Su historia (la leerá '+esc(SJG.nombre)+')<textarea id="sj-gu-h" rows="5" maxlength="1200">'+esc(o.historia)+'</textarea></label>'+
+    '<p class="sub" id="sj-gu-num">'+esc(guNumeros(f))+'</p>'+eqPropuesta(f)+guTrae(f)+'<label class="wide">Su historia (la leerá '+esc(SJG.nombre)+')<textarea id="sj-gu-h" rows="5" maxlength="1200">'+esc(o.historia)+'</textarea></label>'+
     '<div class="bar"><button type="button" class="pri" id="sj-gu-ok"'+(SJG.busy?" disabled":"")+'>Enviar a '+esc(SJG.nombre)+'</button><button type="button" id="sj-gu-otra"'+(SJG.busy?" disabled":"")+'>Otra propuesta</button><button type="button" class="ghost" id="sj-gu-no">Descartar</button></div>':"")+'<p class="sub" id="sj-gu-msg" role="status">'+esc(SJG.msg||"")+'</p>'}
-function sjPropPide(){var s=story(),m=sjMesa(s),yo=SJG;if(!s||!m||!yo||yo.busy)return;var gz=sjGuDe(yo.jid);if(gz&&gz.gustos)yo.r=gz.gustos;var T=guTablas(),sus=GU.limpia(yo.r)?"Sale de sus respuestas, sin IA.":"No ha contestado a las preguntas: es una propuesta general, sin IA.",nv=guNivel(s),usa=djParty(s).map(function(p){return p.name}).concat(sjPlayers.map(function(j){return j.pj}));
+function sjPropPide(){var s=story(),m=sjMesa(s),yo=SJG;if(!s||!m||!yo||yo.busy)return;var gz=sjGuDe(yo.jid);if(gz&&gz.gustos)yo.r=gz.gustos;var T=guTablas(),sus=GU.limpia(yo.r)?"Sale de sus respuestas, sin IA.":"No ha contestado a las preguntas: es una propuesta general, sin IA.",nv=guNivel(s),usa=djParty(s).map(function(p){return p.name}).concat(sjPlayers.map(function(j){return j.pj}),sjSheets.map(function(x){return x.ficha.nombre}),sjGuL.map(function(x){return x.id!==yo.jid&&x.propuesta?x.propuesta.nombre:""}));
   function pon(o,t){if(SJG!==yo)return;yo.busy=false;yo.o={clase:o.clase,especie:o.especie,trasfondo:o.trasfondo,nombre:o.nombre,historia:o.historia,nivel:nv};yo.msg=t;yo.ya.push(o.nombre+", "+o.especie+", "+o.clase);sjPropDraw()}
-  function sola(t){pon(GU.propone(yo.r,nv,T,yo.n++,usa),t)}
+  var M=EQ?eqGrupo(s,yo.jid):[],suma=EQ?EQ.puntos(M,Object.keys(T.cl)):null,ofrece=EQ?EQ.libres(Object.keys(T.cl),M,yo.r):Object.keys(T.cl),TL={cl:{},sp:T.sp,bg:T.bg};ofrece.forEach(function(c){TL.cl[c]=T.cl[c]});
+  function sola(t){pon(GU.propone(yo.r,nv,T,yo.n++,usa,suma),t)}
   if(!canAsk()){sola(sus+" Retócalo antes de enviarlo.");return}
   yo.busy=true;sjPropDraw();
-  askJSON(GU.encargo(yo.r,{titulo:s.title,intro:s.zero,nivel:nv,grupo:djParty(s).map(function(p){return p.name+" ("+[p.race,p.cls].filter(Boolean).join(", ")+")"}),clases:Object.keys(T.cl),especies:Object.keys(T.sp),trasfondos:Object.keys(T.bg),evita:yo.ya,cambio:yo.nota}),$("#sj-gu-msg")).then(function(j){var o=GU.leer(j,T);
-    if(!o){sola("La IA no ha dado un personaje válido. "+sus);return}if(!o.nombre)o.nombre=GU.propone(yo.r,nv,T,0,usa).nombre;pon(o,"Propuesta de la IA. Los números los calcula la app; retócala antes de enviarla.")},function(){sola("La IA ha fallado. "+sus)})}
+  askJSON(GU.encargo(yo.r,{titulo:s.title,intro:s.zero,nivel:nv,grupo:djParty(s).map(function(p){return p.name+" ("+[p.race,p.cls].filter(Boolean).join(", ")+")"}),clases:ofrece,equilibrio:EQ?EQ.encargo(M,EQ_HAB):"",especies:Object.keys(T.sp),trasfondos:Object.keys(T.bg),evita:yo.ya,cambio:yo.nota}),$("#sj-gu-msg")).then(function(j){var o=GU.leer(j,TL);
+    if(!o){sola((GU.leer(j,T)?"La IA ha repetido una clase del grupo y se ha descartado. ":"La IA no ha dado un personaje válido. ")+sus);return}if(!o.nombre)o.nombre=GU.propone(yo.r,nv,T,0,usa).nombre;pon(o,"Propuesta de la IA. Los números los calcula la app; retócala antes de enviarla.")},function(){sola("La IA ha fallado. "+sus)})}
 function sjPropBind(){$("#sj-players").addEventListener("click",function(e){var b=e.target.closest("[data-sj-gu]");if(!b||!GU)return;var id=b.getAttribute("data-sj-gu"),j=sjPlayers.filter(function(x){return String(x.id)===id})[0],g=sjGuDe(id);if(!j)return;
     var f=g&&g.propuesta;SJG={jid:id,nombre:psStr(j.nombre,40),r:g&&g.gustos||{},n:0,o:null,busy:false,msg:"",nota:g&&g.estado==="no"?g.nota:"",ya:f?[HJ.resumen(f)]:[]};
     if(g&&g.estado==="nueva"&&f&&GU.leer(f,guTablas()))SJG.o={clase:f.clase,especie:f.especie,trasfondo:f.trasfondo,nombre:f.nombre,historia:f.historia,nivel:f.nivel,sub:f.sub||""};if(SJG.o)sjPropDraw();else sjPropPide();$("#sj-prop").scrollIntoView({block:"nearest"})});
@@ -9066,7 +9102,10 @@ function psFichaSend(f){return psApi("PUT","mesas/"+PS.id+"/ficha",{ficha:f},PS.
 /* ---- preguntas para quien no tiene personaje: en la invitación y en la pestaña «Personaje» ----
    PS.gu: { modo: "yo" (lo crea aquí) | "dm" (se lo prepara el máster), r: respuestas, i: pregunta, n: opción, f: ficha }. PS.gd: lo guardado en el servidor. */
 function guEstado(){if(!PS.gu)PS.gu={modo:"",r:{},i:0,n:0,fin:false,f:null,msg:"",busy:false};return PS.gu}
-function guPropone(){var g=guEstado(),sn=PS.snap||{},usa=PS.players.map(function(j){return j.pj}).concat((Array.isArray(sn.party)?sn.party:[]).map(function(p){return p&&p.name}));g.f=GU.propone(g.r,GU.nivel(sn),{cl:CC_CL,sp:CC_SP,bg:CC_BG},g.n,usa)}
+function guPropone(){var g=guEstado(),sn=PS.snap||{},usa=PS.players.map(function(j){return j.pj}).concat((Array.isArray(sn.party)?sn.party:[]).map(function(p){return p&&p.name}));
+  /* lo que ya hay en el grupo, según lo publicado, para no repetir clase */
+  var M=(Array.isArray(sn.party)?sn.party:[]).filter(Boolean).map(function(p){var f=p.f||{};return{nombre:p.name,clase:f.sub||p.info,conj:f.conj,hab:f.bas||!Array.isArray(f.sk)?null:f.sk.map(function(n){return[n,0]})}}),q=window.EQUILIBRIO;
+  g.f=GU.propone(g.r,GU.nivel(sn),{cl:CC_CL,sp:CC_SP,bg:CC_BG},g.n,usa,q?q.puntos(M,Object.keys(CC_CL)):null,q&&M.length?q.huecosHab(M,SKL.map(function(x){return x[0]})):[])}
 function guFichaHtml(f){return'<p><b>'+esc([f.especie,guSub(f),"nivel "+f.nivel].filter(Boolean).join(", "))+'</b>'+(CC_CL[f.clase]?": "+esc(CC_CL[f.clase].r)+".":"")+(f.trasfondo?" Trasfondo: "+esc(f.trasfondo)+".":"")+'</p><p class="dj-m">'+esc(guNumeros(f))+'</p>'+guTrae(f)}
 function guHtml(inv){var g=guEstado(),P=GU.PREGUNTAS,b=function(k,t,c){return'<button type="button" data-gu-do="'+k+'"'+(c?' class="'+c+'"':"")+(g.busy?" disabled":"")+'>'+t+'</button>'},m='<p class="ps-err" role="alert">'+esc(g.msg)+'</p>';
   if(!g.modo)return'<p>¿No tienes personaje? Contesta unas preguntas y crea uno ahora, o deja que el máster te lo prepare.</p><div class="gu-ops">'+b("yo","Crear uno con ayuda")+b("dm","Que me lo prepare el máster")+'</div>';
