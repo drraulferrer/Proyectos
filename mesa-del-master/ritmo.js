@@ -18,6 +18,12 @@
 
   function es(k) { return typeof k === "string" && Object.prototype.hasOwnProperty.call(TRAMOS, k); }
   function txt(v, n) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n || 200); }
+  /* Lo que cabe en los textos largos de un capítulo. El editor de la página usa los mismos topes. */
+  var LIM = { foes: 3000, leer: 2000, checks: 2500, ends: 2500 };
+  /* Como txt, pero lo que no cabe se corta entre palabras y termina en puntos suspensivos, para que se note. */
+  function largo(v, n) { var t = txt(v, 1e5); return t.length <= n ? t : t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…"; }
+  /* Añade una frase a los enemigos de un capítulo; null si no cabe, para no recortar lo que ya había. */
+  function anadeEnemigos(foes, x) { var t = [String(foes || "").trim(), String(x || "").trim()].filter(Boolean).join(" "); return t.length <= LIM.foes ? t : null; }
   function entre(v, a, b) { var n = parseInt(v, 10); return isFinite(n) ? Math.max(a, Math.min(b, n)) : 0; }
   function sinTildes(s) { return txt(s, 40).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
 
@@ -47,10 +53,10 @@
     if (t) o.ten = t; else if (k) o.ten = TRAMOS[k][1];
     var r = txt(x.interludio, 400);
     if (r && !/^(no|ninguno|ninguna|nada|-)\.?$/i.test(r)) o.rest = r;
-    var f = txt(x.enemigos, 900);
+    var f = largo(x.enemigos, LIM.foes);
     if (f && !/^(no|ninguno|nada|-)\.?$/i.test(f)) o.foes = f;
-    [["leer", "leer", 500], ["tiradas", "checks", 900], ["desenlaces", "ends", 900]].forEach(function (q) {
-      var v = txt(x[q[0]], q[2]);
+    [["leer", "leer"], ["tiradas", "checks"], ["desenlaces", "ends"]].forEach(function (q) {
+      var v = largo(x[q[0]], LIM[q[1]]);
       if (v && !/^(no|ninguno|ninguna|nada|-)\.?$/i.test(v)) o[q[1]] = v;
     });
     return o;
@@ -246,6 +252,7 @@
   }
 
   g.RITMO = {
+    LIM: LIM, anadeEnemigos: anadeEnemigos,
     jugado: jugado, leerGanchos: leerGanchos, modeloAventura: modeloAventura, TRAMOS: TRAMOS, CLAVES: CLAVES, tramo: tramo, leerCapitulo: leerCapitulo, leerHitos: leerHitos, plantilla: plantilla,
     fundamentos: fundamentos, ritmoHistoria: ritmoHistoria, enemigosReactivos: enemigosReactivos, mapaTramo: mapaTramo,
     mapaHistoria: mapaHistoria, etiqueta: etiqueta, ctxCapitulo: ctxCapitulo, ctxNarrador: ctxNarrador, revisar: revisar, convergencia: convergencia,
