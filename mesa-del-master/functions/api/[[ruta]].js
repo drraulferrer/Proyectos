@@ -485,13 +485,23 @@ async function crearMesa(db, env, req) {
   return bien({ id, clave });
 }
 
+/* El día de la próxima sesión que lleva algo publicado, o "". */
+function diaDe(snap) {
+  const d = snap && snap.next && typeof snap.next === "object" ? snap.next.date : "";
+  return typeof d === "string" ? d : "";
+}
 async function publicar(db, mesa, req) {
   const b = await cuerpo(req, LIM.snap + 2000);
   if (!b.snap || typeof b.snap !== "object" || Array.isArray(b.snap)) throw new Fallo(400, "Falta lo que se publica.");
   const s = JSON.stringify(b.snap);
   if (bytes(s) > LIM.snap) throw new Fallo(413, "Lo publicado ocupa demasiado. Quita páginas o texto.");
   const t = Date.now();
-  await db.prepare("UPDATE mesas SET snap=?,t=? WHERE id=?").bind(s, t, mesa.id).run();
+  const pon = db.prepare("UPDATE mesas SET snap=?,t=? WHERE id=?").bind(s, t, mesa.id);
+  // «Voy» se dijo para un día concreto: si ese día cambia o se quita, se vuelve a preguntar. Poner fecha donde no la había
+  // conserva las respuestas, que es también lo que pasa al fijar una fecha votada.
+  const antes = diaDe(objeto(mesa.snap || "{}"));
+  if (antes && antes !== diaDe(b.snap)) await db.batch([pon, db.prepare("UPDATE jugadores SET rsvp='' WHERE mesa=?").bind(mesa.id)]);
+  else await pon.run();
   return bien({ t });
 }
 
