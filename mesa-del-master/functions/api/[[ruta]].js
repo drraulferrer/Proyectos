@@ -12,12 +12,14 @@ import "../../nube.js";
 import "../../turno.js";
 import "../../recursos.js";
 import "../../guia.js";
+import "../../sonido.js";
 
 const HOJA = globalThis.HOJA;
 const NUBE = globalThis.NUBE;
 const TURNO = globalThis.TURNO;
 const REC = globalThis.RECURSOS;
 const GUIA = globalThis.GUIA;
+const SON = globalThis.SONIDO;
 
 export const LIM = {
   snap: 300000, // bytes de lo publicado
@@ -53,6 +55,7 @@ export const LIM = {
   habla: 25000, // ms que vale el aviso de que alguien habla por el micrófono; su página lo renueva cada 10 s
   modelo: 900000, // caracteres de una figura 3D ya reducida
   modelos: 16, // figuras por mesa
+  sonido: 5 * 60000, // ms que vale lo que suena sin que la app del máster lo repita
   notaGuia: 300, // caracteres de lo que pide cambiar quien rechaza una propuesta
   ficha: 9000, // bytes del personaje que envía un jugador, con sus conjuros y su equipo
   imagen: NUBE.MAX, // bytes de una imagen guardada en la cuenta
@@ -494,6 +497,7 @@ async function borrarMesa(db, mesa) {
   await conRetratos(db, () => db.prepare("DELETE FROM retratos WHERE mesa=?").bind(mesa.id).run());
   await conRecursos(db, () => db.batch([db.prepare("DELETE FROM recursos WHERE mesa=?").bind(mesa.id), db.prepare("DELETE FROM usos WHERE mesa=?").bind(mesa.id)]));
   await conNotas(db, () => db.prepare("DELETE FROM notas WHERE mesa=?").bind(mesa.id).run());
+  await conSonidos(db, () => db.prepare("DELETE FROM sonidos WHERE mesa=?").bind(mesa.id).run());
   await db.batch([
     db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id),
@@ -955,6 +959,26 @@ async function verUsos(db, mesa) {
   const f = await conRecursos(db, () => db.prepare("SELECT id,pj,n,t FROM usos WHERE mesa=? ORDER BY id LIMIT 100").bind(mesa.id).all());
   return bien({ usos: (f.results || []).map((u) => ({ id: u.id, pj: u.pj, n: u.n, t: u.t })) });
 }
+/* Lo que suena en la mesa: la app del máster manda el ambiente y la música al cambiarlos y los repite cada minuto
+   mientras suenan. Si deja de repetirlos (ha cerrado la página), a los cinco minutos los jugadores dejan de oírlos. */
+const SONIDOS = "CREATE TABLE IF NOT EXISTS sonidos (mesa TEXT PRIMARY KEY, datos TEXT NOT NULL, t INTEGER NOT NULL)";
+const conSonidos = (db, fn) => conTabla(db, "sonidos", SONIDOS, fn);
+async function publicarSonido(db, mesa, req) {
+  const s = JSON.stringify(SON.publico(await cuerpo(req, 4000)));
+  await conSonidos(db, () => db.prepare("INSERT INTO sonidos(mesa,datos,t) VALUES(?,?,?) ON CONFLICT(mesa) DO UPDATE SET datos=excluded.datos, t=excluded.t").bind(mesa.id, s, Date.now()).run());
+  return bien({});
+}
+async function verSonido(db, mesa, q) {
+  miembro(q);
+  const f = await conSonidos(db, () => db.prepare("SELECT datos,t FROM sonidos WHERE mesa=?").bind(mesa.id).first());
+  let s = null;
+  try {
+    s = f && Date.now() - f.t < LIM.sonido ? JSON.parse(f.datos) : null;
+  } catch (e) {
+    s = null;
+  }
+  return bien({ s: SON.publico(s) });
+}
 /* Las notas del diario de cada personaje. «auto» las manda la app del máster en cuanto salen en la partida
    (misiones, hitos, hechos y lo que un PNJ le dice a alguien); «dm», las escribe el máster; «mano», el jugador. pj vacío es para todo el grupo.
    Cada jugador ve las del grupo, las que el máster deja a su personaje y las suyas; el máster, todas. */
@@ -1315,6 +1339,8 @@ export async function atender(req, env) {
         return bien({});
       }
     }
+    if (p.length === 3 && p[2] === "sonido" && M === "PUT") return soloDm(q), await publicarSonido(db, mesa, req);
+    if (p.length === 3 && p[2] === "sonido" && M === "GET") return await verSonido(db, mesa, q);
     if (p[2] === "notas") {
       if (p.length === 3 && M === "GET") return await verNotas(db, mesa, q, url);
       if (p.length === 3 && M === "POST") return await ponerNotas(db, mesa, q, req);
