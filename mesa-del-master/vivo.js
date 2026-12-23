@@ -17,7 +17,22 @@
   function vista(o) {
     if (!esObj(o) || typeof o.id !== "string" || !/^[A-Za-z0-9_-]{1,40}$/.test(o.id)) return null;
     var v = { id: o.id, t: linea(o.t), s: linea(o.s), x: parrafos(o.x), img: imagen(o.img) };
+    if (o.k === "rec") v.k = "rec"; // apertura de sesión: se pinta a pantalla completa
     return v.t || v.x || v.img ? v : null;
+  }
+
+  /* Las primeras n frases de un resumen, enteras. Corta en . ! ? … o en salto de línea, salvo tras una abreviatura. */
+  function frases(texto, n) {
+    var L = [], cur = "";
+    parrafos(texto).split("\n").forEach(function (p) {
+      cur = "";
+      p.replace(/^\s*(?:[-*•]|#+)\s+/, "").trim().split(/\s+/).forEach(function (w) {
+        cur = cur ? cur + " " + w : w;
+        if (/[.!?…]["»”)]*$/.test(w) && !/^(?:Dr|Dra|Sr|Sra|St|Sta|D|Dña|etc|[A-ZÁÉÍÓÚ])\.$/.test(w)) { L.push(cur); cur = ""; }
+      });
+      if (cur) L.push(cur);
+    });
+    return L.filter(Boolean).slice(0, n).map(function (f) { return f.slice(0, 320); });
   }
 
   /* Una tirada que el máster pide al móvil de un jugador (j = su id). El modificador lo pone el máster, no el móvil.
@@ -37,5 +52,5 @@
     return F.length > 1 && q < F.length ? si + " de " + F.length + (si === 1 ? " lo consigue." : " lo consiguen.") + (q ? (q === 1 ? " Falta 1" : " Faltan " + q) + " por tirar." : "") : "";
   }
 
-  g.VIVO = { MAX: MAX, vista: vista, prueba: prueba, logra: logra, grupo: grupo };
+  g.VIVO = { MAX: MAX, vista: vista, frases: frases, prueba: prueba, logra: logra, grupo: grupo };
 })(typeof window !== "undefined" ? window : globalThis);

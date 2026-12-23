@@ -43,3 +43,18 @@ test("el desenlace compara con la CD y se calla si no la hay", () => {
   assert.equal(V.grupo([{ tot: 15, cd: 13 }, { tot: 14, cd: 13 }]), "2 de 2 lo consiguen.");
   assert.equal(V.grupo([{ tot: 15, cd: null }, { tot: 14, cd: null }]), "");
 });
+
+test("la apertura de sesión se queda con pocas frases enteras", () => {
+  const t = "El grupo llegó a Valdehierro. Brenna abrió la cripta: olía a sal. ¿Quién tocó la campana? Nadie lo supo... Odo encendió una vela. Se fueron a dormir.";
+  assert.deepEqual(V.frases(t, 4), ["El grupo llegó a Valdehierro.", "Brenna abrió la cripta: olía a sal.", "¿Quién tocó la campana?", "Nadie lo supo..."]);
+  assert.deepEqual(V.frases("Sin punto final", 4), ["Sin punto final"]);
+  assert.deepEqual(V.frases("- Primero.\n- Después, «¡Corred!», gritó Sira. Fin.", 4), ["Primero.", "Después, «¡Corred!», gritó Sira.", "Fin."]);
+  assert.deepEqual(V.frases("El Dr. Vane pagó 1.200 po. Se marchó.", 4), ["El Dr. Vane pagó 1.200 po.", "Se marchó."]);
+  assert.equal(V.frases("a".repeat(900), 4)[0].length, 320);
+  for (const x of [null, "", "   ", 3]) assert.deepEqual(V.frases(x, 4), []);
+});
+
+test("una apertura lleva su marca y lo demás no", () => {
+  assert.equal(V.vista({ id: "a1", t: "x", k: "rec" }).k, "rec");
+  assert.equal("k" in V.vista({ id: "a1", t: "x", k: "otra" }), false);
+});
