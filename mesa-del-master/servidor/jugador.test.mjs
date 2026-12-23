@@ -60,7 +60,8 @@ test("la página carga el módulo y pinta la barra, el aviso de turno y las vist
   const s = trozo("function psSite(){", 4500);
   assert.ok(s.includes('classList.toggle("ps-fino"'), "la portada solo sale entera en «La mesa»");
   assert.ok(s.includes("JUGADOR.grupo("), "una sola lista");
-  assert.match(html, /\["tirar","Tirar"\],\["sabe","Qué sabe"\],\["moch","Mochila"\],\["ficha","Ficha"\]/);
+  assert.match(html, /PS_PV=\[\["ficha","Ficha"\],\["tirar","Tirar"\],\["sabe","Qué sabe"\],\["moch","Mochila"\]\]/, "la ficha, con su ilustración, va la primera");
+  assert.ok(html.includes("v=h?PS.pv||PS_PV[0][0]"), "y es la que se abre al entrar");
 });
 test("el aviso de turno va dentro de la barra, para no tapar los dados del chat", () => {
   const b = trozo("function psSiteBuild(", 9000);

@@ -1,6 +1,6 @@
 /* Crónicas D&D: el móvil del jugador durante la partida.
-   Cuentas puras, sin tocar la página: qué PG se enseñan en la barra, por qué pestaña se abre la mesa, la lista del grupo
-   y cuánto se acerca el mapa para que las casillas se puedan tocar. Probadas con node --test. */
+   Cuentas puras, sin tocar la página: qué PG se enseñan en la barra, por qué pestaña se abre la mesa, la lista del grupo,
+   cuánto se acerca el mapa para que las casillas se puedan tocar y qué dados lleva elegidos antes de tirar. Probadas con node --test. */
 (function (g) {
   "use strict";
 
@@ -40,5 +40,14 @@
     return { z: z, x: f ? va(f.x, ancho) : 0, y: f ? va(f.y, alto) : 0 };
   }
 
-  g.JUGADOR = { CASILLA: CASILLA, vitales: vitales, inicio: inicio, grupo: grupo, encuadre: encuadre };
+  /* Los dados elegidos son una lista de caras, [6, 6, 20]. TOPE es lo que la animación puede enseñar de una vez. */
+  var DADOS = [4, 6, 8, 10, 12, 20, 100], TOPE = 20;
+  function meter(T, s) { return T.length < TOPE && DADOS.indexOf(s) >= 0 ? T.concat([s]) : T; }
+  function sacar(T, s) { var i = T.lastIndexOf(s); return T.filter(function (x, k) { return k !== i; }); }
+  function partes(T) {
+    return DADOS.map(function (s) { return { n: T.filter(function (x) { return x === s; }).length, s: s }; }).filter(function (p) { return p.n; });
+  }
+  function formula(T) { return partes(T).map(function (p) { return p.n + "d" + p.s; }).join("+"); }
+
+  g.JUGADOR = { DADOS: DADOS, TOPE: TOPE, meter: meter, sacar: sacar, partes: partes, formula: formula, CASILLA: CASILLA, vitales: vitales, inicio: inicio, grupo: grupo, encuadre: encuadre };
 })(typeof window !== "undefined" ? window : globalThis);

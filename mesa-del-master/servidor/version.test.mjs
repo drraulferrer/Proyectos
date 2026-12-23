@@ -59,7 +59,7 @@ test("la página pregunta al volver a primer plano, que es lo que hace el iPhone
 });
 
 test("el aviso se ve en la página del jugador, que oculta todo lo que no es suyo", () => {
-  const regla = /body\.ps-on>\*:not\(#ps\)([^{]*)\{display:none!important\}/.exec(html);
+  const regla = /body\.ps-on>\*:not\(([^)]*)\)\{display:none!important\}/.exec(html);
   assert.ok(regla, "ha cambiado la regla que oculta el panel");
-  assert.ok(regla[1].includes(":not(#nueva-v)"), "el aviso queda oculto para quien juega");
+  assert.ok(regla[1].split(",").includes("#nueva-v"), "el aviso queda oculto para quien juega");
 });
