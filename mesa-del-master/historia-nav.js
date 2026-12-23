@@ -16,7 +16,7 @@
     mon: ["sd-mons"],
     obj: ["sd-items", "cat", "sd-loot"],
     mis: ["sd-quests", "sd-metas"],
-    dia: ["sd-ses", "sd-narr", "sd-reg", "sd-notes"],
+    dia: ["sd-ses", "sd-preg", "sd-narr", "sd-reg", "sd-notes"],
   };
   /* Nombres de pestañas de versiones anteriores, que pueden estar guardados en el navegador. */
   var ANTES = { que: "res", all: "res", rep: "npc", cap: "esc", pnj: "npc", cri: "mon", not: "dia", coh: "rev" };
