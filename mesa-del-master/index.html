@@ -2584,7 +2584,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="ritmo.js?v=7"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="visor-grupo.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script><script src="metas.js?v=1"></script><script src="preguntas.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=5"></script>
-<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=1"></script><script src="companero.js?v=1"></script><script src="dotacion.js?v=1"></script>
+<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=1"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=1"></script>
 <script src="expansiones.js?v=8"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
@@ -9892,7 +9892,10 @@ function psUsa(i){var R=PS.rec,o=R&&R.moch&&R.moch[i];if(!o||o.c==null||o.c<1)re
 function psRetImg(c,luego){PS.ret=PS.ret||{};if(PS.ret[c]===undefined){PS.ret[c]=null;psApi("GET","mesas/"+PS.id+"/retratos/"+c,undefined,PS.me&&PS.me.token).then(function(r){PS.ret[c]=typeof r.img==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(r.img)?r.img:"";luego()},function(){PS.ret[c]="";luego()})}return PS.ret[c]}
 /* ---- ficha de un compañero (companero.js): retrato, características, nivel y experiencia ---- */
 function psCompP(n){return window.COMPANERO&&HJ?COMPANERO.busca((PS.snap||{}).party,n):null}
-function psCompB(n,t){return psCompP(n)?'<button type="button" class="ps-comp-b" aria-haspopup="dialog" data-ps-comp="'+esc(psStr(n,60))+'">'+t+'</button>':'<div>'+t+'</div>'}
+function psCompB(n,t){return psStr(n,60)?'<button type="button" class="ps-comp-b" aria-haspopup="dialog" data-ps-comp="'+esc(psStr(n,60))+'">'+t+'</button>':'<div>'+t+'</div>'}
+/* Quien trae su propio personaje sale en la lista antes de que el máster lo añada al grupo: se dice eso, en vez de no responder al toque. */
+function psCompFalta(F){return'<p class="ps-ini" aria-hidden="true">'+esc(F.n.charAt(0))+'</p><h2 id="ps-comp-t">'+esc(F.n)+'</h2>'+(F.lleva&&!F.mio?'<p class="sub">Lo lleva '+esc(F.lleva)+'.</p>':"")+
+  '<p style="margin:0 0 12px">El máster todavía no ha añadido '+(F.mio?"tu":"su")+' ficha al grupo.</p><div class="bar"><button type="button" data-ps-comp-x="1">Cerrar</button></div>'}
 function psCompHtml(D){var f=function(n){return Number(n).toLocaleString("es-ES")},d=D.cu?psRetImg(D.cu,function(){if(PS.comp===D.n&&$("#ps-comp").open)psCompPinta(D.n)}):"",j=PS.players.filter(function(x){return x.pj&&x.pj.toLowerCase()===D.n.toLowerCase()})[0];
   return(d?'<figure class="ps-ret"><img src="'+esc(d)+'" alt="Retrato de '+esc(D.n)+'"></figure>':'<p class="ps-ini"'+(d===null?' role="status">Cargando el retrato…':' aria-hidden="true">'+esc(D.n.charAt(0)))+'</p>')+
     '<h2 id="ps-comp-t">'+esc(D.n)+'</h2><p class="sub">'+esc(D.info)+(j?(D.info?". ":"")+"Lo lleva "+esc(j.nombre)+".":"")+'</p>'+
@@ -9984,7 +9987,7 @@ function psVistaDraw(abre){var d=$("#ps-vista"),b=$("#ps-vi-b"),v=PSV.v;if(b)b.h
   d.classList.toggle("es-rec",v.k==="rec");d.innerHTML=v.k==="rec"?recHtml(v.t,PS.snap&&PS.snap.title||"",v.x,v.img,"ps-vista-t",'<button type="button" data-ps-vi-x>Cerrar</button>'):'<div class="ho-card'+(v.img?" pic":" paper")+'">'+(v.img?'<img src="'+esc(v.img)+'" alt="">':"")+'<div class="ho-tx"><h2 id="ps-vista-t">'+esc(v.t||"El máster te enseña esto")+'</h2>'+(v.s?'<p class="sub">'+esc(v.s)+'</p>':"")+(v.x?'<p class="ho-body">'+esc(v.x)+'</p>':"")+(v.solo?'<p class="ho-solo">Solo lo ves tú.</p>':"")+'</div><button type="button" data-ps-vi-x>Cerrar</button></div>';
   if(abre&&!d.open){var c=$("#ps-comp");if(c&&c.open)c.close();d.showModal()}}
 document.addEventListener("click",function(e){if(e.target.id==="ps-vi-b")psVistaDraw(true)});
-function psCompPinta(n){var p=psCompP(n);if(p)$("#ps-comp").innerHTML=psCompHtml(COMPANERO.datos(p,HJ,LVX));return!!p}
+function psCompPinta(n){var p=psCompP(n),F=p||!window.COMPANERO?null:COMPANERO.falta(n,PS.players,PS.me&&PS.me.id);if(p||F)$("#ps-comp").innerHTML=p?psCompHtml(COMPANERO.datos(p,HJ,LVX)):psCompFalta(F);return!!(p||F)}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-ps-comp],[data-ps-comp-x]"),d=$("#ps-comp");if(d&&(e.target===d||b&&b.hasAttribute("data-ps-comp-x"))){d.close();return}if(b)psCompAbre(b.getAttribute("data-ps-comp"))});
 function psCompDlg(){var d=$("#ps-comp");if(!d){d=document.createElement("dialog");d.id="ps-comp";d.setAttribute("aria-labelledby","ps-comp-t");$("#ps").appendChild(d)}return d}
 function psCompAbre(n){var d=psCompDlg();PS.comp=n;if(psCompPinta(n)&&!d.open)d.showModal()}

@@ -22,5 +22,13 @@
       px: p.px == null ? null : ent(p.px, 0, 1e7, 0), sig: niv && LVX[niv] || 0 };
   }
 
-  g.COMPANERO = { busca: busca, datos: datos };
+  /* Alguien de la lista cuyo personaje no está entre los que publica el máster: solo se sabe su nombre y quién lo lleva. */
+  function falta(nombre, jugadores, yo) {
+    var n = txt(nombre, 60).trim(), k = n.toLowerCase();
+    if (!n) return null;
+    var j = (Array.isArray(jugadores) ? jugadores : []).filter(function (x) { return esObj(x) && txt(x.pj, 60).trim().toLowerCase() === k; })[0];
+    return { n: n, lleva: j ? txt(j.nombre, 60) : "", mio: !!(j && yo && j.id === yo) };
+  }
+
+  g.COMPANERO = { busca: busca, datos: datos, falta: falta };
 })(typeof window !== "undefined" ? window : globalThis);
