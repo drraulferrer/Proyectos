@@ -52,3 +52,6 @@ test("la página carga los dibujos y los usa en el visor", () => {
   assert.match(html, /<script src="visor-grupo\.js\?v=\d+"><\/script>/);
   assert.match(html, /VG\.rueda\(/);
 });
+test("las barras de una misma fila empiezan a la misma altura aunque los nombres ocupen más líneas", () => {
+  assert.match(html, /\.vg-h li\{[^}]*align-content:start/);
+});
