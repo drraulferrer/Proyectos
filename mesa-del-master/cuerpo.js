@@ -6,8 +6,6 @@
 
   var ESTILO = "Epic dark fantasy full body character art, one single character standing in a heroic pose, seen from head to boots, the head near the top of the frame and centered, the feet near the bottom, digital painting, dramatic rim light, moody purple and black background with mist, painterly detailed concept art, vertical 2:3 format, no text, no frame: ";
   var ASPECTO = "2:3";
-  /* las criaturas, igual pero enteras de la cabeza a las patas o la cola: es la imagen que va al libro y la que se manda a Meshy */
-  var ESTILO_CRIATURA = "Epic dark fantasy full body creature art, one single creature, its whole body visible from head to feet or tail, nothing cut off by the frame, standing on the ground in a natural pose, centered, digital painting, dramatic rim light, moody purple and black background with mist, painterly detailed concept art, vertical 2:3 format, no text, no frame: ";
   var CLAVES = ["fue", "des", "con", "int", "sab", "car"];
 
   function num(v) { v = typeof v === "number" ? v : parseFloat(v); return isFinite(v) ? v : 0; }
@@ -42,11 +40,6 @@
     return (criatura ? MISMA + (entero ? BICHO_CUERPO : BICHO_RETRATO) : MISMO + (entero ? PLANO_CUERPO : PLANO_RETRATO)) + (d ? " Details: " + d : "");
   }
 
-  function encargoCriatura(nombre, aspecto, descripcion) {
-    var d = txt(descripcion), n = txt(nombre) || "creature";
-    return ESTILO_CRIATURA + (d || n + (txt(aspecto) ? ", " + txt(aspecto) : ", a fantasy monster"));
-  }
-
   function caracteristicas(ab) {
     ab = ab && typeof ab === "object" ? ab : {};
     var L = CLAVES.map(function (k) {
@@ -58,5 +51,5 @@
     return L;
   }
 
-  g.CUERPO = { ESTILO: ESTILO, ESTILO_CRIATURA: ESTILO_CRIATURA, encargoCriatura: encargoCriatura, ASPECTO: ASPECTO, recorte: recorte, encargo: encargo, encargoDesde: encargoDesde, caracteristicas: caracteristicas };
+  g.CUERPO = { ESTILO: ESTILO, ASPECTO: ASPECTO, recorte: recorte, encargo: encargo, encargoDesde: encargoDesde, caracteristicas: caracteristicas };
 })(typeof window !== "undefined" ? window : globalThis);
