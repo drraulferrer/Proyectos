@@ -1,0 +1,44 @@
+/* Crónicas D&D: el móvil del jugador durante la partida.
+   Cuentas puras, sin tocar la página: qué PG se enseñan en la barra, por qué pestaña se abre la mesa, la lista del grupo
+   y cuánto se acerca el mapa para que las casillas se puedan tocar. Probadas con node --test. */
+(function (g) {
+  "use strict";
+
+  var CASILLA = 34, ZOOM = 4;
+  function ent(v, d) { v = +v; return isFinite(v) ? Math.round(v) : d; }
+  function llave(t) { return String(t || "").trim().toLowerCase(); }
+
+  /* d: { n, pc: {hp, max} en combate, pg: [hp, max] publicados, max: el de la hoja }. hp es null si solo se sabe el máximo. */
+  function vitales(d) {
+    if (!d || !d.n) return null;
+    var par = d.pc ? [d.pc.hp, d.pc.max] : Array.isArray(d.pg) ? d.pg : null, max = par ? ent(par[1], 0) : 0;
+    if (!(max > 0)) return { n: d.n, hp: null, max: Math.max(0, ent(d.max, 0)), pc: 0, baja: false };
+    var hp = ent(par[0], 0), pc = Math.max(0, Math.min(100, Math.round(hp / max * 100)));
+    return { n: d.n, hp: hp, max: max, pc: pc, baja: pc <= 25 };
+  }
+
+  /* d: { tablero, combate, fecha y hoy en AAAA-MM-DD, falta: queda por contestar si viene o qué día puede }. */
+  function inicio(d) {
+    if (!d.tablero) return "mesa";
+    if (d.combate) return "tablero";
+    return !d.falta && d.fecha && d.fecha === d.hoy ? "tablero" : "mesa";
+  }
+
+  function grupo(jugadores, personajes) {
+    var J = Array.isArray(jugadores) ? jugadores : [], P = (Array.isArray(personajes) ? personajes : []).filter(function (p) { return p && p.name; });
+    var info = function (pj) { var p = pj && P.filter(function (x) { return llave(x.name) === llave(pj); })[0]; return p && p.info || ""; };
+    var con = J.map(function (j) { return { j: j, pj: j.pj || "", info: info(j.pj) }; });
+    return con.concat(P.filter(function (p) { return !J.some(function (j) { return llave(j.pj) === llave(p.name); }); })
+      .map(function (p) { return { j: null, pj: p.name, info: p.info || "" }; }));
+  }
+
+  /* st: { w, h, c } del tablero; ancho y alto del hueco en píxeles; f: la figura del jugador, si tiene. */
+  function encuadre(st, ancho, alto, f) {
+    if (!(ancho > 0) || !st || !(st.w > 0) || !(st.c > 0)) return { z: 1, x: 0, y: 0 };
+    var z = Math.max(1, Math.min(ZOOM, CASILLA * st.w / (st.c * ancho))), lado = ancho * z * st.c / st.w, s = f && f.s || 1;
+    function va(n, hueco) { return Math.max(0, Math.round((n + s / 2) * lado - hueco / 2)); }
+    return { z: z, x: f ? va(f.x, ancho) : 0, y: f ? va(f.y, alto) : 0 };
+  }
+
+  g.JUGADOR = { CASILLA: CASILLA, vitales: vitales, inicio: inicio, grupo: grupo, encuadre: encuadre };
+})(typeof window !== "undefined" ? window : globalThis);
