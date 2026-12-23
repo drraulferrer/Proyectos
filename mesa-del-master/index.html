@@ -893,6 +893,9 @@ body.tv #board{height:100dvh;min-height:0;border:0;border-radius:0}
 #tv-hud .tv-rot{position:fixed;top:12px;left:16px;z-index:40;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:10px;background:rgba(11,11,13,.72);color:#f4efe6;font-size:.95rem;max-width:40vw}
 #tv-hud .tv-rot span{font-size:.82rem;opacity:.8}
 #tv-hud .tv-idle{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b0b0d;color:#f4efe6;text-align:center;padding:24px}
+#tv-vivo{position:fixed;inset:0;z-index:29;background:#0b0b0d}
+#tv-vivo video,#tv-vivo img{display:block;width:100%;height:100%;object-fit:cover}
+#tv-hud .tv-idle.vivo{background:linear-gradient(180deg,rgba(11,11,13,.25) 0%,rgba(11,11,13,.55) 100%);text-shadow:0 2px 18px rgba(0,0,0,.85)}
 #tv-hud .tv-idle h1{font-size:clamp(2rem,6vw,4.5rem);margin:0}#tv-hud .tv-idle p{font-size:clamp(1rem,2.4vw,1.6rem);opacity:.8}
 #tv-hud .tv-turnos{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:40;display:flex;gap:8px;margin:0;padding:8px;list-style:none;border-radius:12px;background:rgba(11,11,13,.78);max-width:96vw;overflow-x:auto}
 #tv-hud .tv-turnos li{display:flex;flex-direction:column;padding:6px 12px;border-radius:8px;color:#f4efe6;font-size:1.05rem;white-space:nowrap;border:1px solid rgba(255,255,255,.14)}
@@ -2568,7 +2571,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="jugador.js?v=1"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=1"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
 <script src="mundo.js?v=6"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
@@ -5334,12 +5337,18 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 document.addEventListener("keydown",function(e){if(e.key==="Escape")$("#rec-dlg").hidden=true});
 
 /* ---- pantalla de mesa (mesa-tv.js): la ventana que ve el grupo ---- */
+/* Fondo en movimiento de la portadilla (vivos.js). Va en un elemento aparte, que no se rehace en cada repintado:
+   así el vídeo no vuelve a empezar. Se arranca con play() y se para al ocultarlo. */
+function tvVivo(x){var el=$("#tv-vivo"),v;if(!x){if(el&&!el.hidden){el.hidden=true;v=el.querySelector("video");if(v)v.pause()}return}
+  if(!el){el=document.createElement("div");el.id="tv-vivo";el.setAttribute("aria-hidden","true");document.body.appendChild(el)}
+  var k=x.v+(x.mueve?"|1":"|0");if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML=x.mueve?'<video muted loop playsinline preload="auto" poster="'+esc(x.p)+'" src="'+esc(x.v)+'"></video>':'<img alt="" src="'+esc(x.p)+'">'}
+  el.hidden=false;v=el.querySelector("video");if(v){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){})}}
 function tvDraw(){var el=$("#tv-hud");if(!tv){if(el)el.hidden=true;return}
   if(!el){el=document.createElement("div");el.id="tv-hud";document.body.appendChild(el);
     el.addEventListener("click",function(e){if(e.target.closest("[data-tv-fs]"))fsPide(true)})}
   el.hidden=false;var s=story(),r=MESATV.rotulo(s),C=S.combat,T=MESATV.turnos(C.list.filter(function(c){return!peOculta(c)}).map(function(c){var v=view(c);return{id:c.id,name:v.name,pc:v.pc,ally:!!c.ally,hp:v.hp,max:v.max,init:c.init,fled:!!c.fled}}),C.turnId,C.round),fs=!!fsHay();
-  var hay=tvHayMapa()||!!(PE2&&peVista()==="escena");el.innerHTML=(r.titulo&&hay?'<div class="tv-rot"><b>'+esc(r.titulo)+'</b>'+(r.capitulo?'<span>'+esc(r.capitulo)+'</span>':"")+'</div>':"")+
-    (hay?"":'<div class="tv-idle"><h1>'+esc(r.titulo||"Crónicas")+'</h1>'+(r.capitulo?'<p>'+esc(r.capitulo)+'</p>':"")+'</div>')+
+  var hay=tvHayMapa()||!!(PE2&&peVista()==="escena"),vivo=window.VIVOS?VIVOS.ve({tv:tv,hay:hay,ambiente:S.clA,quieto:!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}):null;tvVivo(vivo);el.innerHTML=(r.titulo&&hay?'<div class="tv-rot"><b>'+esc(r.titulo)+'</b>'+(r.capitulo?'<span>'+esc(r.capitulo)+'</span>':"")+'</div>':"")+
+    (hay?"":'<div class="tv-idle'+(vivo?" vivo":"")+'"><h1>'+esc(r.titulo||"Crónicas")+'</h1>'+(r.capitulo?'<p>'+esc(r.capitulo)+'</p>':"")+'</div>')+
     (T?'<ol class="tv-turnos" aria-label="Orden de iniciativa">'+T.map(function(x){return'<li class="'+(x.ahora?"ahora ":"")+(x.estado==="Caído"?"caido":"")+'"><b>'+esc(x.n)+'</b><span>'+esc(x.tipo)+(x.estado?" · "+esc(x.estado):"")+'</span></li>'}).join("")+'</ol>':"")+
     (fs?"":'<button type="button" class="tv-fs" data-tv-fs>Pantalla completa</button>')}
 /* Franja del máster: qué ven los jugadores, y la pantalla en negro. El negro va en su propia clave: es de este navegador, no de la partida. */
