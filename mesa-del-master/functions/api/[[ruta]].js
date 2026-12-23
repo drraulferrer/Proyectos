@@ -17,6 +17,7 @@ import "../../fechas.js";
 import "../../vivo.js";
 import "../../limites.js";
 import "../../origen.js";
+import * as AVISOS from "../../servidor/avisos.mjs";
 
 const HOJA = globalThis.HOJA;
 const NUBE = globalThis.NUBE;
@@ -61,6 +62,9 @@ export const LIM = {
   pausa: 6 * 36e5, // una pausa olvidada se quita sola
   reaccion: 15000, // lo que se sirve: tres consultas del chat
   reaccionCada: 2000,
+  moviles: 3, // móviles con avisos por jugador
+  votoCada: 5 * 60000, // proponer fechas de una en una da un solo aviso
+  pase: 10 * 60000, // lo que vale el código para seguir en otro sitio
   habla: 25000, // ms que vale el aviso de que alguien habla por el micrófono; su página lo renueva cada 10 s
   modelo: 900000, // caracteres de una figura 3D ya reducida
   modelos: 16, // figuras por mesa
@@ -491,6 +495,8 @@ async function crearMesa(db, env, req) {
     await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conPausas(db, () => db.prepare("DELETE FROM pausas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conReacciones(db, () => db.prepare("DELETE FROM reacciones WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await conAvisos(db, () => db.prepare("DELETE FROM avisos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await conPases(db, () => db.prepare("DELETE FROM pases WHERE mesa NOT IN (SELECT id FROM mesas) OR t<?").bind(Date.now() - LIM.pase).run());
   } catch (e) {
     console.error("limpieza de ambientaciones:", e && e.message);
   }
@@ -508,7 +514,7 @@ function diaDe(snap) {
   const d = snap && snap.next && typeof snap.next === "object" ? snap.next.date : "";
   return typeof d === "string" ? d : "";
 }
-async function publicar(db, mesa, req) {
+async function publicar(db, mesa, req, avisa) {
   const b = await cuerpo(req, LIM.snap + 2000);
   if (!b.snap || typeof b.snap !== "object" || Array.isArray(b.snap)) throw new Fallo(400, "Falta lo que se publica.");
   const s = JSON.stringify(b.snap);
@@ -520,6 +526,7 @@ async function publicar(db, mesa, req) {
   const antes = diaDe(objeto(mesa.snap || "{}"));
   if (antes && antes !== diaDe(b.snap)) await db.batch([pon, db.prepare("UPDATE jugadores SET rsvp='' WHERE mesa=?").bind(mesa.id)]);
   else await pon.run();
+  await avisa(() => avisarCambios(db, mesa, b.snap, avisa.pedir));
   return bien({ t });
 }
 
@@ -534,6 +541,8 @@ async function verMesa(db, mesa) {
 }
 
 async function borrarMesa(db, mesa) {
+  await conAvisos(db, () => db.prepare("DELETE FROM avisos WHERE mesa=?").bind(mesa.id).run());
+  await conPases(db, () => db.prepare("DELETE FROM pases WHERE mesa=?").bind(mesa.id).run());
   await conFichas(db, () => db.prepare("DELETE FROM fichas WHERE mesa=?").bind(mesa.id).run());
   await conGuias(db, () => db.prepare("DELETE FROM guias WHERE mesa=?").bind(mesa.id).run());
   await conPedidos(db, () => db.prepare("DELETE FROM pedidos_pj WHERE mesa=?").bind(mesa.id).run());
@@ -620,12 +629,14 @@ async function verOrigen(db, mesa, q) {
   const r = await conOrigenes(db, () => db.prepare("SELECT jugador,v FROM origenes WHERE mesa=?").bind(mesa.id).all());
   return bien({ L: (r.results || []).map((f) => ({ j: f.jugador, L: leeOrigen(f) })) });
 }
-async function mandarOrigen(db, mesa, jid, req) {
+async function mandarOrigen(db, mesa, jid, req, avisa) {
   const L = globalThis.ORIGEN.elementos((await cuerpo(req, 12000)).L);
   if (!L.length) throw new Fallo(400, "No hay ninguna propuesta que mandar.");
   if (!(await db.prepare("SELECT id FROM jugadores WHERE id=? AND mesa=?").bind(jid, mesa.id).first())) throw new Fallo(404, "Ese jugador ya no está en la mesa.");
-  const v = globalThis.ORIGEN.junta(await origenDe(db, mesa, jid), L);
+  const antes = await origenDe(db, mesa, jid);
+  const v = globalThis.ORIGEN.junta(antes, L);
   await ponOrigen(db, mesa, jid, v);
+  if (v.some((e) => !e.st && !antes.some((x) => x.id === e.id && !x.st))) await avisa(async () => mandarAviso(db, mesa, (await movilesDe(db, mesa)).filter((s) => s.jugador === jid), AVISOS.ORIGEN, avisa.pedir));
   return bien({ L: v });
 }
 async function responderOrigen(db, mesa, q, req) {
@@ -636,6 +647,98 @@ async function responderOrigen(db, mesa, q, req) {
   const v = globalThis.ORIGEN.responde(L, b.r);
   await ponOrigen(db, mesa, q.j.id, v);
   return bien({ L: v });
+}
+
+/* Avisos con la app cerrada: una fila por móvil que los ha pedido. La llave del servidor se crea sola la primera vez. */
+const AVISOS_T = "CREATE TABLE IF NOT EXISTS avisos (punto TEXT NOT NULL, jugador TEXT NOT NULL, mesa TEXT NOT NULL, p TEXT NOT NULL, a TEXT NOT NULL, t INTEGER NOT NULL, voto INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(punto,jugador))";
+const conAvisos = (db, fn) => conTabla(db, "avisos", AVISOS_T, fn);
+const LLAVES_T = "CREATE TABLE IF NOT EXISTS llaves_aviso (id INTEGER PRIMARY KEY CHECK(id=1), pub TEXT NOT NULL, jwk TEXT NOT NULL)";
+const conLlaves = (db, fn) => conTabla(db, "llaves_aviso", LLAVES_T, fn);
+async function llavesDe(db) {
+  const lee = () => conLlaves(db, () => db.prepare("SELECT pub,jwk FROM llaves_aviso WHERE id=1").first());
+  let f = await lee();
+  if (!f) {
+    const n = await AVISOS.llaves();
+    // si dos peticiones la crean a la vez, vale la primera
+    await db.prepare("INSERT OR IGNORE INTO llaves_aviso(id,pub,jwk) VALUES(1,?,?)").bind(n.pub, JSON.stringify(n.jwk)).run();
+    f = await lee();
+  }
+  return { pub: f.pub, jwk: JSON.parse(f.jwk) };
+}
+function soloJugador(q) {
+  miembro(q);
+  if (q.dm) throw new Fallo(403, "Esto es para los jugadores de la mesa.");
+}
+async function ponerAviso(db, mesa, q, req) {
+  soloJugador(q);
+  const s = AVISOS.suscripcion(await cuerpo(req, 3000));
+  if (!s) throw new Fallo(400, "Este navegador no ha dado una dirección de avisos válida.");
+  await conAvisos(db, () => db.prepare("INSERT INTO avisos(punto,jugador,mesa,p,a,t) VALUES(?,?,?,?,?,?) ON CONFLICT(punto,jugador) DO UPDATE SET p=excluded.p,a=excluded.a,t=excluded.t").bind(s.e, q.j.id, mesa.id, s.p, s.a, Date.now()).run());
+  await db.prepare("DELETE FROM avisos WHERE jugador=? AND punto NOT IN (SELECT punto FROM avisos WHERE jugador=? ORDER BY t DESC,rowid DESC LIMIT ?)").bind(q.j.id, q.j.id, LIM.moviles).run();
+  return bien({});
+}
+async function quitarAviso(db, q, req) {
+  soloJugador(q);
+  const e = (await cuerpo(req, 3000)).e;
+  await conAvisos(db, () => db.prepare("DELETE FROM avisos WHERE jugador=? AND punto=?").bind(q.j.id, String(e || "")).run());
+  return bien({});
+}
+async function movilesDe(db, mesa) {
+  const r = await conAvisos(db, () => db.prepare("SELECT punto AS e,jugador,p,a,voto FROM avisos WHERE mesa=?").bind(mesa.id).all());
+  return r.results || [];
+}
+async function mandarAviso(db, mesa, L, aviso, pedir) {
+  if (!L.length) return;
+  const muertas = await AVISOS.envia(L, aviso, mesa.id, await llavesDe(db), pedir);
+  if (muertas.length) await db.batch(muertas.map((e) => db.prepare("DELETE FROM avisos WHERE punto=?").bind(e)));
+}
+async function avisarCambios(db, mesa, snap, pedir) {
+  const t = Date.now(), C = AVISOS.cambios(objeto(mesa.snap || "{}"), snap, new Date(t).toISOString().slice(0, 10));
+  if (!C.length) return;
+  const L = await movilesDe(db, mesa);
+  if (!L.length) return;
+  for (const c of C) {
+    if (c.k !== "voto") {
+      await mandarAviso(db, mesa, L, c, pedir);
+      continue;
+    }
+    const r = await conVotos(db, () => db.prepare("SELECT jugador,v FROM votos WHERE mesa=?").bind(mesa.id).all());
+    const de = new Map((r.results || []).map((x) => [x.jugador, objeto(x.v)]));
+    const faltan = L.filter((s) => t - s.voto >= LIM.votoCada && c.nuevas.some((k) => !(de.get(s.jugador) || {})[k]));
+    if (faltan.length) await db.batch(faltan.map((s) => db.prepare("UPDATE avisos SET voto=? WHERE punto=? AND jugador=?").bind(t, s.e, s.jugador)));
+    await mandarAviso(db, mesa, faltan, c, pedir);
+  }
+}
+
+/* Un código de un solo uso para seguir siendo el mismo jugador en otro navegador. En un iPhone la app de la pantalla de
+   inicio no comparte nada con Safari. Al usarlo, el acceso anterior se cierra. Solo se guarda su resumen. */
+const PASES = "CREATE TABLE IF NOT EXISTS pases (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, c TEXT NOT NULL, t INTEGER NOT NULL)";
+const conPases = (db, fn) => conTabla(db, "pases", PASES, fn);
+async function crearPase(db, mesa, q) {
+  soloJugador(q);
+  const c = codigo().slice(0, 8);
+  await conPases(db, async () => db.prepare("INSERT OR REPLACE INTO pases(jugador,mesa,c,t) VALUES(?,?,?,?)").bind(q.j.id, mesa.id, await resumen(mesa.id + c), Date.now()).run());
+  return bien({ c });
+}
+async function usarPase(db, mesa, req) {
+  const c = String((await cuerpo(req, 200)).c || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 20);
+  const h = await resumen(mesa.id + c);
+  const f = await conPases(db, () => db.prepare("SELECT jugador FROM pases WHERE mesa=? AND c=? AND t>?").bind(mesa.id, h, Date.now() - LIM.pase).first());
+  // si dos lo usan a la vez, solo entra quien lo borra
+  const b = f && (await db.prepare("DELETE FROM pases WHERE jugador=? AND c=?").bind(f.jugador, h).run());
+  if (!b || !b.meta.changes) throw new Fallo(404, "Ese código no vale o ha caducado. Pide otro desde donde ya estás en la mesa.");
+  const token = "j_" + azar(24);
+  await db.prepare("UPDATE jugadores SET token=? WHERE id=? AND mesa=?").bind(await resumen(token), f.jugador, mesa.id).run();
+  await conAvisos(db, () => db.prepare("DELETE FROM avisos WHERE jugador=?").bind(f.jugador).run());
+  return bien({ id: f.jugador, token });
+}
+/* Instalada desde el enlace de una mesa, la app se abre en esa mesa. */
+function manifiesto(mesa) {
+  const ruta = "/?m=" + mesa.id, icono = (n, t, p) => ({ src: "/img/app/" + n + ".png", sizes: t, type: "image/png", purpose: p });
+  return new Response(
+    JSON.stringify({ name: "Crónicas D&D", short_name: "Crónicas D&D", lang: "es", id: ruta, start_url: ruta, scope: "/", display: "standalone", background_color: "#0b0b0d", theme_color: "#0b0b0d", icons: [icono("icono-192", "192x192", "any"), icono("icono-512", "512x512", "any"), icono("icono-mascara-512", "512x512", "maskable")] }),
+    { headers: { "content-type": "application/manifest+json; charset=utf-8", "cache-control": "no-store", ...CORS } }
+  );
 }
 
 /* Límites y pausa (limites.js). El máster nunca recibe quién marcó qué, y de la pausa no se guarda quién la pide. */
@@ -1518,7 +1621,15 @@ async function meshyArchivo(env, tid, quiere) {
   return new Response(r.body.pipeThrough(tope), { status: 200, headers: { ...CORS, "access-control-expose-headers": "x-formato", "content-type": "application/octet-stream", "x-formato": a.fmt, "cache-control": "no-store" } });
 }
 
-export async function atender(req, env) {
+/* Avisar nunca retrasa ni rompe lo que hace el máster: en Cloudflare sigue después de responder («tras»), y si falla solo se apunta. */
+function avisador(env, tras) {
+  const avisa = (fn) => {
+    const p = fn().catch((e) => console.error("avisos:", e && e.message));
+    return tras ? tras(p) : p;
+  };
+  return Object.assign(avisa, { pedir: env.AVISA || ((u, o) => fetch(u, o)) });
+}
+export async function atender(req, env, tras) {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   const url = new URL(req.url);
   const p = url.pathname.replace(/^.*?\/api\/?/, "").split("/").filter(Boolean);
@@ -1547,13 +1658,13 @@ export async function atender(req, env) {
     if (p.length === 2 && M === "GET") return await verMesa(db, mesa);
     if (p.length === 3 && p[2] === "jugadores" && M === "POST") return await entrar(db, mesa, req);
     const q = await quien(db, mesa, req);
-    if (p.length === 2 && M === "PUT") return soloDm(q), await publicar(db, mesa, req);
+    if (p.length === 2 && M === "PUT") return soloDm(q), await publicar(db, mesa, req, avisador(env, tras));
     if (p.length === 2 && M === "DELETE") return soloDm(q), await borrarMesa(db, mesa);
     if (p.length === 3 && p[2] === "reaccion" && M === "POST") return await reaccionar(db, mesa, q, req);
     if (p[2] === "origen") {
       if (p.length === 3 && M === "GET") return await verOrigen(db, mesa, q);
       if (p.length === 3 && M === "POST") return await responderOrigen(db, mesa, q, req);
-      if (p.length === 4 && M === "PUT") return soloDm(q), await mandarOrigen(db, mesa, String(p[3]).slice(0, 20), req);
+      if (p.length === 4 && M === "PUT") return soloDm(q), await mandarOrigen(db, mesa, String(p[3]).slice(0, 20), req, avisador(env, tras));
     }
     if (p.length === 3 && p[2] === "limites" && M === "GET") return await verLimites(db, mesa, q);
     if (p.length === 3 && p[2] === "limites" && M === "PUT") return await ponerLimites(db, mesa, q, req);
@@ -1599,6 +1710,14 @@ export async function atender(req, env) {
         return bien({});
       }
     }
+    if (p.length === 3 && p[2] === "avisos") {
+      if (M === "GET") return miembro(q), bien({ clave: (await llavesDe(db)).pub });
+      if (M === "PUT") return await ponerAviso(db, mesa, q, req);
+      if (M === "DELETE") return await quitarAviso(db, q, req);
+    }
+    if (p.length === 3 && p[2] === "pase" && M === "POST") return await crearPase(db, mesa, q);
+    if (p.length === 3 && p[2] === "pase" && M === "PUT") return await usarPase(db, mesa, req);
+    if (p.length === 3 && p[2] === "manifest" && M === "GET") return manifiesto(mesa);
     if (p.length === 3 && p[2] === "votos" && M === "PUT") return await votar(db, mesa, q, req);
     if (p.length === 4 && p[2] === "votos" && p[3] === "fijar" && M === "POST") return soloDm(q), await fijarFecha(db, mesa, req);
     if (p.length === 3 && p[2] === "sonido" && M === "PUT") return soloDm(q), await publicarSonido(db, mesa, req);
@@ -1659,6 +1778,8 @@ export async function atender(req, env) {
       await conDados(db, () => db.prepare("DELETE FROM dados WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conLimites(db, () => db.prepare("DELETE FROM limites WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
+      await conAvisos(db, () => db.prepare("DELETE FROM avisos WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
+      await conPases(db, () => db.prepare("DELETE FROM pases WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conVotos(db, () => db.prepare("DELETE FROM votos WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await db.prepare("DELETE FROM jugadores WHERE mesa=? AND id=?").bind(mesa.id, String(p[3]).slice(0, 20)).run();
       return bien({});
@@ -1673,5 +1794,5 @@ export async function atender(req, env) {
 }
 
 export function onRequest(context) {
-  return atender(context.request, context.env);
+  return atender(context.request, context.env, (p) => context.waitUntil(p));
 }

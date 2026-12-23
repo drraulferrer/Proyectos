@@ -121,6 +121,12 @@ Para republicar la copia de Claude hay que quitar al archivo la primera línea, 
   mesa y el panel consultan el chat a la vez y además se avisan por `localStorage` (`-reac`): `reSola` evita enseñarlas dos veces. `despierta.js` →
   `window.DESPIERTA` (pruebas en `servidor/despierta.test.mjs`) pide el Screen Wake Lock en el móvil del jugador y en la pantalla de mesa, lo recupera al
   volver a la página y lo suelta tras media hora sin actividad, salvo en la pantalla de mesa.
+- **Avisos con la app cerrada** (23-dic-2026; `servidor/avisos.mjs` cifra y firma con WebCrypto, sin dependencias; `avisar.js` → `window.AVISAR`; pruebas en
+  `servidor/avisos.test.mjs`): Web Push para tres casos, fecha nueva o cambiada, días sin votar y propuestas del prólogo. Apagados por defecto, por móvil y
+  mesa. Tablas `avisos` (se borra al desactivar, al salir de la mesa o si el servicio responde 404 o 410) y `llaves_aviso`: la llave la crea el servidor la
+  primera vez; **si se borra esa tabla, hay que volver a activar los avisos en cada móvil**. Rutas `GET`/`PUT`/`DELETE mesas/:id/avisos`. Solo se llama a los servicios
+  de `SERVICIOS`. El envío va en `waitUntil` y un fallo no afecta a publicar. `POST`/`PUT mesas/:id/pase` da y canjea el código de un solo uso para seguir
+  en otro navegador (en iPhone la app instalada no comparte datos con Safari), y `GET mesas/:id/manifest` hace que la app instalada se abra en su mesa.
 - **Prólogo de origen** (23-dic-2026; `origen.js` → `window.ORIGEN`, que también importa el servidor; pruebas en `servidor/origen.test.mjs`): opcional y
   desactivado. Con `#gen-ori`, el generador añade `ORIGEN.encargo` al encargo de la historia; sin marcarla, el encargo no cambia ni un carácter. La historia
   guarda `s.origen` (`st` "juego" o "fin", capítulo, peligro, terror, muerte, `t0`/`t1` y propuestas) y cada persona, `p.corr` (oficio, vínculo y recurso, sin

@@ -1419,6 +1419,86 @@ test("lo que sale del prólogo lo manda el máster y lo contesta cada jugador", 
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM origenes").get().n, 0);
 });
 
+const PUSH = { p: "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4", a: "BTBZMqHH6r4Tts7J_aSIgg" };
+test("los avisos llegan solo a quien los activa y le tocan, y se borran con él", async () => {
+  const van = [];
+  const { env, api, id, clave } = await montar({ AVISA: async (u, o) => (van.push([u.split("/").pop(), o]), new Response("", { status: u.endsWith("gone") ? 410 : 201 })) });
+  const [a, b, c] = await Promise.all(["Ana", "Beto", "Carla"].map(async (nombre) => (await api("POST", "mesas/" + id + "/jugadores", { nombre })).data));
+  const r = "mesas/" + id + "/avisos", e = (x) => "https://fcm.googleapis.com/" + x, filas = () => env.DB.raw.prepare("SELECT punto FROM avisos ORDER BY punto").all().map((x) => x.punto.split("/").pop());
+  const quienes = () => van.splice(0).map((x) => x[0]).sort();
+  const pub = (await api("GET", r, undefined, a.token)).data.clave;
+  assert.equal(pub.length, 87);
+  assert.equal((await api("GET", r, undefined, b.token)).data.clave, pub);
+  assert.equal((await api("GET", r)).estado, 401);
+  assert.equal((await api("PUT", r, { e: e("dm"), ...PUSH }, clave)).estado, 403);
+  assert.equal((await api("PUT", r, { e: "https://malo.test/x", ...PUSH }, a.token)).estado, 400);
+  for (const [x, j] of [["ana", a], ["beto", b], ["gone", c]]) assert.equal((await api("PUT", r, { e: e(x), ...PUSH }, j.token)).estado, 200);
+  const dia = new Date(Date.now() + 9 * 864e5).toISOString().slice(0, 10), snap = { title: "La campana", fe: [dia] };
+  await api("PUT", "mesas/" + id, { snap }, clave);
+  assert.equal(van[0][1].headers["content-encoding"], "aes128gcm");
+  assert.ok(!Buffer.from(van[0][1].body).toString("latin1").includes("La campana"));
+  assert.deepEqual(quienes(), ["ana", "beto", "gone"]);
+  assert.deepEqual(filas(), ["ana", "beto"]);
+  await api("PUT", "mesas/" + id, { snap: { ...snap, title: "Otra" } }, clave);
+  assert.deepEqual(quienes(), []);
+  await api("PUT", "mesas/" + id + "/votos", { v: { [dia]: "si" } }, a.token);
+  const reabre = async () => { await api("PUT", "mesas/" + id, { snap: { title: "x" } }, clave); await api("PUT", "mesas/" + id, { snap }, clave); };
+  await reabre();
+  assert.deepEqual(quienes(), [], "dos votaciones seguidas dan un solo aviso");
+  env.DB.raw.prepare("UPDATE avisos SET voto=0").run();
+  await reabre();
+  assert.deepEqual(quienes(), ["beto"]);
+  await api("PUT", "mesas/" + id, { snap: { title: "x", next: { date: dia, time: "18:00" } } }, clave);
+  assert.deepEqual(quienes(), ["ana", "beto"]);
+  const L = [{ id: "x1", k: "recuerdo", t: "La mentira", h: "Mintió" }];
+  await api("PUT", "mesas/" + id + "/origen/" + a.id, { L }, clave);
+  assert.deepEqual(quienes(), ["ana"]);
+  await api("PUT", "mesas/" + id + "/origen/" + a.id, { L }, clave);
+  assert.deepEqual(quienes(), []);
+  assert.equal((await api("DELETE", r, { e: e("beto") }, a.token)).estado, 200);
+  assert.deepEqual(filas(), ["ana", "beto"]);
+  await api("DELETE", r, { e: e("beto") }, b.token);
+  assert.deepEqual(filas(), ["ana"]);
+  await api("DELETE", "mesas/" + id + "/jugadores/" + a.id, undefined, clave);
+  assert.deepEqual(filas(), []);
+});
+
+test("si el servicio de avisos falla, publicar funciona igual", async () => {
+  const { api, id, clave } = await montar({ AVISA: async () => { throw new Error("sin red"); } });
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  await api("PUT", "mesas/" + id + "/avisos", { e: "https://fcm.googleapis.com/x", ...PUSH }, a.token);
+  assert.equal((await api("PUT", "mesas/" + id, { snap: { next: { date: "2099-01-09" } } }, clave)).estado, 200);
+});
+
+test("el código para pasar a otro sitio vale una vez, caduca y cierra el acceso anterior", async () => {
+  const { env, api, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana", pj: "Brenna" })).data, r = "mesas/" + id + "/pase";
+  assert.equal((await api("POST", r, {}, clave)).estado, 403);
+  assert.equal((await api("POST", r, {})).estado, 401);
+  const c = (await api("POST", r, {}, a.token)).data.c;
+  assert.match(c, /^[a-z2-9]{8}$/);
+  assert.ok(!JSON.stringify(env.DB.raw.prepare("SELECT * FROM pases").all()).includes(c));
+  assert.equal((await api("PUT", r, { c: "aaaaaaaa" })).estado, 404);
+  assert.equal((await api("GET", "mesas/" + id + "/chat", undefined, a.token)).estado, 200);
+  const n = (await api("PUT", r, { c: c.toUpperCase().replace(/(.{4})/, "$1 ") })).data;
+  assert.equal(n.id, a.id);
+  assert.equal((await api("GET", "mesas/" + id + "/chat", undefined, n.token)).estado, 200);
+  assert.equal((await api("GET", "mesas/" + id + "/chat", undefined, a.token)).estado, 401);
+  assert.equal((await api("PUT", r, { c })).estado, 404);
+  const d = (await api("POST", r, {}, n.token)).data.c;
+  env.DB.raw.prepare("UPDATE pases SET t=1").run();
+  assert.equal((await api("PUT", r, { c: d })).estado, 404);
+  const x = (await api("POST", r, {}, n.token)).data.c, m2 = (await api("POST", "mesas", {})).data;
+  assert.equal((await api("PUT", "mesas/" + m2.id + "/pase", { c: x })).estado, 404);
+});
+
+test("el manifiesto de una mesa abre esa mesa", async () => {
+  const { env, id } = await montar();
+  const m = await (await atender(new Request("https://mesa.test/api/mesas/" + id + "/manifest"), env)).json();
+  assert.deepEqual([m.start_url, m.id, m.scope, m.display], ["/?m=" + id, "/?m=" + id, "/", "standalone"]);
+  assert.ok(m.icons.every((i) => i.src.startsWith("/img/app/")));
+});
+
 test("la pausa la pide cualquiera, no se guarda quién y solo la quita el máster", async () => {
   const { env, api, id, clave } = await montar();
   const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;

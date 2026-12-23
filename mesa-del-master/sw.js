@@ -73,3 +73,22 @@ self.addEventListener("fetch", function (e) {
     });
   }));
 });
+/* Avisos con la app cerrada. El navegador obliga a enseñar algo en cada uno, aunque no se entienda lo que llega.
+   El mismo tipo de aviso de la misma mesa sustituye al anterior. */
+self.addEventListener("push", function (e) {
+  var d = {};
+  try { d = (e.data && e.data.json()) || {}; } catch (z) { d = {}; }
+  var m = /^[a-z0-9]{12}$/.test(d.m || "") ? d.m : "";
+  e.waitUntil(self.registration.showNotification("Crónicas D&D", {
+    body: typeof d.x === "string" && d.x ? d.x.slice(0, 200) : "Hay novedades en tu mesa.",
+    tag: String(d.k || "mesa") + m, icon: "img/app/icono-192.png", lang: "es", data: { m: m }
+  }));
+});
+self.addEventListener("notificationclick", function (e) {
+  var m = (e.notification.data && e.notification.data.m) || "";
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (L) {
+    var w = L.filter(function (x) { return new URL(x.url).searchParams.get("m") === m; })[0];
+    return m && w ? w.focus() : self.clients.openWindow(m ? "./?m=" + m : "./");
+  }));
+});
