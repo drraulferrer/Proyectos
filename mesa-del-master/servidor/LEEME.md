@@ -7,7 +7,8 @@ El sitio de jugadores (invitación, diario y chat) necesita un sitio común dond
 | Fichero | Para qué |
 |---|---|
 | `../functions/api/[[ruta]].js` | La API. Cloudflare Pages la publica sola por estar en `functions/` |
-| `esquema.sql` | Las tablas: `mesas`, `jugadores` y `mensajes` (sitio de jugadores); `cuentas`, `sesiones`, `paneles` y `frenos` (cuenta del máster); `tableros`, `jugadas` y `modelos` (tablero en vivo y figuras 3D) |
+| `esquema.sql` | Las tablas: `mesas`, `jugadores` y `mensajes` (sitio de jugadores); `cuentas`, `sesiones`, `paneles`, `equipos` y `frenos` (cuenta del máster); `tableros`, `jugadas` y `modelos` (tablero en vivo y figuras 3D) |
+| `nombres.mjs` | Qué nombres se parecen demasiado al del máster |
 | `figura3d.test.mjs` | Pruebas de la lectura y reducción de figuras (`../figura3d.js`) |
 | `api.test.mjs` | Pruebas de la API con SQLite en memoria |
 | `local.mjs` | Servidor de pruebas en tu ordenador, sin Cloudflare |
@@ -39,9 +40,9 @@ Desde el 5 de diciembre de 2026 la app y su API están en **https://app.cronicas
 
 El despliegue se hizo desde el panel de Cloudflare, no con Wrangler. Las tablas se crearon pegando `esquema.sql` en la consola de D1 (Almacenamiento y bases de datos → D1 → `cronicas-mesa` → Consola). Si el esquema cambia, hay que volver a ejecutarlo ahí: el despliegue por Git no toca la base.
 
-### Pendiente: la clave de alta
+### La clave de alta
 
-Mientras `api/ping` responda `"alta":false`, cualquiera que encuentre la dirección puede crear mesas hasta ocupar las 200 que admite el servidor. Para cerrarlo: Cloudflare → Workers y Pages → `cronicas` → Configuración → Variables y secretos → añadir `CLAVE_ALTA` de tipo «Secreto» en Producción, y volver a desplegar (Implementaciones → la última → Reintentar). Después, la pestaña «Sitio de jugadores» pide esa clave al crear una mesa.
+`CLAVE_ALTA` está puesta en Producción: `api/ping` responde `"alta":true` y la pestaña «Sitio de jugadores» pide la clave al crear una mesa. Para cambiarla: Cloudflare → Workers y Pages → `cronicas` → Configuración → Variables y secretos, y volver a desplegar (Implementaciones → la última → Reintentar).
 
 ### Si un día no carga
 
@@ -108,10 +109,10 @@ El máster decide en la tarjeta «Tablero en vivo» si los jugadores ven el mapa
 
 - El enlace es la llave de entrada. Quien lo tenga puede ver lo publicado y entrar como jugador. El máster puede sacar a cualquiera y borrar mensajes.
 - La clave de máster vive en el navegador donde se creó la mesa y, si hay cuenta, también en el panel guardado. Sin cuenta, si se pierde no se puede recuperar: hay que crear otra mesa.
-- Diez fallos desde una misma IP (contraseña, código de recuperación o clave de alta) frenan esa IP diez minutos, y treinta fallos sobre una cuenta en un cuarto de hora, vengan de donde vengan, la dejan sin admitir intentos ese tiempo. Como el tope por IP es menor, hacen falta al menos tres direcciones distintas para bloquear una cuenta ajena. El coste que queda: quien conozca tu usuario y disponga de varias IP puede impedirte entrar a ratos. Un navegador con la sesión ya abierta sigue guardando.
+- Diez fallos desde una misma IP (contraseña, código de recuperación o clave de alta) frenan esa IP diez minutos, y treinta fallos sobre una cuenta en un cuarto de hora, vengan de donde vengan, la dejan sin admitir intentos ese tiempo. Como el tope por IP es menor, hacen falta al menos tres direcciones distintas para bloquear una cuenta ajena. El navegador en el que ya has entrado queda recordado 180 días (tabla `equipos`, diez por cuenta, con la llave en forma de hash) y lleva su propia cuenta de fallos, así que ese bloqueo no te deja fuera de él; desde uno nuevo, sí hay que esperar. Un navegador con la sesión ya abierta sigue guardando.
 - Una cuenta bloqueada responde igual que una contraseña errónea, para no revelar qué usuarios existen. Si estás seguro de la contraseña y no entra, espera un cuarto de hora.
 - Sin `CLAVE_ALTA` configurada, el servidor no admite registros. En `local.mjs` la clave de alta es `local`.
-- **Revisión de seguridad del 8-dic-2026** (servidor y cuentas, sin hallazgos críticos ni altos). Arreglado: la clave de alta tiene además un tope de 100 fallos al día entre todas las IP (`frenos`, clave `alta:*`); al crear una mesa se borran los jugadores, mensajes, figuras, tableros y jugadas de mesas que ya no existen; un jugador no puede anteponer caracteres invisibles al dado para falsificar una tirada; y nadie toma el nombre del máster con letras cirílicas o griegas parecidas. Pendiente y conocido: la contraseña llega al servidor en claro, así que quien controle el código desplegado podría derivar la llave del cofre (el arreglo cambia el inicio de sesión: derivar en el navegador una clave maestra y enviar solo una subclave); el hash de la contraseña en D1 son 100.000 vueltas frente a las 310.000 del cofre; no hay «cerrar todas las sesiones»; las tareas de Meshy no están ligadas a su mesa; y quien sepa el usuario puede mantener la cuenta bloqueada con fallos desde varias IP.
+- **Revisión de seguridad del 8-dic-2026** (servidor y cuentas, sin hallazgos críticos ni altos). Arreglado: la clave de alta tiene además un tope de 100 fallos al día entre todas las IP (`frenos`, clave `alta:*`); al crear una mesa se borran los jugadores, mensajes, figuras, tableros y jugadas de mesas que ya no existen; un jugador no puede anteponer caracteres invisibles al dado para falsificar una tirada; y nadie toma el nombre del máster con letras de otros alfabetos parecidas (`nombres.mjs`). Pendiente y conocido: la contraseña llega al servidor en claro, así que quien controle el código desplegado podría derivar la llave del cofre (el arreglo cambia el inicio de sesión: derivar en el navegador una clave maestra y enviar solo una subclave); el hash de la contraseña en D1 son 100.000 vueltas frente a las 310.000 del cofre; y quien sepa el usuario puede impedir la entrada desde navegadores nuevos con fallos desde varias IP. Resuelto después: las tareas de Meshy se ligan a su mesa (`tareas_meshy`) y en la cuenta hay «Cerrar la sesión en los demás navegadores».
 - La sesión de la cuenta se guarda en el `localStorage` del navegador. En un ordenador compartido hay que pulsar «Salir».
 - La API admite llamadas desde cualquier origen porque no usa cookies: todo va con la clave en la cabecera `Authorization`.
 - Cloudflare publica la carpeta entera, así que `servidor/`, `wrangler.toml` y `ARRANQUE.md` quedan a la vista, igual que ya lo están en GitHub. No contienen claves; el `database_id` no sirve de nada sin la cuenta.

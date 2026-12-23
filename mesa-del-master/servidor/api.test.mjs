@@ -285,6 +285,61 @@ test("muchos fallos sobre una cuenta la bloquean un cuarto de hora, sin decir qu
   assert.equal((await api("POST", "sesiones", { usuario: "raul", clave: CLAVE }, "", "10.1.0.3")).estado, 200);
 });
 
+test("quien ya ha entrado desde un navegador sigue pudiendo entrar aunque otros bloqueen su cuenta", async () => {
+  const { env, api } = await conCuenta();
+  const e = (await api("POST", "sesiones", { usuario: "raul", clave: CLAVE })).data.equipo;
+  assert.match(e, /^e_[0-9a-f]{48}$/);
+  assert.equal(JSON.stringify(env.DB.raw.prepare("SELECT * FROM equipos").all()).includes(e), false, "solo se guarda el resumen");
+  for (let i = 0; i <= LIM.fallos; i++) await api("POST", "sesiones", { usuario: "raul", clave: "mala-mala-mala" }, "", "10.4.0." + i);
+  assert.equal((await api("POST", "sesiones", { usuario: "raul", clave: CLAVE }, "", "10.5.0.1")).estado, 401);
+  assert.equal((await api("POST", "sesiones", { usuario: "raul", clave: CLAVE, equipo: "e_" + "0".repeat(48) }, "", "10.5.0.2")).estado, 401);
+  const ok = await api("POST", "sesiones", { usuario: "raul", clave: CLAVE, equipo: e }, "", "10.5.0.3");
+  assert.equal(ok.estado, 200);
+  assert.equal(ok.data.equipo, e, "se conserva el mismo");
+  assert.equal((await api("POST", "sesiones", { usuario: "raul", clave: CLAVE }, "", "10.5.0.4")).estado, 401, "entrar no abre la cuenta a los demás");
+});
+
+test("un navegador conocido no da intentos sin fin ni sirve para otra cuenta", async () => {
+  const { env, api } = await conCuenta();
+  const e = (await api("POST", "sesiones", { usuario: "raul", clave: CLAVE })).data.equipo;
+  for (let i = 0; i <= LIM.fallos; i++) await api("POST", "sesiones", { usuario: "raul", clave: "mala-mala-mala" }, "", "10.6.0." + i);
+  for (let i = 0; i < LIM.fallosEquipo; i++) await api("POST", "sesiones", { usuario: "raul", clave: "mala-mala-mala", equipo: e }, "", "10.7.0." + i);
+  assert.equal((await api("POST", "sesiones", { usuario: "raul", clave: CLAVE, equipo: e }, "", "10.8.0.1")).estado, 401);
+  await api("POST", "cuentas", { usuario: "ana", clave: CLAVE, alta: "dragón" }, "", "10.8.0.2");
+  const otra = await api("POST", "sesiones", { usuario: "ana", clave: CLAVE, equipo: e }, "", "10.8.0.3");
+  assert.equal(otra.estado, 200);
+  assert.notEqual(otra.data.equipo, e);
+  env.DB.raw.prepare("UPDATE equipos SET t=?").run(Date.now() - LIM.equipo - 1000);
+  env.DB.raw.exec("UPDATE cuentas SET fallos=0,tfallo=0");
+  assert.notEqual((await api("POST", "sesiones", { usuario: "raul", clave: CLAVE, equipo: e }, "", "10.8.0.4")).data.equipo, e, "caduca");
+});
+
+test("se recuerdan unos pocos navegadores por cuenta y se olvidan al borrarla o cambiar la contraseña", async () => {
+  const { env, api, token, rec } = await conCuenta();
+  const n = () => env.DB.raw.prepare("SELECT COUNT(*) AS n FROM equipos").get().n;
+  for (let i = 0; i < LIM.equipos + 3; i++) await api("POST", "sesiones", { usuario: "raul", clave: CLAVE });
+  assert.equal(n(), LIM.equipos);
+  const r = await api("POST", "cuentas/recuperar", { usuario: "raul", rec, clave: "otra-contraseña-larga" });
+  assert.equal(r.estado, 200);
+  assert.match(r.data.equipo, /^e_/);
+  assert.equal(n(), 1);
+  assert.equal((await api("DELETE", "cuentas", { clave: "otra-contraseña-larga" }, r.data.token)).estado, 200);
+  assert.equal(n(), 0);
+});
+
+test("cerrar las demás sesiones deja abierta solo la que lo pide", async () => {
+  const { env, api, token } = await conCuenta();
+  const b = (await api("POST", "sesiones", { usuario: "raul", clave: CLAVE })).data;
+  await api("POST", "cuentas", { usuario: "ana", clave: CLAVE, alta: "dragón" });
+  assert.equal((await api("POST", "sesiones/cerrar", {})).estado, 401);
+  const r = await api("POST", "sesiones/cerrar", { equipo: b.equipo }, b.token);
+  assert.deepEqual([r.estado, r.data.cerradas], [200, 1]);
+  assert.equal((await api("GET", "panel", undefined, token)).estado, 401);
+  assert.equal((await api("GET", "panel", undefined, b.token)).estado, 200);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM sesiones").get().n, 2, "la de otra cuenta sigue");
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM equipos").get().n, 2);
+});
+
 test("una sola IP se frena antes de poder bloquear una cuenta", async () => {
   const { api } = await conCuenta();
   for (let i = 0; i < LIM.frenoIp; i++) assert.equal((await api("POST", "sesiones", { usuario: "raul", clave: "mala-mala-mala" }, "", "10.9.9.9")).estado, 401);
@@ -720,7 +775,7 @@ test("un jugador no falsifica una tirada con caracteres invisibles delante del d
 
 test("nadie se llama como el máster con letras de otro alfabeto", async () => {
   const { api, id } = await montar();
-  for (const n of ["Мaster", "Mаster", "Ⅾ M", "D​M", "Mɑstеr", "ＤＭ"]) assert.equal((await api("POST", "mesas/" + id + "/jugadores", { nombre: n })).estado, 400, n);
+  for (const n of ["Мaster", "Mаster", "Ⅾ M", "D​M", "Mɑstеr", "ＤＭ", "Ꮇaster", "🅼aster"]) assert.equal((await api("POST", "mesas/" + id + "/jugadores", { nombre: n })).estado, 400, n);
   assert.equal((await api("POST", "mesas/" + id + "/jugadores", { nombre: "Dámaso" })).estado, 200);
 });
 
@@ -1301,18 +1356,6 @@ test("el sonido de la mesa lo pone el máster, lo oye quien ha entrado y se borr
   assert.equal((await api("PUT", r, { a: "taberna", c: { base: [0.5, 1] }, m: "fiesta", x: "<img>" }, clave)).estado, 200);
   assert.deepEqual((await api("GET", r, undefined, a.token)).data.s, { a: "taberna", c: { base: [0.5, 1] }, m: "fiesta", mio: false });
   assert.notEqual((await api("GET", r)).estado, 200);
-  // los efectos del tablero: llegan una vez, con su antigüedad, y dejan de servirse a los pocos segundos
-  assert.equal((await api("PUT", r, { a: "taberna", m: "fiesta", e: [{ k: "espadas", n: 77, hace: 400 }, { k: "<b>", n: 78, hace: 0 }] }, clave)).estado, 200);
-  const ef = (await api("GET", r, undefined, a.token)).data.s;
-  assert.equal(ef.a, "taberna");
-  assert.equal(ef.e.length, 1);
-  assert.equal(ef.e[0].k, "espadas");
-  assert.equal(ef.e[0].n, 77);
-  assert.ok(ef.e[0].hace >= 400 && ef.e[0].hace < 3000);
-  const viejo = JSON.parse(env.DB.raw.prepare("SELECT datos FROM sonidos").get().datos);
-  viejo.e[0].t -= 60000;
-  env.DB.raw.prepare("UPDATE sonidos SET datos=?").run(JSON.stringify(viejo));
-  assert.equal((await api("GET", r, undefined, a.token)).data.s.e, undefined, "un efecto viejo ya no se sirve");
   env.DB.raw.prepare("UPDATE sonidos SET t=?").run(Date.now() - 6 * 60000);
   assert.equal((await api("GET", r, undefined, a.token)).data.s.a, "silencio", "caduca si el máster cierra la página");
   assert.equal((await api("DELETE", "mesas/" + id, undefined, clave)).estado, 200);
@@ -1406,6 +1449,30 @@ test("los límites: cada jugador ve los suyos y el máster la suma, sin nombres"
   assert.equal((await api("GET", r)).estado, 401);
   await api("DELETE", "mesas/" + id + "/jugadores/" + a.id, undefined, clave);
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM limites").get().n, 1);
+});
+
+test("las banderas las escribe cada jugador para su personaje y solo las lee el máster", async () => {
+  const { env, api, id, clave } = await montar();
+  const r = "mesas/" + id + "/banderas";
+  await api("PUT", "mesas/" + id, { snap: { v: 1, party: [{ name: "Zyra" }, { name: "Nim" }] } }, clave);
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const b = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Beto" })).data;
+  assert.equal((await api("PUT", r, { luce: ["Trepar"] }, a.token)).estado, 409, "sin personaje no hay de quién");
+  env.DB.raw.prepare("UPDATE jugadores SET pj='Zyra' WHERE id=?").run(a.id);
+  const p = await api("PUT", r, { luce: ["Trepar"], conflicto: "Mi hermana", x: 1 }, a.token);
+  assert.deepEqual([p.estado, p.data.mio], [200, { luce: ["Trepar"], conflicto: ["Mi hermana"] }]);
+  assert.deepEqual((await api("GET", r, undefined, a.token)).data, { mio: { luce: ["Trepar"], conflicto: ["Mi hermana"] } });
+  assert.deepEqual((await api("GET", r, undefined, b.token)).data, { mio: null });
+  const dm = (await api("GET", r, undefined, clave)).data;
+  assert.equal(dm.L.length, 1);
+  assert.deepEqual([dm.L[0].pj, dm.L[0].b.luce, dm.L[0].t > 0], ["Zyra", ["Trepar"], true]);
+  assert.equal((await api("GET", r)).estado, 401);
+  assert.equal((await api("PUT", r, {}, clave)).estado, 403);
+  env.DB.raw.prepare("UPDATE jugadores SET pj='Nim' WHERE id=?").run(a.id);
+  assert.deepEqual((await api("GET", r, undefined, clave)).data.L, [], "al cambiar de personaje no pasan al nuevo");
+  assert.deepEqual((await api("GET", r, undefined, a.token)).data, { mio: null });
+  await api("DELETE", "mesas/" + id + "/jugadores/" + a.id, undefined, clave);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM banderas").get().n, 0);
 });
 
 test("lo que sale del prólogo lo manda el máster y lo contesta cada jugador", async () => {

@@ -16,8 +16,10 @@ import "../../sonido.js";
 import "../../fechas.js";
 import "../../vivo.js";
 import "../../limites.js";
+import "../../banderas.js";
 import "../../origen.js";
 import * as AVISOS from "../../servidor/avisos.mjs";
+import { reservado } from "../../servidor/nombres.mjs";
 
 const HOJA = globalThis.HOJA;
 const NUBE = globalThis.NUBE;
@@ -47,6 +49,9 @@ export const LIM = {
   fallos: 30, // intentos fallidos sobre una cuenta, desde cualquier IP, antes de bloquearla
   bloqueo: 15 * 60000, // ventana en la que se cuentan y lo que dura el bloqueo
   sesion: 90 * 864e5,
+  equipos: 10, // navegadores que se recuerdan por cuenta
+  equipo: 180 * 864e5, // un navegador que no entra en medio año deja de ser conocido
+  fallosEquipo: 10, // intentos fallidos desde un navegador conocido, en la misma ventana que «bloqueo»
   frenoIp: 10, // intentos fallidos por IP en la ventana; menos que «fallos», para que una sola IP no bloquee una cuenta
   frenoVentana: 10 * 60000,
   altaDia: 100, // claves de alta falladas al día entre todas las IP: repartirse en muchas direcciones no da intentos sin fin
@@ -143,11 +148,8 @@ function limpio(v, max) {
 }
 const bytes = (t) => new TextEncoder().encode(t).length;
 /* Nadie puede hacerse pasar por el máster con el nombre. */
-/* Letras de otros alfabetos que se ven igual que una latina: «Мaster» con eme cirílica no es «Master», pero lo parece. */
-const PARECIDAS = { "а": "a", "ɑ": "a", "α": "a", "е": "e", "ε": "e", "о": "o", "ο": "o", "р": "p", "ρ": "p", "с": "c", "ѕ": "s", "м": "m", "μ": "m", "т": "t", "τ": "t", "ԁ": "d", "ⅾ": "d", "ⅿ": "m", "г": "r", "ι": "l", "ӏ": "l", "і": "i" };
 function nombreLibre(n) {
-  const llano = n.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/./gu, (c) => PARECIDAS[c] || c).replace(/[^a-z]/g, "");
-  if (["master", "elmaster", "dm", "dungeonmaster", "mastera"].indexOf(llano) >= 0) throw new Fallo(400, "Ese nombre está reservado para el máster.");
+  if (reservado(n)) throw new Fallo(400, "Ese nombre está reservado para el máster.");
 }
 async function cuerpo(req, max) {
   if (Number(req.headers.get("content-length")) > max) throw new Fallo(413, "Demasiado grande.");
@@ -282,6 +284,36 @@ async function abrirSesion(db, cuenta) {
   ]);
   return token;
 }
+/* Navegadores que ya han entrado en la cuenta. Con su clave no les afecta el bloqueo que provoquen otros:
+   tienen su propia cuenta de fallos. No abre nada por sí sola, la contraseña hace falta igual. */
+const EQUIPOS = "CREATE TABLE IF NOT EXISTS equipos (token TEXT PRIMARY KEY, cuenta TEXT NOT NULL, t INTEGER NOT NULL, fallos INTEGER NOT NULL DEFAULT 0, tfallo INTEGER NOT NULL DEFAULT 0)";
+const conEquipos = (db, fn) => conTabla(db, "equipos", EQUIPOS, fn);
+const equipoDe = (v) => (typeof v === "string" && /^e_[0-9a-f]{48}$/.test(v) ? v : "");
+const SUMA_FALLO = "fallos=CASE WHEN tfallo>? THEN fallos+1 ELSE 1 END, tfallo=CASE WHEN tfallo>? THEN tfallo ELSE ? END";
+/* Apunta el intento en el navegador conocido y dice cuántos lleva, o null si no lo es de esa cuenta. */
+async function intentoEquipo(db, cuenta, equipo, ahora) {
+  const desde = ahora - LIM.bloqueo;
+  const h = await resumen(equipo || "e_");
+  return await conEquipos(db, () =>
+    db.prepare("UPDATE equipos SET " + SUMA_FALLO + " WHERE token=? AND cuenta=? AND t>? RETURNING fallos").bind(desde, desde, ahora, h, cuenta, ahora - LIM.equipo).first()
+  );
+}
+/* Deja este navegador como conocido, sea nuevo o no, y devuelve su clave. */
+async function recordarEquipo(db, cuenta, equipo) {
+  const ahora = Date.now();
+  if (equipo) {
+    const h = await resumen(equipo);
+    const r = await conEquipos(db, () =>
+      db.prepare("UPDATE equipos SET t=?,fallos=0,tfallo=0 WHERE token=? AND cuenta=? AND t>? RETURNING cuenta").bind(ahora, h, cuenta, ahora - LIM.equipo).first()
+    );
+    if (r) return equipo;
+  }
+  const nuevo = "e_" + azar(24);
+  await conEquipos(db, async () => db.prepare("INSERT INTO equipos(token,cuenta,t) VALUES(?,?,?)").bind(await resumen(nuevo), cuenta, ahora).run());
+  await db.prepare("DELETE FROM equipos WHERE t<? OR (cuenta=? AND token NOT IN (SELECT token FROM equipos WHERE cuenta=? ORDER BY t DESC,rowid DESC LIMIT ?))").bind(ahora - LIM.equipo, cuenta, cuenta, LIM.equipos).run();
+  return nuevo;
+}
+const olvidarEquipos = (db, cuenta) => conEquipos(db, () => db.prepare("DELETE FROM equipos WHERE cuenta=?").bind(cuenta).run());
 /* La cuenta de quien llama, o null. */
 async function sesionDe(db, req) {
   const tk = portador(req);
@@ -312,28 +344,27 @@ async function registrar(db, env, req) {
     .prepare("INSERT INTO cuentas(id,usuario,sal,clave,rec,fallos,tfallo,creada) VALUES(?,?,?,?,?,0,0,?)")
     .bind(id, usuario, sal, await derivar(clave, sal), await resumen(rec), Date.now())
     .run();
-  return bien({ usuario, token: await abrirSesion(db, id), rec });
+  return bien({ usuario, token: await abrirSesion(db, id), rec, equipo: await recordarEquipo(db, id, "") });
 }
 /* Comprueba un secreto de la cuenta (contraseña o código de recuperación). Cada intento se
    apunta antes de comprobar, por IP y por cuenta. Una cuenta con demasiados fallos en un
    cuarto de hora responde como si el secreto fuera erróneo: quien prueba no sabe si existe. */
-async function comprobar(db, req, usuario, acierta) {
+async function comprobar(db, req, usuario, acierta, equipo) {
   await intento(db, req);
   const c = await db.prepare("SELECT id,usuario,sal,clave,rec FROM cuentas WHERE usuario=?").bind(usuario).first();
   const ahora = Date.now();
   const desde = ahora - LIM.bloqueo;
-  let n = 0;
-  if (c) {
-    const r = await db
-      .prepare("UPDATE cuentas SET fallos=CASE WHEN tfallo>? THEN fallos+1 ELSE 1 END, tfallo=CASE WHEN tfallo>? THEN tfallo ELSE ? END WHERE id=? RETURNING fallos")
-      .bind(desde, desde, ahora, c.id)
-      .first();
+  const eq = await intentoEquipo(db, c ? c.id : "", equipo, ahora);
+  let n = eq ? eq.fallos : 0;
+  if (c && !eq) {
+    const r = await db.prepare("UPDATE cuentas SET " + SUMA_FALLO + " WHERE id=? RETURNING fallos").bind(desde, desde, ahora, c.id).first();
     n = r ? r.fallos : 0;
   }
   // si el usuario no existe se hace el mismo trabajo, para que la respuesta tarde lo mismo
   const ok = await acierta(c || { sal: "0000", clave: "", rec: "" });
-  if (!c || !ok || n > LIM.fallos) return null;
-  await db.prepare("UPDATE cuentas SET fallos=0,tfallo=0 WHERE id=?").bind(c.id).run();
+  if (!c || !ok || n > (eq ? LIM.fallosEquipo : LIM.fallos)) return null;
+  // entrar desde un navegador conocido no pone a cero los fallos de los demás
+  if (!eq) await db.prepare("UPDATE cuentas SET fallos=0,tfallo=0 WHERE id=?").bind(c.id).run();
   await acierto(db, req);
   return c;
 }
@@ -341,16 +372,17 @@ async function entrarCuenta(db, req) {
   const b = await cuerpo(req, 2000);
   const usuario = typeof b.usuario === "string" ? b.usuario.trim().toLowerCase().slice(0, 30) : "";
   const clave = typeof b.clave === "string" ? b.clave.slice(0, 200) : "";
-  const c = await comprobar(db, req, usuario, async (x) => igual(await derivar(clave, x.sal), x.clave));
+  const equipo = equipoDe(b.equipo);
+  const c = await comprobar(db, req, usuario, async (x) => igual(await derivar(clave, x.sal), x.clave), equipo);
   if (!c) throw new Fallo(401, "Usuario o contraseña incorrectos. Tras muchos fallos seguidos, la cuenta no admite intentos durante un cuarto de hora.");
-  return bien({ usuario: c.usuario, token: await abrirSesion(db, c.id) });
+  return bien({ usuario: c.usuario, token: await abrirSesion(db, c.id), equipo: await recordarEquipo(db, c.id, equipo) });
 }
 async function recuperar(db, req) {
   const b = await cuerpo(req, 2000);
   const usuario = typeof b.usuario === "string" ? b.usuario.trim().toLowerCase().slice(0, 30) : "";
   const rec = typeof b.rec === "string" ? b.rec.trim().toLowerCase().slice(0, 40) : "";
   const clave = claveDe(b.clave);
-  const c = await comprobar(db, req, usuario, async (x) => igual(await resumen(rec), x.rec));
+  const c = await comprobar(db, req, usuario, async (x) => igual(await resumen(rec), x.rec), equipoDe(b.equipo));
   if (!c) throw new Fallo(401, "El usuario o el código de recuperación no son correctos.");
   const sal = azar(16);
   const nuevo = codigoRec();
@@ -358,19 +390,30 @@ async function recuperar(db, req) {
     db.prepare("UPDATE cuentas SET sal=?,clave=?,rec=? WHERE id=?").bind(sal, await derivar(clave, sal), await resumen(nuevo), c.id),
     db.prepare("DELETE FROM sesiones WHERE cuenta=?").bind(c.id),
   ]);
-  return bien({ usuario: c.usuario, token: await abrirSesion(db, c.id), rec: nuevo });
+  await olvidarEquipos(db, c.id);
+  return bien({ usuario: c.usuario, token: await abrirSesion(db, c.id), rec: nuevo, equipo: await recordarEquipo(db, c.id, "") });
 }
 async function salir(db, req) {
   const tk = portador(req);
   if (tk) await db.prepare("DELETE FROM sesiones WHERE token=?").bind(await resumen(tk)).run();
   return bien({});
 }
+/* Cierra las sesiones de la cuenta en los demás navegadores y deja de reconocerlos. */
+async function cerrarOtras(db, req) {
+  const c = await conSesion(db, req);
+  const b = await cuerpo(req, 2000);
+  const r = await db.prepare("DELETE FROM sesiones WHERE cuenta=? AND token<>?").bind(c.id, await resumen(portador(req))).run();
+  const mio = await resumen(equipoDe(b.equipo));
+  await conEquipos(db, () => db.prepare("DELETE FROM equipos WHERE cuenta=? AND token<>?").bind(c.id, mio).run());
+  return bien({ cerradas: (r && r.meta && r.meta.changes) || 0 });
+}
 async function borrarCuenta(db, req) {
   const c = await conSesion(db, req);
   const b = await cuerpo(req, 2000);
   const clave = typeof b.clave === "string" ? b.clave.slice(0, 200) : "";
-  if (!(await comprobar(db, req, c.usuario, async (x) => igual(await derivar(clave, x.sal), x.clave)))) throw new Fallo(403, "La contraseña no es correcta.");
+  if (!(await comprobar(db, req, c.usuario, async (x) => igual(await derivar(clave, x.sal), x.clave), equipoDe(b.equipo)))) throw new Fallo(403, "La contraseña no es correcta.");
   await conImagenes(db, () => db.prepare("DELETE FROM imagenes WHERE cuenta=?").bind(c.id).run());
+  await olvidarEquipos(db, c.id);
   await db.batch([
     db.prepare("DELETE FROM paneles WHERE cuenta=?").bind(c.id),
     db.prepare("DELETE FROM sesiones WHERE cuenta=?").bind(c.id),
@@ -491,6 +534,7 @@ async function crearMesa(db, env, req) {
     await conVistas(db, () => db.prepare("DELETE FROM vistas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conDados(db, () => db.prepare("DELETE FROM dados WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await conBanderas(db, () => db.prepare("DELETE FROM banderas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conLimites(db, () => db.prepare("DELETE FROM limites WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conPausas(db, () => db.prepare("DELETE FROM pausas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
@@ -557,6 +601,7 @@ async function borrarMesa(db, mesa) {
   await conVistas(db, () => db.prepare("DELETE FROM vistas WHERE mesa=?").bind(mesa.id).run());
   await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa=?").bind(mesa.id).run());
   await conDados(db, () => db.prepare("DELETE FROM dados WHERE mesa=?").bind(mesa.id).run());
+  await conBanderas(db, () => db.prepare("DELETE FROM banderas WHERE mesa=?").bind(mesa.id).run());
   await conLimites(db, () => db.prepare("DELETE FROM limites WHERE mesa=?").bind(mesa.id).run());
   await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa=?").bind(mesa.id).run());
   await quitarPausa(db, mesa);
@@ -775,6 +820,27 @@ async function pedirPausa(db, mesa, q) {
 async function quitarPausa(db, mesa) {
   await conPausas(db, () => db.prepare("DELETE FROM pausas WHERE mesa=?").bind(mesa.id).run());
   return bien({ pausa: 0 });
+}
+
+/* Lo que cada jugador quiere que su personaje luzca o explore (banderas.js). Vale para el personaje que llevaba al escribirlo. */
+const BANDERAS_T = "CREATE TABLE IF NOT EXISTS banderas (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, pj TEXT NOT NULL, v TEXT NOT NULL, t INTEGER NOT NULL)";
+const conBanderas = (db, fn) => conTabla(db, "banderas", BANDERAS_T, fn);
+async function verBanderas(db, mesa, q) {
+  miembro(q);
+  const BF = globalThis.BANDERAS;
+  if (!q.dm) {
+    const f = await conBanderas(db, () => db.prepare("SELECT v FROM banderas WHERE jugador=? AND mesa=? AND pj=?").bind(q.j.id, mesa.id, q.j.pj || "").first());
+    return bien({ mio: f ? BF.delJugador(objeto(f.v)) : null });
+  }
+  const r = await conBanderas(db, () => db.prepare("SELECT b.pj,b.v,b.t FROM banderas b JOIN jugadores j ON j.id=b.jugador AND j.mesa=b.mesa AND j.pj=b.pj WHERE b.mesa=?").bind(mesa.id).all());
+  return bien({ L: (r.results || []).map((x) => ({ pj: x.pj, b: BF.delJugador(objeto(x.v)), t: x.t })) });
+}
+async function ponerBanderas(db, mesa, q, req) {
+  if (!q || !q.j) throw new Fallo(403, "Esto es para los jugadores de la mesa.");
+  if (!q.j.pj) throw new Fallo(409, "Todavía no llevas ningún personaje.");
+  const v = globalThis.BANDERAS.delJugador(await cuerpo(req, 6000));
+  await conBanderas(db, () => db.prepare("INSERT OR REPLACE INTO banderas(jugador,mesa,pj,v,t) VALUES(?,?,?,?,?)").bind(q.j.id, mesa.id, q.j.pj, JSON.stringify(v), Date.now()).run());
+  return bien({ mio: v });
 }
 
 /* El color de los dados: un número de la paleta de tiradas.js. */
@@ -1242,9 +1308,7 @@ async function fijarFecha(db, mesa, req) {
 const SONIDOS = "CREATE TABLE IF NOT EXISTS sonidos (mesa TEXT PRIMARY KEY, datos TEXT NOT NULL, t INTEGER NOT NULL)";
 const conSonidos = (db, fn) => conTabla(db, "sonidos", SONIDOS, fn);
 async function publicarSonido(db, mesa, req) {
-  const b = await cuerpo(req, 4000), d = SON.publico(b), e = SON.fxPon(b && b.e, Date.now());
-  if (e.length) d.e = e;
-  const s = JSON.stringify(d);
+  const s = JSON.stringify(SON.publico(await cuerpo(req, 4000)));
   await conSonidos(db, () => db.prepare("INSERT INTO sonidos(mesa,datos,t) VALUES(?,?,?) ON CONFLICT(mesa) DO UPDATE SET datos=excluded.datos, t=excluded.t").bind(mesa.id, s, Date.now()).run());
   return bien({});
 }
@@ -1257,9 +1321,7 @@ async function verSonido(db, mesa, q) {
   } catch (e) {
     s = null;
   }
-  const o = SON.publico(s), e = SON.fxVe(s && s.e, Date.now());
-  if (e.length) o.e = e;
-  return bien({ s: o });
+  return bien({ s: SON.publico(s) });
 }
 /* Lo que el máster enseña en los móviles: una cosa cada vez, para todos o para un solo jugador (para = su id).
    A quien no va dirigida no le llega ni que existe. */
@@ -1646,6 +1708,7 @@ export async function atender(req, env, tras) {
     if (p[0] === "cuentas" && p.length === 1 && M === "DELETE") return await borrarCuenta(db, req);
     if (p[0] === "cuentas" && p[1] === "recuperar" && p.length === 2 && M === "POST") return await recuperar(db, req);
     if (p[0] === "sesiones" && p.length === 1 && M === "POST") return await entrarCuenta(db, req);
+    if (p[0] === "sesiones" && p[1] === "cerrar" && p.length === 2 && M === "POST") return await cerrarOtras(db, req);
     if (p[0] === "sesiones" && p.length === 1 && M === "DELETE") return await salir(db, req);
     if (p[0] === "panel" && p.length === 1 && M === "GET") return await leerPanel(db, req, url);
     if (p[0] === "panel" && p.length === 1 && M === "PUT") return await guardarPanel(db, req);
@@ -1670,6 +1733,8 @@ export async function atender(req, env, tras) {
       if (p.length === 3 && M === "POST") return await responderOrigen(db, mesa, q, req);
       if (p.length === 4 && M === "PUT") return soloDm(q), await mandarOrigen(db, mesa, String(p[3]).slice(0, 20), req, avisador(env, tras));
     }
+    if (p.length === 3 && p[2] === "banderas" && M === "GET") return await verBanderas(db, mesa, q);
+    if (p.length === 3 && p[2] === "banderas" && M === "PUT") return await ponerBanderas(db, mesa, q, req);
     if (p.length === 3 && p[2] === "limites" && M === "GET") return await verLimites(db, mesa, q);
     if (p.length === 3 && p[2] === "limites" && M === "PUT") return await ponerLimites(db, mesa, q, req);
     if (p.length === 3 && p[2] === "pausa" && M === "PUT") return await pedirPausa(db, mesa, q);
@@ -1780,6 +1845,7 @@ export async function atender(req, env, tras) {
       await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conDados(db, () => db.prepare("DELETE FROM dados WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
+      await conBanderas(db, () => db.prepare("DELETE FROM banderas WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conLimites(db, () => db.prepare("DELETE FROM limites WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conAvisos(db, () => db.prepare("DELETE FROM avisos WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
