@@ -58,6 +58,9 @@
     var niv = ent(p.level, 1, 20, 1), h = { n: txt(p.name, LIM.corto), sub: sub(txt(p.race, LIM.corto), conSub(txt(p.cls, LIM.corto), txt(p.sub, LIM.corto)), niv), niv: niv,
       ca: ent(p.ac, 0, 60, 10), pg: ent(p.max, 0, 9999, 0), vel: ent(p.speed, 0, 99, 9), ini: ent(p.init, -20, 40, 0), pp: ent(p.pp, 0, 60, 10), bono: bono(niv),
       ab: caracts(p.ab), sv: lista(p.sv, 3).filter(function (k) { return ABK.indexOf(k) >= 0; }), sk: lista(p.sk, 40) };
+    // por separado, para la ficha en PDF (fichapdf.js)
+    var id = { esp: txt(p.race, LIM.corto), cls: txt(p.cls, LIM.corto), sub: txt(p.sub, LIM.corto), bg: txt(p.bg, LIM.corto) };
+    if (id.esp || id.cls || id.bg) h.id = id;
     if (p.atk != null) h.atk = ent(p.atk, -20, 60, 0);
     if (txt(p.dmg, 30)) h.dmg = txt(p.dmg, 30);
     if (txt(p.cast, 3) && p.satk != null) { h.satk = ent(p.satk, -20, 60, 0); h.sdc = ent(p.sdc, 0, 60, 8); }
@@ -74,7 +77,8 @@
   var LANZA = { "Bardo": "car", "Brujo": "car", "Clérigo": "sab", "Druida": "sab", "Explorador": "sab", "Hechicero": "car", "Mago": "int", "Paladín": "car" };
   function deEnviada(f) {
     if (!f) return null;
-    var b = bono(f.nivel), h = { n: f.nombre, sub: sub(f.especie, conSub(f.clase, f.sub), f.nivel), niv: f.nivel, ca: f.ca, pg: f.pg, vel: f.vel == null ? 9 : f.vel, ini: mod(f.ab.des), pp: 10 + mod(f.ab.sab) + ((f.sk || []).indexOf("Percepción") >= 0 ? b : 0), bono: b, ab: caracts(f.ab), sv: (f.sv || []).slice(), sk: (f.sk || []).slice() };
+    var b = bono(f.nivel), h = { n: f.nombre, sub: sub(f.especie, conSub(f.clase, f.sub), f.nivel), niv: f.nivel, ca: f.ca, pg: f.pg, vel: f.vel == null ? 9 : f.vel, ini: mod(f.ab.des), pp: 10 + mod(f.ab.sab) + ((f.sk || []).indexOf("Percepción") >= 0 ? b : 0), bono: b, ab: caracts(f.ab), sv: (f.sv || []).slice(), sk: (f.sk || []).slice(),
+      id: { esp: f.especie || "", cls: f.clase || "", sub: f.sub || "", bg: f.trasfondo || "" } };
     if (f.dmg) { h.dmg = f.dmg; h.atk = b + Math.max(mod(f.ab.fue), mod(f.ab.des)); }
     if (f.conj) {
       h.conj = f.conj.slice();

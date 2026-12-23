@@ -31,9 +31,9 @@ test("lee el capítulo sin inventar campos y acota la tensión", () => {
   assert.deepEqual(R.leerCapitulo({ tramo: "reto", tension: 9, interludio: "ninguno" }), { k: "reto", ten: 5 });
   assert.deepEqual(R.leerCapitulo({ tramo: "interludio" }), { k: "interludio", ten: 1 });
   assert.deepEqual(R.leerCapitulo({ titulo: "Sin ritmo" }), {});
-  const c = R.leerCapitulo({ tramo: "reto", tension: "3", interludio: "  Noche en el molino.  ", enemigos: "x".repeat(1200) });
+  const c = R.leerCapitulo({ tramo: "reto", tension: "3", interludio: "  Noche en el molino.  ", enemigos: "x".repeat(9000) });
   assert.equal(c.rest, "Noche en el molino.");
-  assert.equal(c.foes.length, 900);
+  assert.equal(c.foes.length, R.LIM.foes);
 });
 
 test("los hitos salen de menor a mayor dificultad", () => {
@@ -202,5 +202,25 @@ test("el aviso lleva al campo «Enemigos» de su capítulo", async () => {
   const h = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.ok(h.includes('["foes:"+s.chapters[w.cap].id,"Completar los enemigos"]'));
   assert.ok(h.includes('if(a==="foes"){capCampo(P[1],"foes");return}'));
-  assert.ok(h.includes('["foes","Enemigos",900]'));
+  assert.ok(h.includes('["foes","Enemigos",RT?RT.LIM.foes:3000]'));
+});
+
+test("lo que escribe la IA en «Enemigos» cabe entero, con la señal y la salida al final", () => {
+  const largo = "Convergencia. " + "El guardia mira la puerta del norte. ".repeat(60) + "Señal: un cuerno lejano. Cómo evitarlo: apagar la hoguera.";
+  assert.ok(largo.length > 2000);
+  const f = R.leerCapitulo({ enemigos: largo }).foes;
+  assert.ok(f.endsWith("apagar la hoguera."));
+  assert.deepEqual(R.convergencia(f), { senal: true, salida: true });
+});
+
+test("si aun así no cabe, se corta entre palabras y se nota", () => {
+  const f = R.leerCapitulo({ enemigos: "palabra ".repeat(900) }).foes;
+  assert.ok(f.length <= R.LIM.foes);
+  assert.match(f, / palabra…$/);
+});
+
+test("apuntar una criatura en el capítulo no recorta lo que ya había", () => {
+  assert.equal(R.anadeEnemigos("Dos guardias.  ", "Lobo: ronda el molino."), "Dos guardias. Lobo: ronda el molino.");
+  assert.equal(R.anadeEnemigos("", "Lobo: ronda."), "Lobo: ronda.");
+  assert.equal(R.anadeEnemigos("x".repeat(R.LIM.foes - 5), "Lobo: ronda."), null);
 });

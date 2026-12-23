@@ -115,3 +115,10 @@ test("la ficha importada conserva salvaciones, habilidades y velocidad, y pasan 
   assert.equal("speed" in H.aPc(g, ""), false);
   assert.equal(H.limpia({ nombre: "x", sk: Array(90).fill("y".repeat(90)) }).sk.length, 24);
 });
+
+test("la hoja publicada lleva especie, clase, subclase y trasfondo por separado, para la ficha en PDF", () => {
+  const h = H.publica({ name: "Nim", race: "Gnomo (Rocas)", cls: "Mago", sub: "Evocador", bg: "Erudito", level: 3, bio: "secreta" });
+  assert.deepEqual(h.id, { esp: "Gnomo (Rocas)", cls: "Mago", sub: "Evocador", bg: "Erudito" });
+  assert.ok(!JSON.stringify(h).includes("secreta"));
+  assert.equal(H.publica({ name: "Nim" }).id, undefined);
+});
