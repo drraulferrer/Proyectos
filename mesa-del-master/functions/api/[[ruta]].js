@@ -16,6 +16,7 @@ import "../../sonido.js";
 import "../../fechas.js";
 import "../../vivo.js";
 import "../../limites.js";
+import "../../origen.js";
 
 const HOJA = globalThis.HOJA;
 const NUBE = globalThis.NUBE;
@@ -487,6 +488,7 @@ async function crearMesa(db, env, req) {
     await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conDados(db, () => db.prepare("DELETE FROM dados WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conLimites(db, () => db.prepare("DELETE FROM limites WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conPausas(db, () => db.prepare("DELETE FROM pausas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conReacciones(db, () => db.prepare("DELETE FROM reacciones WHERE mesa NOT IN (SELECT id FROM mesas)").run());
   } catch (e) {
@@ -547,6 +549,7 @@ async function borrarMesa(db, mesa) {
   await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa=?").bind(mesa.id).run());
   await conDados(db, () => db.prepare("DELETE FROM dados WHERE mesa=?").bind(mesa.id).run());
   await conLimites(db, () => db.prepare("DELETE FROM limites WHERE mesa=?").bind(mesa.id).run());
+  await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa=?").bind(mesa.id).run());
   await quitarPausa(db, mesa);
   await conReacciones(db, () => db.prepare("DELETE FROM reacciones WHERE mesa=?").bind(mesa.id).run());
   await db.batch([
@@ -603,6 +606,36 @@ async function reaccionar(db, mesa, q, req) {
   if (antes && t - antes.t < LIM.reaccionCada) throw new Fallo(429, "Espera un par de segundos entre reacciones.");
   await db.prepare("INSERT OR REPLACE INTO reacciones(mesa,j,k,t) VALUES(?,?,?,?)").bind(mesa.id, j, k, t).run();
   return bien({ t });
+}
+
+/* Lo que sale del prólogo (origen.js): el máster lo manda a cada jugador, que contesta elemento por elemento. */
+const ORIGENES = "CREATE TABLE IF NOT EXISTS origenes (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, v TEXT NOT NULL)";
+const conOrigenes = (db, fn) => conTabla(db, "origenes", ORIGENES, fn);
+const leeOrigen = (f) => globalThis.ORIGEN.elementos(f ? objeto(f.v).L : []);
+const origenDe = async (db, mesa, jid) => leeOrigen(await conOrigenes(db, () => db.prepare("SELECT v FROM origenes WHERE jugador=? AND mesa=?").bind(jid, mesa.id).first()));
+const ponOrigen = (db, mesa, jid, L) => db.prepare("INSERT OR REPLACE INTO origenes(jugador,mesa,v) VALUES(?,?,?)").bind(jid, mesa.id, JSON.stringify({ L })).run();
+async function verOrigen(db, mesa, q) {
+  miembro(q);
+  if (!q.dm) return bien({ L: await origenDe(db, mesa, q.j.id) });
+  const r = await conOrigenes(db, () => db.prepare("SELECT jugador,v FROM origenes WHERE mesa=?").bind(mesa.id).all());
+  return bien({ L: (r.results || []).map((f) => ({ j: f.jugador, L: leeOrigen(f) })) });
+}
+async function mandarOrigen(db, mesa, jid, req) {
+  const L = globalThis.ORIGEN.elementos((await cuerpo(req, 12000)).L);
+  if (!L.length) throw new Fallo(400, "No hay ninguna propuesta que mandar.");
+  if (!(await db.prepare("SELECT id FROM jugadores WHERE id=? AND mesa=?").bind(jid, mesa.id).first())) throw new Fallo(404, "Ese jugador ya no está en la mesa.");
+  const v = globalThis.ORIGEN.junta(await origenDe(db, mesa, jid), L);
+  await ponOrigen(db, mesa, jid, v);
+  return bien({ L: v });
+}
+async function responderOrigen(db, mesa, q, req) {
+  miembro(q);
+  if (q.dm) throw new Fallo(403, "Esto lo contesta cada jugador.");
+  const b = await cuerpo(req, 12000), L = await origenDe(db, mesa, q.j.id);
+  if (!L.some((e) => !e.st)) throw new Fallo(404, "No tienes ninguna propuesta pendiente.");
+  const v = globalThis.ORIGEN.responde(L, b.r);
+  await ponOrigen(db, mesa, q.j.id, v);
+  return bien({ L: v });
 }
 
 /* Límites y pausa (limites.js). El máster nunca recibe quién marcó qué, y de la pausa no se guarda quién la pide. */
@@ -1517,6 +1550,11 @@ export async function atender(req, env) {
     if (p.length === 2 && M === "PUT") return soloDm(q), await publicar(db, mesa, req);
     if (p.length === 2 && M === "DELETE") return soloDm(q), await borrarMesa(db, mesa);
     if (p.length === 3 && p[2] === "reaccion" && M === "POST") return await reaccionar(db, mesa, q, req);
+    if (p[2] === "origen") {
+      if (p.length === 3 && M === "GET") return await verOrigen(db, mesa, q);
+      if (p.length === 3 && M === "POST") return await responderOrigen(db, mesa, q, req);
+      if (p.length === 4 && M === "PUT") return soloDm(q), await mandarOrigen(db, mesa, String(p[3]).slice(0, 20), req);
+    }
     if (p.length === 3 && p[2] === "limites" && M === "GET") return await verLimites(db, mesa, q);
     if (p.length === 3 && p[2] === "limites" && M === "PUT") return await ponerLimites(db, mesa, q, req);
     if (p.length === 3 && p[2] === "pausa" && M === "PUT") return await pedirPausa(db, mesa, q);
@@ -1620,6 +1658,7 @@ export async function atender(req, env) {
       await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conDados(db, () => db.prepare("DELETE FROM dados WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conLimites(db, () => db.prepare("DELETE FROM limites WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
+      await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conVotos(db, () => db.prepare("DELETE FROM votos WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await db.prepare("DELETE FROM jugadores WHERE mesa=? AND id=?").bind(mesa.id, String(p[3]).slice(0, 20)).run();
       return bien({});

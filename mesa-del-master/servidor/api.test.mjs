@@ -1396,6 +1396,29 @@ test("los límites: cada jugador ve los suyos y el máster la suma, sin nombres"
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM limites").get().n, 1);
 });
 
+test("lo que sale del prólogo lo manda el máster y lo contesta cada jugador", async () => {
+  const { env, api, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const b = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Beto" })).data;
+  const r = "mesas/" + id + "/origen", L = [{ id: "x1", k: "recuerdo", t: "La mentira", h: "Mintió" }, { id: "x2", k: "camino", t: "¿Buscarlo?", h: "Huyó" }];
+  assert.deepEqual((await api("GET", r, undefined, a.token)).data, { L: [] });
+  assert.equal((await api("PUT", r + "/" + a.id, { L }, b.token)).estado, 403);
+  assert.equal((await api("PUT", r + "/nadie", { L }, clave)).estado, 404);
+  assert.equal((await api("PUT", r + "/" + a.id, { L: [{ id: "x", k: "clase", t: "Guerrera", h: "h" }] }, clave)).estado, 400);
+  assert.equal((await api("PUT", r + "/" + a.id, { L }, clave)).estado, 200);
+  assert.deepEqual((await api("GET", r, undefined, a.token)).data.L.map((x) => x.st), ["", ""]);
+  assert.deepEqual((await api("GET", r, undefined, b.token)).data, { L: [] });
+  assert.equal((await api("POST", r, { r: [{ id: "x1", ok: true, t: "Mi mentira" }] }, b.token)).estado, 404);
+  assert.equal((await api("POST", r, { r: [] }, clave)).estado, 403);
+  assert.equal((await api("POST", r, { r: [{ id: "x1", ok: true, t: "Mi mentira" }] }, a.token)).estado, 200);
+  await api("PUT", r + "/" + a.id, { L }, clave);
+  const dm = (await api("GET", r, undefined, clave)).data.L;
+  assert.deepEqual(dm.map((x) => [x.j, x.L.map((y) => [y.id, y.t, y.st])]), [[a.id, [["x1", "Mi mentira", "si"], ["x2", "¿Buscarlo?", ""]]]]);
+  assert.equal((await api("GET", r)).estado, 401);
+  await api("DELETE", "mesas/" + id + "/jugadores/" + a.id, undefined, clave);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM origenes").get().n, 0);
+});
+
 test("la pausa la pide cualquiera, no se guarda quién y solo la quita el máster", async () => {
   const { env, api, id, clave } = await montar();
   const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
