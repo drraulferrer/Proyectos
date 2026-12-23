@@ -78,8 +78,9 @@ Hoy, "Mesa de juego" (`#mesa`) ya junta el mapa, la narración o el combate y un
 | Resumen, Sesión 0 | introducción (Escribirla con la IA, Editar, Leer en voz alta), Qué puede ocultar el máster, Límites de la mesa, banderas de quien juega |
 | Resumen, Revisión | Coherencia de la historia, Revisión con IA, criaturas en la historia, Libro de hechos |
 | Capítulos | uno abierto cada vez, con su texto, su mapa, sus lugares, PNJ, criaturas, objetos y misiones, e Ideas con las banderas |
-| Lugares | la lista completa, con sus mapas |
-| PNJ, Criaturas, Objetos, Misiones | cada lista en su entrada; Objetos lleva el catálogo y el botín. Un solo botón "Añadir" por lista y las opciones de imagen y borrado plegadas en "Más opciones" |
+| Lugares | una línea por lugar, con "Falta el mapa" o "Con mapa"; al abrirla, el texto para leer, Generar mapa, el mapa asignado y Quitar lugar. Una abierta cada vez |
+| PNJ | una línea por PNJ, con papel, capítulo y actitud; al abrirla, lo que quiere, su secreto, Editar, Enseñar a los jugadores, la actitud, el capítulo, las imágenes y Quitar PNJ. Una abierta cada vez |
+| Criaturas, Objetos, Misiones | cada lista en su entrada; Objetos lleva el catálogo y el botín. Un solo botón "Añadir" por lista y las opciones de imagen y borrado plegadas en "Más opciones" |
 | Diario | Sesiones registradas, Registrar sesión, Notas del DM |
 | Más | Documentación de la historia, Eliminar historia |
 
