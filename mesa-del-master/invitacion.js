@@ -114,6 +114,15 @@
     return t.replace(/\r/g, "").replace(/\*\*|__/g, "").replace(/[ \t]*—[ \t]*/g, ", ").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, TEXTO);
   }
 
+  /* El código de una mesa, escrito suelto, en grupos de cuatro («hvgm 56q4 5cat») o dentro del enlace de la invitación. */
+  function codigoMesa(t) {
+    t = typeof t === "string" ? t.trim() : "";
+    var junto = /^[a-z0-9\s-]+$/i.test(t) ? t.replace(/[\s-]/g, "").toLowerCase() : "";
+    if (/^[a-z0-9]{12}$/.test(junto)) return junto;
+    var m = /[?&]m=([a-z0-9]{12})(?:[&#]|$)/.exec(t);
+    return m ? m[1] : "";
+  }
+
   g.INVITACION = { FRANJAS: FRANJAS, franja: franja, deNivel: deNivel, nivel: nivel, paraJugadores: paraJugadores, dificultad: dificultad,
-    nombre: nombre, enlace: enlace, leerPara: leerPara, primera: primera, encargo: encargo, leer: leer };
+    nombre: nombre, enlace: enlace, leerPara: leerPara, primera: primera, encargo: encargo, leer: leer, codigoMesa: codigoMesa };
 })(typeof window !== "undefined" ? window : globalThis);
