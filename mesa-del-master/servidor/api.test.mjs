@@ -1700,3 +1700,51 @@ test("fijar una fecha votada no pierde las respuestas al publicarla", async () =
   await pub({ next: { date: "2027-01-23", time: "" } });
   assert.equal((await api("GET", "mesas/" + id)).data.jugadores[0].rsvp, "si");
 });
+
+/* ---- tráiler de la sesión 0: un vídeo corto por mesa, que sale en la invitación ---- */
+const MP4 = "data:video/mp4;base64,AAAAGGZ0eXBpc29t";
+
+test("el tráiler lo sube el máster y lo ve quien tiene el enlace, antes de entrar", async () => {
+  const { api, id, clave, jtk } = await conJugador();
+  const ruta = "mesas/" + id + "/trailer/trailer-1798000000000";
+  assert.equal((await api("GET", ruta)).estado, 404);
+  assert.equal((await api("PUT", ruta, { vid: MP4 }, jtk)).estado, 403, "un jugador no lo sube");
+  assert.equal((await api("PUT", ruta, { vid: MP4 })).estado, 403, "ni quien no ha entrado");
+  assert.equal((await api("PUT", ruta, { vid: PNG }, clave)).estado, 400, "una imagen no es un tráiler");
+  assert.equal((await api("PUT", ruta, { vid: "data:video/mp4;base64,<script>" }, clave)).estado, 400);
+  assert.equal((await api("PUT", ruta, {}, clave)).estado, 400);
+  assert.equal((await api("PUT", "mesas/" + id + "/trailer/otra-cosa", { vid: MP4 }, clave)).estado, 404);
+  assert.equal((await api("PUT", ruta, { vid: MP4 }, clave)).estado, 200);
+  assert.deepEqual((await api("GET", ruta)).data, { vid: MP4 });
+  assert.deepEqual((await api("GET", ruta, undefined, jtk)).data, { vid: MP4 });
+});
+
+test("solo hay un tráiler por mesa: el nuevo sustituye al anterior y una invitación vieja recibe el actual", async () => {
+  const { api, id, clave } = await conJugador();
+  const otro = MP4 + "AAAA";
+  assert.equal((await api("PUT", "mesas/" + id + "/trailer/trailer-1", { vid: MP4 }, clave)).estado, 200);
+  assert.equal((await api("PUT", "mesas/" + id + "/trailer/trailer-2", { vid: otro }, clave)).estado, 200);
+  assert.deepEqual((await api("GET", "mesas/" + id + "/trailer/trailer-1")).data, { vid: otro });
+  assert.deepEqual((await api("GET", "mesas/" + id + "/trailer/trailer-2")).data, { vid: otro });
+});
+
+test("el tráiler tiene tope de tamaño", async () => {
+  const { api, id, clave } = await conJugador();
+  const gordo = "data:video/mp4;base64," + "A".repeat(1900001);
+  const r = await api("PUT", "mesas/" + id + "/trailer/trailer-1", { vid: gordo }, clave);
+  assert.ok(r.estado === 400 || r.estado === 413, "estado " + r.estado);
+  assert.equal((await api("GET", "mesas/" + id + "/trailer/trailer-1")).estado, 404);
+});
+
+test("el máster quita el tráiler, y cerrar la mesa también se lo lleva", async () => {
+  const { api, id, clave, jtk } = await conJugador();
+  const ruta = "mesas/" + id + "/trailer/trailer-1";
+  await api("PUT", ruta, { vid: MP4 }, clave);
+  assert.equal((await api("DELETE", ruta, undefined, jtk)).estado, 403);
+  assert.equal((await api("DELETE", ruta, undefined, clave)).estado, 200);
+  assert.equal((await api("GET", ruta)).estado, 404);
+  assert.equal((await api("DELETE", ruta, undefined, clave)).estado, 200, "quitarlo dos veces no falla");
+  await api("PUT", ruta, { vid: MP4 }, clave);
+  await api("DELETE", "mesas/" + id, undefined, clave);
+  assert.equal((await api("GET", ruta)).estado, 404);
+});

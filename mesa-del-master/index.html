@@ -1249,6 +1249,13 @@ label{display:flex;flex-direction:column;gap:3px}
           <label class="ck"><input id="z-inf-pub" type="checkbox"> Enseñarlo en la invitación</label>
           <p id="z-inf-msg" class="sub" role="status"></p>
         </div>
+        <div class="fiv dm" id="z-tra">
+          <h3>Tráiler de la sesión 0</h3>
+          <p class="sub">Diez segundos de vídeo hechos con Kie.ai a partir de la portada. Los jugadores lo ven en la invitación, con un botón bajo la portada.</p>
+          <video id="z-tra-v" controls muted playsinline hidden></video>
+          <div class="bar"><button type="button" id="z-tra-gen" class="kie-only">Crear el tráiler</button><button type="button" id="z-tra-x" hidden>Quitarlo</button></div>
+          <p id="z-tra-msg" class="sub" role="status"></p>
+        </div>
       </div>
       <div class="grid2">
         <div class="stack">
@@ -2095,7 +2102,8 @@ label{display:flex;flex-direction:column;gap:3px}
   .ps-letter .ps-guia button:not(.pri),.ps-letter .ps-guia textarea{background:#fbf4e0;color:#2a1d0c;border:1px solid #b9a678}.ps-letter .ps-guia button[aria-pressed="true"]{border-color:#6b4a1e;box-shadow:inset 0 0 0 1px #6b4a1e}
   .sj-gu{margin:6px 0 0}.sj-gu ul{margin:4px 0 8px;padding-left:18px}#sj-prop{border-top:1px solid var(--line);margin-top:14px;padding-top:14px;display:flex;flex-direction:column;gap:10px}#sj-prop[hidden]{display:none}#sj-prop p{margin:0}
   .ps-letter .ps-sig{text-align:right;font-style:italic}
-  .ps-letter img{width:100%;aspect-ratio:16/8;object-fit:cover;border-radius:4px;border:1px solid #c9b88f}
+  .ps-letter img,.ps-letter video{width:100%;aspect-ratio:16/8;object-fit:cover;border-radius:4px;border:1px solid #c9b88f}.ps-letter video{background:#000}.ps-tra-b{margin:8px 0 0}
+#z-tra-v{display:block;width:100%;max-width:560px;margin:8px 0;border-radius:10px;background:#000}#z-tra-v[hidden]{display:none}
   .ps-when{font-weight:700;color:#4a2c12}
   .ps-letter form{display:flex;flex-direction:column;gap:10px;border-top:1px solid #d2c198;padding-top:14px;margin-top:6px;font-family:var(--body)}
   .ps-letter label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:700;color:#5d4a22}
@@ -2542,7 +2550,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="jugador.js?v=1"></script><script src="dirigir.js?v=2"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="jugador.js?v=1"></script><script src="dirigir.js?v=2"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
 <script src="mundo.js?v=6"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
@@ -3740,7 +3748,7 @@ function drawZero(){var s=story(),el=$("#sd-zero");if(!s||zeroOpen!==s.id){el.hi
   $("#z-who").innerHTML=R.length?"<b>Quién juega:</b> "+R.map(function(p){return esc(p.name||"sin nombre")+" ("+esc([p.race,p.cls].filter(Boolean).join(" ")||"sin clase")+")"}).join("; ")+".":"<b>Quién juega:</b> todavía no hay personajes asignados a esta historia.";
   $("#z-text").hidden=zeroEdit;$("#z-text").textContent=has?s.zero:"Aún no hay introducción. Pulsa «Escribirla con la IA» o «Editar» para redactarla tú.";
   $("#z-area").hidden=!zeroEdit;if(zeroEdit&&document.activeElement!==$("#z-area"))$("#z-area").value=s.zero||"";
-  hideSel($("#z-hide"),s);$("#z-pact").textContent=TR?TR.pacto(s.hide):"";bfZero(s);zLimJ(s);infDraw(s);
+  hideSel($("#z-hide"),s);$("#z-pact").textContent=TR?TR.pacto(s.hide):"";bfZero(s);zLimJ(s);infDraw(s);traDraw(s);
   $("#z-edit").textContent=zeroEdit?"Guardar":"Editar";$("#z-gen").textContent=has?"Escribirla de nuevo con la IA":"Escribirla con la IA";$("#z-start").textContent=started(s)?"Continuar la historia":"Empezar a jugar";ttsMark()}
 function openZero(s,go){zeroOpen=s.id;zeroEdit=false;zeroGo=!!go;sdIr("s0",true);if(location.hash!=="#historia")location.hash="historia";route();draw();$("#sd-zero").scrollIntoView({block:"start"});if(!(s.zero&&s.zero.trim())&&canAsk()&&!busy)zeroGen()}
 function zeroGen(){var s=story(),el=$("#z-msg");if(!s)return;if(busy){el.textContent="La IA está ocupada.";return}
@@ -3757,6 +3765,7 @@ document.addEventListener("click",function(e){if(e.target.closest("[data-zero]")
 
 /* El informe para los jugadores (informe.js) se dibuja desde el bloque del sitio de jugadores, más abajo: necesita la mesa y lo publicado, que viven allí. */
 var infHook=null;function infDraw(s){if(infHook)infHook(s)}
+var traHook=null;function traDraw(s){if(traHook)traHook(s)}
 
 /* ---- banderas de los personajes (banderas.js): opcionales, las confirma el máster ---- */
 var BF=window.BANDERAS||null,bfOpen={};
@@ -8213,6 +8222,82 @@ infHook=function(s){var box=$("#z-inf");if(!box)return;if(!INF){box.hidden=true;
     di(!on?"Ya no sale en la invitación.":m?"Sale en la invitación en unos segundos.":"Saldrá en la invitación cuando crees el sitio de jugadores.");drawZero()};
 })();
 /* ---- fin del informe para los jugadores ---- */
+/* ---- tráiler de la sesión 0 (trailer.js): Kie.ai anima la portada, la app lo recomprime sin sonido y sale en la invitación.
+   La tarea de Kie se apunta en la historia (s.tra.job): si se recarga la página, el vídeo se recoge al volver y no se paga dos veces. ---- */
+var TRA=window.TRAILER||null,traVivo={},traFallo={},traNo={},traVer={k:"",url:""},TRA_LIM=15*60000,TRA_SIN="Para crearlo hace falta tu clave de Kie.ai, en «Generador de imágenes».";
+function traDi(x){var e=$("#z-tra-msg");if(e)e.textContent=x}
+function traAqui(sid){var s=story();return!!(s&&s.id===sid)}
+function traTipo(){try{return TRA&&window.MediaRecorder?TRA.tipo(function(t){return MediaRecorder.isTypeSupported(t)}):null}catch(e){return null}}
+function traPon(sid,fn){var s=storyById(sid);if(!s)return;fn(s);touch(false);if(traAqui(sid))traDraw(s)}
+function traSuelta(x){if(!x.tra)return;var t=Object.assign({},x.tra);delete t.job;delete t.t;if(t.v)x.tra=t;else delete x.tra}
+function traData(b){return new Promise(function(ok,ko){var r=new FileReader();r.onload=function(){ok(String(r.result).replace(/^data:[^;,]*(;codecs=[^;,]*)?;base64,/,"data:video/mp4;base64,"))};r.onerror=function(){ko(0)};r.readAsDataURL(b)})}
+function traBlob(d){var t=atob(d.slice(d.indexOf(",")+1)),n=t.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=t.charCodeAt(i);return new Blob([u],{type:"video/mp4"})}
+function traFoto(s){var p=s.cover==="propia"?idbGet("cover-"+s.id):fetch(coverOf(s,false)).then(function(r){return r.ok?r.blob():null});
+  return p.then(function(b){if(!b)throw 0;return new Promise(function(ok,ko){var u=URL.createObjectURL(b),im=new Image();
+    im.onload=function(){var q=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(2,Math.round(im.naturalWidth*q));c.height=Math.max(2,Math.round(im.naturalHeight*q));c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(x){if(x)ok(x);else ko(0)},"image/jpeg",.9)};
+    im.onerror=function(){URL.revokeObjectURL(u);ko(0)};im.src=u})}).catch(function(){throw{aqui:"No se ha podido leer la portada de esta historia."}})}
+function traEmpieza(sid){var s=storyById(sid);if(!s||!TRA||traVivo[sid])return;traVivo[sid]=1;delete traFallo[sid];traDi("Enviando la portada a Kie.ai…");traDraw(s);
+  traFoto(s).then(kieSube).then(function(url){return kieApi("/api/v1/jobs/createTask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(TRA.entrada(url))})})
+    .then(function(d){var id=d&&d.taskId;if(!id)throw{msg:"no ha devuelto tarea"};delete traVivo[sid];traPon(sid,function(x){x.tra=Object.assign({},x.tra||{},{job:String(id),t:Date.now()})});traSigue(sid)},
+      function(e){delete traVivo[sid];var x=storyById(sid);if(x&&traAqui(sid)){traDraw(x);traDi(kieErr(e))}})}
+/* Recomprime el vídeo de Kie reproduciéndolo sobre un lienzo y grabando ese lienzo: sale un MP4 sin sonido que cabe en una fila.
+   Tarda lo que dura el vídeo y la pestaña tiene que estar a la vista: en segundo plano el navegador no pinta fotogramas. */
+function traVisible(){return new Promise(function(ok){if(!document.hidden)return ok();document.addEventListener("visibilitychange",function f(){if(document.hidden)return;document.removeEventListener("visibilitychange",f);ok()})})}
+function traComprime(blob,sid,n){n=n||0;var tipo=traTipo();if(!tipo)return Promise.reject({aqui:"Este navegador no puede preparar el vídeo. Abre esta historia en Chrome o Safari. El vídeo ya está hecho y no se cobra otra vez."});
+  if(traAqui(sid))traDi("Preparando el vídeo para la invitación. Deja esta pestaña a la vista unos segundos.");
+  return traVisible().then(function(){return new Promise(function(ok,ko){var v=document.createElement("video"),u=URL.createObjectURL(blob),c=document.createElement("canvas"),g=c.getContext("2d"),T=[],fin=false,rec=null,st=null,tm,vg,ult=-1,quieto=0,nf=0,POCO={aqui:"El navegador no ha pintado el vídeo entero. Deja esta pestaña a la vista y pulsa «Reintentar». No se cobra otra vez."};
+    function cierra(){clearTimeout(tm);clearInterval(vg);URL.revokeObjectURL(u);if(st)st.getTracks().forEach(function(t){t.stop()})}
+    function mal(){if(fin)return;fin=true;try{if(rec&&rec.state!=="inactive"){rec.onstop=null;rec.stop()}}catch(e){}cierra();ko({aqui:"No se ha podido preparar el vídeo. Deja esta pestaña a la vista y pulsa «Reintentar». No se cobra otra vez."})}
+    function pinta(){if(fin||v.ended)return;g.drawImage(v,0,0,c.width,c.height);nf++;if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(pinta);else requestAnimationFrame(pinta)}
+    v.muted=true;v.playsInline=true;v.preload="auto";v.onerror=mal;tm=setTimeout(mal,90000);
+    v.onloadedmetadata=function(){if(rec||fin)return;c.width=v.videoWidth;c.height=v.videoHeight;if(!c.width||!c.height)return mal();
+      try{st=c.captureStream(24);rec=new MediaRecorder(st,{mimeType:tipo,videoBitsPerSecond:TRA.caudal(v.duration,n)})}catch(e){return mal()}
+      rec.ondataavailable=function(e){if(e.data&&e.data.size)T.push(e.data)};rec.onerror=mal;
+      // con la pestaña en segundo plano el navegador pinta pocos fotogramas y sale un vídeo a saltos: se exigen al menos 8 por segundo
+      rec.onstop=function(){if(fin)return;fin=true;cierra();var b=new Blob(T,{type:"video/mp4"});if(b.size<20000||nf<Math.max(12,(v.duration||0)*8))ko(POCO);else ok(b)};
+      v.onended=function(){setTimeout(function(){try{rec.stop()}catch(e){mal()}},150)};
+      rec.start();pinta();var p=v.play();if(p&&p.catch)p.catch(mal);
+      // si la reproducción no avanza en 8 s (pestaña en segundo plano), se deja y se ofrece reintentar
+      vg=setInterval(function(){if(fin)return;if(v.currentTime===ult){if(++quieto>=4)mal()}else{ult=v.currentTime;quieto=0}},2000)};
+    v.src=u})})
+  .then(function(b){return traData(b).then(function(d){if(TRA.cabe(d))return b;if(n<2)return traComprime(blob,sid,n+1);throw{aqui:"El vídeo no cabe en la invitación ni recomprimido."}})})}
+/* Pregunta a Kie por la tarea apuntada hasta que termina; después descarga, recomprime y guarda. */
+function traSigue(sid){var s=storyById(sid),j=s&&s.tra&&s.tra.job;if(!j||!TRA||traVivo[sid]||!kie.key)return;traVivo[sid]=1;delete traFallo[sid];
+  function fin(msg,suelta){delete traVivo[sid];if(suelta)traPon(sid,traSuelta);else{traFallo[sid]=1;var x=storyById(sid);if(x&&traAqui(sid))traDraw(x)}if(traAqui(sid))traDi(msg)}
+  (function mira(){kieApi("/api/v1/jobs/recordInfo?taskId="+encodeURIComponent(j)).then(function(x){var s1=storyById(sid);
+    if(!s1||!s1.tra||s1.tra.job!==j){delete traVivo[sid];return}
+    if(x.state==="success"){var u=[];try{u=JSON.parse(x.resultJson||"{}").resultUrls||[]}catch(e){}
+      if(!u[0]){fin("Kie.ai no ha devuelto el vídeo.",true);return}
+      if(traAqui(sid))traDi("Descargando el vídeo…");
+      fetch(u[0]).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return traComprime(b,sid)}).then(function(b){return idbPut(TRA.claveLocal(sid),b)}).then(function(){
+        delete traVivo[sid];traVer={k:"",url:""};traPon(sid,function(y){y.tra={v:Date.now()}});var y=storyById(sid);
+        if(traAqui(sid))traDi(y&&sjMesa(y)?"Tráiler listo. Sale en la invitación en unos segundos.":"Tráiler listo. Saldrá en la invitación cuando crees el sitio de jugadores.")},
+        function(e){fin(e&&e.aqui?e.aqui:"No se ha podido descargar el vídeo. Pulsa «Reintentar». No se cobra otra vez.",false)})}
+    else if(x.state==="fail")fin("Kie.ai no ha podido hacer el vídeo"+(x.failMsg?" ("+String(x.failMsg).slice(0,120)+")":"")+". Los intentos fallidos no se cobran.",true);
+    else if(Date.now()-(+s1.tra.t||0)>TRA_LIM)fin("Kie.ai tarda demasiado. Mira en tu cuenta de Kie.ai si el vídeo ha salido.",true);
+    else{if(traAqui(sid))traDi("Kie.ai está haciendo el vídeo ("+Math.round((Date.now()-(+s1.tra.t||Date.now()))/1000)+" s). Suele tardar de tres a cinco minutos y puedes seguir con otra cosa.");setTimeout(mira,5000)}},
+    function(e){fin(kieErr(e),false)})})()}
+/* El vídeo de la tarjeta: la copia de este navegador y, si no está (otro dispositivo), la publicada. */
+function traMuestra(s){var v=$("#z-tra-v"),k=s.id+"|"+(s.tra&&s.tra.v||0);if(!s.tra||!s.tra.v){v.hidden=true;v.removeAttribute("src");traVer={k:"",url:""};return}
+  if(traVer.k===k){v.hidden=!traVer.url;return}traVer={k:k,url:""};v.hidden=true;var m=sjMesa(s),pk=TRA.clavePublica(s);
+  idbGet(TRA.claveLocal(s.id)).then(function(b){if(b)return b;if(!m||!pk)return null;return psApi("GET","mesas/"+m.id+"/trailer/"+pk).then(function(r){return TRA.cabe(r&&r.vid)?traBlob(r.vid):null})}).then(function(b){
+    if(traVer.k!==k)return;if(!b){if(traAqui(s.id)&&!$("#z-tra-msg").textContent)traDi("El vídeo está en el navegador donde lo creaste. Ábrelo allí para publicarlo, o haz otro aquí.");return}
+    traVer.url=URL.createObjectURL(b);v.src=traVer.url;v.hidden=false},function(){})}
+traHook=function(s){var box=$("#z-tra");if(!box)return;if(!TRA){box.hidden=true;return}var e=TRA.estado(s),g=$("#z-tra-gen"),x=$("#z-tra-x"),msg=$("#z-tra-msg"),ocupado=!!traVivo[s.id];
+  g.textContent=e==="haciendo"?"Reintentar":e==="hecho"?"Hacer otro":"Crear el tráiler";g.hidden=ocupado||(e==="haciendo"&&!traFallo[s.id]);
+  x.hidden=e==="nada";x.textContent=e==="haciendo"?"Dejar de esperar":"Quitarlo";traMuestra(s);
+  if(msg.dataset.de!==s.id){msg.dataset.de=s.id;msg.textContent=""}
+  if(e==="nada"&&!ocupado&&!kieOn())msg.textContent=TRA_SIN;else if(msg.textContent===TRA_SIN)msg.textContent="";
+  if(e==="haciendo"&&!ocupado&&!traFallo[s.id])traSigue(s.id)};
+(function(){if(!TRA||!$("#z-tra"))return;
+  $("#z-tra-gen").onclick=function(){var s=story();if(!s)return;var e=TRA.estado(s);if(e==="haciendo"){delete traFallo[s.id];traSigue(s.id);traDraw(s);return}if(!traTipo()){traDi("Este navegador no puede preparar el vídeo para la invitación. Abre esta historia en Chrome o Safari.");return}if(!confirm("Crear el tráiler gasta "+TRA.coste().texto+" y tarda unos minutos."+(e==="hecho"?" Sustituye al que hay.":"")+" ¿Seguir?"))return;traEmpieza(s.id)};
+  $("#z-tra-x").onclick=function(){var s=story();if(!s||!s.tra)return;
+    if(s.tra.job){delete traFallo[s.id];traPon(s.id,traSuelta);traDi("Ya no se espera ese vídeo. Si Kie.ai lo termina, queda en tu cuenta de Kie.ai.");return}
+    if(!confirm("¿Quitar el tráiler de esta historia y de la invitación?"))return;idbDel(TRA.claveLocal(s.id));traPon(s.id,function(y){delete y.tra});traDi("Tráiler quitado.")};
+  // si la página se recargó con un vídeo en marcha, se recoge sin tener que abrir la sesión 0
+  setTimeout(function(){var s=story();if(s&&TRA.estado(s)==="haciendo")traSigue(s.id)},4000);
+})();
+/* ---- fin del tráiler ---- */
 
 function psSnap(s){var inv=s.invite||{},c=coverOf(s),nx=s.next||{};
   var o={v:1,title:cut(s.title,120),system:cut(s.system,80),cover:PS_IMG.test(c)?c:"img/castillo.jpg",
@@ -8228,7 +8313,10 @@ function psSnap(s){var inv=s.invite||{},c=coverOf(s),nx=s.next||{};
   var reu=reuDe(s);if(reu)o.reu=reu;
   var inf=INF?INF.publico(s.informe):null;if(inf)o.inf=inf;
   // la portada propia cuenta como cambio: si no, cambiarla no activaba «Publicar»
-  var pk=psPoK(s);if(pk)o.po=pk;return o}
+  var pk=psPoK(s);if(pk)o.po=pk;
+  // el tráiler va aparte, como la portada: aquí solo viaja su clave
+  // traNo: esa versión no se puede subir desde aquí (el vídeo se hizo en otro navegador, o el servidor lo rechaza); se apunta solo para esta sesión
+  var tk=TRA?TRA.clavePublica(s):"",tm=sjMesa(s);if(tk&&!(tm&&traNo[tm.id]===tk))o.tr=tk;return o}
 function psHash(o){var t=JSON.stringify(o),h=5381;for(var i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)+"."+t.length}
 /* «Añadir al calendario»: el .ics se arma en la página (calendario.js) y se descarga sin pasar por ningún servidor. */
 function psCalBtn(sn){var nx=sn&&sn.next||{};return window.CALENDARIO&&CALENDARIO.ics({fecha:nx.date})?'<button type="button" class="ps-cal" data-ps-cal="1">Añadir al calendario</button>':""}
@@ -8581,13 +8669,20 @@ function psRetratos(s,m){var P=djParty(s).filter(function(p){return p.body||p.pi
 function psPoK(s){return s&&s.cover==="propia"?"portada-"+(int(s.cv,0)||0):""}
 function psPortada(s,m){var k=psPoK(s);if(!k||m.po===k)return Promise.resolve();
   return idbGet("cover-"+s.id).then(function(b){return b?psEncoge(b,1400):null}).then(function(d){if(!d)return;return psApi("PUT","mesas/"+m.id+"/retratos/"+k,{img:d},m.clave).then(function(){m.po=k;psSave()})}).catch(function(){})}
+/* El tráiler se sube una vez por versión; si la historia ya no lo tiene, se quita del servidor. */
+function psTrailer(s,m){var k=TRA?TRA.clavePublica(s):"";
+  if(!k){if(!m.tr)return Promise.resolve();return psApi("DELETE","mesas/"+m.id+"/trailer/"+m.tr,undefined,m.clave).then(function(){delete m.tr;psSave()}).catch(function(){})}
+  if(m.tr===k)return Promise.resolve();
+  return idbGet(TRA.claveLocal(s.id)).then(function(b){return b?traData(b):null}).then(function(d){if(!TRA.cabe(d)){traNo[m.id]=k;return}
+    // un corte de red se reintenta en el envío siguiente; un rechazo del servidor (4xx), no
+    return psApi("PUT","mesas/"+m.id+"/trailer/"+k,{vid:d},m.clave).then(function(){m.tr=k;delete traNo[m.id];psSave()},function(e){if(e&&e.status>=400&&e.status<500)traNo[m.id]=k})}).catch(function(){})}
 /* Un envío de lo publicable. m.hp guarda la huella de las páginas del diario y m.hi la de la invitación, que va por su cuenta:
    si el diario tiene cambios pendientes, el envío automático lleva las páginas que ya estaban publicadas, nunca las nuevas. */
 function psInvH(snap){return psHash(Object.assign({},snap,{pages:0}))}
 function psPagPub(m){return psApi("GET","mesas/"+m.id,undefined,m.clave).then(function(d){return d&&d.snap&&Array.isArray(d.snap.pages)?d.snap.pages:[]})}
 var PSA={h:"",busy:false};
 function sjEnviar(s,m,auto){var snap=psSnap(s);PSA.busy=true;
-  return(auto&&psHash(snap.pages)!==m.hp?psPagPub(m).then(function(P){snap=Object.assign({},snap,{pages:P})}):Promise.resolve()).then(function(){return psRetratos(s,m)}).then(function(){return psPortada(s,m)}).then(function(){var R=m.ret||{};if(snap.po&&m.po!==snap.po)delete snap.po;djParty(s).forEach(function(p,i){var e=snap.party[i];if(e&&e.cu&&R[p.id]!==e.cu)delete e.cu});return psApi("PUT","mesas/"+m.id,{snap:snap},m.clave)})
+  return(auto&&psHash(snap.pages)!==m.hp?psPagPub(m).then(function(P){snap=Object.assign({},snap,{pages:P})}):Promise.resolve()).then(function(){return psRetratos(s,m)}).then(function(){return psPortada(s,m)}).then(function(){return psTrailer(s,m)}).then(function(){var R=m.ret||{};if(snap.po&&m.po!==snap.po)delete snap.po;if(snap.tr&&m.tr!==snap.tr)delete snap.tr;djParty(s).forEach(function(p,i){var e=snap.party[i];if(e&&e.cu&&R[p.id]!==e.cu)delete e.cu});return psApi("PUT","mesas/"+m.id,{snap:snap},m.clave)})
     .then(function(d){m.h=psHash(snap);m.hp=psHash(snap.pages);m.hi=psInvH(snap);m.t=+d.t||Date.now();psSave();PSA.busy=false;var pk=psPoK(s);return !(pk&&m.po!==pk)},function(e){PSA.busy=false;throw e})}
 var PS_SIN_PORTADA="Publicado, pero la portada no se ha podido subir: los jugadores verán la imagen genérica. Prueba otra vez.";
 function sjPublish(){var s=story(),m=sjMesa(s);if(!s||!m||PSA.busy)return;var b=$("#sj-publish");b.disabled=true;$("#sj-pub").textContent="Publicando…";
@@ -8666,12 +8761,13 @@ var cuRef={set:function(o){if(!cu)return Promise.reject(new Error("Sin cuenta"))
     else if(e.status===401)setTimeout(function(){cuDrop("La sesión de tu cuenta ha caducado. Vuelve a entrar en «Sitio de jugadores».")},0);
     else if(e.status===413)cuLater("El panel ocupa demasiado para el servidor: los cambios se quedan en este dispositivo");
     throw e})}};
-/* hp, hi, po y ret dicen qué está ya publicado: sin ellos, cada sincronización volvería a publicar y a subir las imágenes. */
+/* hp, hi, po, tr y ret dicen qué está ya publicado: sin ellos, cada sincronización volvería a publicar y a subir las imágenes. */
 function cuMesasOk(m){var o={};if(m&&typeof m==="object")Object.keys(m).slice(0,300).forEach(function(k){var x=m[k],y;
   if(!x||!/^[a-z0-9]{12}$/.test(x.id)||!/^d_[0-9a-f]{48}$/.test(x.clave))return;
   y=o[k]={id:x.id,clave:x.clave,t:+x.t||0,h:typeof x.h==="string"?x.h.slice(0,40):""};
   ["hp","hi"].forEach(function(c){if(typeof x[c]==="string"&&x[c])y[c]=x[c].slice(0,40)});
   if(typeof x.po==="string"&&/^portada-\d{1,16}$/.test(x.po))y.po=x.po;
+  if(typeof x.tr==="string"&&/^trailer-\d{1,16}$/.test(x.tr))y.tr=x.tr;
   if(x.ret&&typeof x.ret==="object"){y.ret={};Object.keys(x.ret).slice(0,60).forEach(function(p){if(typeof x.ret[p]==="string"&&/^[A-Za-z0-9_-]{1,40}$/.test(x.ret[p]))y.ret[p]=x.ret[p]})}
   if(x.tab&&typeof x.tab==="object")y.tab={on:x.tab.on===true,mv:x.tab.mv===true,dr:x.tab.dr===true}});return o}
 function cuApply(d){var o=d&&d.datos;if(!o||!o.panel||typeof o.panel!=="object")return false;
@@ -9322,6 +9418,11 @@ function psCover(){var po=(PS.rec&&PS.rec.po||PS.snap&&PS.snap.po)||"";
   if(/^[A-Za-z0-9_-]{1,40}$/.test(po)){PS.ret=PS.ret||{};var d=PS.ret[po];if(d)return d;
     if(d===undefined){PS.ret[po]=null;psApi("GET","mesas/"+PS.id+"/retratos/"+po,undefined,PS.me&&PS.me.token).then(function(r){PS.ret[po]=typeof r.img==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(r.img)?r.img:"";psCabecera()},function(){PS.ret[po]=""})}}
   var c=PS.snap&&PS.snap.cover;return typeof c==="string"&&PS_IMG.test(c)?c:"img/castillo.jpg"}
+/* El tráiler se pide al pulsar, no antes: pesa más de un mega. Sustituye a la portada en la carta. */
+function psTraVer(b){var c=$("#ps-cov"),k=b.getAttribute("data-ps-tra");if(!c||b.disabled||!TRA||!TRA.esClave(k))return;b.disabled=true;b.textContent="Cargando el tráiler…";
+  psApi("GET","mesas/"+PS.id+"/trailer/"+k).then(function(r){if(!TRA.cabe(r&&r.vid))throw 0;var v=document.createElement("video");v.controls=true;v.playsInline=true;v.muted=true;v.setAttribute("playsinline","");v.poster=c.getAttribute("src")||"";v.src=URL.createObjectURL(traBlob(r.vid));
+    c.hidden=true;c.parentNode.insertBefore(v,c);b.parentNode.hidden=true;var p=v.play();if(p&&p.catch)p.catch(function(){})},
+    function(){b.disabled=false;b.textContent="No se ha podido cargar. Probar otra vez"})}
 function psCabecera(){var h=$("#ps-hd"),c=$("#ps-cov"),u=psCover();if(h)h.style.backgroundImage='url("'+u+'")';if(c&&c.getAttribute("src")!==u)c.src=u}
 /* Lo que lleva una ficha y no tiene casilla en el formulario. Si cambian la clase, el nivel o el trasfondo de un personaje
    hecho con ayuda, sus conjuros y su equipo se vuelven a calcular; una ficha escrita a mano no recibe nada que no traiga. */
@@ -9459,7 +9560,7 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
       [["rompe",0],["abre",380],["tras",720],["sale",1150],["fuera",2050]].forEach(function(x){setTimeout(function(){b.classList.add(x[0])},x[1])});setTimeout(abre,2500)};return}
   var party=Array.isArray(sn.party)?sn.party.slice(0,20):[];
   root.innerHTML='<article class="ps-letter"><p class="ps-hi">'+(PS.para?esc(PS.para)+", hay":"Hay")+' un sitio para ti en la mesa de</p><h1>'+esc(psStr(sn.title,120)||"Una nueva aventura")+'</h1>'+
-    (sn.system?'<p class="dj-m">'+esc(psStr(sn.system,80))+'</p>':"")+'<img id="ps-cov" src="'+esc(psCover())+'" alt="">'+
+    (sn.system?'<p class="dj-m">'+esc(psStr(sn.system,80))+'</p>':"")+'<img id="ps-cov" src="'+esc(psCover())+'" alt="">'+(TRA&&TRA.esClave(sn.tr)?'<p class="ps-tra-b"><button type="button" data-ps-tra="'+esc(sn.tr)+'">Ver el tráiler</button></p>':"")+
     (when?'<p class="ps-when">'+esc(when)+'</p>'+psCalBtn(sn):'<p class="dj-m">La fecha de la próxima sesión está por decidir.'+(vota?" Más abajo puedes marcar qué días te vienen bien.":"")+'</p>')+reuBtn(sn)+
     (inv.lugar?'<p>'+esc(psStr(inv.lugar,120))+'</p>':"")+(sn.lvl?'<p class="ps-lvl">'+esc(psStr(sn.lvl,240))+'</p>':"")+(sn.adult?'<p class="ps-lvl">Historia para mayores de 18 años.</p>':"")+(inv.texto?'<p class="ps-tx">'+esc(psStr(inv.texto,1200))+'</p>':"")+(inv.firma?'<p class="ps-sig">'+esc(psStr(inv.firma,60))+'</p>':"")+(psInfHtml(sn.inf)?'<details class="ps-inf"><summary>Leer el informe de la aventura</summary>'+psInfHtml(sn.inf)+'</details>':"")+
     '<form id="ps-join" autocomplete="off"><label>Tu nombre<input id="ps-name" maxlength="40" required autocomplete="given-name" value="'+esc(PS.para)+'"></label>'+
@@ -9473,6 +9574,7 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
   if(!vota)$("#ps-voy").addEventListener("click",function(e){var b=e.target.closest("[data-ps-rsvp]");if(!b)return;var v=b.getAttribute("data-ps-rsvp");PS.rsvp=PS.rsvp===v?"":v;
     [].forEach.call(this.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x.getAttribute("data-ps-rsvp")===PS.rsvp)})});
   $("#ps-pc").onchange=function(){$("#ps-mio").hidden=this.value!=="\u0001mio";var q=$("#ps-guia");if(q)q.hidden=this.value!==""};guDraw();
+  var trb=root.querySelector("[data-ps-tra]");if(trb)trb.onclick=function(){psTraVer(trb)};
   $("#ps-join").addEventListener("submit",function(e){e.preventDefault();var name=$("#ps-name").value.trim(),pj=$("#ps-pc").value,el=$("#ps-jmsg"),bt=this.querySelector('[type="submit"]'),mio=null;if(!name){el.textContent="Escribe tu nombre.";return}
     if(pj==="\u0001mio"){mio=psFichaRead("psm-");if(!mio){el.textContent="Ponle nombre a tu personaje.";return}pj=mio.nombre.slice(0,40)}
     var gu=pj===""&&PS.gu&&PS.gu.modo?PS.gu:null,gr=null;
