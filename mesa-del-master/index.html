@@ -10285,7 +10285,7 @@ var routeSec=route;route=function(){routeSec();secTodas()};
 (function(){var on=$("#sj-on"),cu=$("#cu-card");if(!window.MutationObserver)return;var ob=new MutationObserver(secTodas);[on,cu].forEach(function(e){if(e)ob.observe(e,{attributes:true,attributeFilter:["hidden"]})})})();
 /* ---- fichas: un solo botón «Añadir» por lista, y las opciones de cada ficha plegadas ---- */
 var ADD={npc:{l:"sd-npcs",b:"Añadir PNJ",n:"npcs",v:[["npc-form","Crear a mano"],["#npc-ai","Proponer uno con la IA"]],h:["npc-all","npc-stop"],m:["npc-lote","npc-msg"]},
-  mon:{l:"sd-mons",b:"Añadir criatura",n:"mons",v:[["#mon-find","Las que pide la historia"],["mon-form","Crear a mano"],["srd","Elegir del bestiario"],["mi","Buscar en mi índice"],["mon-go","Sacarlas de un manual"],["#mon-photo-btn","Desde una foto del manual"]],h:["mon-all","mon-stop"],m:["mon-lote","mon-msg","mon-out","mon-add"]},
+  mon:{l:"sd-mons",b:"Añadir criatura",n:"mons",v:[["#mon-find","Las que pide la historia"],["mon-form","Crear a mano"],["srd","Elegir del bestiario"],["mi","Buscar en mi índice"],["mon-go","Sacarlas de un manual"],["#mon-photo-btn","Desde una foto del manual"]],h:["mon-all","mon-redo","mon-stop"],m:["mon-lote","mon-msg","mon-out","mon-add"]},
   obj:{l:"sd-items",b:"Añadir objeto",n:"items",v:[["#it-find","Los que pide la historia"],["it-add","Crear a mano"],["cat","Elegir del catálogo"]],h:["it-all","it-stop"],m:["it-lote","it-msg"]},
   mis:{l:"sd-quests",b:"Añadir misión",n:"quests",v:[["quest-form",""]],h:[],m:["q-msg"]},
   esc:{l:"sd-chaps",b:"Añadir capítulo",n:"chapters",v:[["chap-form",""]],h:[],m:[]},

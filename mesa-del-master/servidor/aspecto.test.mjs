@@ -83,5 +83,6 @@ test("sujeto saca del encargo lo que describe a la criatura, también si se ha c
 test("la página usa el módulo en todas las imágenes de criaturas", () => {
   const h = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.ok(/aspecto\.js\?v=1/.test(h) && h.includes('id="mon-redo"') && h.includes("ASP.peticion(") && h.includes("ASP.leer("));
+  assert.ok(h.includes('h:["mon-all","mon-redo","mon-stop"]'), "«Rehacer» va arriba, con los demás botones de la lista");
   assert.ok(!h.includes("GENSTYLE") && !h.includes("a fantasy monster"));
 });
