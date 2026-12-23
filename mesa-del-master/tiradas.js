@@ -66,5 +66,15 @@
     return { si: i >= 0, lista: V.filter(function (x, k) { return k !== i; }) };
   }
 
-  g.TIRADAS = { apunta: apunta, repetida: repetida, NIVELES: NIVELES, nivel: nivel, leer: leer, linea: linea, revelada: revelada, aviso: aviso, encargo: encargo, pacto: pacto };
+  /* Colores de los dados de cada jugador. Todos claros, porque los números van en tinta oscura. El servidor guarda el número (0 a 7). */
+  var COLORES = [["Ámbar", "#d9862f"], ["Turquesa", "#4fb3b0"], ["Violeta", "#a98be0"], ["Coral", "#e8806f"], ["Azul", "#6f9de0"], ["Oliva", "#a9b84e"], ["Rosa", "#e08bb8"], ["Hueso", "#e9dcc0"]];
+  function esColor(c) { return typeof c === "number" && c >= 0 && c < COLORES.length && c === Math.floor(c); }
+  /* El que ha elegido o, si no, el que le toca por orden de llegada. -1: no es un jugador. */
+  function colorDe(J, id) {
+    for (var i = 0; Array.isArray(J) && i < J.length; i++) if (J[i] && J[i].id === id) return esColor(J[i].dado) ? J[i].dado : i % COLORES.length;
+    return -1;
+  }
+  function tono(c) { return esColor(c) ? COLORES[c][1] : ""; }
+
+  g.TIRADAS = { COLORES: COLORES, colorDe: colorDe, tono: tono, apunta: apunta, repetida: repetida, NIVELES: NIVELES, nivel: nivel, leer: leer, linea: linea, revelada: revelada, aviso: aviso, encargo: encargo, pacto: pacto };
 })(typeof window !== "undefined" ? window : globalThis);
