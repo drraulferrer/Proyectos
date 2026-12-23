@@ -605,6 +605,18 @@ body.jugar #tab-mapa>.head h1,body.jugar #tab-combate>.head h1,body.jugar #tab-i
 #sd-menu{gap:22px;overflow-x:auto;scrollbar-width:none}#sd-menu>*{flex:none}.mf-n{margin-left:6px;color:var(--muted);font-weight:500;font-size:.85em;font-variant-numeric:tabular-nums}.mf-n[hidden]{display:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #gen>*+*{margin-top:12px}
+/* taller de mapas: el mapa a un lado y los controles del paso al otro */
+#tl-nav{display:none}body.taller #tl-nav{display:flex;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}#tl-nav>*{flex:none}
+body.taller #map-full,body.taller #map-tab,body.taller #map-dice,body.taller #anda-bar,body.taller .fog-bar,body.taller #fog-lab,body.taller .map-row>:not(#map-tools),body.taller .tl-off{display:none!important}
+body.taller #tab-mapa:not([data-paso="base"])>#map-cfg,body.taller #tab-mapa:not([data-paso="base"])>#drv,body.taller #tab-mapa:not([data-paso="terreno"])>.map-row,body.taller #tab-mapa:not([data-paso="terreno"])>#tl-ayuda,body.taller #tab-mapa:not([data-paso="figuras"])>#tok-pon,body.taller #tab-mapa:not([data-paso="figuras"])>#tok-bar{display:none!important}
+body:not(.taller) #tl-ayuda{display:none}#tl-ayuda{margin:0}
+body.taller #map-cfg>*+*{margin-top:14px}body.taller :is(#drv,#tok-bar){order:1}body.taller #map-read{order:2}
+body.taller #map-cfg>summary,body.taller #map-tools .tgrp>span{display:none}
+body.taller #tab-mapa:has(#v3-dm:not([hidden]))>:is(#tl-nav,#map-cfg,#drv,.map-row,#tl-ayuda,#tok-pon,#tok-bar){display:none!important}
+@media (min-width:1000px){body.taller #tab-mapa:not([hidden]):not(:has(#v3-dm:not([hidden]))){display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:repeat(14,auto) 1fr auto;gap:0 20px;align-items:start}
+body.taller #tab-mapa>*{grid-column:2;margin-bottom:16px}body.taller #tab-mapa>:is(.head,#map-bar,#tl-nav){grid-column:1/-1}body.taller #tab-mapa>#board{grid-column:1;grid-row:4/16}body.taller #tab-mapa>#map-read{grid-column:1;grid-row:16}
+body.taller #map-tools,body.taller #map-tools .tgrp{display:block;width:100%}body.taller #map-tools .tgrp+.tgrp{margin-top:8px}body.taller #map-tools .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:none;border:0;overflow:visible}body.taller #map-tools .seg button{border:1px solid var(--line);border-radius:var(--r);min-height:42px}}
+@media (max-width:640px){body.taller #tab-mapa[data-paso="base"]>#board{height:44dvh;min-height:260px}body.taller #tab-mapa>#map-cfg .bar>label{flex:1 1 100%!important}}
 .prep-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.prep-h>span{color:var(--muted);font-variant-numeric:tabular-nums}.prep{list-style:none;margin:0;padding:0}.prep .res-fila>b{display:flex;align-items:center;gap:8px}.prep .res-fila:not(.ok)>b{color:var(--ink)}.prep-m{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border:1px solid var(--line);border-radius:50%;font-size:.7rem;color:var(--ink)}
 .sdt-off{display:none!important}
 /* máster IA */
@@ -1448,7 +1460,7 @@ label{display:flex;flex-direction:column;gap:3px}
   <!-- MAPA -->
   <section class="tab" id="tab-mapa" hidden>
     <div class="head"><div class="ttl"><h1>Mapa</h1><p class="sub">Cada casilla mide 1,5 m</p></div><div class="acts"><button type="button" id="map-3d">Ver en 3D</button><button type="button" id="map-full">Pantalla completa</button><a id="map-tab" class="btn" href="#mapa-completo" target="_blank" rel="noopener">Abrir en otra pestaña</a></div></div>
-    <div class="bar">
+    <div class="bar" id="map-bar">
       <label>Mapa<select id="map-sel" style="max-width:16em"></select></label>
       <button type="button" id="map-new" class="dm">Nuevo mapa</button>
       <span style="flex:1"></span>
@@ -1456,6 +1468,7 @@ label{display:flex;flex-direction:column;gap:3px}
       <button type="button" id="fx-undo">Quitar último efecto</button>
       <button type="button" id="fx-clear">Borrar efectos</button>
     </div>
+    <nav id="tl-nav" class="mf-nav dm" aria-label="Pasos para preparar el mapa"></nav>
     <div class="seg" id="map-tools" role="group" aria-label="Herramienta">
       <button type="button" data-tool="mover">Mover</button>
       <button type="button" data-tool="regla">Regla</button>
@@ -1471,8 +1484,8 @@ label{display:flex;flex-direction:column;gap:3px}
       <button type="button" class="dm" data-tool="terp" title="Va en la línea entre dos casillas. Con «Mover», tócala para abrirla o cerrarla">Puerta</button>
       <button type="button" class="dm" data-tool="terx">Borrar terreno</button>
     </div>
-    <div class="bar dm"><label style="flex-direction:row;align-items:center;gap:6px;font-size:.95rem;color:var(--ink)"><input id="anda-on" type="checkbox" style="min-height:0"> Las figuras se mueven con la historia</label></div>
-    <div class="bar dm"><label style="flex-direction:row;align-items:center;gap:6px;font-size:.95rem;color:var(--ink)"><input id="fog-on" type="checkbox" style="min-height:0"> Niebla de guerra</label>
+    <div class="bar dm" id="anda-bar"><label style="flex-direction:row;align-items:center;gap:6px;font-size:.95rem;color:var(--ink)"><input id="anda-on" type="checkbox" style="min-height:0"> Las figuras se mueven con la historia</label></div>
+    <div class="bar dm"><label id="fog-lab" style="flex-direction:row;align-items:center;gap:6px;font-size:.95rem;color:var(--ink)"><input id="fog-on" type="checkbox" style="min-height:0"> Niebla de guerra</label>
       <span id="fog-tools" class="bar" hidden><button type="button" data-fog="fogr">Destapar con el dedo</button><button type="button" data-fog="fogh">Tapar con el dedo</button>
         <label>Tamaño del pincel<select id="fog-brush"><option value="0">1 casilla</option><option value="1" selected>3 casillas</option><option value="2">5 casillas</option><option value="4">9 casillas</option></select></label>
         <button type="button" data-foga="1">Destapar todo</button><button type="button" data-foga="0">Tapar todo</button>
@@ -1538,7 +1551,7 @@ label{display:flex;flex-direction:column;gap:3px}
         <span id="tk-m3-msg" class="sub" style="flex:1 1 100%;color:var(--ink)" role="status"></span>
       </div>
     </div>
-    <div class="bar dm">
+    <div class="bar dm" id="tok-pon">
       <button type="button" class="pri" id="tok-auto">Colocar al grupo y al combate</button>
       <label>Figura suelta<input id="tok-name" placeholder="Cofre, PNJ…" style="width:11em"></label>
       <button type="button" id="tok-add">Añadir figura</button>
@@ -1565,24 +1578,28 @@ label{display:flex;flex-direction:column;gap:3px}
       <div class="bar"><button type="button" id="drv-more" hidden>Cargar más</button></div>
     </details>
     <details id="map-cfg" class="panel dm">
-      <summary>Ajustes de este mapa</summary>
+      <summary>Imagen y cuadrícula</summary>
       <div class="bar">
         <label style="flex:1 1 14em">Nombre<input id="map-name" style="width:100%"></label>
-        <label>Casillas a lo ancho<input id="map-cols" type="number" min="2" max="300" step="any"></label>
-        <label id="map-rows-l">Casillas a lo alto<input id="map-rows" type="number" min="2" max="300"></label>
-        <label>Forma de las casillas<select id="map-forma"><option value="c">Cuadrados</option><option value="h">Hexágonos</option></select></label>
-        <label>Grosor de la cuadrícula: <span id="map-gw-n"></span><input id="map-gw" type="range" min="0" max="8" step="1"></label>
-        <label>Desfase X (px)<input id="map-ox" type="number" step="any"></label>
-        <label>Desfase Y (px)<input id="map-oy" type="number" step="any"></label>
       </div>
-      <label>Qué hay en este mapa, para el máster IA<textarea id="map-desc" placeholder="Callejón estrecho entre dos almacenes. Barriles al fondo, una escalera de incendios al este."></textarea></label>
-      <div class="bar"><button type="button" id="map-ai">Describir el mapa con la IA</button><span id="map-ai-msg" class="sub" role="status"></span></div>
       <div class="bar">
         <label>Imagen desde un archivo<input id="map-file" type="file" accept="image/*"></label>
         <label id="map-url-l" style="flex:1 1 16em">O enlace de Drive al archivo de imagen<input id="map-url" placeholder="https://drive.google.com/file/d/…/view" style="width:100%"></label>
         <button type="button" id="map-url-go">Cargar enlace</button>
       </div>
+      <div class="bar">
+        <label>Casillas a lo ancho<input id="map-cols" type="number" min="2" max="300" step="any"></label>
+        <label id="map-rows-l">Casillas a lo alto<input id="map-rows" type="number" min="2" max="300"></label>
+      </div>
       <p class="small muted" id="map-cfg-note">Ajusta «Casillas a lo ancho» hasta que la cuadrícula coincida con la del dibujo. Las imágenes subidas se guardan solo en este navegador.</p>
+      <details class="ops" id="map-fino"><summary>Ajuste fino de la cuadrícula</summary><div class="bar">
+        <label>Forma de las casillas<select id="map-forma"><option value="c">Cuadrados</option><option value="h">Hexágonos</option></select></label>
+        <label>Grosor de la cuadrícula: <span id="map-gw-n"></span><input id="map-gw" type="range" min="0" max="8" step="1"></label>
+        <label>Desfase X (px)<input id="map-ox" type="number" step="any"></label>
+        <label>Desfase Y (px)<input id="map-oy" type="number" step="any"></label>
+      </div></details>
+      <label>Qué hay en este mapa, para el máster IA<textarea id="map-desc" placeholder="Callejón estrecho entre dos almacenes. Barriles al fondo, una escalera de incendios al este."></textarea></label>
+      <div class="bar"><button type="button" id="map-ai">Describir el mapa con la IA</button><span id="map-ai-msg" class="sub" role="status"></span></div>
       <div class="bar"><button type="button" id="map-del" class="ghost hurt">Eliminar este mapa</button></div>
     </details>
   </section>
@@ -2442,7 +2459,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=6"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="taller.js?v=1"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=6"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
@@ -7439,7 +7456,7 @@ function drawMapUI(){var m=curMap(),img=$("#map-img");
   drawFogUI();$("#board").className=TOOL==="mover"&&!placing.length?"":"t-fx";$("#tok-cancel").hidden=!placing.length;$("#map-tab").hidden=inArtifact;var b3d=$("#map-3d"),hx=CQ.esHex(m);b3d.disabled=hx;b3d.title=hx?"La vista 3D solo trabaja con casillas cuadradas":"";if(hx&&!$("#v3-dm").hidden)v3DmClose();
   var key=m.id+"|"+(m.src?m.src.t+"|"+(m.src.v||""):"");
   if(img.dataset.k!==key){img.dataset.k=key;img.hidden=true;img.removeAttribute("src");V.fit=false;
-    if(m.src)mapSrc(m,function(u){if(img.dataset.k!==key)return;if(u)img.src=u;else mapMsg("La imagen de este mapa no está guardada en este dispositivo. Vuelve a elegir el archivo en «Ajustes de este mapa».")})}
+    if(m.src)mapSrc(m,function(u){if(img.dataset.k!==key)return;if(u)img.src=u;else mapMsg("La imagen de este mapa no está guardada en este dispositivo. Vuelve a elegir el archivo en «Imagen y cuadrícula».")})}
   sizeStage();if(!V.fit||!V.libre)fit();drawSvg();tokBar();libreUI();escDraw()}
 /* el mapa va encajado y quieto hasta que se pulsa «Mover el mapa» */
 function libreUI(){var b=$('#zoom [data-z="libre"]');board.classList.toggle("fijo",!V.libre&&TOOL==="mover"&&!placing.length);b.setAttribute("aria-pressed",String(!!V.libre));b.textContent=V.libre?"Fijar el mapa":"Mover el mapa"}
@@ -7617,7 +7634,7 @@ $("#drv-list").addEventListener("click",function(e){var b=e.target.closest("butt
   if(b.dataset.fold){DRV.stack.push({id:b.dataset.fold,name:b.dataset.name});DRV.q="";$("#drv-q").value="";drvLoad(false);return}
   var n=b.dataset.name.replace(/\.[a-z0-9]+$/i,"").slice(0,60),old=null;S.maps.forEach(function(o){if(o.src&&o.src.t==="url"&&o.src.v.indexOf(b.dataset.img)>=0)old=o});
   if(old){S.mapId=old.id;V.fit=false;touch(false);drawMapUI();mapMsg("Ese mapa ya estaba entre tus mapas.")}
-  else{var m=newMap(n);S.maps.push(m);S.mapId=m.id;selTok=null;setImage(m,{t:"url",v:"https://lh3.googleusercontent.com/d/"+b.dataset.img+"=w4096"},b.dataset.name);mapMsg("Mapa «"+n+"» añadido. Ajusta las casillas a lo ancho en «Ajustes de este mapa».")}
+  else{var m=newMap(n);S.maps.push(m);S.mapId=m.id;selTok=null;setImage(m,{t:"url",v:"https://lh3.googleusercontent.com/d/"+b.dataset.img+"=w4096"},b.dataset.name);mapMsg("Mapa «"+n+"» añadido. Ajusta las casillas a lo ancho en «Imagen y cuadrícula».")}
   board.scrollIntoView({block:"center"})});
 function mapCtx(){var m=curMap(),L=[];if(!m.src&&!m.tokens.length&&!m.desc&&S.maps.length<2)return"";
   L.push("MAPA EN PANTALLA: "+m.name+(m.desc?". "+m.desc.slice(0,600):"")+". Mide "+Math.round(m.w/m.cell)+" por "+Math.round(m.h/m.cell)+" casillas de 1,5 m.");
@@ -9717,6 +9734,23 @@ var routeDir=route;route=function(){routeDir();if(!DIR)return;var h=location.has
   var ma=$('.side nav a[href="#mapas"]');if(ma){if(h==="#mapas")ma.setAttribute("aria-current","page");else ma.removeAttribute("aria-current")}
   var ml=$("#mesa-lado");if(ml&&h!=="#mesa")ml.hidden=true;var ms=$("#mesa-son");if(ms&&h!=="#mesa")ms.hidden=true;
   if(h==="#mapas"){var mv=$("#mesa-views");if(mv)mv.hidden=true}};
+
+/* ---- taller de mapas (taller.js): tres pasos, y en cada uno solo lo suyo ---- */
+var TLP="base";
+(function(){var n=$("#tl-nav"),row=$("#map-tools").closest(".map-row");if(!n||!row||!window.TALLER)return;
+  n.innerHTML=TALLER.PASOS.map(function(x){return'<button type="button" data-paso="'+x[0]+'">'+x[1]+'</button>'}).join("");
+  row.insertAdjacentHTML("afterend",'<p id="tl-ayuda" class="sub dm" role="status"></p>');
+  n.addEventListener("click",function(e){var b=e.target.closest("[data-paso]");if(!b)return;TLP=TALLER.paso(b.dataset.paso);V.fit=false;drawMapUI()});
+  $("#map-new").addEventListener("click",function(){TLP="base"},true);
+  $("#map-cfg").open=true})();
+function tlDraw(){if(!window.TALLER)return;var on=document.body.classList.contains("taller"),H=TALLER.herramientas(TLP),B=[].slice.call(document.querySelectorAll("#map-tools [data-tool]"));
+  $("#tab-mapa").dataset.paso=TLP;$("#tab-mapa h1").textContent=on?"Mapas":"Mapa";
+  if(on){TOOL=TALLER.herramienta(TLP,TOOL);$("#map-cfg").open=true}
+  B.forEach(function(b){b.classList.toggle("tl-off",on&&H.indexOf(b.dataset.tool)<0)});
+  [].forEach.call(document.querySelectorAll("#map-tools .tgrp"),function(g){g.classList.toggle("tl-off",on&&!g.querySelector("[data-tool]:not(.tl-off)"))});
+  [].forEach.call(document.querySelectorAll("#tl-nav [data-paso]"),function(b){if(b.dataset.paso===TLP)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  var a=B.filter(function(b){return b.dataset.tool===TOOL})[0];$("#tl-ayuda").textContent=TOOL==="mover"?"Elige una herramienta y toca las casillas del mapa.":(a&&a.title)||"Toca una casilla marcada para dejarla libre."}
+var drawMapTl=drawMapUI;drawMapUI=function(){tlDraw();drawMapTl()};
 
 /* ---- Crear: Inicio y un botón para jugar ---- */
 (function(){var nav=$(".side nav");if(!nav)return;

@@ -38,7 +38,7 @@ Hoy, "Mesa de juego" (`#mesa`) ya junta el mapa, la narración o el combate y un
 | Herramientas de partida del mapa | Mapa | Mover, Regla, Círculo, Cono, Línea, Cubo, Terreno difícil, Cobertura, Muro, Borrar terreno, Destapar o Tapar con el dedo, Destapar o Tapar todo, Vista de los personajes, Qué se ilumina, zoom, Centrar, Pantalla completa, Ver en 3D | |
 | Figuras en el mapa | Mapa | Colocar al grupo y al combate, Colocar a los PNJ del capítulo, Quitar del mapa, Abrir el cofre | Importar .stl o .glb, Crear desde imagen, Girar, Poner de pie, Borrar figura, Añadir figura suelta |
 | Escenario 3D | Mapa | Navegar | Crear escenario, Editar y todos sus pinceles, Biblioteca, Luz y niebla, Exportar e Importar |
-| Ajustes del mapa y Drive | Mapa | | Nuevo mapa, Ajustes de este mapa, Explorar mi carpeta de Drive, Describir el mapa con la IA, Eliminar este mapa |
+| Ajustes del mapa y Drive | Mapa | | Nuevo mapa, Imagen y cuadrícula, Explorar mi carpeta de Drive, Describir el mapa con la IA, Eliminar este mapa |
 | Cambiar de escena | Mesa de juego | el selector de lugares | |
 
 **Panel izquierdo, con dos pestañas:**
@@ -64,7 +64,7 @@ Hoy, "Mesa de juego" (`#mesa`) ya junta el mapa, la narración o el combate y un
 | **Historias** | lista, + Nueva historia, Generar con IA, Mundo | Historias |
 | **Historia** | ver el detalle en la tabla siguiente | Historia y Diario |
 | **Personajes** | fichas, asistente, Importar de D&D Beyond, banderas, retratos, figuras 3D | Personajes, sin los descansos |
-| **Mapas** | Nuevo mapa, Ajustes de este mapa, Drive, editor del escenario 3D, figuras sueltas | Mapa, sin las herramientas de partida |
+| **Mapas** | Nuevo mapa y tres pasos: Imagen y cuadrícula (con Drive y la descripción), Muros y terreno, Figuras; editor del escenario 3D | Mapa, sin medir, áreas de efecto, rumbo ni niebla, que están en Jugar |
 | **Reglas y manuales** | glosario, listados, manuales aceptados | Reglas |
 | **Sitio de jugadores** | crear el sitio de la historia, enlaces de invitación, mensaje, Publicar cambios, cerrar el sitio | Sitio de jugadores, sin la cuenta |
 | **Ajustes** | Cuenta (usuario, contraseña, recuperación, claves en la cuenta, borrar), Motor de IA, Kie.ai, Voz de lectura, Explicaciones, Modo +18, Copia de seguridad | Sitio de jugadores, Máster IA, Panel y barra lateral |
