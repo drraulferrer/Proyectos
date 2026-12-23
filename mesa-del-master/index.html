@@ -2462,7 +2462,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="taller.js?v=1"></script><script src="listas.js?v=1"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=6"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=2"></script><script src="dirigir.js?v=1"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="historia-nav.js?v=6"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
 <script src="mundo.js?v=4"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
@@ -5142,7 +5142,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-ho],
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!$("#ho-dlg").hidden)$("#ho-dlg").hidden=true;else if(!$("#ho-view").hidden)hoQuita()}});
 function undoShowMsg(t){var u=$("#undo");u.querySelector("span").textContent=t;u.querySelector("button").hidden=true;u.hidden=false;clearTimeout(undoT);undoT=setTimeout(function(){u.hidden=true;u.querySelector("button").hidden=false},3500)}
 var npcCtlH=npcCtl;npcCtl=function(n){var h=npcCtlH(n),i=h.lastIndexOf("</span>");return h.slice(0,i)+'<button type="button" class="ghost" data-ho-npc="'+n.id+'" style="min-height:28px;padding:0 8px;font-size:.8rem">Enseñar a los jugadores</button>'+h.slice(i)};
-var drawMonsH=drawMons;drawMons=function(){drawMonsH();[].forEach.call(document.querySelectorAll("#sd-mons [data-mon-rm]"),function(g){var b=document.createElement("button");b.type="button";b.className="ghost dm";b.dataset.hoMon=g.dataset.monRm;b.textContent="Enseñar";b.style.cssText="min-height:24px;padding:0 6px";g.parentNode.insertBefore(b,g)})};
+var drawMonsH=drawMons;drawMons=function(){drawMonsH();[].forEach.call(document.querySelectorAll("#sd-mons [data-mon-rm]"),function(g){var b=document.createElement("button");b.type="button";b.className="ghost dm";b.dataset.hoMon=g.dataset.monRm;b.textContent="Enseñar a los jugadores";b.style.cssText="min-height:24px;padding:0 6px";g.parentNode.insertBefore(b,g)})};
 var drawLootH=drawLoot;drawLoot=function(){drawLootH();[].forEach.call(document.querySelectorAll("#sd-loot [data-loot-rm]"),function(r){var b=document.createElement("button");b.type="button";b.className="ghost dm";b.dataset.hoLoot=r.dataset.lootRm;b.textContent="Enseñar";b.style.cssText="min-height:24px;padding:0 8px";r.parentNode.insertBefore(b,r)})};
 
 /* ---- apertura «En la sesión anterior…»: sale del resumen de la última sesión que el diario no oculta ---- */
@@ -9815,37 +9815,38 @@ $("#tab-historia").addEventListener("click",function(e){var v=e.target.closest("
 $("#sd-npcs").addEventListener("click",function(e){if(e.target.closest("[data-npc-ed]"))addAbre("npc","npc-form")},true);
 $("#npc-form").addEventListener("submit",function(){if($("#npc-save").textContent==="Guardar cambios")addAbre("npc","")},true);
 var opsAb={};
-function opsFold(root,sel){if(!root)return;all(".note",root).forEach(function(n,i){var B=all(sel,n).filter(function(b){return!b.closest(".ops")});if(!B.length)return;
-  var d=document.createElement("details"),k=root.id+i;d.className="ops dm";d.dataset.ops=k;d.open=!!opsAb[k];d.innerHTML='<summary>Más opciones</summary><div class="bar"></div>';B.forEach(function(b){d.lastChild.appendChild(b)});n.appendChild(d)})}
 $("#tab-historia").addEventListener("toggle",function(e){var d=e.target;if(d.dataset&&d.dataset.ops)opsAb[d.dataset.ops]=d.open},true);
-/* Lugares y PNJ (listas.js): cada ficha, una línea; al abrirla salen sus datos y sus controles, y se cierra la que hubiera. */
+/* Lugares, PNJ, Criaturas y Objetos (listas.js): cada ficha, una línea; al abrirla salen sus datos y sus controles, y se cierra la que hubiera. */
 var FIC={};
+/* Al preparar, los objetos de la historia van antes que el botín, que se llena jugando. */
+(function(){var a=$("#sd-items").closest(".card"),b=$("#sd-loot").closest(".card");b.parentNode.insertBefore(a,b)})();
 function ficNodo(tag,cl,L){var e=document.createElement(tag);e.className=cl;(L||[]).forEach(function(x){if(x)e.appendChild(x)});return e}
 function ficPliega(root,datos,resume){if(!root)return;all(".note",root).forEach(function(n,i){if(!datos[i]||n.querySelector(":scope>.fic"))return;
-  var R=resume(datos[i]),q=function(x){return n.querySelector(x)},cara=q(".rowb .mpic,.rowb .ava"),est=q("[data-npc]"),mapa=q(".rowb .badge:not([data-npc])"),quita=q("[data-npc-rm],[data-place-rm]"),mini=null;
+  var R=resume(datos[i],i,datos),q=function(x){return n.querySelector(x)},cara=q(".rowb .mpic,.rowb .ava"),est=q("[data-npc]"),mapa=q(".rowb .badge:not([data-npc])"),quita=q("[data-npc-rm],[data-place-rm],[data-mon-rm],[data-it-rm]"),mini=null;
   if(cara){mini=cara.cloneNode(true);mini.removeAttribute("data-full");mini.removeAttribute("data-cap")}
   if(est){mapa=document.createElement("span");mapa.className=est.className;mapa.textContent=est.textContent;est.className="ghost";est.textContent="Actitud: "+est.textContent.toLowerCase();est.classList.add("dm")}
-  if(quita){quita.textContent=quita.dataset.npcRm?"Quitar PNJ":"Quitar lugar";quita.removeAttribute("aria-label");quita.classList.remove("ghost");quita.classList.add("hurt")}
+  if(quita){quita.textContent={"sd-npcs":"Quitar PNJ","sd-places":"Quitar lugar","sd-mons":"Quitar criatura","sd-items":"Quitar objeto"}[root.id];quita.removeAttribute("aria-label");quita.classList.remove("ghost");quita.classList.add("hurt")}
   var chico=function(e){if(e)e.removeAttribute("style");return e},t=ficNodo("span","t");t.innerHTML="<b>"+esc(R.t)+"</b>"+(R.x?"<span>"+esc(R.x)+"</span>":"");
   var cab=ficNodo("summary","",[mini,t]);var ce=ficNodo("span","sub");ce.textContent=R.e;cab.appendChild(ce);if(mapa)cab.appendChild(mapa);
   var sel=[q("[data-npc-chap]"),q("[data-npc-follow]")&&q("[data-npc-follow]").closest("label"),q("[data-place-map]")].map(chico),
-    bot=[q("[data-npc-ed]"),q("[data-place-gen]"),q("[data-ho-npc]"),est].map(chico),img=[q(".rowb .mpic[data-full]"),q(".amb-mini"),q("[data-npc-pic]")].concat(all(".rowb .mpic[data-full]",n).slice(1)).map(function(e){return e&&e.tagName==="SELECT"?chico(e):e}),
+    bot=[q("[data-npc-ed],[data-mon-ed]"),q("[data-place-gen]"),q("[data-ho-npc],[data-ho-mon]"),est,q("[data-it-bot]"),q("[data-it-gen]")].map(chico),img=[q(".rowb .mpic[data-full]"),q(".amb-mini"),q("[data-npc-pic]")].concat(all(".rowb .mpic[data-full]",n).slice(1)).map(function(e){return e&&e.tagName==="SELECT"?chico(e):e}),
     fila=function(L){return L.some(Boolean)?ficNodo("div","bar",L):null},fs=[fila(sel),fila(img),fila(bot)];
   all(".rowb",n).forEach(function(x){x.remove()});all(".bar",n).forEach(function(x){if(!x.children.length)x.remove()});
   var o=datos[i],caja=q("fieldset[data-sj]"),rep=[o.role,o.where].filter(Boolean).join(" | "),gen=bot[1];
   if(gen&&mapa&&mapa.classList.contains("pause"))gen.classList.remove("ghost");
   if(caja&&fs[1]){caja.appendChild(fs[1]);fs[1]=null}
   var resto=[].slice.call(n.childNodes).filter(function(x){if(x===caja||x.nodeType===3&&!x.textContent.trim()||x.tagName==="DIV"&&!x.children.length&&!x.textContent.trim())return false;
-    if(x.tagName!=="P")return true;if(root.id==="sd-places")return!R.x;
+    if(x.tagName!=="P")return true;if(root.id==="sd-mons"&&R.x&&/^CA .*\| iniciativa/.test(x.textContent)){x.textContent=x.textContent.replace(/^CA .*?\| iniciativa/,"Iniciativa");return true}
+    if(root.id==="sd-places")return!R.x;
     if(rep&&x.textContent===rep){if(!o.where||o.where===R.x)return false;x.textContent="Está en: "+o.where}return true});
   var d=ficNodo("details","fic",[cab,ficNodo("div","stack",resto.concat([fs[2],fs[0],caja,fs[1],quita&&chico(quita)]))]);d.dataset.fic=R.id;d.open=FIC[root.id]===R.id;n.textContent="";n.appendChild(d)})}
 /* Capítulo y «Acompaña al grupo» se guardan sin repintar la historia: la línea de la ficha se pone al día aquí. */
 $("#sd-npcs").addEventListener("change",function(e){var D=e.target.dataset,n=npcById(D.npcChap||D.npcFollow||""),d=e.target.closest(".fic");if(n&&d)d.querySelector("summary>.sub").textContent=LISTAS.pnj(n,story().chapters).e});
-$("#tab-historia").addEventListener("toggle",function(e){var d=e.target,k=d.dataset&&d.dataset.fic,r=k&&d.closest("#sd-npcs,#sd-places");if(!r)return;
+$("#tab-historia").addEventListener("toggle",function(e){var d=e.target,k=d.dataset&&d.dataset.fic,r=k&&d.closest("#sd-npcs,#sd-places,#sd-mons,#sd-items");if(!r)return;
   FIC[r.id]=LISTAS.abierta(FIC[r.id]||"",k,d.open);if(d.open)all("details.fic[open]",r).forEach(function(x){if(x!==d)x.open=false})},true);
 function opsCap(){all('#sd-chaps details.ops').forEach(function(d){if(opsAb[d.dataset.ops])d.open=true})}
-var drawMonsOps=drawMons;drawMons=function(){drawMonsOps();opsFold($("#sd-mons"),"[data-sj],[data-mon-rm]")};
-var drawItemsOps=drawItems;drawItems=function(){drawItemsOps();opsFold($("#sd-items"),"[data-it-gen],[data-it-rm]")};
+var drawMonsOps=drawMons;drawMons=function(){drawMonsOps();var s=story();if(s)ficPliega($("#sd-mons"),s.mons||[],LISTAS.criatura)};
+var drawItemsOps=drawItems;drawItems=function(){drawItemsOps();var s=story();if(s&&OB)ficPliega($("#sd-items"),s.items||[],function(o){return LISTAS.objeto(o,OB.linea(o))})};
 var drawPlacesOps=drawPlaces;drawPlaces=function(){drawPlacesOps();var s=story();if(s)ficPliega($("#sd-places"),s.places||[],LISTAS.lugar)};
 var drawStoryOps=drawStory;drawStory=function(){drawStoryOps();var s=story();if(s)ficPliega($("#sd-npcs"),s.npcs,function(n){return LISTAS.pnj(n,s.chapters)});opsCap()};
 window.sdApply=sdApply;
