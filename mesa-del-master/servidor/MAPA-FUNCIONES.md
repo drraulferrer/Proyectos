@@ -69,16 +69,17 @@ Hoy, "Mesa de juego" (`#mesa`) ya junta el mapa, la narración o el combate y un
 | **Sitio de jugadores** | crear el sitio de la historia, enlaces de invitación, mensaje, Publicar cambios, cerrar el sitio | Sitio de jugadores, sin la cuenta |
 | **Ajustes** | Cuenta (usuario, contraseña, recuperación, claves en la cuenta, borrar), Motor de IA, Kie.ai, Voz de lectura, Explicaciones, Modo +18, Copia de seguridad | Sitio de jugadores, Máster IA, Panel y barra lateral |
 
-**Historia, ordenada para preparar.** Arriba hay un menú fijo con cuatro entradas, que no cambia de sitio. Las entradas y lo que lleva cada una están en `historia-nav.js`.
+**Historia, ordenada para preparar.** Arriba hay un menú fijo con ocho entradas, que no cambia de sitio y cuenta lo que hay en cada lista. En el móvil se desliza. Las entradas y lo que lleva cada una están en `historia-nav.js`.
 
 | Entrada | Qué contiene |
 |---|---|
-| Resumen | Libros, Personajes, Nivel, Sesión 0, De qué va y Próxima sesión, cada uno con su botón; Lo que falta, con los primeros avisos de la revisión; Progreso |
+| Resumen | Preparación: los cinco pasos (De qué va, Personajes, Capítulos, Lugares, Sesión 0), con el siguiente destacado; Por revisar, con los primeros avisos de la revisión; Esta historia: Libros, Nivel, Próxima sesión y Videollamada; Progreso, cuando hay sesiones |
 | Resumen, Datos de la historia | Editar historia (título, sistema, nivel, portada, próxima sesión, descripción), Crear capítulos, PNJ y misiones desde un texto |
 | Resumen, Sesión 0 | introducción (Escribirla con la IA, Editar, Leer en voz alta), Qué puede ocultar el máster, Límites de la mesa, banderas de quien juega |
 | Resumen, Revisión | Coherencia de la historia, Revisión con IA, criaturas en la historia, Libro de hechos |
-| Escenas | Capítulos: uno abierto cada vez, con su texto, su mapa, sus lugares, PNJ, criaturas, objetos y misiones, e Ideas con las banderas. Lugares y mapas: la lista completa |
-| Fichas | una lista cada vez: PNJ, Criaturas, Objetos (con catálogo y botín) o Misiones. Un solo botón "Añadir" por lista y las opciones de imagen y borrado plegadas en "Más opciones" |
+| Capítulos | uno abierto cada vez, con su texto, su mapa, sus lugares, PNJ, criaturas, objetos y misiones, e Ideas con las banderas |
+| Lugares | la lista completa, con sus mapas |
+| PNJ, Criaturas, Objetos, Misiones | cada lista en su entrada; Objetos lleva el catálogo y el botín. Un solo botón "Añadir" por lista y las opciones de imagen y borrado plegadas en "Más opciones" |
 | Diario | Sesiones registradas, Registrar sesión, Notas del DM |
 | Más | Documentación de la historia, Eliminar historia |
 
@@ -103,7 +104,7 @@ No cambia en estos pasos: su ficha, Tirar, Dados sueltos, el chat, Quién viene,
 
 - **Paso 1, Mesa:** hecho. Ventana limpia con mapa, rótulo, franja de turnos, portada y lo enseñado.
 - **Paso 2, Dirigir:** hecho dentro de `#mesa`, y se abre también con `/jugar`. Menú de juego con "Volver a preparar", "En la mesa" con grupo, PNJ del capítulo, misiones y notas, y la edición de mapas en "Mapas".
-- **Paso 3, Crear:** hecho en parte. El menú empieza por "Jugar" e "Inicio", y la historia se reparte en Resumen, Escenas, Fichas y Diario, con el menú fijo arriba. Ajustes ya reunía la cuenta, la IA, la voz, la copia y el modo +18.
+- **Paso 3, Crear:** hecho en parte. El menú empieza por "Jugar" e "Inicio", y la historia se reparte en Resumen, Capítulos, Lugares, PNJ, Criaturas, Objetos, Misiones y Diario, con el menú fijo arriba. Ajustes ya reunía la cuenta, la IA, la voz, la copia y el modo +18.
 - **Escenas:** hecho. Cada capítulo muestra sus PNJ (los asignados y los que nombra su texto), sus criaturas y sus objetos (los que nombra su texto, o cuyo sitio nombra el capítulo), sus lugares (los que nombra o comparten su mapa) y sus misiones abiertas (las que nombra o encarga su gente), con "Enseñar" en PNJ y criaturas. Se deduce del texto: no hay campos nuevos.
 - **Tablero:** el mapa va encajado y fijo; "Mover el mapa" lo suelta para acercar, alejar o desplazar. En "Ajustes de este mapa" cada mapa elige cuadrados o hexágonos y el grosor de la cuadrícula (`cuadricula.js`). La vista 3D solo trabaja con cuadrados.
 - **Menú cerrado:** "Explicaciones" está en Ajustes › Contenido; resumir y borrar lo narrado con la IA, en el Diario de la historia; `/jugar` abre la mesa de juego (`_redirects`).

@@ -1,13 +1,12 @@
 /* Menú de una historia: qué entradas tiene, qué páginas cuelgan de cada una y qué bloques lleva cada página. */
 (function (g) {
   "use strict";
-  var MENU = [["res", "Resumen"], ["esc", "Escenas"], ["fic", "Fichas"], ["dia", "Diario"]];
-  var FICHAS = [["npc", "PNJ"], ["mon", "Criaturas"], ["obj", "Objetos"], ["mis", "Misiones"]];
-  var ESCENAS = [["esc", "Capítulos"], ["lug", "Lugares y mapas"]];
-  var PADRE = { res: "res", s0: "res", edit: "res", rev: "res", esc: "esc", lug: "esc", npc: "fic", mon: "fic", obj: "fic", mis: "fic", dia: "dia" };
+  var MENU = [["res", "Resumen"], ["esc", "Capítulos"], ["lug", "Lugares"], ["npc", "PNJ"], ["mon", "Criaturas"], ["obj", "Objetos"], ["mis", "Misiones"], ["dia", "Diario"]];
+  var LISTAS = { esc: "chapters", lug: "places", npc: "npcs", mon: "mons", obj: "items", mis: "quests" };
+  var PADRE = { res: "res", s0: "res", edit: "res", rev: "res", esc: "esc", lug: "lug", npc: "npc", mon: "mon", obj: "obj", mis: "mis", dia: "dia" };
   var TITULO = { s0: "Sesión 0", edit: "Datos de la historia", rev: "Revisión" };
   var BLOQUES = {
-    res: ["sd-res", "sd-ori", "sd-trama", "sd-falta", "sd-sum"],
+    res: ["sd-prep", "sd-falta", "sd-res", "sd-ori", "sd-trama", "sd-sum"],
     s0: ["sd-zero"],
     edit: ["sd-edit", "sd-imp"],
     rev: ["sd-coh"],
@@ -29,10 +28,26 @@
     return tiene(PADRE, k) ? k : "res";
   }
   function menu(id) { return PADRE[pagina(id)]; }
-  function sub(entrada) { return entrada === "fic" ? FICHAS : entrada === "esc" ? ESCENAS : []; }
-  function alPulsar(entrada, ultimaFicha) {
-    if (entrada !== "fic") return pagina(entrada);
-    return menu(ultimaFicha) === "fic" ? pagina(ultimaFicha) : "npc";
+  /* Cuántas cosas hay en cada lista, para enseñarlo en el menú. */
+  function cuentas(s) {
+    var r = {};
+    Object.keys(LISTAS).forEach(function (k) { var L = s && s[LISTAS[k]]; r[k] = Array.isArray(L) ? L.length : 0; });
+    return r;
+  }
+  function cuantos(n, uno, varios) { return n + " " + (n === 1 ? uno : varios); }
+  /* Los pasos para tener la historia lista. «sigue» es el primero sin hacer; los mapas se cuentan, pero sin ellos también se juega. */
+  function preparacion(d) {
+    var P = Array.isArray(d.personajes) ? d.personajes : [], cap = d.capitulos || 0, lug = d.lugares || 0, sin = Math.max(0, lug - (d.conMapa || 0));
+    var desc = String(d.desc || "").trim();
+    var pasos = [
+      { k: "desc", t: "De qué va", ok: !!desc, x: desc ? desc.slice(0, 160) + (desc.length > 160 ? "…" : "") : "Sin escribir", ir: "edit", b: desc ? "Cambiar" : "Escribir" },
+      { k: "grupo", t: "Personajes", ok: P.length > 0, x: P.length ? P.join(", ") : "Ninguno todavía", ir: "", b: P.length ? "Ver" : "Añadir" },
+      { k: "cap", t: "Capítulos", ok: cap > 0, x: cap ? cuantos(cap, "capítulo", "capítulos") : "Ninguno todavía", ir: "esc", b: cap ? "Ver" : "Añadir" },
+      { k: "lug", t: "Lugares", ok: lug > 0, x: lug ? cuantos(lug, "lugar", "lugares") + (sin ? ", " + sin + " sin mapa" : "") : "Ninguno todavía", ir: "lug", b: lug ? "Ver" : "Añadir" },
+      { k: "s0", t: "Sesión 0", ok: !!(d.intro && d.limites), x: (d.intro ? "Introducción escrita" : "Introducción sin escribir") + (d.limites ? ", límites definidos" : ", límites sin definir"), ir: "s0", b: "Abrir" },
+    ];
+    var falta = pasos.filter(function (x) { return !x.ok; });
+    return { pasos: pasos, hechos: pasos.length - falta.length, sigue: falta.length ? falta[0].k : "" };
   }
   function faltan(avisos, tope) {
     var orden = { err: 0, warn: 1, info: 2 }, L = Array.isArray(avisos) ? avisos : [];
@@ -40,5 +55,5 @@
     return { lista: lista, total: L.length };
   }
 
-  g.HISTNAV = { MENU: MENU, FICHAS: FICHAS, TITULO: TITULO, BLOQUES: BLOQUES, pagina: pagina, menu: menu, sub: sub, alPulsar: alPulsar, faltan: faltan };
+  g.HISTNAV = { MENU: MENU, TITULO: TITULO, BLOQUES: BLOQUES, pagina: pagina, menu: menu, cuentas: cuentas, preparacion: preparacion, faltan: faltan };
 })(typeof window !== "undefined" ? window : globalThis);
