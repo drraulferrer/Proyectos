@@ -122,3 +122,10 @@ test("la hoja publicada lleva especie, clase, subclase y trasfondo por separado,
   assert.ok(!JSON.stringify(h).includes("secreta"));
   assert.equal(H.publica({ name: "Nim" }).id, undefined);
 });
+
+test("la dote Alerta suma la competencia a la iniciativa una sola vez", () => {
+  const p = { name: "Kadir", level: 1, ab: { des: 10 }, feats: ["Alerta"] };
+  assert.equal(globalThis.HOJA.publica({ ...p, init: 0 }).ini, 2);
+  assert.equal(globalThis.HOJA.publica({ ...p, init: 2 }).ini, 2);
+  assert.equal(globalThis.HOJA.publica({ ...p, feats: [], init: 0 }).ini, 0);
+});

@@ -1228,7 +1228,7 @@ async function guardarRecursos(db, mesa, r) {
   await conRecursos(db, () => db.prepare("INSERT INTO recursos(mesa,datos,t) VALUES(?,?,?) ON CONFLICT(mesa) DO UPDATE SET datos=excluded.datos, t=excluded.t").bind(mesa.id, JSON.stringify(r), Date.now()).run());
 }
 async function publicarRecursos(db, mesa, req) {
-  const b = await cuerpo(req, 90000);
+  const b = await cuerpo(req, 180000);
   if (!b.r || typeof b.r !== "object" || Array.isArray(b.r)) throw new Fallo(400, "Faltan los recursos de los personajes.");
   await guardarRecursos(db, mesa, REC.todos(b.r));
   return bien({});

@@ -68,6 +68,8 @@
     if (conj.length) h.conj = conj;
     if (dotes.length) h.dotes = dotes.slice(0, 8);
     if (rasgos) h.rasgos = rasgos;
+    // la dote Alerta suma la competencia a la iniciativa; una ficha importada o escrita a mano puede no llevarla puesta
+    if (dotes.indexOf("Alerta") >= 0 && h.ini === mod(h.ab.des)) h.ini += h.bono;
     // la clase y sus rasgos, para que el móvil busque qué hace cada uno
     var cls = txt(p.cls, LIM.corto), clsf = lista(p.clsf, LIM.corto);
     if (cls && clsf.length) { h.cls = cls; h.clsf = clsf; }
