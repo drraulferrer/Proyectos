@@ -45,3 +45,21 @@ test("la página publica la experiencia y abre la ficha desde la lista", () => {
   assert.match(html, /<script src="companero\.js\?v=\d+"><\/script>/);
   assert.ok(html.includes("o.px=") && html.includes("data-ps-comp") && html.includes('d.id="ps-comp"'));
 });
+
+test("de quien no está en el grupo publicado se sabe el nombre y quién lo lleva", () => {
+  const J = [null, { id: "a1", nombre: "Marta", pj: "Tello Saltabalcones" }, { id: "b2", nombre: "Luis", pj: "" }];
+  assert.deepEqual(plano(K.falta(" tello saltabalcones ", J, "b2")), { n: "tello saltabalcones", lleva: "Marta", mio: false });
+  assert.equal(K.falta("Tello Saltabalcones", J, "a1").mio, true);
+  assert.deepEqual(plano(K.falta("Nadie", J, "a1")), { n: "Nadie", lleva: "", mio: false });
+  assert.equal(K.falta("", J, "a1"), null);
+  assert.equal(K.falta("x".repeat(80), "no es una lista", "").n.length, 60);
+});
+
+test("en la lista del grupo todo personaje con nombre abre su tarjeta, esté o no publicado", () => {
+  const f = /function psCompB\(n,t\)\{([^\n]*)\}\n/.exec(html)[1];
+  const psCompB = new Function("psStr", "esc", "n", "t", f);
+  const psStr = (v, n) => (typeof v === "string" ? v.slice(0, n) : ""), esc = (x) => String(x).replace(/"/g, "&quot;");
+  assert.match(psCompB(psStr, esc, "Tello Saltabalcones", "<b>Tello</b>"), /^<button type="button" class="ps-comp-b" aria-haspopup="dialog" data-ps-comp="Tello Saltabalcones"><b>Tello<\/b><\/button>$/);
+  assert.equal(psCompB(psStr, esc, "", "<b>Luis</b>"), "<div><b>Luis</b></div>");
+  assert.ok(html.includes("COMPANERO.falta(") && /todavía no ha añadido '\+\(F\.mio\?"tu":"su"\)\+' ficha al grupo/.test(html));
+});
