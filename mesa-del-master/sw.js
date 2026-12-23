@@ -33,6 +33,7 @@ self.addEventListener("fetch", function (e) {
   var r = e.request, u = new URL(r.url);
   if (r.method !== "GET" || u.origin !== location.origin) return;
   if (/\/api\//.test(u.pathname)) return; // el sitio de jugadores nunca se sirve de la copia
+  if (/\.mp4$/.test(u.pathname)) return; // el vídeo se pide por trozos y una copia entera no sirve para eso: lo lleva el navegador
   var app = /\/(index\.html)?$/.test(u.pathname);
   if (r.mode === "navigate" && !app) return; // otras páginas, como el manual, las abre el navegador sin pasar por la copia
   if (app) {
