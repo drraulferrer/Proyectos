@@ -123,3 +123,37 @@ test("el panel del máster habla con el servidor por el puente apNet, porque sjM
   assert.ok(a > 0 && b > a);
   assert.deepEqual(html.slice(a, b).match(/\b(sjMesa|psApi)\(/g), null);
 });
+
+test("un efecto del tablero viaja con su antigüedad y el servidor lo pasa a su reloj", () => {
+  const L = S.fxPon([{ k: "espadas", n: 1000, hace: 300 }, { k: "no-existe", n: 2, hace: 0 }, { k: "mio:abc", n: 3, hace: 0 }, { k: "gong", n: -1, hace: 0 }, "x"], 50000);
+  assert.deepEqual(L, [{ k: "espadas", n: 1000, t: 49700 }]);
+  assert.deepEqual(S.fxPon(null, 1), []);
+  assert.equal(S.fxPon([{ k: "gong", n: 5, hace: 999999 }], 50000)[0].t, 50000 - S.FX_VIDA, "la antigüedad no pasa de la vida de un efecto");
+  const muchos = Array.from({ length: 20 }, (_, i) => ({ k: "gong", n: i + 1, hace: 0 }));
+  assert.equal(S.fxPon(muchos, 1).length, S.FX_MAX);
+  assert.equal(S.fxPon(muchos, 1).pop().n, 20, "se quedan los últimos");
+});
+
+test("el jugador solo recibe los efectos recientes", () => {
+  const guardado = [{ k: "espadas", n: 10, t: 100000 }, { k: "gong", n: 11, t: 100000 - S.FX_VIDA - 1 }, { k: "trueno", n: 12, t: 100500 }, { k: "raro", n: 13, t: 100500 }];
+  assert.deepEqual(S.fxVe(guardado, 101000), [{ k: "espadas", n: 10, hace: 1000 }, { k: "trueno", n: 12, hace: 500 }]);
+  assert.deepEqual(S.fxVe(guardado, 100000 + S.FX_VIDA + 600), []);
+  assert.deepEqual(S.fxVe("x", 1), []);
+});
+
+test("el móvil toca cada efecto una vez y en el orden en que se pulsaron", () => {
+  const r = S.fxNuevos([{ k: "trueno", n: 12, hace: 500 }, { k: "espadas", n: 10, hace: 2500 }, { k: "gong", n: 9, hace: 3000 }], 9);
+  assert.deepEqual(r, { visto: 12, lista: [{ k: "espadas", espera: 0 }, { k: "trueno", espera: 2000 }] });
+  assert.deepEqual(S.fxNuevos([{ k: "trueno", n: 12, hace: 500 }], 12), { visto: 12, lista: [] });
+  assert.deepEqual(S.fxNuevos(undefined, 7), { visto: 7, lista: [] });
+  const lejos = S.fxNuevos([{ k: "gong", n: 2, hace: 0 }, { k: "espadas", n: 1, hace: 11000 }], 0);
+  assert.equal(lejos.lista[1].espera, 3000, "nunca se espera más de tres segundos");
+});
+
+test("la página manda los efectos del tablero y la del jugador los toca", () => {
+  assert.match(html, /function sonFx\(/);
+  assert.match(html, /SON\.fxNuevos\(/);
+  assert.match(html, /PSN\.fx=-1;/, "al activar el sonido, lo ya pulsado no se toca");
+  assert.match(html, /if\(!prim\)F\.lista\.forEach/);
+  assert.match(S.panel({ a: "silencio", m: "", vol: { a: 0.5, m: 0.5, e: 0.5 }, mios: [], sitio: true }), /efectos del tablero/);
+});

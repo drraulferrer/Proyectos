@@ -1301,6 +1301,18 @@ test("el sonido de la mesa lo pone el máster, lo oye quien ha entrado y se borr
   assert.equal((await api("PUT", r, { a: "taberna", c: { base: [0.5, 1] }, m: "fiesta", x: "<img>" }, clave)).estado, 200);
   assert.deepEqual((await api("GET", r, undefined, a.token)).data.s, { a: "taberna", c: { base: [0.5, 1] }, m: "fiesta", mio: false });
   assert.notEqual((await api("GET", r)).estado, 200);
+  // los efectos del tablero: llegan una vez, con su antigüedad, y dejan de servirse a los pocos segundos
+  assert.equal((await api("PUT", r, { a: "taberna", m: "fiesta", e: [{ k: "espadas", n: 77, hace: 400 }, { k: "<b>", n: 78, hace: 0 }] }, clave)).estado, 200);
+  const ef = (await api("GET", r, undefined, a.token)).data.s;
+  assert.equal(ef.a, "taberna");
+  assert.equal(ef.e.length, 1);
+  assert.equal(ef.e[0].k, "espadas");
+  assert.equal(ef.e[0].n, 77);
+  assert.ok(ef.e[0].hace >= 400 && ef.e[0].hace < 3000);
+  const viejo = JSON.parse(env.DB.raw.prepare("SELECT datos FROM sonidos").get().datos);
+  viejo.e[0].t -= 60000;
+  env.DB.raw.prepare("UPDATE sonidos SET datos=?").run(JSON.stringify(viejo));
+  assert.equal((await api("GET", r, undefined, a.token)).data.s.e, undefined, "un efecto viejo ya no se sirve");
   env.DB.raw.prepare("UPDATE sonidos SET t=?").run(Date.now() - 6 * 60000);
   assert.equal((await api("GET", r, undefined, a.token)).data.s.a, "silencio", "caduca si el máster cierra la página");
   assert.equal((await api("DELETE", "mesas/" + id, undefined, clave)).estado, 200);

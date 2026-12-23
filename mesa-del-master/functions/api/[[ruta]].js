@@ -1242,7 +1242,9 @@ async function fijarFecha(db, mesa, req) {
 const SONIDOS = "CREATE TABLE IF NOT EXISTS sonidos (mesa TEXT PRIMARY KEY, datos TEXT NOT NULL, t INTEGER NOT NULL)";
 const conSonidos = (db, fn) => conTabla(db, "sonidos", SONIDOS, fn);
 async function publicarSonido(db, mesa, req) {
-  const s = JSON.stringify(SON.publico(await cuerpo(req, 4000)));
+  const b = await cuerpo(req, 4000), d = SON.publico(b), e = SON.fxPon(b && b.e, Date.now());
+  if (e.length) d.e = e;
+  const s = JSON.stringify(d);
   await conSonidos(db, () => db.prepare("INSERT INTO sonidos(mesa,datos,t) VALUES(?,?,?) ON CONFLICT(mesa) DO UPDATE SET datos=excluded.datos, t=excluded.t").bind(mesa.id, s, Date.now()).run());
   return bien({});
 }
@@ -1255,7 +1257,9 @@ async function verSonido(db, mesa, q) {
   } catch (e) {
     s = null;
   }
-  return bien({ s: SON.publico(s) });
+  const o = SON.publico(s), e = SON.fxVe(s && s.e, Date.now());
+  if (e.length) o.e = e;
+  return bien({ s: o });
 }
 /* Lo que el máster enseña en los móviles: una cosa cada vez, para todos o para un solo jugador (para = su id).
    A quien no va dirigida no le llega ni que existe. */
