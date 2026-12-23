@@ -58,3 +58,14 @@ test("una apertura lleva su marca y lo demás no", () => {
   assert.equal(V.vista({ id: "a1", t: "x", k: "rec" }).k, "rec");
   assert.equal("k" in V.vista({ id: "a1", t: "x", k: "otra" }), false);
 });
+
+test("las reacciones: solo las de la lista, y cada una se enseña una vez", () => {
+  assert.ok(V.REAC.length >= 5 && V.REAC.every((r) => /^[a-z]+$/.test(r[0]) && r[1] && r[2]));
+  assert.equal(V.reac("risa")[1], "😂");
+  for (const x of ["nada", null, 3, "constructor"]) assert.equal(V.reac(x), null);
+  const uno = V.nuevas([], [{ j: "a", k: "risa", t: 5 }, { j: "b", k: "mala", t: 6 }]);
+  assert.deepEqual(uno.L.map((r) => r.j), ["a"]);
+  assert.deepEqual(V.nuevas(uno.vistas, [{ j: "a", k: "risa", t: 5 }]).L, []);
+  assert.equal(V.nuevas(uno.vistas, [{ j: "a", k: "risa", t: 9 }]).L.length, 1);
+  assert.deepEqual(V.nuevas([], null), { L: [], vistas: [] });
+});

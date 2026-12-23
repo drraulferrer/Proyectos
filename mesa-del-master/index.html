@@ -1891,6 +1891,9 @@ label{display:flex;flex-direction:column;gap:3px}
   .ch-voz:empty,.ch-hab:empty,#ia-mic-msg:empty{display:none} .ch-voz,.ch-hab{margin:6px 0 0}
   .ch-form input{flex:1;min-width:0}
   .ch-dice{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+  .ch-reac{display:grid;grid-template-columns:repeat(6,minmax(0,52px));gap:6px;margin-top:10px}.ch-reac button{width:100%;height:44px;min-height:44px;padding:0;font-size:1.35rem;line-height:1}.ch-reac button:disabled{opacity:.45}
+  #reac{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden}#reac span{position:absolute;bottom:12%;display:grid;justify-items:center;gap:2px;animation:reac-sube 3.3s ease-out both}#reac i{font-style:normal;font-size:clamp(44px,9vmin,96px);line-height:1.1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}#reac b{font-size:clamp(.8rem,2vmin,1.2rem);padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff}
+  @keyframes reac-sube{0%{opacity:0;transform:translateY(40px) scale(.5)}12%{opacity:1;transform:translateY(0) scale(1.12)}20%{transform:translateY(-12px) scale(1)}70%{opacity:1}100%{opacity:0;transform:translateY(-46vh)}}@media (prefers-reduced-motion:reduce){#reac span{animation:none}}
   .ch-dice button{min-height:32px;padding:0 10px;font-size:.85rem}
   .ch-dice label{flex-direction:row;align-items:center;gap:6px;font-size:.85rem}
   .ch-m.roll span{font-variant-numeric:tabular-nums;font-weight:600}
@@ -2371,7 +2374,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=2"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=3"></script><script src="recursos.js?v=3"></script>
+<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=2"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="recursos.js?v=3"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=4"></script><script src="invitacion.js?v=1"></script><script src="hoja.js?v=5"></script>
 <script>
 (function(){
@@ -7829,6 +7832,19 @@ var RSV=[["si","Voy"],["quiza","Quizá"],["no","No puedo"]];
 function psRsvpBtns(cur){return'<div class="ps-rsvp" role="group" aria-label="¿Vienes a la sesión?">'+RSV.map(function(r){return'<button type="button" data-ps-rsvp="'+r[0]+'" aria-pressed="'+(cur===r[0])+'">'+r[1]+'</button>'}).join("")+'</div>'}
 function psRsvpTag(v){for(var i=0;i<RSV.length;i++)if(RSV[i][0]===v)return'<span class="sj-r '+RSV[i][0]+'">'+RSV[i][1]+'</span>';return'<span class="sj-r">Sin responder</span>'}
 
+/* ---- reacciones: cruzan la pantalla de todos y se borran solas (vivo.js) ---- */
+function reVuela(k,n){var r=VIVO.reac(k);if(!r)return;var c=$("#reac");if(!c){c=document.createElement("div");c.id="reac";c.setAttribute("aria-hidden","true");document.body.appendChild(c)}if(c.children.length>14)return;
+  var e=document.createElement("span");e.style.left=(8+Math.random()*78)+"%";e.innerHTML='<i>'+r[1]+'</i>'+(n?'<b>'+esc(n)+'</b>':"");c.appendChild(e);setTimeout(function(){e.remove()},3400)}
+/* La misma reacción puede llegar por el chat y por otra ventana del panel: se enseña una vez, según quién y cuándo. */
+var reVistas=[];
+function reLlega(me,d){var x=VIVO.nuevas(me.reac||[],d.reac),prim=!me.reac;me.reac=x.vistas;if(prim)return; /* al abrir no se repiten las de hace un rato */
+  x.L.forEach(function(r){var j=me.J.filter(function(y){return y.id===r.j})[0],n=r.j==="dm"?"Máster":j?j.pj||j.nombre:"";reSale(me,r.k,n,r.j+":"+r.t)})}
+function reSola(k,n,id){if(reVistas.indexOf(id)>=0)return false;reVistas=reVistas.concat(id).slice(-40);reVuela(k,n);return true}
+function reSale(me,k,n,id){if(reSola(k,n,id)&&me.dm)try{localStorage.setItem(LS+"-reac",JSON.stringify({k:k,n:n,u:id}))}catch(e){}}
+window.addEventListener("storage",function(e){if(e.key!==LS+"-reac"||!e.newValue||document.body.classList.contains("ps-on"))return;try{var x=JSON.parse(e.newValue);reSola(x.k,String(x.n||"").slice(0,60),String(x.u))}catch(z){}});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-reac]"),me=CH;if(!b||!me.el||!me.el.contains(b)||b.disabled)return;var k=b.getAttribute("data-reac"),T=me.el.querySelectorAll("[data-reac]");
+  function pon(v){[].forEach.call(T,function(x){x.disabled=v})}pon(true);setTimeout(function(){pon(false)},2100);
+  psApi("POST","mesas/"+me.id+"/reaccion",{k:k},me.tk).then(function(d){reSale(me,k,me.dm?"Máster":"",(me.dm?"dm":me.yo)+":"+d.t)},function(er){chNote(er.message)})});
 /* ---- chat: una sola conversación activa por página ---- */
 var CH={el:null};
 function chStop(){if(CH.timer)clearInterval(CH.timer);if(CH.mic)CH.mic.cortar();if(CH.hab)clearInterval(CH.hab);CH={el:null}}
@@ -7842,7 +7858,7 @@ function chNote(t){var n=CH.el&&CH.el.querySelector(".ch-msg");if(n)n.textConten
 function chStart(el,o){if(CH.el===el&&CH.id===o.id&&CH.tk===o.tk)return;chStop();
   var me=CH={el:el,id:o.id,tk:o.tk,dm:!!o.dm,always:!!o.always,onInfo:o.onInfo,L:[],last:0,total:0,yo:"",busy:false,timer:0};
   el.innerHTML='<div class="ch-list" role="log" aria-live="polite" tabindex="0"></div><form class="ch-form" autocomplete="off"><textarea class="ch-in" rows="1" maxlength="600" placeholder="Escribe al grupo, o /roll 2d6+3" aria-label="Mensaje para el grupo"></textarea>'+(o.dm||!VZ?"":'<button type="button" class="ch-mic" aria-pressed="false">Hablar</button>')+'<button type="submit" class="pri">Enviar</button></form><p class="sub ch-voz" role="status"></p><p class="sub ch-hab" role="status"></p>'+
-    '<div class="ch-dice" role="group" aria-label="Tirar dados">'+[4,6,8,10,12,20,100].map(function(n){return'<button type="button" data-ch-d="'+n+'">d'+n+'</button>'}).join("")+(o.dm?'<label><input type="checkbox" class="ch-sec" style="min-height:0"> Secreta</label>':"")+'<label><input type="checkbox" class="ch-snd" style="min-height:0"'+(dSnd?" checked":"")+'> Sonido</label></div><p class="sub ch-msg" role="status"></p>';
+    '<div class="ch-reac" role="group" aria-label="Reaccionar">'+VIVO.REAC.map(function(r){return'<button type="button" data-reac="'+r[0]+'" aria-label="'+r[2]+'" title="'+r[2]+'">'+r[1]+'</button>'}).join("")+'</div><div class="ch-dice" role="group" aria-label="Tirar dados">'+[4,6,8,10,12,20,100].map(function(n){return'<button type="button" data-ch-d="'+n+'">d'+n+'</button>'}).join("")+(o.dm?'<label><input type="checkbox" class="ch-sec" style="min-height:0"> Secreta</label>':"")+'<label><input type="checkbox" class="ch-snd" style="min-height:0"'+(dSnd?" checked":"")+'> Sonido</label></div><p class="sub ch-msg" role="status"></p>';
   el.querySelector(".ch-dice").addEventListener("click",function(e){var b=e.target.closest("[data-ch-d]");if(!b||CH!==me)return;var sec=el.querySelector(".ch-sec");b.disabled=true;
     psApi("POST","mesas/"+me.id+"/chat",{texto:"/roll 1d"+(parseInt(b.getAttribute("data-ch-d"),10)||20),secreta:!!(sec&&sec.checked)},me.tk).then(function(){b.disabled=false;chNote("");chPoll()},function(er){b.disabled=false;chNote(er.message)})});
   el.querySelector("form").addEventListener("submit",function(e){e.preventDefault();var inp=el.querySelector(".ch-in"),t=inp.value.trim();if(!t||CH!==me||inp.disabled)return;var dic=!!me.hab;if(me.mic){me.mic.cortar();me.mic=null}inp.disabled=true;chNote("");chMic(me);
@@ -7862,7 +7878,7 @@ function chPoll(full){var me=CH;if(!me.el||me.busy)return;me.busy=true;var whole
   psApi("GET","mesas/"+me.id+"/chat"+(whole?"":"?desde="+me.last),undefined,me.tk).then(function(d){me.busy=false;if(CH!==me)return;
     var got=Array.isArray(d.mensajes)?d.mensajes:[],n=got.length;
     if(!whole&&d.total!==me.total+n){me.last=0;chPoll(true);return} /* alguien ha borrado: se vuelve a pedir entero */
-    me.L=whole?got:me.L.concat(got);me.total=d.total|0;me.yo=String(d.yo||"");me.J=Array.isArray(d.jugadores)?d.jugadores:[];me.last=me.L.length?me.L[me.L.length-1].id|0:0;
+    me.L=whole?got:me.L.concat(got);me.total=d.total|0;me.yo=String(d.yo||"");me.J=Array.isArray(d.jugadores)?d.jugadores:[];reLlega(me,d);if(n&&me.ok&&window.DSP)DSP.vive();me.last=me.L.length?me.L[me.L.length-1].id|0:0;
     var hb=(Array.isArray(d.hablan)?d.hablan:[]).filter(function(x){return String(x)!==me.yo}),hj=(Array.isArray(d.jugadores)?d.jugadores:[]).filter(function(j){return hb.indexOf(j.id)>=0}).map(function(j){return j.pj||j.nombre}),he=me.el.querySelector(".ch-hab"),ht=hj.length?hj.join(", ")+(hj.length>1?" están hablando":" está hablando")+" por el micrófono.":"";if(he&&he.textContent!==ht)he.textContent=ht;
     if(n||whole)chDraw();chNote("");var top=me.top|0;if(me.ok)chRoll(got.filter(function(x){return(x.id|0)>top}));me.ok=true;me.top=Math.max(top,me.last|0);if(me.onInfo)me.onInfo(d,null,whole?0:got.filter(function(m){return String(m.de)!==me.yo}).length)},
   function(e){me.busy=false;if(CH!==me)return;if(e.status===401||e.status===404){if(me.onInfo)me.onInfo(null,e,0)}else chNote(e.message)})}
@@ -9000,7 +9016,7 @@ function psSiteBuild(){var root=$("#ps");PS.built=true;if(TB.v3){TB.v3.cerrar();
       '<div id="ps-libro"><div class="dj-tabs" id="ps-dtabs" role="group" aria-label="Secciones del diario"></div><div class="dj-book" id="ps-book"></div><div class="dj-nav"><button type="button" id="ps-prev">← Anterior</button><span id="ps-pos" role="status"></span><button type="button" id="ps-next-pg">Siguiente →</button></div></div></div>'+
     '<div class="ps-pane" id="ps-p-tablero"><figure class="tb-amb" id="tb-amb" hidden><img alt="La escena"></figure><div id="tb-cb"></div><details class="ps-box tb-mapd" id="tb-mapd" open><summary>Mapa</summary><div class="tb-bar" id="tb-bar"></div><div id="tb-3d" hidden></div><div class="tb-wrap" id="tb-wrap"><div class="tb-stage" id="tb-stage"><img id="tb-img" alt="" hidden><svg id="tb-svg" xmlns="http://www.w3.org/2000/svg"></svg></div></div><p class="sub" id="tb-msg" role="status"></p></details></div>'+
     '<div class="ps-pane" id="ps-p-chat"><div class="ps-box"><div id="ps-chat"></div></div></div><div class="ps-pane" id="ps-p-codice" hidden></div>'+
-    '<div id="ps-pide" role="alert" hidden></div><details id="ps-lim" class="ps-box" hidden><summary>Tus límites</summary><div id="ps-lim-c"></div></details><div id="ps-codigo" class="ps-box"></div><p class="ps-hint"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p><p class="ps-hint"><button type="button" class="ghost" id="ps-leave">Salir de esta mesa en este navegador</button></p>';
+    '<div id="ps-pide" role="alert" hidden></div><details id="ps-lim" class="ps-box" hidden><summary>Tus límites</summary><div id="ps-lim-c"></div></details><div id="ps-codigo" class="ps-box"></div><label id="ps-desp" class="ps-hint" style="flex-direction:row;justify-content:center;align-items:center;gap:8px;min-height:44px" hidden><input type="checkbox" id="ps-desp-c"> Mantener la pantalla encendida</label><p class="ps-hint"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p><p class="ps-hint"><button type="button" class="ghost" id="ps-leave">Salir de esta mesa en este navegador</button></p>';
   root.querySelector(".ps-tabs").addEventListener("click",function(e){var b=e.target.closest("[data-ps-tab]");if(!b)return;var antes=PS.tab;PS.tab=b.getAttribute("data-ps-tab");if(PS.tab==="chat")PS.unread=false;psSite();if(antes!==PS.tab)window.scrollTo(0,0);
     if(PS.tab==="chat"){var l=$("#ps-chat .ch-list");if(l)l.scrollTop=l.scrollHeight}});
   function rsvpClick(e){var b=e.target.closest("[data-ps-rsvp]");if(!b||!PS.me)return;var mine=psMine(),v=b.getAttribute("data-ps-rsvp");if(mine&&mine.rsvp===v)v="";
@@ -9039,7 +9055,7 @@ function psSite(){if(!PS.built)psSiteBuild();var sn=PS.snap||{},inv=sn.inv||{},m
   var box=$("#ps-myrsvp"),cur=vota?"vota":mine?mine.rsvp:"";if(box.getAttribute("data-v")!==cur){box.setAttribute("data-v",cur);box.innerHTML=cur==="si"||cur==="vota"?"":psRsvpBtns(cur)}
   if(PS.tab==="tablero"&&!TB.st)PS.tab="mesa";$("#ps-tab-tb").hidden=!TB.st;if(PS.tab==="codice"&&!sn.adult)PS.tab="mesa";$("#ps-tab-cod").hidden=!sn.adult;
   ["mesa","pj","tablero","diario","chat","codice"].forEach(function(k){$("#ps-p-"+k).hidden=PS.tab!==k;$('[data-ps-tab="'+k+'"]').setAttribute("aria-pressed",PS.tab===k)});
-  $("#ps-codigo").hidden=$("#ps-lim").hidden=PS.tab!=="mesa";psLimDraw();$("#ps-dot").hidden=!PS.unread;if(PS.tab==="diario"&&(PS.dv||"notas")==="notas")PS.notaNueva=false;$("#ps-dot-n").hidden=!PS.notaNueva;$("#ps-dot-p").hidden=!guNueva();
+  $("#ps-codigo").hidden=$("#ps-lim").hidden=PS.tab!=="mesa";$("#ps-desp").hidden=PS.tab!=="mesa"||!DSP.puede();$("#ps-desp-c").checked=dspSi();DSP.mira();psLimDraw();$("#ps-dot").hidden=!PS.unread;if(PS.tab==="diario"&&(PS.dv||"notas")==="notas")PS.notaNueva=false;$("#ps-dot-n").hidden=!PS.notaNueva;$("#ps-dot-p").hidden=!guNueva();
   var dv=PS.dv||"notas";$("#ps-notas").hidden=dv!=="notas";$("#ps-libro").hidden=dv!=="libro";[].forEach.call(document.querySelectorAll("[data-ps-dv]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-ps-dv")===dv)});
   if(PS.tab==="mesa"){var party=Array.isArray(sn.party)?sn.party.slice(0,20):[];
     var pm=feCaja()+(guNueva()?'<div class="ps-box"><h2>Tienes una propuesta de personaje</h2><p style="margin:0">El máster te propone a '+esc(HJ.resumen(PS.gd.propuesta))+'.</p><div class="bar"><button type="button" class="pri" data-gu-ver="1">Ver el personaje</button></div></div>':"")+(inv.texto?'<div class="ps-box"><h2>Del máster</h2><p style="white-space:pre-wrap;margin:0;overflow-wrap:anywhere">'+esc(psStr(inv.texto,1200))+'</p>'+(inv.firma?'<p class="sub" style="text-align:right">'+esc(psStr(inv.firma,60))+'</p>':"")+'</div>':"")+
@@ -9188,6 +9204,12 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
   function fin(t){PSP.va=false;PSP.L=PSP.L.filter(function(y){return y.id!==x.id});PSP.res={t:t};psPideDraw()}
   psApi("POST","mesas/"+PS.id+"/pruebas/"+encodeURIComponent(x.id),{},PS.me.token).then(function(d){chPoll(); /* el dado se ve rodar al llegar al chat: el resultado, después */
     setTimeout(function(){var ok=VIVO.logra(d.tot,d.cd==null?null:d.cd);fin("Sacas "+(d.tot|0)+" en "+x.que+"."+(ok==null?"":ok?" Superas la CD "+(d.cd|0)+".":" No llegas a la CD "+(d.cd|0)+"."))},2200)},function(er){if(er.status===404||er.status===409)fin(er.message);else{PSP.va=false;psPideDraw();alert(er.message)}})});
+/* ---- la pantalla no se apaga en la partida (despierta.js): el móvil de quien juega y la pantalla de mesa ---- */
+function dspSi(){try{return localStorage.getItem(LS+"-desp")!=="0"}catch(e){return true}}
+function dspMesa(){return/^#(mapa|combate)-completo$/.test(location.hash)&&!document.body.classList.contains("ps-on")}
+window.DSP=DESPIERTA.crea({nav:navigator,doc:document,ahora:Date.now,siempre:dspMesa,quiere:function(){return dspMesa()||!!PS.me&&PS.built&&dspSi()}});
+document.addEventListener("visibilitychange",function(){DSP.vive()});document.addEventListener("pointerup",function(){DSP.vive()});window.addEventListener("hashchange",function(){DSP.mira()});setInterval(function(){DSP.mira()},60000);DSP.mira();
+document.addEventListener("change",function(e){if(e.target.id!=="ps-desp-c")return;try{localStorage.setItem(LS+"-desp",e.target.checked?"1":"0")}catch(z){}DSP.mira()});
 /* ---- tus límites (limites.js) y la pausa ---- */
 var PSL={id:"",v:null,va:false};
 function psLimDraw(){var el=$("#ps-lim-c"),L=window.LIMITES;if(!el||!L||!PS.me||PS.tab!=="mesa"||PSL.id===PS.me.id&&(PSL.va||el.firstChild))return;PSL={id:PS.me.id,v:null,va:true};

@@ -52,5 +52,14 @@
     return F.length > 1 && q < F.length ? si + " de " + F.length + (si === 1 ? " lo consigue." : " lo consiguen.") + (q ? (q === 1 ? " Falta 1" : " Faltan " + q) + " por tirar." : "") : "";
   }
 
-  g.VIVO = { MAX: MAX, vista: vista, frases: frases, prueba: prueba, logra: logra, grupo: grupo };
+  /* Reacciones que cruzan todas las pantallas: clave, dibujo y nombre para quien no lo ve. */
+  var REAC = [["aplauso", "👏", "Aplaudir"], ["risa", "😂", "Reírse"], ["susto", "😱", "Asustarse"], ["amor", "❤️", "Me encanta"], ["fuego", "🔥", "Fuego"], ["muerte", "💀", "Estamos muertos"]];
+  function reac(k) { return REAC.filter(function (r) { return r[0] === k; })[0] || null; }
+  /* Las que aún no se han enseñado. vistas: lo que devolvió la llamada anterior. */
+  function nuevas(vistas, L) {
+    var M = (Array.isArray(L) ? L : []).filter(function (r) { return r && reac(r.k); }), id = function (r) { return r.j + ":" + r.t; };
+    return { L: M.filter(function (r) { return vistas.indexOf(id(r)) < 0; }), vistas: M.map(id) };
+  }
+
+  g.VIVO = { REAC: REAC, reac: reac, nuevas: nuevas, MAX: MAX, vista: vista, frases: frases, prueba: prueba, logra: logra, grupo: grupo };
 })(typeof window !== "undefined" ? window : globalThis);
