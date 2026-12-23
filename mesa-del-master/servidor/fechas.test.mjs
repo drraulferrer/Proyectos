@@ -58,3 +58,22 @@ test("la página la usa: se publica en la invitación en lugar de la próxima se
   assert.ok(!/s\.invite=\{lugar:/.test(html), "s.invite se rehace desde cero y perdería las fechas");
   assert.ok(html.includes('id="sj-fe-on"'));
 });
+
+test("quien ya ha dicho sus días no vuelve a ver la votación hasta que se le pregunta por otra fecha", () => {
+  const A = "2027-01-09T18:00", B = "2027-01-10", C = "2027-01-16";
+  assert.equal(F.contestada([A, B], {}, []), false, "sin votar");
+  assert.equal(F.contestada([A, B], { [A]: "si" }, []), false, "a medias y sin dar a «Listo»");
+  assert.equal(F.contestada([A, B], { [A]: "si" }, [A, B]), true, "dio a «Listo»");
+  assert.equal(F.contestada([A, B], { [A]: "si", [B]: "no" }, []), true, "las ha marcado todas, quizá en otro móvil");
+  assert.equal(F.contestada([A], { [A]: "si" }, [A, B]), true, "quitar una fecha no vuelve a preguntar");
+  assert.equal(F.contestada([A, B, C], { [A]: "si" }, [A, B]), false, "una fecha nueva sí");
+  assert.equal(F.contestada([A, B], {}, [A, B]), false, "votación nueva con los mismos días: los votos se vaciaron al fijar");
+  assert.equal(F.contestada([], {}, [A]), false);
+  assert.equal(F.contestada([A], { [A]: "si" }, null), true);
+});
+
+test("la página del jugador recoge la votación al darla por hecha y la abre si falla el guardado", () => {
+  assert.ok(html.includes("data-fe-ok"));
+  assert.ok(html.includes("data-fe-ab"));
+  assert.match(html, /PS\.feMsg="No se ha guardado: "\+er\.message;PS\.feAb=true/);
+});

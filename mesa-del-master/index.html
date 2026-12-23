@@ -702,7 +702,7 @@ label.ck.sfxck{flex-direction:row;align-items:center;gap:6px;font-size:.85rem;co
 #pausa{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:24px;background:rgba(8,7,12,.93);color:#f3ead7;text-align:center}#pausa h2{font-family:var(--display);font-weight:400;font-size:min(18vmin,120px);margin:0;line-height:1}#pausa p{font-size:1.15rem;max-width:30em;margin:14px auto 20px}#pausa button{min-height:48px;padding:0 24px}
 #ps-pausa-d{max-width:min(420px,92vw);padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink)}#ps-pausa-d::backdrop{background:rgba(0,0,0,.6)}#ps-pausa-d h2{margin-top:0}
 #ps-lim summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}#ps-lim-f{display:grid;gap:10px;margin-top:14px}#ps-pausa-d .bar{margin-top:16px}#ps-lim-f label{display:flex;flex-direction:row;align-items:center;text-align:left;color:var(--ink);justify-content:space-between;gap:12px}#ps-lim-f label.ancho{display:grid;gap:6px}#ps-lim-f select{flex:0 0 9.5em;height:44px;min-height:44px}
-.ps-dcol{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.ps-dcol .sub{margin:0 4px 0 0}.ps-dcol button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--surface)}.ps-dcol button[aria-pressed="true"]{outline:3px solid var(--ink)}
+.ps-dcol{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:4px 0 8px}.ps-dcol-d>summary{cursor:pointer;padding:10px 0;color:var(--muted);font-size:.92rem}.ps-dcol-d>summary b{font-weight:400}.ps-dcol-d>summary i{display:inline-block;width:18px;height:18px;margin-left:8px;border-radius:50%;border:1px solid var(--line);vertical-align:-4px}.ps-dcol button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--surface)}.ps-dcol button[aria-pressed="true"]{outline:3px solid var(--ink)}
 #dfx.out{opacity:0;transition:opacity .4s}
 #d3d{position:fixed;inset:0;width:100%;height:100%;z-index:89;pointer-events:none;opacity:0;transition:opacity .35s}
 #dfx.d3{align-content:end;padding-bottom:max(14vh,96px)}
@@ -1966,7 +1966,8 @@ label{display:flex;flex-direction:column;gap:3px}
   .tb-sw[aria-pressed=true]{border-color:#fff}
   .tb-tk{cursor:pointer}
   /* la página que ven los jugadores */
-  body.ps-on>*:not(#ps){display:none!important}
+  body.ps-on>*:not(#ps):not(#nueva-v){display:none!important}
+  #nueva-v button{min-height:44px}
   body.ps-on{overflow:auto}
   #ps{min-height:100dvh;background:radial-gradient(120% 80% at 50% 0%,#231b2e 0%,var(--bg) 60%);color:var(--ink);font-family:var(--body);padding:max(18px,env(safe-area-inset-top,0px)) 14px 40px;display:flex;flex-direction:column;align-items:center;gap:18px}
   #ps h1,#ps h2{font-family:var(--display);font-weight:500;letter-spacing:.02em;margin:0;overflow-wrap:anywhere}
@@ -2407,7 +2408,7 @@ body.mesa .mb-coach .coach-b{flex:1 1 14em}
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=2"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=3"></script>
+<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=3"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=4"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=1"></script><script src="hoja.js?v=5"></script>
 <script>
 (function(){
@@ -9138,15 +9139,20 @@ function feDe(){return FE&&PS.snap?FE.limpia(PS.snap.fe,FE.hoy()):[]}
 function feVotos(){var mine=psMine();return FE.votos(PS.fe||(mine&&mine.fe),feDe())}
 function feHtml(){var L=feDe(),v=feVotos(),yo=PS.me&&PS.me.id,r=FE.recuento(PS.players.filter(function(j){return j.id!==yo}),L);
   return'<div class="ps-fe">'+r.filas.map(function(x){return'<div class="fe-dia" role="group" aria-label="'+esc(FE.texto(x.k))+'"><b>'+esc(FE.texto(x.k))+'</b>'+feQuien(x)+'<div class="ps-rsvp">'+FE.RESP.map(function(o){return'<button type="button" data-fe="'+x.k+'" data-fe-v="'+o[0]+'" aria-pressed="'+(v[x.k]===o[0])+'">'+o[1]+'</button>'}).join("")+'</div></div>'}).join("")+'</div>'}
-function feCaja(){if(!feDe().length)return"";return'<div class="ps-box"><h2>¿Qué días puedes jugar?</h2>'+feHtml()+'<p class="sub" role="status">'+esc(PS.feMsg||"Se guarda al marcarlo. Puedes cambiarlo hasta que el máster fije la fecha.")+'</p></div>'}
+/* Lo que este móvil dio por contestado con «Listo» (o al entrar); PS.feAb la deja abierta mientras se cambia. */
+function feHechas(){try{return JSON.parse(localStorage.getItem(psKey()+"-fe")||"[]")}catch(e){return PS.feOk||[]}}
+function feListo(){PS.feAb=false;PS.feMsg="";PS.feOk=feDe();try{localStorage.setItem(psKey()+"-fe",JSON.stringify(PS.feOk))}catch(e){}}
+function feCaja(){if(!feDe().length)return"";if(!PS.feAb&&FE.contestada(feDe(),feVotos(),feHechas()))return'<div class="ps-box"><p style="margin:0">Ya has dicho qué días puedes. Falta que el máster elija la fecha.</p><div class="bar"><button type="button" data-fe-ab="1">Cambiar mis días</button></div></div>';return'<div class="ps-box"><h2>¿Qué días puedes jugar?</h2>'+feHtml()+'<p class="sub" role="status">'+esc(PS.feMsg||"Se guarda al marcarlo. Puedes cambiarlo hasta que el máster fije la fecha.")+'</p><div class="bar"><button type="button" class="pri" data-fe-ok="1"'+(Object.keys(feVotos()).length?"":" disabled")+'>Listo</button></div></div>'}
 /* Antes de entrar se guarda en la página y viaja al enviar el formulario; dentro, cada toque se manda. */
 function feToca(b){var k=b.getAttribute("data-fe"),x=b.getAttribute("data-fe-v"),v=feVotos();if(v[k]===x)delete v[k];else v[k]=x;PS.fe=v;
   if(!PS.me){[].forEach.call(b.parentNode.children,function(c){c.setAttribute("aria-pressed",v[k]===c.getAttribute("data-fe-v"))});return}
-  PS.feMsg="";psSite();var n=$('#ps-p-mesa [data-fe="'+k+'"][data-fe-v="'+x+'"]');if(n)n.focus({preventScroll:true});feManda()}
+  PS.feAb=true;PS.feMsg="";psSite();var n=$('#ps-p-mesa [data-fe="'+k+'"][data-fe-v="'+x+'"]');if(n)n.focus({preventScroll:true});feManda()}
 function feManda(){if(PS.feBusy)return;var v=PS.fe,yo=PS.me;PS.feBusy=true;
   return psApi("PUT","mesas/"+PS.id+"/votos",{v:v},yo.token).then(function(d){PS.feBusy=false;if(PS.fe!==v)return feManda();var mine=psMine();if(mine)mine.fe=d.v;PS.fe=null;PS.feMsg="Guardado.";if(PS.built)psSite()},
-    function(er){PS.feBusy=false;PS.fe=null;PS.feMsg="No se ha guardado: "+er.message;if(PS.built)psSite();if(er.status===409)psLoad()})}
-document.addEventListener("click",function(e){var b=FE&&e.target.closest&&e.target.closest("#ps [data-fe]");if(b)feToca(b)});
+    function(er){PS.feBusy=false;PS.fe=null;PS.feMsg="No se ha guardado: "+er.message;PS.feAb=true;if(PS.built)psSite();if(er.status===409)psLoad()})}
+document.addEventListener("click",function(e){var b=FE&&e.target.closest&&e.target.closest("#ps [data-fe]");if(b){feToca(b);return}
+  b=FE&&e.target.closest&&e.target.closest("#ps [data-fe-ok],#ps [data-fe-ab]");if(!b)return;var ab=b.hasAttribute("data-fe-ab");if(ab){PS.feAb=true;PS.feMsg=""}else feListo();psSite();
+  var n=$("#ps-p-mesa "+(ab?"[data-fe]":"[data-fe-ab]"));if(n)n.focus({preventScroll:true})});
 function psEntra(nombre,pj){return psApi("POST","mesas/"+PS.id+"/jugadores",{nombre:nombre,pj:pj}).then(function(d){if(!/^[0-9a-f]{12}$/.test(d.id)||!/^j_[0-9a-f]{48}$/.test(d.token))throw new Error("El servidor ha devuelto un acceso que no es válido.");PS.me={id:d.id,token:d.token};try{localStorage.setItem(psKey(),JSON.stringify(PS.me))}catch(er){}})}
 /* El enlace de la votación (#fechas=1) se salta el sobre: nombre, días y enviar. */
 function psRapida(){var root=$("#ps"),sn=PS.snap||{};
@@ -9154,7 +9160,7 @@ function psRapida(){var root=$("#ps"),sn=PS.snap||{};
     '<div class="bar"><button type="button" id="ps-fe-inv">Ver la invitación</button></div><p class="dj-m">Tu nombre y tus fechas los ven el máster y el resto del grupo. No hace falta cuenta: este navegador recordará quién eres.</p></article>';
   $("#ps-fe-inv").onclick=function(){PS.para=PS.para||$("#ps-name").value.trim().slice(0,40);PS.rapida=false;psRender();window.scrollTo(0,0)};
   $("#ps-fe-f").addEventListener("submit",function(e){e.preventDefault();var n=$("#ps-name").value.trim(),el=$("#ps-jmsg"),bt=this.querySelector('[type="submit"]');if(!Object.keys(feVotos()).length){el.textContent="Marca al menos un día.";return}if(!n){el.textContent="Escribe tu nombre.";return}
-    bt.disabled=true;el.textContent="";psEntra(n,"").then(feManda).then(function(){PS.note="";psLoad();window.scrollTo(0,0)},function(er){bt.disabled=false;el.textContent=er.message})})}
+    bt.disabled=true;el.textContent="";psEntra(n,"").then(function(){feListo();return feManda()}).then(function(){PS.note="";psLoad();window.scrollTo(0,0)},function(er){bt.disabled=false;el.textContent=er.message})})}
 function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(sn.next),vota=feDe().length>0;if(PS.rapida&&vota){psRapida();return}
   if(!PS.open){
     root.innerHTML='<button type="button" class="ps-env" id="ps-env" aria-label="Abrir la invitación'+(PS.para?" para "+esc(PS.para):"")+'"><span class="ps-dentro"></span><span class="ps-carta"></span><span class="ps-cuerpo"></span>'+
@@ -9187,7 +9193,7 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
     bt.disabled=true;el.textContent="";
     psEntra(name,pj).then(function(){if(mio){PS.ficha=mio;psFichaSend(mio).then(null,function(){PS.pjMsg="La ficha no ha llegado al máster. Vuelve a enviarla desde la pestaña «Personaje»."});PS.gu=null}
       if(gr)guGustos(gr).then(function(){PS.gu=null;PS.pjKey="";if(PS.built)psSite()},function(){if(PS.gu)PS.gu.msg="Tus respuestas no han llegado al máster. Vuelve a enviarlas.";PS.pjKey="";if(PS.built)psSite()});
-      if(vota)return Object.keys(feVotos()).length?feManda():null;
+      if(vota){if(!Object.keys(feVotos()).length)return null;feListo();return feManda()}
       return PS.rsvp?psApi("PATCH","mesas/"+PS.id+"/yo",{rsvp:PS.rsvp},PS.me.token).then(null,function(){}):null}).then(function(){PS.note="";psLoad()},function(er){bt.disabled=false;el.textContent=er.message})})}
 function psSiteBuild(){var root=$("#ps");PS.built=true;if(TB.v3){TB.v3.cerrar();TB.v3=null}TB.d3=false;
   root.innerHTML='<header class="ps-hd" id="ps-hd"><div><p class="dj-k" style="color:var(--brass)">Mesa de juego</p><h1 id="ps-title"></h1><p id="ps-next"></p><div id="ps-cal"></div><p id="ps-iam" class="sub"></p><div id="ps-myrsvp"></div><button type="button" id="ps-vi-b" hidden>Ver lo que enseña el máster</button><button type="button" id="ps-pausa" class="ghost">Pedir una pausa</button></div></header><div class="ps-son" id="ps-son"></div>'+
@@ -9493,7 +9499,7 @@ function psPj(){psBfTrae();var el=$("#ps-p-pj");if(!el||!HJ)return;var X=psHoja(
       '<div class="tiles"><div><span>CA</span><b>'+((psNum(h.ca,10)|0)+E.ac)+'</b></div><div><span>PG máx</span><b>'+(psNum(h.pg,0)|0)+'</b></div><div><span>Velocidad</span><b>'+esc(fmt(psNum(h.vel,9)))+' m</b></div><div><span>Iniciativa</span><b>'+sgn(hh.ini|0)+'</b></div><div><span>Percepción pasiva</span><b>'+(psNum(h.pp,10)|0)+'</b></div><div><span>Competencia</span><b>'+sgn(hh.bono|0)+'</b></div></div>'+
       (h.dmg||h.sdc!=null?'<p class="sub" style="margin:0">'+[h.dmg?"Daño del arma: "+esc(psStr(h.dmg,30)):"",h.sdc!=null?"CD de conjuros: "+(psNum(h.sdc,8)|0):""].filter(Boolean).join(" · ")+'</p>':"")+'</div>'+psEnfermo(E)+
       '<div class="ps-box"><h2>Tirar</h2><div class="ps-rsvp" role="group" aria-label="Cómo se tira el d20">'+[["n","Normal"],["adv","Con ventaja"],["dis","Con desventaja"]].map(function(m){return'<button type="button" data-ps-modo="'+m[0]+'" aria-pressed="'+(PS.modo===m[0])+'">'+m[1]+'</button>'}).join("")+'</div>'+
-      '<div class="ps-dcol" role="group" aria-label="Color de tus dados"><span class="sub">Tus dados</span>'+TIRADAS.COLORES.map(function(c,i){return'<button type="button" data-ps-dado="'+i+'" style="background:'+c[1]+'" aria-label="'+c[0]+'" title="'+c[0]+'" aria-pressed="'+(TIRADAS.colorDe(PS.players,PS.me.id)===i)+'"></button>'}).join("")+'</div>'+
+      '<details class="ps-dcol-d"><summary><b>Color de tus dados</b>'+(function(c){return c?'<i role="img" aria-label="'+c[0]+'" style="background:'+c[1]+'"></i>':""})(TIRADAS.COLORES[TIRADAS.colorDe(PS.players,PS.me.id)])+'</summary><div class="ps-dcol" role="group" aria-label="Color de tus dados">'+TIRADAS.COLORES.map(function(c,i){return'<button type="button" data-ps-dado="'+i+'" style="background:'+c[1]+'" aria-label="'+c[0]+'" title="'+c[0]+'" aria-pressed="'+(TIRADAS.colorDe(PS.players,PS.me.id)===i)+'"></button>'}).join("")+'</div></details>'+
       '<p class="sub" id="ps-rmsg" role="status">Toca una característica, una salvación o una habilidad: el d20 se tira en el servidor y lo ven rodar el máster y el grupo.</p>'+
       '<h3>Características</h3><div class="ps-rg ab">'+T.car.map(function(x){return'<button type="button" class="ps-rb big" data-ps-roll="'+x.m+'" data-ps-why="'+esc(x.n)+'"><span>'+esc(x.n)+'</span><b>'+sgn(x.m)+'</b><small>'+(hh.ab[x.k]|0)+'</small></button>'}).join("")+'</div>'+
       '<h3>Salvaciones</h3><div class="ps-rg">'+T.sal.map(function(x){return b(x.n,x.m+E.save,x.c,"Salvación de "+x.n)}).join("")+'</div>'+
@@ -9514,7 +9520,7 @@ function psTira(body,quien){var el=$("#ps-rmsg");if(!PS.me)return;if(el)el.textC
 function psPjBind(){var el=$("#ps-p-pj");
   el.addEventListener("click",function(e){var m=e.target.closest("[data-ps-modo]"),r=e.target.closest("[data-ps-roll]"),d=e.target.closest("[data-ps-die]");
     if(m){PS.modo=m.getAttribute("data-ps-modo");psPj();return}
-    var dc=e.target.closest("[data-ps-dado]");if(dc){var ci=+dc.getAttribute("data-ps-dado"),yo=psMine();if(!yo)return;
+    var dc=e.target.closest("[data-ps-dado]");if(dc){var ci=+dc.getAttribute("data-ps-dado"),yo=psMine();if(!yo)return;dc.closest("details").open=false;
       psApi("PUT","mesas/"+PS.id+"/dado",{c:ci},PS.me.token).then(function(){PS.players=PS.players.map(function(j){return j.id===yo.id?Object.assign({},j,{dado:ci}):j});psPj()},function(er){$("#ps-rmsg").textContent=er.message});return}
     if(r&&HJ){var k=parseInt(r.getAttribute("data-ps-roll"),10)||0,why=HJ.motivo(r.getAttribute("data-ps-why"));psTira(PS.modo==="n"?{texto:"/roll "+HJ.expr(k),motivo:why}:{tirada:{modo:PS.modo,k:k},motivo:why},why);return}
     if(d){psTira({texto:"/roll 1d"+(parseInt(d.getAttribute("data-ps-die"),10)||20)});return}
@@ -9724,9 +9730,19 @@ route();draw();
 })();
 </script>
 
+<script src="version.js?v=1"></script>
 <script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&!(window.claude&&window.claude.use)){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
-navigator.serviceWorker.addEventListener("message",function(e){if(!e.data||e.data.t!=="version"||document.getElementById("nueva-v"))return;
-  var b=document.createElement("div");b.id="nueva-v";b.setAttribute("role","status");b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:95;display:flex;gap:10px;align-items:center;padding:8px 10px 8px 14px;border-radius:12px;background:var(--raised);border:1px solid var(--brass);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:.9rem;max-width:calc(100vw - 24px)";
+navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.t==="version")nuevaV()})}
+function nuevaV(luego){if(document.getElementById("nueva-v"))return;
+  var b=document.createElement("div");b.id="nueva-v";b.setAttribute("role","status");b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:95;display:flex;gap:10px;align-items:center;padding:8px 10px 8px 14px;border-radius:12px;background:var(--raised);border:1px solid var(--brass);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:.9rem;width:max-content;max-width:calc(100vw - 24px)";
   var t=document.createElement("span");t.textContent="Hay una versión nueva.";var ok=document.createElement("button");ok.type="button";ok.className="pri";ok.textContent="Actualizar";ok.onclick=function(){location.reload()};
-  var no=document.createElement("button");no.type="button";no.className="ghost";no.textContent="Luego";no.onclick=function(){b.remove()};b.appendChild(t);b.appendChild(ok);b.appendChild(no);document.body.appendChild(b)})}</script>
+  var no=document.createElement("button");no.type="button";no.className="ghost";no.textContent="Luego";no.onclick=function(){b.remove();if(luego)luego()};b.appendChild(t);b.appendChild(ok);b.appendChild(no);document.body.appendChild(b)}
+/* con la app ya abierta (version.js): al volver a primer plano, al recuperar la red y cada diez minutos */
+(function(){if(!window.VERSION||!/^https?:$/.test(location.protocol)||window.claude&&window.claude.use)return;var sinApi=false;
+  function marca(){return fetch("./",{method:"HEAD",cache:"no-store"}).then(function(r){return r.ok&&r.headers.get("etag")||""})} // la copia de GitHub Pages no tiene servidor
+  function pide(){return sinApi?marca():fetch("api/version",{cache:"no-store"}).then(function(r){if(r.status===404){sinApi=true;return marca()}return r.ok?r.json().then(function(j){return j&&j.data&&j.data.p||""}):""})}
+  var V=VERSION.vigila({pide:pide,ahora:function(){return Date.now()},avisa:function(){nuevaV(V.luego)}});
+  function vuelve(){if(document.visibilityState!=="visible")return;V.mira(true);setTimeout(function(){V.mira()},8000)} // al despertar, el iPhone tarda en tener red
+  V.mira();document.addEventListener("visibilitychange",vuelve);addEventListener("pageshow",function(e){if(e.persisted)vuelve()});addEventListener("online",vuelve);
+  setInterval(function(){if(document.visibilityState==="visible")V.mira()},VERSION.CADA)})();</script>
 </body></html>

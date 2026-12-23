@@ -26,7 +26,8 @@ const sentencia = (sql, args) => ({
   },
 });
 // en local la clave de alta es «local», salvo que se pase otra en CLAVE_ALTA
-const env = { CLAVE_ALTA: process.env.CLAVE_ALTA || "local", DB: { prepare: (sql) => sentencia(sql, []), batch: async (L) => Promise.all(L.map((s) => s.run())) } };
+const ASSETS = { fetch: async () => new Response(await readFile(join(RAIZ, "index.html"))) };
+const env = { ASSETS, CLAVE_ALTA: process.env.CLAVE_ALTA || "local", DB: { prepare: (sql) => sentencia(sql, []), batch: async (L) => Promise.all(L.map((s) => s.run())) } };
 
 createServer(async (req, res) => {
   try {

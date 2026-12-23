@@ -1303,6 +1303,17 @@ async function fijarFecha(db, mesa, req) {
   ]);
   return bien({});
 }
+/* Qué página está publicada: la marca del fichero o, si no la trae, su huella. Cloudflare quita la marca al servir la página,
+   y la app la necesita para avisar de que hay versión nueva sin descargarla entera (version.js). */
+async function publicada(env, req) {
+  if (!env.ASSETS) return "";
+  const r = await env.ASSETS.fetch(new Request(new URL("/", req.url)));
+  if (!r.ok) return "";
+  const marca = (r.headers.get("etag") || "").replace(/^W\//, "").replace(/"/g, "");
+  if (marca) return marca.slice(0, 80);
+  const h = await crypto.subtle.digest("SHA-256", await r.arrayBuffer());
+  return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
 /* Lo que suena en la mesa: la app del máster manda el ambiente y la música al cambiarlos y los repite cada minuto
    mientras suenan. Si deja de repetirlos (ha cerrado la página), a los cinco minutos los jugadores dejan de oírlos. */
 const SONIDOS = "CREATE TABLE IF NOT EXISTS sonidos (mesa TEXT PRIMARY KEY, datos TEXT NOT NULL, t INTEGER NOT NULL)";
@@ -1701,6 +1712,7 @@ export async function atender(req, env, tras) {
   const p = url.pathname.replace(/^.*?\/api\/?/, "").split("/").filter(Boolean);
   const M = req.method;
   try {
+    if (p[0] === "version" && p.length === 1 && M === "GET") return bien({ p: await publicada(env, req) });
     if (p[0] === "ping" && M === "GET") return bien({ v: 2, db: !!env.DB, alta: !!env.CLAVE_ALTA, cuentas: !!env.CLAVE_ALTA, meshy: !!env.CLAVE_MESHY });
     const db = env.DB;
     if (!db) throw new Fallo(503, "El servidor no tiene base de datos enlazada.");

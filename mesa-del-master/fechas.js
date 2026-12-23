@@ -32,6 +32,13 @@
     return o;
   }
 
+  /* ¿Ha contestado ya? Sí, si las ha marcado todas o si dio por buenas (hechas) las que hay.
+     Una fecha nueva vuelve a preguntar; quitar una, no. Sin votos nunca: al fijar se vacían y la siguiente votación empieza de cero. */
+  function contestada(L, v, hechas) {
+    var F = limpia(L), w = votos(v, F), H = Array.isArray(hechas) ? hechas : [];
+    return Object.keys(w).length > 0 && F.every(function (k) { return w[k] || H.indexOf(k) >= 0; });
+  }
+
   function texto(k) {
     var p = parte(k);
     if (!p) return "";
@@ -62,5 +69,5 @@
   }
   function whatsapp(t) { return "https://wa.me/?text=" + encodeURIComponent(t); }
 
-  g.FECHAS = { MAX: MAX, RESP: RESP, parte: parte, clave: clave, limpia: limpia, hoy: hoy, votos: votos, texto: texto, recuento: recuento, enlace: enlace, leer: leer, mensaje: mensaje, aviso: aviso, whatsapp: whatsapp };
+  g.FECHAS = { MAX: MAX, RESP: RESP, parte: parte, clave: clave, limpia: limpia, hoy: hoy, votos: votos, contestada: contestada, texto: texto, recuento: recuento, enlace: enlace, leer: leer, mensaje: mensaje, aviso: aviso, whatsapp: whatsapp };
 })(typeof window !== "undefined" ? window : globalThis);
