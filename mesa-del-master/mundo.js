@@ -30,10 +30,11 @@
   function obj(v) { return v && typeof v === "object" && !Array.isArray(v) ? v : null; }
   function clave(t) { return String(t == null ? "" : t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9ñ]+/g, " ").trim(); }
   function buscar(L, nombre) { var k = clave(nombre); if (!k) return null; for (var i = 0; i < L.length; i++) if (clave(L[i].name) === k) return L[i]; return null; }
-  /* El mismo papel, uno de los dos cortado o con menos detalle. */
+  /* El mismo papel, uno de los dos cortado o con menos detalle. La última palabra de uno cortado puede estar a medias: no cuenta. */
   function mismoPapel(a, b) {
     var x = clave(a), y = clave(b), c = x.length < y.length ? x : y, l = c === x ? y : x;
-    return l.indexOf(c) === 0 && (l.length === c.length || l.charAt(c.length) === " " || c.length >= PAPEL_VIEJO);
+    if (c.length >= PAPEL_VIEJO) return l.indexOf(c.slice(0, c.lastIndexOf(" ") + 1)) === 0;
+    return l.indexOf(c) === 0 && (l.length === c.length || l.charAt(c.length) === " ");
   }
   function papelDe(viejo, nuevo) { return !viejo || (nuevo.length > viejo.length && mismoPapel(viejo, nuevo)) ? nuevo : viejo; }
   function copia(o, cambios) { var r = {}, k; for (k in o) if (Object.prototype.hasOwnProperty.call(o, k)) r[k] = o[k]; for (k in cambios) if (Object.prototype.hasOwnProperty.call(cambios, k)) r[k] = cambios[k]; return r; }

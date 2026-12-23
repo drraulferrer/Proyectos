@@ -180,3 +180,14 @@ test("completar un papel que se guardó cortado no es una contradicción y el mu
   assert.deepEqual(M.choques(w2, corto), []);
   assert.equal(M.absorber(w2, corto).world.people[0].role, delfina, "un papel cortado no pisa el completo");
 });
+
+test("un papel cortado a media palabra se puede terminar de otra manera sin que salte un aviso", () => {
+  const cortado = delfina.slice(0, 80), otro = "Guardiana de las aguas, furiosa y deslenguada: «A mí me han meado en el salón, y de aquí no se va nadie sin fregar»";
+  assert.ok(cortado.endsWith("salón, f"));
+  const w = M.normalizar({ name: "W", people: [{ name: "Delfina", role: cortado }] });
+  const s = historia({ id: "h2", title: "Otra", npcs: [{ name: "Delfina", role: otro, st: "neutral" }] });
+  assert.deepEqual(M.choques(w, s), []);
+  assert.equal(M.absorber(w, s).world.people[0].role, otro);
+  const distinto = historia({ id: "h3", title: "Tercera", npcs: [{ name: "Delfina", role: "Guardiana de las aguas que ha dejado las termas para mandar un barco pirata en el sur", st: "neutral" }] });
+  assert.deepEqual(M.choques(w, distinto).map((c) => c.k), ["papel"], "un cambio de verdad sí se avisa");
+});
