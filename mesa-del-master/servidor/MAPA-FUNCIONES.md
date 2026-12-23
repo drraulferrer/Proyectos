@@ -39,7 +39,7 @@ Hoy, "Mesa de juego" (`#mesa`) ya junta el mapa, la narración o el combate y un
 | Figuras en el mapa | Mapa | Colocar al grupo y al combate, Colocar a los PNJ del capítulo, Quitar del mapa, Abrir el cofre | Importar .stl o .glb, Crear desde imagen, Girar, Poner de pie, Borrar figura, Añadir figura suelta |
 | Escenario 3D | Mapa | Navegar | Crear escenario, Editar y todos sus pinceles, Biblioteca, Luz y niebla, Exportar e Importar |
 | Ajustes del mapa y Drive | Mapa | | Nuevo mapa, Imagen y cuadrícula, Explorar mi carpeta de Drive, Describir el mapa con la IA, Eliminar este mapa |
-| Cambiar de escena | Mesa de juego | el selector de lugares | |
+| Cambiar de escena | Mesa de juego | el selector de lugares; el panel reúne su texto, su gente y su combate, que se empieza desde ahí | Preparar el combate de cada lugar |
 
 **Panel izquierdo, con dos pestañas:**
 
