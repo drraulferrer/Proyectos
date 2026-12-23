@@ -30,8 +30,12 @@ button{cursor:pointer}
 .marca{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:500 1.5rem/1 var(--display)}
 .marca img{border-radius:8px}
 
-.portada{min-height:min(88vh,820px);display:flex;align-items:flex-end;padding:0 16px 48px;background:linear-gradient(180deg,rgba(11,11,13,.15) 0%,rgba(11,11,13,.55) 45%,var(--bg) 96%),url("img/portada.jpg") center/cover no-repeat}
-.portada-txt{width:min(1040px,100%);margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.portada{position:relative;overflow:hidden;min-height:min(88vh,820px);display:flex;align-items:flex-end;padding:0 16px 48px;background:url("img/portada.jpg") center/cover no-repeat}
+.portada::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(11,11,13,.15) 0%,rgba(11,11,13,.55) 45%,var(--bg) 96%)}
+#portada-vivo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}
+#portada-vivo.va{opacity:1}
+#portada-vivo[hidden]{display:none}
+.portada-txt{position:relative;z-index:1;width:min(1040px,100%);margin:0 auto;display:flex;flex-direction:column;gap:16px}
 .portada h1{font-size:clamp(3.4rem,12vw,6.5rem);color:var(--ink);text-shadow:0 2px 18px rgba(0,0,0,.6)}
 .entrada{font:400 clamp(1.15rem,2.6vw,1.45rem)/1.45 var(--read);max-width:34em;margin:0;text-shadow:0 1px 10px rgba(0,0,0,.8)}
 .puertas{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:10px}
