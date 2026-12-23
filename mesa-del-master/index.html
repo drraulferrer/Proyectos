@@ -10318,13 +10318,13 @@ $("#mt-ia").onclick=function(){var b=this,el=$("#mt-msg"),s=story();if(!s||!MT)r
     if(!P){el.textContent="La IA no propone ninguna pista.";return}
     h.metas=MT.anade(h.metas,P,uid);touch(false);if(story()===h)drawStory();el.textContent=P.length+(P.length===1?" pista propuesta":" pistas propuestas")+". Abre cada objetivo para aceptarlas o descartarlas."},function(e){b.disabled=false;throw e})};
 /* ---- preguntas para después de la partida (preguntas.js) ---- */
-var PG=window.PREGUNTAS||null;
-function pgDraw(s){if(!PG||!s)return;var L=s.preg||[],t=$("#pg-t");$("#pg-no").hidden=!!L.length;$("#pg-si").hidden=!L.length;if(document.activeElement!==t)t.value=L.join("\n")}
+var PRG=window.PREGUNTAS||null;
+function pgDraw(s){if(!PRG||!s)return;var L=s.preg||[],t=$("#pg-t");$("#pg-no").hidden=!!L.length;$("#pg-si").hidden=!L.length;if(document.activeElement!==t)t.value=L.join("\n")}
 function pgPon(L){stEdit(function(s){if(L.length)s.preg=L;else delete s.preg})}
 var drawStoryPg=drawStory;drawStory=function(){drawStoryPg();pgDraw(story())};
-if(PG){$("#pg-on").onclick=function(){pgPon(PG.iniciales());$("#pg-t").focus({preventScroll:true})};
+if(PRG){$("#pg-on").onclick=function(){pgPon(PRG.iniciales());$("#pg-t").focus({preventScroll:true})};
   $("[data-pg-rm]").onclick=function(){pgPon([]);$("#pg-on").focus({preventScroll:true})};
-  $("#pg-t").addEventListener("input",function(){var s=story(),L=PG.leer(this.value);if(!s)return;if(L.length)s.preg=L;else delete s.preg;touch(false)});
+  $("#pg-t").addEventListener("input",function(){var s=story(),L=PRG.leer(this.value);if(!s)return;if(L.length)s.preg=L;else delete s.preg;touch(false)});
   $("#pg-t").addEventListener("blur",function(){pgDraw(story())})}
 else $("#sd-preg").hidden=true;
 function opsCap(){all('#sd-chaps details.ops').forEach(function(d){if(opsAb[d.dataset.ops])d.open=true})}
