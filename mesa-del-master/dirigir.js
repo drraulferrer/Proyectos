@@ -61,5 +61,21 @@
     return x.combate ? "combate" : x.narroYo ? "lado" : "ia";
   }
 
-  g.DIRIGIR = { grupoDe: grupoDe, barraMapa: barraMapa, panel: panel, esJuego: esJuego, ruta: ruta, grupo: grupo, pct: pct, misiones: misiones };
+  /* En el móvil solo se ve una cosa: el mapa o el panel. En ancho se ven los dos y se marca el panel. */
+  function vista(mov, lado, movil) { return movil && mov === "mapa" ? "mapa" : lado; }
+
+  /* Mapa en un hueco estrecho: casillas que se puedan tocar, centradas en las figuras, sin enseñar hueco fuera del mapa.
+     m: { w, h, cell, ox, oy } en píxeles del mapa; F: figuras en casillas. Devuelve la escala y el desplazamiento. */
+  var CASILLA = 34;
+  function encuadre(m, ancho, alto, F) {
+    if (!(ancho > 0) || !(alto > 0) || !m || !(m.w > 0) || !(m.h > 0) || !(m.cell > 0)) return null;
+    var z = Math.max(Math.min(ancho / m.w, alto / m.h), CASILLA / m.cell), L = Array.isArray(F) ? F : [];
+    function eje(k, largo, hueco, desde) {
+      var n = largo * z, c = L.length ? L.reduce(function (t, f) { return t + f[k] + (f.size || 1) / 2; }, 0) / L.length * m.cell + (desde || 0) : largo / 2;
+      return n <= hueco ? (hueco - n) / 2 : Math.max(hueco - n, Math.min(0, hueco / 2 - c * z));
+    }
+    return { z: z, x: eje("x", m.w, ancho, m.ox), y: eje("y", m.h, alto, m.oy) };
+  }
+
+  g.DIRIGIR = { CASILLA: CASILLA, vista: vista, encuadre: encuadre, grupoDe: grupoDe, barraMapa: barraMapa, panel: panel, esJuego: esJuego, ruta: ruta, grupo: grupo, pct: pct, misiones: misiones };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -2523,6 +2523,32 @@ body.mesa #mj-vista{display:flex}
   body.jugar #mj-bar button{flex:none}
   body.mesa .mb-acts{flex:1 1 100%}
 }
+/* la mesa del máster en el móvil: una cosa cada vez, con la barra de abajo para lo de jugar */
+#mesa-tabs svg,#mesa-tabs [data-mesa-left="mapa"],body:not(.mesa) #mesa-mas{display:none}
+@media (max-width:820px){
+  body.mesa:not(.players) .side{display:none}
+  body.mesa #mesa-mas{display:contents}#mesa-mas>*{min-height:44px;width:100%;margin:0}#mesa-mas>[hidden]{display:none}
+  body.mesa #mesa-tabs{position:fixed;z-index:40;left:0;right:0;bottom:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));border:0;border-top:1px solid var(--divider);border-radius:0;background:var(--surface)}
+  body.mesa #mesa-tabs[hidden],body.mesa #mesa-tabs [data-mesa-left="son"]{display:none}
+  body.mesa #mesa-tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:0;border:0;border-radius:var(--r);background:none;color:var(--muted);font-size:.72rem;font-weight:500}
+  body.mesa #mesa-tabs button svg{display:block}body.mesa #mesa-tabs button:is([aria-pressed="true"],.on){background:var(--raised);color:var(--brass)}
+  #mesa-tabs button.avisa::after{position:absolute;top:8px;left:calc(50% + 10px);margin:0}
+  body.mesa[data-mov="mapa"] :is(#tab-ia,#tab-combate,#mesa-lado,#mesa-son,#mesa-lee),body.mesa:not(.players)[data-mov="panel"] #tab-mapa{display:none!important}
+  body.mesa:not(.players) .content{padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+  body.mesa #tv-franja{margin-top:0}
+  body.mesa main{gap:12px}
+  body.mesa .mesa-bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px}
+  body.mesa .mb-t{flex:1 1 100%;min-width:0}body.mesa .mb-t :is(b,.sub){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.mesa .mb-t b{font-size:1.1rem;line-height:1.3}body.mesa .mb-t .sub{font-size:.85rem}
+  body.mesa .mb-acts{display:contents}body.mesa .mb-acts>*{position:relative;z-index:1}body.mesa #mesa-bar .mb-a,body.mesa .mb-l{display:none}.mb-u::first-letter{text-transform:uppercase}.mb-u{display:inline-block}
+  body.mesa #mesa-bar button{flex:none;padding:0 14px;min-height:44px}body.mesa .mb-scene{flex:1 1 9em;min-width:0;margin:0}body.mesa .mb-scene select{width:100%;min-height:44px}body.mesa .mb-coach{flex:1 1 100%}
+  body.mesa:not(.players)[data-mov="mapa"] .content{display:flex;flex-direction:column;height:100dvh;box-sizing:border-box}
+  body.mesa:not(.players)[data-mov="mapa"] .content>main{flex:1;min-height:0;width:100%}body.mesa:not(.players)[data-mov="mapa"] #tab-mapa:not([hidden]){flex:1;min-height:0}
+  body.mesa:not(.players)[data-mov="mapa"] #board{flex:1 1 0;height:auto!important;min-height:240px}body.mesa:not(.players) :is(#map-dice,#zoom [data-z="libre"]){display:none}
+  body.mesa #dice-fab{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  body.mesa #order li{grid-template-columns:44px minmax(0,1fr) 40px!important;gap:8px 10px;padding:12px}body.mesa #order .who{grid-column:2;grid-row:1}body.mesa #order .ini{width:44px}body.mesa #order .tag{display:inline-block;white-space:nowrap}body.mesa #order .who{display:flex;flex-flow:row wrap;align-items:center;gap:4px 10px;min-width:0}body.mesa #order .who>span:first-child{flex:1 1 100%}
+  body.mesa #order .hpbox{grid-column:1/-1!important;grid-row:2;display:flex;align-items:center;gap:10px;min-width:0}body.mesa #order .hpbox .hp{flex:1;min-width:0}body.mesa #order .hpbox .bar{flex:none;flex-wrap:nowrap;margin:0;gap:6px}body.mesa #order .hpbox input{width:52px}body.mesa #order .hpbox :is(input,button){min-height:44px}body.mesa #order [data-act="rm"]{grid-column:3!important;grid-row:1;align-self:start;min-height:40px;padding:0}
+}
+@media (max-width:820px) and (max-height:480px){body.mesa .mb-t{flex:1 1 9em}body.mesa .mesa-bar{align-items:center}}
 /* la escena en el panel */
 body.mesa .mb-scene select{width:14em;min-width:0}
 .lg h3{font-size:.95rem;margin:10px 0 4px}#mesa-lado .lg{margin-bottom:16px}.lg .lg-n{white-space:pre-wrap;margin-top:6px}.lg summary{min-height:32px;display:list-item;padding:6px 0}#mesa-lee .lg h2{font-size:1rem;margin:0}
@@ -2550,7 +2576,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="jugador.js?v=1"></script><script src="dirigir.js?v=2"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="jugador.js?v=1"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
 <script src="mundo.js?v=6"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
@@ -3743,14 +3769,14 @@ $("#ia-opt-btn").onclick=function(){askPlayers("Qué podéis hacer ahora","Los j
   return T.slice(0,4).map(function(x,i){return(i+1)+". "+x}).join("\n")})};
 
 /* sesión 0 */
-var zeroOpen=null,zeroEdit=false,zeroGo=false;
+var zeroMesa=false,zeroOpen=null,zeroEdit=false,zeroGo=false;
 function drawZero(){var s=story(),el=$("#sd-zero");if(!s||zeroOpen!==s.id){el.hidden=true;return}el.hidden=false;var R=roster(),has=!!(s.zero&&s.zero.trim());
   $("#z-who").innerHTML=R.length?"<b>Quién juega:</b> "+R.map(function(p){return esc(p.name||"sin nombre")+" ("+esc([p.race,p.cls].filter(Boolean).join(" ")||"sin clase")+")"}).join("; ")+".":"<b>Quién juega:</b> todavía no hay personajes asignados a esta historia.";
   $("#z-text").hidden=zeroEdit;$("#z-text").textContent=has?s.zero:"Aún no hay introducción. Pulsa «Escribirla con la IA» o «Editar» para redactarla tú.";
   $("#z-area").hidden=!zeroEdit;if(zeroEdit&&document.activeElement!==$("#z-area"))$("#z-area").value=s.zero||"";
   hideSel($("#z-hide"),s);$("#z-pact").textContent=TR?TR.pacto(s.hide):"";bfZero(s);zLimJ(s);infDraw(s);traDraw(s);
   $("#z-edit").textContent=zeroEdit?"Guardar":"Editar";$("#z-gen").textContent=has?"Escribirla de nuevo con la IA":"Escribirla con la IA";$("#z-start").textContent=started(s)?"Continuar la historia":"Empezar a jugar";ttsMark()}
-function openZero(s,go){zeroOpen=s.id;zeroEdit=false;zeroGo=!!go;sdIr("s0",true);if(location.hash!=="#historia")location.hash="historia";route();draw();$("#sd-zero").scrollIntoView({block:"start"});if(!(s.zero&&s.zero.trim())&&canAsk()&&!busy)zeroGen()}
+function openZero(s,go){zeroMesa=location.hash==="#mesa";zeroOpen=s.id;zeroEdit=false;zeroGo=!!go;sdIr("s0",true);if(location.hash!=="#historia")location.hash="historia";route();draw();$("#sd-zero").scrollIntoView({block:"start"});if(!(s.zero&&s.zero.trim())&&canAsk()&&!busy)zeroGen()}
 function zeroGen(){var s=story(),el=$("#z-msg");if(!s)return;if(busy){el.textContent="La IA está ocupada.";return}
   if(!canAsk()){el.textContent=inArtifact?"Claude no está disponible en esta vista. Escríbela tú con «Editar».":"Configura el motor de IA en «Máster IA», o escríbela tú con «Editar».";return}
   el.textContent="Escribiendo la introducción…";zeroEdit=false;drawZero();
@@ -3760,7 +3786,7 @@ $("#z-gen").onclick=zeroGen;
 $("#z-edit").onclick=function(){var s=story();if(!s)return;if(zeroEdit){s.zero=$("#z-area").value.trim();touch(false)}zeroEdit=!zeroEdit;drawZero();if(zeroEdit)$("#z-area").focus()};
 $("#z-read").onclick=function(){var s=story();if(s&&s.zero)speak(s.zero,this)};
 $("#z-x").onclick=function(){zeroOpen=null;drawZero();sdIr("res")};
-$("#z-start").onclick=function(){var s=story();if(!s)return;if(zeroEdit){s.zero=$("#z-area").value.trim();zeroEdit=false}s.zeroDone=true;zeroOpen=null;stopSpeak();logAct("Sesión 0 de "+s.title);touch(false);startStory(s.id)};
+$("#z-start").onclick=function(){var s=story(),deMesa=zeroMesa;if(!s)return;zeroMesa=false;if(zeroEdit){s.zero=$("#z-area").value.trim();zeroEdit=false}s.zeroDone=true;zeroOpen=null;stopSpeak();logAct("Sesión 0 de "+s.title);touch(false);startStory(s.id);if(deMesa)location.hash="mesa"};
 document.addEventListener("click",function(e){if(e.target.closest("[data-zero]")){var s=story();if(s)openZero(s,false)}});
 
 /* El informe para los jugadores (informe.js) se dibuja desde el bloque del sitio de jugadores, más abajo: necesita la mesa y lo publicado, que viven allí. */
@@ -4756,7 +4782,7 @@ function sonCapa(id,i,v){var c=SON.ajustes(ambCur,SNS.capas[ambCur]),x=(c[id]||[
 function sonCapas(){try{localStorage.setItem(LS+"-capas",JSON.stringify(SNS.capas))}catch(e){}AL.ambiente(ambCur,SNS.capas[ambCur]);clearTimeout(SNS.t);SNS.t=setTimeout(sonPub,600)}
 (function(){var l=document.createElement("label");l.className="ck sfxck";l.innerHTML='<input type="checkbox" id="sfx-on"'+(sfxOn?" checked":"")+'> Efectos';$(".amb").appendChild(l);
   $("#sfx-on").onchange=function(){sfxOn=this.checked;try{localStorage.setItem(LS+"-sfx",sfxOn?"1":"0")}catch(e){}if(sfxOn)sfx("dado")};
-  var b=document.createElement("button");b.type="button";b.id="amb-mas";b.className="ghost";b.textContent="Más sonidos";$(".amb").appendChild(b);b.onclick=function(){masPon(false);mesaLeft="son";if(location.hash==="#mesa")mesaDraw();else location.hash="#mesa";mesaVePanel()}})();
+  var b=document.createElement("button");b.type="button";b.id="amb-mas";b.className="ghost";b.textContent="Más sonidos";$(".amb").appendChild(b);b.onclick=function(){masPon(false);mesaLeft="son";mesaMov="panel";if(location.hash==="#mesa")mesaDraw();else location.hash="#mesa";mesaVePanel()}})();
 
 /* ---- dado animado ---- */
 var dSides=20,dfxT=null,dfxI=null,DSH={4:"50,8 94,88 6,88",6:"14,14 86,14 86,86 14,86",8:"50,4 94,50 50,96 6,50",10:"50,4 93,42 50,96 7,42",12:"50,4 95,37 78,93 22,93 5,37",20:"50,3 93,27 93,73 50,97 7,73 7,27"};
@@ -5155,34 +5181,44 @@ function mesaHtml(){var s=story();if(!s)return'<div class="mb-t"><b>No hay histo
   if(zero&&!live)acts.push('<button type="button" class="pri" data-mesa="zero">Contar la Sesión 0</button>');
   if(!live)acts.push('<button type="button" class="'+(zero?"":"pri")+'" data-mesa="start">'+(started(s)?"Seguir jugando":"Empezar a jugar")+'</button>');
   if((s.places||[]).length)acts.push('<label class="mb-scene"><select id="mesa-scene" aria-label="Cambiar de escena"><option value="">Cambiar de escena…</option>'+s.places.map(function(p){return'<option value="'+p.id+'">'+esc(p.title)+(p.map&&mapName(p.map)?p.map===S.mapId?" (estáis aquí)":"":" · sin mapa")+'</option>'}).join("")+'</select></label>');
-  if(live)acts.push('<button type="button" data-mesa="end">Terminar la sesión</button>');
+  if(live)acts.push('<button type="button" class="mb-a" data-mesa="end">Terminar la sesión</button>');
   return'<div class="mb-t"><b>'+esc(s.title)+'</b><span class="sub">'+(ch?"Capítulo "+(i+1)+": "+esc(ch.title):"Sin capítulo en curso")+(live?" · en juego desde hace "+(mins<60?mins+" min":Math.floor(mins/60)+" h "+(mins%60)+" min"):"")+'</span></div><div class="mb-acts">'+acts.join("")+'</div>'}
 function mesaSide(){return DIRIGIR.panel(mesaLeft,{combate:mesaCombat(),narroYo:coachManual&&!inArtifact&&!canAsk()})}
 /* Pestañas del panel: van pegadas a él, y no cambian de sitio al cambiar de una a otra. */
-var MESA_TABS=[["ia","Narración"],["combate","Combate"],["lado","En la mesa"],["son","Sonido"]];
+/* En el móvil son la barra de abajo, con «Mapa» delante y «Más» al final, y solo se ve una cosa cada vez (body[data-mov]). */
+var MESA_TABS=[["mapa","Mapa",'<path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2z"/><path d="M7 3v12M13 5v12"/>'],["ia","Narración",'<path d="M3 4h14v9H9l-4 4v-4H3z"/>'],["combate","Combate",'<path d="M4 3l9 9M16 3l-9 9M11 14l4-4M9 14l-4-4M14 13l3 3M6 13l-3 3"/>'],["lado","En la mesa",'<circle cx="7" cy="7" r="3"/><path d="M2 17c0-3 2-5 5-5s5 2 5 5M13 4.5a3 3 0 010 5M15 12.5c2 .6 3 2.3 3 4.5"/>'],["son","Sonido",""]];
+var mesaMov="panel",MOVIL=window.matchMedia("(max-width:820px)");
+function mesaEnMovil(){return mesa&&MOVIL.matches&&!players&&!tv}
+MOVIL.addEventListener("change",function(){if(!mesa)return;V.libre=mesaEnMovil();V.fit=false;mesaDraw();drawMapUI()});
 function mesaTabs(side){var n=$("#mesa-tabs");if(!n){n=document.createElement("div");n.id="mesa-tabs";n.className="seg";n.setAttribute("role","group");n.setAttribute("aria-label","Panel lateral");
-    n.innerHTML=MESA_TABS.map(function(x){return'<button type="button" data-mesa-left="'+x[0]+'">'+x[1]+'</button>'}).join("");var m=document.querySelector("main");m.insertBefore(n,$("#mesa-bar").nextSibling)}
-  n.hidden=!mesa;var lo=mesa&&story()&&story().live?spotLow():null;
-  [].forEach.call(n.children,function(b){var k=b.dataset.mesaLeft,av=k==="lado"&&side!=="lado"&&!!lo;b.setAttribute("aria-pressed",String(k===side));b.classList.toggle("avisa",av);
-    b.title=av?lo.name+" apenas ha actuado en esta escena":"";if(av)b.setAttribute("aria-label","En la mesa: "+b.title);else b.removeAttribute("aria-label")})}
-/* En pantallas estrechas el panel queda debajo del mapa: al pedirlo desde otro sitio, se lleva hasta él. */
-function mesaVePanel(){setTimeout(function(){var n=$("#mesa-tabs");if(mesa&&n&&innerWidth<=1100)n.scrollIntoView({block:"start"})},80)}
+    n.innerHTML=MESA_TABS.map(function(x){return'<button type="button" data-mesa-left="'+x[0]+'">'+(x[2]?'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[2]+'</svg>':"")+x[1]+'</button>'}).join("")+'<button type="button" class="more-btn"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg>Más</button>';
+    n.lastChild.onclick=function(){masPon($("#more-sheet").hidden)};var m=document.querySelector("main");m.insertBefore(n,$("#mesa-bar").nextSibling)}
+  n.hidden=!mesa;var ve=DIRIGIR.vista(mesaMov,side,mesaEnMovil()),lo=mesa&&story()&&story().live?spotLow():null;
+  document.body.dataset.mov=mesaMov;
+  [].forEach.call(n.children,function(b){var k=b.dataset.mesaLeft;if(!k)return;var av=ve===k?"":k==="lado"&&lo?lo.name+" apenas ha actuado en esta escena":k==="combate"&&mesaCombat()?"hay un combate en marcha":"";
+    b.setAttribute("aria-pressed",String(k===ve));b.classList.toggle("avisa",!!av);b.title=av;if(av)b.setAttribute("aria-label",(k==="lado"?"En la mesa: ":"Combate: ")+av);else b.removeAttribute("aria-label")})}
+/* En pantallas estrechas el panel queda debajo del mapa: al pedirlo desde otro sitio, se lleva hasta él. En el móvil ocupa el sitio del mapa. */
+function mesaIr(v){if(!mesa)return;if(v==="mapa")mesaMov="mapa";else{mesaMov="panel";mesaLeft=v}mesaDraw()}
+function mesaVePanel(){mesaMov="panel";if(MOVIL.matches){if(mesa){mesaDraw();window.scrollTo(0,0)}return}setTimeout(function(){var n=$("#mesa-tabs");if(mesa&&n&&innerWidth<=1100)n.scrollIntoView({block:"start"})},80)}
 function pinta(e,h){if(e&&e.dataset.h!==h){e.innerHTML=h;e.dataset.h=h}}
-function mesaDraw(){var b=$("#mesa-bar");if(!b)return;b.hidden=!mesa;mesaTabs(mesaSide());if(!mesa)return;var enC=!!mesaCombat();if(mesaWas&&!enC)mesaLeft="auto";mesaWas=enC; /* al acabar el combate vuelve la narración */var f=document.activeElement&&document.activeElement.id==="mesa-scene";if(!f)pinta(b,mesaHtml());pinta($("#mesa-lee"),mesaLeeHtml());
+/* Lo que en ancho está en la barra o en el menú y en el móvil se guarda en «Más». */
+function mesaMas(){var h=$("#more-sheet"),n=$("#mesa-mas"),s=story();if(!h)return;if(!n){h.insertAdjacentHTML("afterbegin",'<div id="mesa-mas"><button type="button" class="sheet-link" data-mesa="end">Terminar la sesión</button><button type="button" class="sheet-link" data-rec-open>En la sesión anterior…</button><a class="btn sheet-link" href="#historia">Volver a preparar</a></div>');n=$("#mesa-mas")}
+  n.children[0].hidden=!s||!s.live;n.children[1].hidden=!s||!recHay(s);n.children[2].href=s?"#historia":"#historias"}
+function mesaDraw(){var b=$("#mesa-bar");if(!b)return;b.hidden=!mesa;if(mesa)mesaMas();mesaTabs(mesaSide());if(!mesa)return;var enC=!!mesaCombat();if(mesaWas&&!enC)mesaLeft="auto";mesaWas=enC; /* al acabar el combate vuelve la narración */var f=document.activeElement&&document.activeElement.id==="mesa-scene";if(!f)pinta(b,mesaHtml());pinta($("#mesa-lee"),mesaLeeHtml());
   var side=mesaSide();mesaTabs(side);$("#tab-ia").hidden=side!=="ia";$("#tab-combate").hidden=side!=="combate";var ml=$("#mesa-lado");if(ml){ml.hidden=side!=="lado";if(!ml.hidden&&window.ladoDraw)window.ladoDraw()}var ms=$("#mesa-son");if(ms){ms.hidden=side!=="son";sonDraw()}}
-var route0=route;route=function(){mesa=location.hash==="#mesa";document.body.classList.toggle("mesa",mesa);
+var route0=route;route=function(){var ya=mesa;mesa=location.hash==="#mesa";document.body.classList.toggle("mesa",mesa);if(mesa!==ya&&MOVIL.matches){V.libre=mesaEnMovil();mesaMov="panel"}
   if(!mesa){route0();return}solo=false;soloCb=false;document.body.classList.remove("solo","solo-cb");V.fit=false;TABS.forEach(function(t){$("#tab-"+t).hidden=t!=="mapa"});mesaDraw();drawMapUI();
   [].forEach.call(document.querySelectorAll(".side nav a"),function(a){if(a.getAttribute("href")==="#mesa")a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})};
 var drawAutoM=drawAuto;drawAuto=function(){drawAutoM();if(mesa)mesaDraw()};
 function sceneGo(id){var s=story();if(!s)return;var pl=null;(s.places||[]).forEach(function(p){if(p.id===id)pl=p});if(!pl)return;needMap(pl.title);var a=sonEntra(pl);
-  if(!mesaCombat())mesaLeft="lado";spotCero();logAct("Escena: "+pl.title);touch();mapMsg("Escena: «"+pl.title+"». Grupo y PNJ del lugar colocados"+(a?", ambiente «"+AMB[a]+"»":"")+".");if(mesa)route()}
+  if(!mesaCombat())mesaLeft="lado";mesaMov="panel";spotCero();logAct("Escena: "+pl.title);touch();mapMsg("Escena: «"+pl.title+"». Grupo y PNJ del lugar colocados"+(a?", ambiente «"+AMB[a]+"»":"")+".");if(mesa)route()}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-mesa],[data-mesa-left]");if(!b)return;var s=story();
-  if(b.dataset.mesaLeft){mesaLeft=b.dataset.mesaLeft;mesaDraw();return}
+  var ml=b.dataset.mesaLeft;if(ml){mesaIr(ml);if(MOVIL.matches)window.scrollTo(0,0);return}
   var k=b.dataset.mesa;if(!s)return;
-  if(k==="zero")openZero(s,true);
-  else if(k==="start"){startStory(s.id);location.hash="mesa"}
+  if(k==="zero"||k==="start"&&!s.zeroDone&&!started(s)){if(k==="zero")openZero(s,true);else startStory(s.id);return} /* la Sesión 0 se abre en Historia; al empezar desde ella se vuelve a la mesa */
+  if(k==="start"){startStory(s.id);location.hash="mesa"}
   else if(k==="end")$("#ia-endses").click();
-  setTimeout(function(){if(location.hash!=="#mesa"&&(k==="zero"||k==="start"))location.hash="mesa";mesaDraw()},50)});
+  setTimeout(function(){if(location.hash!=="#mesa"&&k==="start")location.hash="mesa";mesaDraw()},50)});
 document.addEventListener("change",function(e){if(e.target.id==="mesa-scene"&&e.target.value){var v=e.target.value;e.target.value="";e.target.blur();sceneGo(v)}});
 /* ---- la escena en pantalla (lugar.js): su texto, su gente y su combate, juntos en el panel ---- */
 var LG=window.LUGAR,lgKey="",lgHit=null,lgId="",lgL=[];
@@ -5400,9 +5436,9 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-coac
   else if(k==="start"&&s){if(location.hash!=="#mesa")location.hash="mesa";setTimeout(function(){startStory(s.id)},30)}
   else if(k==="combat"){mesaLeft="combate";if(location.hash!=="#mesa")location.hash="mesa";else{route();draw()}mesaVePanel()}
   else if(k==="back")backToStory();
-  else if(k==="rolls"){var r=$("#ia-rolls");if(r)r.scrollIntoView({block:"center"})}
+  else if(k==="rolls"){mesaIr("ia");var r=$("#ia-rolls");if(r)r.scrollIntoView({block:"center"})}
   else if(k==="open")$("#ia-start").click();
-  else if(k==="act"){var lo=spotLow(),w=$("#ia-who");if(lo&&w)w.value=lo.id;var i=$("#ia-input");if(i){i.scrollIntoView({block:"center"});i.focus()}}
+  else if(k==="act"){mesaIr("ia");var lo=spotLow(),w=$("#ia-who");if(lo&&w)w.value=lo.id;var i=$("#ia-input");if(i){i.scrollIntoView({block:"center"});i.focus()}}
   else if(k==="options")$("#ia-opt-btn").click();
   else if(k==="end")$("#ia-endses").click();
   else if(k==="level")location.hash="personajes";
@@ -5410,7 +5446,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-coac
 (function(){var k=document.createElement("div");k.id="coach-panel";$("#kpis").parentNode.insertBefore(k,$("#kpis"));var i=document.createElement("div");i.id="coach-ia";$("#ia-modes").parentNode.insertBefore(i,$("#ia-modes"))})();
 function coachDraw(){if(players){$("#coach-panel").innerHTML="";$("#coach-ia").innerHTML="";return}$("#coach-panel").innerHTML=coachHtml(false);$("#coach-ia").innerHTML="";var sp=$("#spot-ia");if(sp)sp.innerHTML=mesa?"":spotHtml()}
 (function(){var w=$("#ia-whobar");if(w){var d=document.createElement("div");d.id="spot-ia";d.style.flex="1 1 100%";w.appendChild(d)}})();
-var mesaHtmlW=mesaHtml;mesaHtml=function(){var s=story(),g=coachHtml(true);return mesaHtmlW()+(s&&recHay(s)?'<button type="button" data-rec-open>En la sesión anterior…</button>':"")+(s?'<button type="button" data-ho-open>Enseñar a los jugadores</button>'+(apNet&&apNet.mesa(s)?'<button type="button" data-pt-open>Pedir una tirada</button>':""):"")+(g?'<div class="mb-coach">'+g+'</div>':"")};
+var mesaHtmlW=mesaHtml;mesaHtml=function(){var s=story(),g=coachHtml(true);return mesaHtmlW()+(s&&recHay(s)?'<button type="button" class="mb-a" data-rec-open>En la sesión anterior…</button>':"")+(s?'<button type="button" data-ho-open aria-label="Enseñar a los jugadores">Enseñar<span class="mb-l"> a los jugadores</span></button>'+(apNet&&apNet.mesa(s)?'<button type="button" data-pt-open aria-label="Pedir una tirada"><span class="mb-l">Pedir una </span><span class="mb-u">tirada</span></button>':""):"")+(g?'<div class="mb-coach">'+g+'</div>':"")};
 var drawW=draw;draw=function(){drawW();coachDraw();hoDraw();hoChip();negroTv();frDraw();if(!$("#ho-dlg").hidden)hoList()};
 var drawIAC=drawIA;drawIA=function(){drawIAC();coachDraw();if(mesa)mesaDraw()};
 var drawRollsC=drawRolls;drawRolls=function(){drawRollsC();coachDraw();if(mesa)mesaDraw()};
@@ -7576,6 +7612,10 @@ function initials(n){var m=/(\d+)\s*$/.exec(n),w=n.replace(/\s*\(.*?\)|\s*\d+\s*
 function sizeStage(){var m=curMap(),st=$("#stage"),sv=$("#map-svg");st.style.width=m.w+"px";st.style.height=m.h+"px";sv.setAttribute("width",m.w);sv.setAttribute("height",m.h);sv.setAttribute("viewBox","0 0 "+m.w+" "+m.h)}
 function applyV(){$("#stage").style.transform="translate("+V.x+"px,"+V.y+"px) scale("+V.z+")"}
 function fit(){var m=curMap(),b=$("#board"),bw=b.clientWidth,bh=b.clientHeight;if(!bw||!bh)return;V.z=Math.min(bw/m.w,bh/m.h);V.x=(bw-m.w*V.z)/2;V.y=(bh-m.h*V.z)/2;V.fit=true;applyV()}
+/* En la mesa del móvil el mapa empieza con casillas que se pueden tocar, centrado en quien tiene el turno o en el grupo. */
+function tiraAlto(){var p=$("#pelea");return p&&!p.hidden&&p.classList.contains("tira")?p.offsetHeight+8:0}
+function fitAuto(){var b=$("#board"),m=curMap(),T=m.tokens||[],c=mesaEnMovil()&&mesaCombat()?find(S.combat.turnId):null,t=c&&tokOf(c),H=T.filter(function(x){return !!pc(x.ref)}),e=mesaEnMovil()?DIRIGIR.encuadre(m,b.clientWidth,b.clientHeight-tiraAlto(),t?[t]:H.length?H:T):null;
+  if(!e){fit();return}V.z=e.z;V.x=e.x;V.y=e.y;V.fit=true;applyV()}
 function zoomAt(cx,cy,k){var r=$("#board").getBoundingClientRect(),px=cx-r.left,py=cy-r.top,nz=Math.max(.03,Math.min(8,V.z*k));
   V.x=px-(px-V.x)*(nz/V.z);V.y=py-(py-V.y)*(nz/V.z);V.z=nz;applyV();drawSvg()}
 function fxShape(m,f){var c=m.cell,O=[m.ox+f.x*c,m.oy+f.y*c],L=f.m/1.5*c,u=[Math.cos(f.a),Math.sin(f.a)],n=[-u[1],u[0]];
@@ -7644,10 +7684,10 @@ function drawMapUI(){var m=curMap(),img=$("#map-img");
   var key=m.id+"|"+(m.src?m.src.t+"|"+(m.src.v||""):"");
   if(img.dataset.k!==key){img.dataset.k=key;img.hidden=true;img.removeAttribute("src");V.fit=false;
     if(m.src)mapSrc(m,function(u){if(img.dataset.k!==key)return;if(u)img.src=u;else mapMsg("La imagen de este mapa no está guardada en este dispositivo. Vuelve a elegir el archivo en «Imagen y cuadrícula».")})}
-  sizeStage();if(!V.fit||!V.libre)fit();drawSvg();tokBar();libreUI();escDraw()}
+  sizeStage();if(!V.fit||!V.libre)fitAuto();drawSvg();tokBar();libreUI();escDraw()}
 /* el mapa va encajado y quieto hasta que se pulsa «Mover el mapa» */
 function libreUI(){var b=$('#zoom [data-z="libre"]');board.classList.toggle("fijo",!V.libre&&TOOL==="mover"&&!placing.length);b.setAttribute("aria-pressed",String(!!V.libre));b.textContent=V.libre?"Fijar el mapa":"Mover el mapa"}
-(function(){if(!window.ResizeObserver)return;new ResizeObserver(function(){if(!V.libre&&!drag&&$("#board").clientWidth){fit();drawSvg()}}).observe($("#board"))})();
+(function(){if(!window.ResizeObserver)return;new ResizeObserver(function(){if((!V.libre||!V.fit)&&!drag&&$("#board").clientWidth){fitAuto();drawSvg()}}).observe($("#board"))})();
 $("#map-img").onload=function(){var m=curMap(),nw=this.naturalWidth,nh=this.naturalHeight;this.hidden=false;
   if(m.w!==nw||m.h!==nh){var cols=m.w/m.cell;m.w=nw;m.h=nh;m.cell=nw/cols;V.fit=false;touch(false)}drawMapUI()};
 $("#map-img").onerror=function(){this.hidden=true;mapMsg("No se puede cargar la imagen de este mapa. Si es un enlace de Drive, comprueba que el archivo esté compartido con «cualquier persona con el enlace».")};
@@ -7691,6 +7731,14 @@ function endDrag(e){if(!drag)return;var m=curMap(),d=drag;drag=null;
   else if(d.k==="rule")lastRule=d.line||null;
   else if(d.k==="fx"){m.fx.push(d.fx);if(m.fx.length>12)m.fx.shift();touch(false)}
   drawSvg()}
+/* Con dos dedos se acerca y se aleja. Solo con «Mover» y «Regla», para no pintar niebla ni terreno con el gesto. */
+(function(){var P={},d0=0;function L(){return Object.keys(P).map(function(k){return P[k]})}function sep(L){return Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y)}
+  board.addEventListener("pointerdown",function(e){if(e.pointerType!=="touch"||e.target.closest("#zoom,#map-dice,#pelea,#pelea-bar"))return;P[e.pointerId]={x:e.clientX,y:e.clientY};var A=L();
+    if(A.length!==2||!V.libre||TOOL!=="mover"&&TOOL!=="regla"||placing.length)return;if(drag&&drag.k==="tok"){drag.t.x=drag.sx;drag.t.y=drag.sy}drag=null;d0=sep(A);e.stopImmediatePropagation();drawSvg()},true);
+  board.addEventListener("pointermove",function(e){if(!P[e.pointerId])return;var a=L(),x=(a[0].x+(a[1]||a[0]).x)/2,y=(a[0].y+(a[1]||a[0]).y)/2;P[e.pointerId]={x:e.clientX,y:e.clientY};if(!d0||a.length!==2)return;e.stopImmediatePropagation();
+    var b=L(),d=sep(b),nx=(b[0].x+b[1].x)/2,ny=(b[0].y+b[1].y)/2;V.x+=nx-x;V.y+=ny-y;zoomAt(nx,ny,d/Math.max(1,d0));d0=Math.max(1,d)},true);
+  function sal(e){if(!P[e.pointerId])return;delete P[e.pointerId];if(d0){e.stopImmediatePropagation();if(!L().length)d0=0}}
+  board.addEventListener("pointerup",sal,true);board.addEventListener("pointercancel",sal,true)})();
 board.addEventListener("pointerup",endDrag);board.addEventListener("pointercancel",endDrag);
 board.addEventListener("wheel",function(e){if(!V.libre)return;e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.15:1/1.15)},{passive:false});
 $("#zoom").addEventListener("click",function(e){var b=e.target.closest("[data-z]");if(!b)return;var r=board.getBoundingClientRect();
