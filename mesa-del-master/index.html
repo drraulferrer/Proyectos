@@ -1857,8 +1857,10 @@ label{display:flex;flex-direction:column;gap:3px}
   #ra-text{min-height:12em;font-size:1.02rem}
   body.players .ra-row,body.players .mb-read{display:none!important}
   /* diario de campaña */
-  .dj-tabs{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:1040px;width:100%;margin:0 auto -21px;padding:0 26px;position:relative;z-index:1}
-  .dj-tabs button{min-height:32px;padding:4px 12px;font-size:.82rem;border-radius:8px 8px 0 0;border:0;color:#2a1d0c;background:#c9b88f;opacity:.78}
+  .dj-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:1040px;width:100%;margin:0 auto -21px;padding:0 26px;position:relative;z-index:1}
+  .dj-tabs::-webkit-scrollbar{display:none}
+  .dj-tabs button:first-child{margin-left:auto}
+  .dj-tabs button{flex:none;white-space:nowrap;min-height:32px;padding:4px 12px;font-size:.82rem;border-radius:8px 8px 0 0;border:0;color:#2a1d0c;background:#c9b88f;opacity:.78}
   .dj-tabs button[aria-pressed="true"]{opacity:1;background:#efe2c2;box-shadow:0 -3px 0 var(--brass) inset}
   .dj-book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1040px;width:100%;margin:0 auto;padding:14px;border-radius:14px;background:linear-gradient(180deg,#4b3423,#2e2016);border:1px solid #6b4f2d;box-shadow:0 18px 50px rgba(0,0,0,.55)}
   .dj-book.one{grid-template-columns:minmax(0,1fr)}
@@ -1889,6 +1891,7 @@ label{display:flex;flex-direction:column;gap:3px}
   #dj-prep summary{cursor:pointer;font-weight:700}
   #dj-prep h3{margin-top:6px}
   @media (max-width:820px){.side nav a[href="#diario"]{display:none!important}.dj-pg{padding:20px 18px;height:min(62vh,640px)}.dj-tabs{padding:0 16px}}
+  /* diario del jugador en el móvil */ @media (max-width:820px){#ps-libro .dj-tabs{padding:0 10px}#ps-libro .dj-pg{height:max(300px,min(640px,calc(100dvh - 312px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))))}#ps-libro .dj-nav{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:2;width:100%;padding:6px 0;background:var(--bg)}#ps-libro .dj-nav span{flex:1;min-width:0}#ps-libro .dj-nav button{white-space:nowrap}}
   @media print{.dj-tabs,.dj-nav{display:none}}
   </style>
   <section class="tab" id="tab-diario" hidden>
@@ -8045,6 +8048,8 @@ document.addEventListener("click",function(e){var b;
 
 /* ---- diario de campaña ---- */
 var djI=0,djTab="",djOne=window.matchMedia("(max-width:760px)");
+/* La pestaña marcada, a la vista dentro de su fila. Solo mueve la fila: la página se queda donde está. */
+function djTabVe(el){var b=el&&el.querySelector('[aria-pressed="true"]');if(b)el.scrollLeft=Math.max(0,b.offsetLeft-(el.clientWidth-b.offsetWidth)/2)}
 var DJT=[["ini","Portada"],["cron","Crónica"],["gente","Gente"],["lug","Lugares"],["mis","Misiones"],["bot","Botín"],["pel","Combates"],["not","Notas"]];
 function djDia(t){var d=new Date(+t||0);return!t||isNaN(d)?"":d.toLocaleDateString("es-ES",{day:"numeric",month:"long"})}
 function dj(s){var d=s.diary||{};return{show:d.show||{},hide:d.hide||{},pages:Array.isArray(d.pages)?d.pages:[]}}
@@ -9784,7 +9789,7 @@ function psBook(turn){var P=psPages(),one=djOne.matches,step=one?1:2,book=$("#ps
   book.className="dj-book"+(one?" one":"")+(turn?" turn":"");
   book.innerHTML='<div class="dj-pg l">'+P[PS.pg].html+'</div>'+(one?"":'<div class="dj-pg r">'+(P[PS.pg+1]?P[PS.pg+1].html:"")+'</div>');
   var cur=P[PS.pg].tab,have={};P.forEach(function(p){have[p.tab]=1});
-  $("#ps-dtabs").innerHTML=DJT.filter(function(t){return have[t[0]]}).map(function(t){return'<button type="button" data-dj-tab="'+t[0]+'" aria-pressed="'+(t[0]===cur)+'">'+t[1]+'</button>'}).join("");
+  $("#ps-dtabs").innerHTML=DJT.filter(function(t){return have[t[0]]}).map(function(t){return'<button type="button" data-dj-tab="'+t[0]+'" aria-pressed="'+(t[0]===cur)+'">'+t[1]+'</button>'}).join("");djTabVe($("#ps-dtabs"));
   $("#ps-prev").disabled=PS.pg<=0;$("#ps-next-pg").disabled=PS.pg+step>=P.length;
   $("#ps-pos").textContent=one||!P[PS.pg+1]?"Página "+(PS.pg+1)+" de "+P.length:"Páginas "+(PS.pg+1)+" y "+(PS.pg+2)+" de "+P.length}
 function psSite(){if(!PS.built)psSiteBuild();var root=$("#ps"),sn=PS.snap||{},inv=sn.inv||{},mine=psMine(),when=psWhen(sn.next),vota=feDe().length>0;
