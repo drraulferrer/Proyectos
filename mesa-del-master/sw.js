@@ -7,6 +7,7 @@
 var V = "cronicas-v6";
 var ESPERA = 3000; // ms que se espera a la red antes de abrir la copia guardada
 var ASOMO = 300; // ms que se espera a saber qué versión está publicada antes de empezar a bajar la página por si acaso
+var HORA = 3600000; // lo que valen los módulos: la marca publicada solo mira la página, y uno que cambie sin cambiar su ?v= no puede tardar más
 var DIA = 86400000; // lo que vale una comprobación: después se vuelve a pedir por detrás
 var BASE = ["manifest.webmanifest", "img/app/icono-192.png", "img/app/icono-512.png", "img/app/sobre.jpg", "img/app/lacre.webp", "img/app/papel.jpg"];
 /* El servidor redirige /index.html a /. Una respuesta que llega tras una redirección lleva la marca «redirected», y el navegador
@@ -33,9 +34,20 @@ function leeTramos(c) {
 function apunta(c, m, ini, fin) {
   return cola = cola.then(function () { return leeTramos(c); }).then(function (L) {
     var u = L[L.length - 1];
+    return u && u.m !== m ? sinFuturo(c, fin).then(function () { return L; }) : L;
+  }).then(function (L) {
+    var u = L[L.length - 1];
     tramos = u && u.m === m ? L.slice(0, -1).concat({ m: m, d: u.d, h: Math.max(u.h, ini) }) : L.concat({ m: m, d: fin, h: ini }).slice(-12);
     return c.put(TRAMOS, new Response(JSON.stringify(tramos)));
   }).catch(function () {});
+}
+/* Una copia bajada "después" de saberse la marca nueva es de un reloj que se ha atrasado: su hora no vale. */
+function sinFuturo(c, fin) {
+  return c.match("index.html").then(function (hit) {
+    if (!hit || !(visto(hit)[1] > fin)) return;
+    var h = new Headers(hit.headers); h.delete("x-visto");
+    return hit.blob().then(function (b) { return c.put("index.html", new Response(b, { status: hit.status, statusText: hit.statusText, headers: h })); });
+  });
 }
 function apuntaDe(c, res, ini) {
   var fin = Date.now();
@@ -82,7 +94,7 @@ function versionDe(L, res) {
   var x = visto(res);
   return L.reduce(function (m, t) { return x[1] && t.d <= x[0] && x[1] <= t.h ? t.m : m; }, "");
 }
-function reciente(res) { var hace = Date.now() - visto(res)[1]; return hace >= 0 && hace < DIA; }
+function reciente(res, dura) { var hace = Date.now() - visto(res)[1]; return hace >= 0 && hace < (dura || DIA); }
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(V).then(function (c) {
     var ini, texto = "";
@@ -107,7 +119,7 @@ function neutra(t) { return t.replace(/\/api\/mesas\/[a-z0-9]{12}\/manifest/, "m
 /* La copia, con el manifiesto que el servidor pone en esa dirección (functions/_middleware.js): Safari en iPhone se queda con el del HTML. */
 function mesaDe(u) { return (/(?:^\?|&)m=([a-z0-9]{12})(?:&|$)/.exec(u.search || "") || [])[1] || ""; }
 function paraMesa(hit, mesa) {
-  if ((hit.headers.get("x-mesa") || "") === mesa) return limpia(hit);
+  if (hit.headers.get("x-mesa") === mesa) return limpia(hit); // sin apuntar, es de una versión anterior y puede ser de cualquier mesa
   return hit.text().then(function (t) {
     return new Response(neutra(t).replace('rel="manifest" href="manifest.webmanifest"', 'rel="manifest" href="' + (mesa ? "/api/mesas/" + mesa + "/manifest" : "manifest.webmanifest") + '"'),
       { status: hit.status, statusText: hit.statusText, headers: hit.headers });
@@ -166,7 +178,7 @@ function deRed(e, c, hit, version, mesa, e1) {
   return Promise.race([buena, tiempo]).then(function (res) {
     if (res) return res;
     e1.servida = true;
-    return limpia(hit.clone());
+    return paraMesa(hit.clone(), mesa);
   });
 }
 self.addEventListener("fetch", function (e) {
@@ -197,7 +209,7 @@ self.addEventListener("fetch", function (e) {
   e.respondWith(caches.open(V).then(function (c) {
     return Promise.all([c.match(r), fijo ? leeTramos(c) : []]).then(function (x) {
       var hit = x[0], ini = Date.now();
-      if (hit && fijo && versionDe(x[1], hit) && reciente(hit)) return hit;
+      if (hit && fijo && versionDe(x[1], hit) && reciente(hit, HORA)) return hit;
       var net = fetch(r, fijo ? { cache: "no-cache" } : undefined).then(function (res) {
         if (res.ok && fijo) e.waitUntil(guarda(c, r, res.clone(), ini).catch(function () {}));
         else if (res.ok) c.put(r, res.clone());

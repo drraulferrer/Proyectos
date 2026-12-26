@@ -70,10 +70,10 @@ test("si la red tarda, sale la copia y, sin cabecera de versión, se compara el 
 test("la página de una mesa y la del panel, que solo se distinguen en el manifiesto, cuentan como la misma versión", async () => {
   const panel = '<link rel="manifest" href="manifest.webmanifest"><body>v1', mesa = '<link rel="manifest" href="/api/mesas/abcd1234efgh/manifest"><body>v1';
   const igual = montar({ guardada: pagina(panel), red: pagina(mesa), tarda: true });
-  assert.equal(await igual.pedir("/?m=abcd1234efgh"), panel);
+  assert.equal(await igual.pedir("/?m=abcd1234efgh"), mesa, "la copia sale con el manifiesto de la mesa que se abre");
   assert.deepEqual(igual.mensajes, []);
   const vuelta = montar({ guardada: pagina(mesa), red: pagina(panel), tarda: true });
-  await vuelta.pedir("/");
+  assert.equal(await vuelta.pedir("/"), panel, "y el panel, con el suyo aunque la copia sea de una mesa");
   assert.deepEqual(vuelta.mensajes, []);
   const nueva = montar({ guardada: pagina(panel), red: pagina(mesa.replace("v1", "v2")), tarda: true });
   await nueva.pedir("/?m=abcd1234efgh");
@@ -291,8 +291,10 @@ test("un módulo bajado a caballo de una publicación no se da por bueno: se vue
   assert.equal(await w.pide("/dos.js?v=2"), "/dos.js de B");
 });
 
-test("los módulos comprobados se vuelven a pedir por detrás al cabo de un día", async () => {
-  const w = mundo(); await w.instala(); await w.visita(); await w.visita(); w.pasa(25 * 3600e3);
+test("los módulos comprobados se vuelven a pedir por detrás al cabo de una hora, por si uno cambió sin cambiar su ?v=", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); await w.visita(); w.pasa(59 * 60e3);
+  assert.ok(!(await w.visita()).pedidas.includes("/uno.js?v=1"));
+  w.pasa(2 * 60e3);
   assert.ok((await w.visita()).pedidas.includes("/uno.js?v=1"));
   assert.ok(!(await w.visita()).pedidas.includes("/uno.js?v=1"));
 });
@@ -318,4 +320,10 @@ test("si la página abierta es de otra versión que la publicada, sus módulos n
   w.http.set("https://app.test/", w.html("A")); w.http.set("https://app.test/uno.js?v=2", "a medias"); w.publica("B");
   await w.instala();
   assert.ok((await w.visita()).pedidas.includes("/uno.js?v=2"));
+});
+
+test("si el reloj se atrasa y después se publica, no se queda con la página de antes", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); await w.visita();
+  w.pasa(-3600e3); w.publica("B"); await w.pide("/api/version"); w.pasa(2 * 3600e3); await w.pide("/api/version");
+  assert.equal((await w.visita()).pagina, w.html("B"));
 });
