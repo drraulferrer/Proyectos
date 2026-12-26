@@ -169,20 +169,22 @@ function portador(req) {
   return m ? m[1] : "";
 }
 
-/* Quién llama: { dm:true } con la clave del máster, { j:fila } con la de un jugador, o null. */
-async function quien(db, mesa, req) {
-  const tk = portador(req);
-  if (!tk) return null;
-  const h = await resumen(tk);
-  if (h === mesa.clave) return { dm: true };
-  const j = await db.prepare("SELECT id,nombre,pj,rsvp FROM jugadores WHERE mesa=? AND token=?").bind(mesa.id, h).first();
-  return j ? { j } : null;
-}
-async function mesaDe(db, id) {
+function idMesa(id) {
   if (!/^[a-z0-9]{12}$/.test(id || "")) throw new Fallo(404, "Esa mesa no existe.");
-  const m = await db.prepare("SELECT id,clave,snap,t FROM mesas WHERE id=?").bind(id).first();
+  return id;
+}
+/* Lo publicado llega a 300 KB y casi ninguna petición lo usa: «snap» solo se lee si se pide. «fe» dice si lleva una votación de fechas. */
+const sqlMesa = (db, id, conSnap) => db.prepare("SELECT id,clave," + (conSnap ? "snap," : "") + "t,instr(snap,'\"fe\":[')>0 AS fe FROM mesas WHERE id=?").bind(id);
+/* La mesa y quién llama, en un viaje a la base: q es { dm:true } con la clave del máster, { j:fila } con la de un jugador, o null.
+   Aquí no se lee nada más: lo que depende del permiso se pide después de comprobarlo. */
+async function acceso(db, id, req, conSnap) {
+  const tk = portador(req);
+  const h = tk ? await resumen(tk) : "";
+  const L = [sqlMesa(db, idMesa(id), conSnap)];
+  if (h) L.push(db.prepare("SELECT id,nombre,pj,rsvp FROM jugadores WHERE mesa=? AND token=?").bind(id, h));
+  const [m, j] = (await db.batch(L)).map((r) => r.results[0]);
   if (!m) throw new Fallo(404, "Esa mesa no existe.");
-  return m;
+  return { mesa: m, q: h && h === m.clave ? { dm: true } : j ? { j } : null };
 }
 /* Los votos solo se leen si lo publicado lleva una votación: la lista se pide cada pocos segundos. */
 async function lista(db, mesa) {
@@ -191,7 +193,7 @@ async function lista(db, mesa) {
     db.prepare("SELECT j.id,j.nombre,j.pj,COALESCE(p.pj,'') AS pide,j.rsvp,d.c AS dado FROM jugadores j LEFT JOIN pedidos_pj p ON p.jugador=j.id AND p.mesa=j.mesa LEFT JOIN dados d ON d.jugador=j.id WHERE j.mesa=? ORDER BY j.t,j.rowid").bind(id).all()
   ));
   const L = (r.results || []).map(({ dado, ...j }) => (dado == null ? j : { ...j, dado }));
-  if (!/"fe":\[/.test(mesa.snap || "")) return L;
+  if (!mesa.fe) return L;
   const v = await conVotos(db, () => db.prepare("SELECT jugador,v FROM votos WHERE mesa=?").bind(id).all());
   const de = new Map((v.results || []).map((x) => [x.jugador, objeto(x.v)]));
   return L.map((j) => (de.has(j.id) ? { ...j, fe: de.get(j.id) } : j));
@@ -1757,10 +1759,10 @@ export async function atender(req, env, tras) {
     }
     if (p[0] !== "mesas") throw new Fallo(404, "No existe.");
     if (p.length === 1 && M === "POST") return await crearMesa(db, env, req);
-    const mesa = await mesaDe(db, p[1]);
+    // solo publicar y votar una fecha miran lo publicado
+    const { mesa, q } = await acceso(db, p[1], req, p.length === 2 || (p.length === 3 && p[2] === "votos"));
     if (p.length === 2 && M === "GET") return await verMesa(db, mesa);
     if (p.length === 3 && p[2] === "jugadores" && M === "POST") return await entrar(db, mesa, req);
-    const q = await quien(db, mesa, req);
     if (p.length === 2 && M === "PUT") return soloDm(q), await publicar(db, mesa, req, avisador(env, tras));
     if (p.length === 2 && M === "DELETE") return soloDm(q), await borrarMesa(db, mesa);
     if (p.length === 3 && p[2] === "reaccion" && M === "POST") return await reaccionar(db, mesa, q, req);
