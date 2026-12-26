@@ -49,5 +49,24 @@
   }
   function formula(T) { return partes(T).map(function (p) { return p.n + "d" + p.s; }).join("+"); }
 
-  g.JUGADOR = { DADOS: DADOS, TOPE: TOPE, meter: meter, sacar: sacar, partes: partes, formula: formula, CASILLA: CASILLA, vitales: vitales, inicio: inicio, grupo: grupo, encuadre: encuadre };
+  /* Qué sabe el jugador de la partida. m: lo que dice el panel del máster (on, auto, turnos, toca, orden, piensa, tiradas); null si el servidor no lo cuenta. */
+  function marcha(m, pausa, pj) {
+    if (!m) return null;
+    var r = { cl: "si", t: "Sesión en marcha", boton: "", puede: false, mio: false, pista: "" };
+    if (!m.on) return Object.assign(r, { cl: "no", t: "Sesión parada" });
+    if (pausa) return Object.assign(r, { cl: "pausa", t: "Sesión en pausa" });
+    if (!m.auto) return r;
+    var mio = !!(m.turnos && m.toca && llave(pj) === llave(m.toca)), O = Array.isArray(m.orden) ? m.orden : [];
+    if (m.turnos && m.toca) r.t += mio ? ". Te toca" : ". Le toca a " + m.toca;
+    r.mio = mio;
+    r.boton = m.turnos ? "Enviar mi acción" : "Enviar decisión";
+    r.puede = !m.piensa && (!m.turnos || mio);
+    r.pista = m.piensa ? "El máster está narrando." :
+      m.tiradas ? "Falta una tirada por hacer: la historia sigue cuando salga." :
+      m.turnos ? (mio ? "Escribe o dicta lo que haces y pulsa «Enviar mi acción»." : O.length > 1 ? "Orden de turnos: " + O.join(", ") + "." : "") :
+      "Habladlo aquí o en persona. Si escribes algo, esa es la decisión; con la caja vacía se envía lo hablado en el chat.";
+    return r;
+  }
+
+  g.JUGADOR = { marcha: marcha, DADOS: DADOS, TOPE: TOPE, meter: meter, sacar: sacar, partes: partes, formula: formula, CASILLA: CASILLA, vitales: vitales, inicio: inicio, grupo: grupo, encuadre: encuadre };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1266,6 +1266,29 @@ test("Meshy: no se descarga de nombres internos aunque vengan con un punto al fi
   }
 });
 
+/* ---- sesión en marcha: lo dice el panel del máster y caduca solo ---- */
+test("los jugadores saben si la sesión está en marcha y de quién es el turno", async () => {
+  const { api, env, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  env.DB.raw.exec("DROP TABLE IF EXISTS marcha");
+  const ve = async (tk) => (await api("GET", "mesas/" + id + "/chat", undefined, tk)).data.marcha;
+  assert.deepEqual(await ve(a.token), { on: false });
+  const d = { on: true, auto: true, turnos: true, toca: "Lía", orden: ["Lía", "Beto"], piensa: false, tiradas: true };
+  assert.equal((await api("POST", "mesas/" + id + "/marcha", d, a.token)).estado, 403);
+  assert.equal((await api("POST", "mesas/" + id + "/marcha", d)).estado, 403);
+  assert.equal((await api("POST", "mesas/" + id + "/marcha", { ...d, colado: "x" }, clave)).estado, 200);
+  assert.deepEqual(await ve(a.token), d);
+  await api("POST", "mesas/" + id + "/marcha", { on: true, toca: "x".repeat(500), orden: Array(90).fill("y".repeat(500)) }, clave);
+  const r = await ve(a.token);
+  assert.equal(r.toca.length, 60);
+  assert.ok(r.orden.length === 20 && r.orden.every((n) => n.length === 60));
+  env.DB.raw.prepare("UPDATE marcha SET t=t-?").run(LIM.marcha + 1);
+  assert.deepEqual(await ve(a.token), { on: false }, "si el panel se cierra, la sesión deja de constar en marcha");
+  await api("POST", "mesas/" + id + "/marcha", d, clave);
+  await api("POST", "mesas/" + id + "/marcha", { on: false }, clave);
+  assert.deepEqual(await ve(a.token), { on: false });
+});
+
 /* ---- voz: quién está hablando ---- */
 test("quien habla por el micrófono se ve en la mesa hasta que envía, calla o caduca", async () => {
   const { api, env, id, clave } = await montar();

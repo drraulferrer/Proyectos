@@ -68,3 +68,21 @@ test("el aviso de turno va dentro de la barra, para no tapar los dados del chat"
   assert.ok(b.indexOf('id="ps-turno"') < b.indexOf("</header>"));
   assert.match(html, /#ps\.ps-fino #ps-turno\{position:static/);
 });
+
+test("la app del jugador dice si la sesión está en marcha, en pausa o parada", () => {
+  const M = globalThis.JUGADOR.marcha;
+  assert.equal(M(undefined, 0, "Lía"), null, "un servidor que no lo dice no pinta nada");
+  assert.deepEqual([M({ on: false }, 0, "Lía").cl, M({ on: false }, 0, "Lía").t], ["no", "Sesión parada"]);
+  assert.deepEqual([M({ on: true }, 5, "Lía").cl, M({ on: true }, 5, "Lía").boton], ["pausa", ""]);
+  assert.deepEqual([M({ on: true }, 0, "Lía").t, M({ on: true }, 0, "Lía").boton], ["Sesión en marcha", ""], "si dirige una persona no hay botón");
+  assert.equal(M({ on: false, auto: true }, 0, "Lía").boton, "");
+});
+
+test("el botón de decisión sigue el modo de la mesa y el turno", () => {
+  const M = globalThis.JUGADOR.marcha, j = { on: true, auto: true }, t = { ...j, turnos: true, toca: "Lía", orden: ["Lía", "Beto"] };
+  assert.deepEqual([M(j, 0, "").boton, M(j, 0, "").puede], ["Enviar decisión", true]);
+  assert.deepEqual([M(t, 0, "lía").boton, M(t, 0, "lía").puede, M(t, 0, "lía").mio, M(t, 0, "lía").t], ["Enviar mi acción", true, true, "Sesión en marcha. Te toca"]);
+  assert.deepEqual([M(t, 0, "Beto").puede, M(t, 0, "Beto").t], [false, "Sesión en marcha. Le toca a Lía"]);
+  assert.equal(M({ ...j, piensa: true }, 0, "").puede, false);
+  assert.match(M({ ...j, tiradas: true }, 0, "").pista, /tirada/);
+});
