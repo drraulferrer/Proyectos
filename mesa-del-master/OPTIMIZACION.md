@@ -18,7 +18,7 @@ Un Chrome sin ventana contra un servidor local, con un panel inventado que tiene
 | 6 | La página del jugador se repinta con cada sondeo | Cada 2,5-8 s | por medir | en curso |
 | 7 | Mapas de hasta 9 MB que se decodifican enteros | Al abrir el mapa | por medir | en curso |
 | 8 | Escenas, dados y figuras 3D | Al abrirlas | por medir | en curso |
-| 9 | Cada cambio vuelve a escribir y a subir los 858 KB del panel; 411 KB son miniaturas que no han cambiado | En cada cambio | 6-9 ms de escritura; 1.015 KB subidos en el banco | pendiente |
+| 9 | Cada cambio vuelve a escribir y a subir los 858 KB del panel | En cada cambio | Convertirlo a texto, 0,2 ms; escribirlo, 0,7 ms; copiarlo antes de subirlo, 0,3 ms. La subida (1.015 KB en el banco) va por detrás y no bloquea | no compensa: nadie lo notaría, y subir solo lo cambiado obligaría a tocar cómo se guarda en la cuenta |
 | 10 | 84 módulos de JavaScript sueltos | Primera visita; luego salen de la copia local | 300 KB comprimidos | pendiente |
 | 11 | Tests | Al desarrollar | 1.130 en 7,9 s | no compensa |
 
