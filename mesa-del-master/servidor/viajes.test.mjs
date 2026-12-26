@@ -74,3 +74,26 @@ test("lo publicado, que puede pesar 300 KB, no viaja en cada petición", async (
   await api("GET", ruta + "/chat", undefined, ana);
   assert.ok(!DB.sql.some((q) => /SELECT[^(]*\bsnap\b/.test(q)));
 });
+
+test("el panel del máster: abrir la sesión, saber la versión y traerlo es un viaje; guardarlo, dos", async () => {
+  const { DB, api } = await montar();
+  const T = (await api("POST", "cuentas", { usuario: "raul", clave: "clave-de-prueba", alta: "alta" })).data.token;
+  igualViajes(await api("GET", "panel", undefined, T), 1, "sin panel");
+  const datos = { panel: { rev: "a", 2: "b", 1: "c", txt: 'é🎲"\ud800' } };
+  igualViajes(await api("PUT", "panel", { datos, v: 0 }, T), 2, "primer guardado");
+  igualViajes(await api("PUT", "panel", { datos, v: 1 }, T), 2, "segundo guardado");
+  const r = await api("GET", "panel?v=1", undefined, T);
+  igualViajes(r, 1, "una versión vieja");
+  assert.deepEqual([r.data.datos, r.data.v], [datos, 2]);
+  const igual = await api("GET", "panel?v=2", undefined, T);
+  igualViajes(igual, 1, "la misma versión");
+  assert.deepEqual([igual.data.igual, igual.data.datos], [true, undefined]);
+  assert.equal((await api("PUT", "panel", { datos, v: 1 }, T)).estado, 409);
+  assert.equal((await api("PUT", "panel", { datos }, T)).estado, 409);
+  igualViajes(await api("PUT", "panel", { datos, v: 1, forzar: true }, T), 3, "forzado");
+  // una fila estropeada a mano se sirve como si no hubiera panel, no como una respuesta rota
+  DB.raw.exec("UPDATE paneles SET datos='{mal'");
+  assert.equal((await api("GET", "panel", undefined, T)).data.datos, null);
+  assert.equal((await api("GET", "panel", undefined, "s_" + "0".repeat(48))).estado, 401);
+  igualViajes(await api("GET", "imagenes", undefined, T), 2, "imágenes");
+});

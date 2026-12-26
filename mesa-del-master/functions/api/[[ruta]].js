@@ -98,13 +98,24 @@ class Fallo extends Error {
   }
 }
 
+const CABECERAS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...CORS };
 function responder(estado, cuerpo) {
   return new Response(JSON.stringify(cuerpo), {
     status: estado,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...CORS },
+    headers: CABECERAS,
   });
 }
 const bien = (data) => responder(200, { ok: true, data, error: null });
+/* bien({ datos, ...resto }) cuando «datos» ya está escrito en JSON: se comprueba que se lee, pero no se vuelve a escribir. */
+function conTexto(datos, resto) {
+  let t = datos;
+  try {
+    JSON.parse(t);
+  } catch (e) {
+    t = "null";
+  }
+  return new Response('{"ok":true,"data":{"datos":' + t + "," + JSON.stringify(resto).slice(1) + ',"error":null}', { status: 200, headers: CABECERAS });
+}
 
 function azar(n) {
   const b = new Uint8Array(n);
@@ -317,16 +328,18 @@ async function recordarEquipo(db, cuenta, equipo) {
   return nuevo;
 }
 const olvidarEquipos = (db, cuenta) => conEquipos(db, () => db.prepare("DELETE FROM equipos WHERE cuenta=?").bind(cuenta).run());
-/* La cuenta de quien llama, o null. */
-async function sesionDe(db, req) {
+/* La cuenta de quien llama, o null. «mas» añade en el mismo viaje datos de esa misma cuenta: { campos, junta, args }. */
+async function sesionDe(db, req, mas) {
   const tk = portador(req);
   if (!/^s_[0-9a-f]{48}$/.test(tk)) return null;
-  const s = await db.prepare("SELECT cuenta FROM sesiones WHERE token=? AND caduca>?").bind(await resumen(tk), Date.now()).first();
-  if (!s) return null;
-  return await db.prepare("SELECT id,usuario,sal,clave FROM cuentas WHERE id=?").bind(s.cuenta).first();
+  const { campos, junta, args } = mas || { campos: "", junta: "", args: [] };
+  return await db
+    .prepare("SELECT c.id,c.usuario,c.sal,c.clave" + campos + " FROM sesiones s JOIN cuentas c ON c.id=s.cuenta" + junta + " WHERE s.token=? AND s.caduca>?")
+    .bind(...args, await resumen(tk), Date.now())
+    .first();
 }
-async function conSesion(db, req) {
-  const c = await sesionDe(db, req);
+async function conSesion(db, req, mas) {
+  const c = await sesionDe(db, req, mas);
   if (!c) throw new Fallo(401, "La sesión ha caducado. Vuelve a entrar con tu usuario y contraseña.");
   return c;
 }
@@ -425,19 +438,16 @@ async function borrarCuenta(db, req) {
   return bien({});
 }
 async function leerPanel(db, req, url) {
-  const c = await conSesion(db, req);
-  const p = await db.prepare("SELECT v,t FROM paneles WHERE cuenta=?").bind(c.id).first();
-  if (!p) return bien({ datos: null, v: 0, t: 0 });
-  // quien ya tiene esa versión no vuelve a descargarla
-  if (String(p.v) === url.searchParams.get("v")) return bien({ igual: true, v: p.v, t: p.t });
-  const d = await db.prepare("SELECT datos FROM paneles WHERE cuenta=?").bind(c.id).first();
-  let datos = null;
-  try {
-    datos = JSON.parse(d.datos);
-  } catch (e) {
-    datos = null;
-  }
-  return bien({ datos, v: p.v, t: p.t });
+  const tiene = url.searchParams.get("v");
+  // quien ya tiene esa versión no vuelve a descargarla: el panel ni sale de la base
+  const p = await conSesion(db, req, {
+    campos: ",p.v,p.t,CASE WHEN CAST(p.v AS TEXT)=? THEN NULL ELSE p.datos END AS datos",
+    junta: " LEFT JOIN paneles p ON p.cuenta=c.id",
+    args: [tiene],
+  });
+  if (p.v == null) return bien({ datos: null, v: 0, t: 0 });
+  if (String(p.v) === tiene) return bien({ igual: true, v: p.v, t: p.t });
+  return conTexto(p.datos, { v: p.v, t: p.t });
 }
 async function guardarPanel(db, req) {
   const c = await conSesion(db, req);
@@ -447,17 +457,22 @@ async function guardarPanel(db, req) {
   if (bytes(s) > LIM.panel) throw new Fallo(413, "El panel ocupa demasiado para guardarlo en el servidor.");
   const base = Number.isInteger(b.v) ? b.v : -1;
   const t = Date.now();
+  if (b.forzar !== true) {
+    // la propia escritura comprueba la versión: si otro dispositivo ha guardado antes, no cambia ninguna fila
+    const r = base === 0 ? await panelNuevo(db, c.id, s, t).run() : await panelSobre(db, c.id, s, t, base).run();
+    if (r.meta.changes === 0) throw new Fallo(409, "El panel se ha guardado desde otro dispositivo.");
+    return bien({ v: base + 1, t });
+  }
+  // b.forzar es la respuesta del máster a «quédate con lo de este dispositivo»
   const p = await db.prepare("SELECT v FROM paneles WHERE cuenta=?").bind(c.id).first();
   const actual = p ? p.v : 0;
-  // b.forzar es la respuesta del máster a «quédate con lo de este dispositivo»
-  if (base !== actual && b.forzar !== true) throw new Fallo(409, "El panel se ha guardado desde otro dispositivo.");
-  const v = actual + 1;
-  const r = p
-    ? await db.prepare("UPDATE paneles SET datos=?,v=?,t=? WHERE cuenta=? AND v=?").bind(s, v, t, c.id, actual).run()
-    : await db.prepare("INSERT OR IGNORE INTO paneles(cuenta,datos,v,t) VALUES(?,?,?,?)").bind(c.id, s, v, t).run();
-  if (r && r.meta && r.meta.changes === 0) throw new Fallo(409, "El panel se ha guardado desde otro dispositivo.");
-  return bien({ v, t });
+  const r = p ? await panelSobre(db, c.id, s, t, actual).run() : await panelNuevo(db, c.id, s, t).run();
+  if (r.meta.changes === 0) throw new Fallo(409, "El panel se ha guardado desde otro dispositivo.");
+  return bien({ v: actual + 1, t });
 }
+/* El primer guardado de la cuenta y los siguientes. Ninguno escribe si la versión no es la esperada. */
+const panelNuevo = (db, cuenta, s, t) => db.prepare("INSERT OR IGNORE INTO paneles(cuenta,datos,v,t) VALUES(?,?,1,?)").bind(cuenta, s, t);
+const panelSobre = (db, cuenta, s, t, v) => db.prepare("UPDATE paneles SET datos=?,v=?,t=? WHERE cuenta=? AND v=?").bind(s, v + 1, t, cuenta, v);
 
 /* ---- imágenes de la cuenta del máster (nube.js) ----
    Retratos, cuerpos enteros, objetos, mapas y ambientaciones que el navegador guarda en IndexedDB.
