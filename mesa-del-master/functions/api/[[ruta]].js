@@ -1069,20 +1069,21 @@ async function escribir(db, mesa, q, req) {
 async function ponerMensaje(db, mesa, q, texto, secreta) {
   const de = q.dm ? "dm" : q.j.id;
   const ahora = Date.now();
-  const rec = await db.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE mesa=? AND de=? AND t>?").bind(mesa.id, de, ahora - 60000).first();
-  if (rec && rec.n >= (q.dm ? LIM.dmPorMinuto : LIM.porMinuto)) throw new Fallo(429, "Vas muy deprisa. Espera un momento.");
-  const todos = await db.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE mesa=? AND t>?").bind(mesa.id, ahora - 60000).first();
-  if (todos && todos.n >= LIM.mesaPorMinuto) throw new Fallo(429, "El chat va muy cargado. Espera un momento.");
-  const r = await db
-    .prepare("INSERT INTO mensajes(mesa,de,nombre,dm,texto,t) VALUES(?,?,?,?,?,?)")
-    .bind(mesa.id, de, q.dm ? "Máster" : q.j.nombre, q.dm ? (secreta ? 2 : 1) : 0, texto, ahora)
-    .run();
-  await db
-    .prepare("DELETE FROM mensajes WHERE mesa=? AND id NOT IN (SELECT id FROM mensajes WHERE mesa=? ORDER BY id DESC LIMIT ?)")
-    .bind(mesa.id, mesa.id, LIM.mensajes)
-    .run();
-  if (!q.dm) await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE jugador=?").bind(q.j.id).run());
-  return { id: r && r.meta ? r.meta.last_row_id : 0, t: ahora };
+  const [rec, todos] = (
+    await db.batch([
+      db.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE mesa=? AND de=? AND t>?").bind(mesa.id, de, ahora - 60000),
+      db.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE mesa=? AND t>?").bind(mesa.id, ahora - 60000),
+    ])
+  ).map((r) => r.results[0]);
+  if (rec.n >= (q.dm ? LIM.dmPorMinuto : LIM.porMinuto)) throw new Fallo(429, "Vas muy deprisa. Espera un momento.");
+  if (todos.n >= LIM.mesaPorMinuto) throw new Fallo(429, "El chat va muy cargado. Espera un momento.");
+  const L = [
+    [db.prepare("INSERT INTO mensajes(mesa,de,nombre,dm,texto,t) VALUES(?,?,?,?,?,?)").bind(mesa.id, de, q.dm ? "Máster" : q.j.nombre, q.dm ? (secreta ? 2 : 1) : 0, texto, ahora)],
+    [db.prepare("DELETE FROM mensajes WHERE mesa=? AND id NOT IN (SELECT id FROM mensajes WHERE mesa=? ORDER BY id DESC LIMIT ?)").bind(mesa.id, mesa.id, LIM.mensajes)],
+  ];
+  if (!q.dm) L.push([db.prepare("DELETE FROM hablando WHERE jugador=?").bind(q.j.id), HABLANDO]);
+  const [puesto] = await deUnViaje(db, L);
+  return { id: puesto.meta.last_row_id, t: ahora };
 }
 
 /* ---- el personaje que envía cada jugador ----

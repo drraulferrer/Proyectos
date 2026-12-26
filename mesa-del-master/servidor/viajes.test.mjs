@@ -133,3 +133,18 @@ test("si falta una tabla que no se crea sola, el error sigue siendo el de siempr
   console.error = callado;
   assert.deepEqual([r.estado, r.error], [503, "A la base de datos le faltan las tablas (servidor/esquema.sql)."]);
 });
+
+test("escribir en el chat son tres viajes, y si hay que crear una tabla el mensaje no sale dos veces", async () => {
+  const { DB, api, ruta, dm, ana } = await montar();
+  const a = await api("POST", ruta + "/chat", { texto: "uno" }, ana);
+  igualViajes(a, 3, "un jugador");
+  await api("POST", ruta + "/hablando", { si: true }, ana);
+  DB.raw.exec("DROP TABLE hablando");
+  const b = await api("POST", ruta + "/chat", { texto: "dos" }, ana);
+  assert.equal(b.estado, 200);
+  const c = await api("POST", ruta + "/chat", { texto: "/secreta d20" }, dm);
+  igualViajes(c, 3, "el máster");
+  const M = DB.raw.prepare("SELECT id,texto,dm FROM mensajes ORDER BY id").all();
+  assert.deepEqual(M.map((m) => m.id), [a.data.id, b.data.id, c.data.id]);
+  assert.deepEqual(M.map((m) => m.dm), [0, 0, 2]);
+});
