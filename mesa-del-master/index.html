@@ -1731,7 +1731,7 @@ label{display:flex;flex-direction:column;gap:3px}
           <span class="small muted" style="flex:1 1 14em">Elige al personaje que habla para que el máster use sus estadísticas.</span></div>
         <form id="ia-form" class="bar" autocomplete="off">
           <label><span id="ia-label"></span><textarea id="ia-input"></textarea></label>
-          <button type="button" id="ia-mic" aria-pressed="false">Hablar</button>
+          <button type="button" id="ia-mic" aria-pressed="false">Dictar</button>
           <button type="submit" class="pri" id="ia-send">Enviar</button>
           <button type="button" id="ia-stop" hidden>Parar</button>
         </form>
@@ -2593,7 +2593,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="ritmo.js?v=8"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="visor-grupo.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script><script src="metas.js?v=1"></script><script src="preguntas.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=5"></script>
-<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=1"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=1"></script>
+<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=1"></script>
 <script src="expansiones.js?v=8"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
@@ -2601,7 +2601,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=2"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
 <script src="mundo.js?v=6"></script>
 <script src="mundo-mapas.js?v=2"></script>
-<script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
+<script src="piloto.js?v=4"></script><script src="voz.js?v=2"></script>
 <script src="bitacora.js?v=2"></script>
 <script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=4"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=5"></script><script src="aspecto.js?v=1"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=7"></script><script src="oficial.js?v=1"></script><script src="pdfbase.js?v=1"></script><script src="fichapdf.js?v=2"></script>
@@ -7681,20 +7681,20 @@ $("#ia-modes").addEventListener("click",function(e){var b=e.target.closest("[dat
 /* Dictar en el panel, para quien juega alrededor de una pantalla. Con «Todo el grupo», lo hablado entre varios se resume en la decisión del grupo
    antes de enviarlo; queda en la caja para repasarlo y se puede volver a lo dictado. */
 var micD=null,micRaw="",micBase="";
-function micDraw(){var b=$("#ia-mic");b.textContent=micD?"Parar de escuchar":"Hablar";b.setAttribute("aria-pressed",String(!!micD));$("#ia-mic-raw").hidden=!micRaw}
-function micCorta(){if(micD)micD.cortar();micD=null;micRaw="";$("#ia-mic-msg").textContent="";micDraw()}
-function micFin(aviso){micD=null;var i=$("#ia-input"),el=$("#ia-mic-msg"),t=i.value.trim();el.textContent=aviso||(t?"Repasa el texto y pulsa «"+$("#ia-send").textContent+"».":"");micDraw();
+function micDraw(){var b=$("#ia-mic");b.textContent=micD?"Parar de escuchar":"Dictar";b.setAttribute("aria-pressed",String(!!micD));$("#ia-mic-raw").hidden=!micRaw}
+function micCorta(){if(micD){micD.cortar();AL.micro(false)}micD=null;micRaw="";$("#ia-mic-msg").textContent="";micDraw()}
+function micFin(aviso){micD=null;AL.micro(false);var i=$("#ia-input"),el=$("#ia-mic-msg"),t=i.value.trim();el.textContent=aviso||(t?"Repasa el texto y pulsa «"+$("#ia-send").textContent+"».":"");micDraw();
   if(t===micBase||S.ia.mode==="copiloto"||$("#ia-who").value||!VZ.largo(t)||busy||!canAsk())return;
   var P=apJSON(VZ.encargo(t,roster().map(function(p){return p.name}).filter(Boolean),true));el.textContent="Resumiendo lo que habéis hablado…";
   P.then(function(j){drawIA();apS().stop=false;if(i.value.trim()!==t){el.textContent="";return}var r=VZ.leer(j,roster().map(function(p){return p.name}).filter(Boolean));
     if(!r){el.textContent="No se ha podido resumir. Se enviará tal como está.";return}
     micRaw=t;i.value=VZ.resumen(r);el.textContent="Esta es la decisión del grupo. Corrígela si hace falta y envíala.";micDraw()})}
 $("#ia-mic").onclick=function(){var el=$("#ia-mic-msg"),i=$("#ia-input"),C=VZ&&VZ.motor(window);if(micD){micD.parar();return}
-  if(!C){el.textContent=VZ?VZ.SIN_MOTOR:"";return}stopSpeak();micRaw="";micBase=i.value.trim();
+  if(!C){el.textContent=VZ?VZ.SIN_MOTOR:"";return}stopSpeak();AL.micro(true);micRaw="";micBase=i.value.trim();
   el.textContent="Escuchando. El navegador convierte la voz en texto y puede usar sus propios servidores para hacerlo.";
   micD=VZ.dictado(C,{base:i.value,max:4000,alTexto:function(t){i.value=t;i.scrollTop=i.scrollHeight},alFin:micFin});micDraw()};
 $("#ia-mic-raw").onclick=function(){$("#ia-input").value=micRaw;micRaw="";$("#ia-mic-msg").textContent="";micDraw()};
-$("#ia-input").addEventListener("input",function(){if(micD){micD.cortar();micD=null;$("#ia-mic-msg").textContent="";micDraw()}});
+$("#ia-input").addEventListener("input",function(){if(micD){micD.cortar();micD=null;AL.micro(false);$("#ia-mic-msg").textContent="";micDraw()}});
 $("#ia-form").addEventListener("submit",function(e){e.preventDefault();var i=$("#ia-input"),q=i.value.trim();if(!q||!ready())return;micCorta();i.value="";
   if(S.ia.mode==="copiloto")copilot(q);else say(whoWrap(q))});
 $("#ia-input").addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();$("#ia-send").click()}});
@@ -8547,42 +8547,44 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
   psApi("POST","mesas/"+me.id+"/reaccion",{k:k},me.tk).then(function(d){reSale(me,k,me.dm?"Máster":"",(me.dm?"dm":me.yo)+":"+d.t)},function(er){chNote(er.message)})});
 /* ---- chat: una sola conversación activa por página ---- */
 var CH={el:null};
-function chStop(){if(CH.timer)clearInterval(CH.timer);if(CH.mic)CH.mic.cortar();if(CH.hab)clearInterval(CH.hab);CH={el:null}}
+function chStop(){if(CH.timer)clearInterval(CH.timer);if(CH.mic){CH.mic.cortar();AL.micro(false)}if(CH.hab)clearInterval(CH.hab);CH={el:null}}
 function chAlto(i){i.style.height="auto";i.style.height=Math.min(i.scrollHeight+2,180)+"px"}
 function chVoz(me,t){var n=me.el&&me.el.querySelector(".ch-voz");if(n)n.textContent=t||""}
-function chMic(me){var b=me.el&&me.el.querySelector(".ch-mic");if(!b)return;b.textContent=me.mic?"Parar":"Hablar";b.setAttribute("aria-pressed",String(!!me.mic))}
+function chMic(me){var b=me.el&&me.el.querySelector(".ch-mic");if(!b)return;b.textContent=me.mic?"Parar":"Dictar";b.setAttribute("aria-pressed",String(!!me.mic))}
 /* Mientras habla, y hasta 45 s más para repasar lo dictado, la mesa sabe que falta por contestar. Al enviar, el servidor ya retira el aviso. */
 function chHabla(me,si,ya){if(si===!!me.hab){if(!si)chVoz(me,"");return}clearInterval(me.hab);me.hab=0;function di(v){psApi("POST","mesas/"+me.id+"/hablando",{si:v},me.tk).then(null,function(){})}
   if(si){di(true);me.hab=setInterval(function(){if(!me.mic&&Date.now()-(me.fin||0)>45000){chHabla(me,false);return}di(true)},10000)}else{chVoz(me,"");if(!ya)di(false)}}
+/* Cada cuánto se mira el chat: 2 s durante el minuto siguiente a un mensaje o a escribir, y 5 s el resto. */
+function chCada(viva,ahora){return viva&&ahora-viva<60000?2000:5000}
 function chNote(t){var n=CH.el&&CH.el.querySelector(".ch-msg");if(n)n.textContent=t||""}
 function chStart(el,o){if(CH.el===el&&CH.id===o.id&&CH.tk===o.tk)return;chStop();
   var me=CH={el:el,id:o.id,tk:o.tk,dm:!!o.dm,always:!!o.always,onInfo:o.onInfo,L:[],last:0,total:0,yo:"",busy:false,timer:0};
-  el.innerHTML='<div class="ch-list" role="log" aria-live="polite" tabindex="0"></div><form class="ch-form" autocomplete="off"><textarea class="ch-in" rows="1" maxlength="600" placeholder="Escribe al grupo, o /roll 2d6+3" aria-label="Mensaje para el grupo"></textarea>'+(o.dm||!VZ?"":'<button type="button" class="ch-mic" aria-pressed="false">Hablar</button>')+'<button type="submit" class="pri">Enviar</button></form><p class="sub ch-voz" role="status"></p><p class="sub ch-hab" role="status"></p>'+
+  el.innerHTML='<div class="ch-list" role="log" aria-live="polite" tabindex="0"></div><form class="ch-form" autocomplete="off"><textarea class="ch-in" rows="1" maxlength="600" placeholder="Escribe al grupo, o /roll 2d6+3" aria-label="Mensaje para el grupo"></textarea>'+(o.dm||!VZ?"":'<button type="button" class="ch-mic" aria-pressed="false">Dictar</button>')+'<button type="submit" class="pri">Enviar</button></form><p class="sub ch-voz" role="status"></p><p class="sub ch-hab" role="status"></p>'+
     '<div class="ch-reac" role="group" aria-label="Reaccionar">'+VIVO.REAC.map(function(r){return'<button type="button" data-reac="'+r[0]+'" aria-label="'+r[2]+'" title="'+r[2]+'">'+r[1]+'</button>'}).join("")+'</div>'+(o.dm?'<div class="ch-dice" role="group" aria-label="Tirar dados">'+[4,6,8,10,12,20,100].map(function(n){return'<button type="button" data-ch-d="'+n+'">d'+n+'</button>'}).join("")+'<label><input type="checkbox" class="ch-sec" style="min-height:0"> Secreta</label>':'<div class="ch-dice">'+bdHtml())+'<label><input type="checkbox" class="ch-snd" style="min-height:0"'+(dSnd?" checked":"")+'> Sonido</label></div><p class="sub ch-msg" role="status"></p>';
   el.querySelector(".ch-dice").addEventListener("click",function(e){var b=e.target.closest("[data-ch-d]");if(!b||CH!==me)return;var sec=el.querySelector(".ch-sec");b.disabled=true;
     psApi("POST","mesas/"+me.id+"/chat",{texto:"/roll 1d"+(parseInt(b.getAttribute("data-ch-d"),10)||20),secreta:!!(sec&&sec.checked)},me.tk).then(function(){b.disabled=false;chNote("");chPoll()},function(er){b.disabled=false;chNote(er.message)})});
-  el.querySelector("form").addEventListener("submit",function(e){e.preventDefault();var inp=el.querySelector(".ch-in"),t=inp.value.trim();if(!t||CH!==me||inp.disabled)return;var dic=!!me.hab;if(me.mic){me.mic.cortar();me.mic=null}inp.disabled=true;chNote("");chMic(me);
+  el.querySelector("form").addEventListener("submit",function(e){e.preventDefault();var inp=el.querySelector(".ch-in"),t=inp.value.trim();if(!t||CH!==me||inp.disabled)return;var dic=!!me.hab;if(me.mic){me.mic.cortar();me.mic=null;AL.micro(false)}inp.disabled=true;chNote("");chMic(me);
     psApi("POST","mesas/"+me.id+"/chat",{texto:t},me.tk).then(function(){inp.disabled=false;inp.value="";chAlto(inp);chHabla(me,false,true);if(!dic)inp.focus();chPoll()},function(er){inp.disabled=false;chNote(er.message)})});
   (function(){var inp=el.querySelector(".ch-in"),b=el.querySelector(".ch-mic");
     inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();el.querySelector(".ch-form [type=submit]").click()}});
-    inp.addEventListener("input",function(){chAlto(inp);if(me.mic){me.mic.cortar();me.mic=null;chVoz(me,"");chMic(me)}if(!inp.value.trim())chHabla(me,false)});
+    inp.addEventListener("input",function(){me.viva=Date.now();chAlto(inp);if(me.mic){me.mic.cortar();me.mic=null;AL.micro(false);chVoz(me,"");chMic(me)}if(!inp.value.trim())chHabla(me,false)});
     if(b)b.onclick=function(){var C=VZ.motor(window);if(me.mic){me.mic.parar();return}if(!C){chVoz(me,VZ.SIN_MOTOR);return}
-      chVoz(me,"Escuchando. Tu navegador convierte la voz en texto y puede usar sus propios servidores; a la mesa solo llega lo escrito.");chHabla(me,true);
-      me.mic=VZ.dictado(C,{base:inp.value,max:600,alTexto:function(t){inp.value=t;chAlto(inp)},alFin:function(a){me.mic=null;me.fin=Date.now();chMic(me);var hay=!!inp.value.trim();if(!hay)chHabla(me,false);chVoz(me,a||(hay?"Repasa el texto y pulsa «Enviar».":"No se ha oído nada. Vuelve a pulsar «Hablar»."))}});chMic(me)}})();
+      chVoz(me,"Escuchando. Lo que digas se escribe aquí; los demás no te oyen. Tu navegador puede usar sus propios servidores; a la mesa solo llega lo escrito.");chHabla(me,true);AL.micro(true);
+      me.mic=VZ.dictado(C,{base:inp.value,max:600,alTexto:function(t){inp.value=t;chAlto(inp)},alFin:function(a){AL.micro(false);me.mic=null;me.fin=Date.now();chMic(me);var hay=!!inp.value.trim();if(!hay)chHabla(me,false);chVoz(me,a||(hay?"Repasa el texto y pulsa «Enviar».":"No se ha oído nada. Vuelve a pulsar «Dictar»."))}});chMic(me)}})();
   el.querySelector(".ch-list").addEventListener("click",function(e){var b=e.target.closest("[data-ch-rm]");if(!b||CH!==me||!me.dm)return;
     psApi("DELETE","mesas/"+me.id+"/chat/"+(parseInt(b.getAttribute("data-ch-rm"),10)||0),undefined,me.tk).then(function(){chPoll(true)},function(er){chNote(er.message)})});
   el.querySelector(".ch-snd").onchange=function(){dSndSet(this.checked)};
   chPoll();
-  me.timer=setInterval(function(){if(CH!==me||document.hidden)return;if(me.always||me.el.offsetParent!==null)chPoll()},5000)}
+  me.timer=setInterval(function(){if(CH!==me||document.hidden||Date.now()-(me.t0||0)<chCada(me.viva,Date.now())-100)return;if(me.always||me.el.offsetParent!==null)chPoll()},1000)}
 /* Tras escribir o tirar: si ya hay una lectura en marcha, puede haber salido antes, así que se repite al acabar. */
 function chYa(){if(CH.busy)CH.otra=true;else chPoll()}
 function chOtra(me){if(me.otra){me.otra=false;chPoll()}}
-function chPoll(full){var me=CH;if(!me.el||me.busy)return;me.busy=true;var whole=full||!me.last;
+function chPoll(full){var me=CH;if(!me.el||me.busy)return;me.busy=true;me.t0=Date.now();var whole=full||!me.last;
   psApi("GET","mesas/"+me.id+"/chat"+(whole?"":"?desde="+me.last),undefined,me.tk).then(function(d){me.busy=false;if(CH!==me)return;
     var got=Array.isArray(d.mensajes)?d.mensajes:[],n=got.length;
     if(!whole&&d.total!==me.total+n){me.last=0;chPoll(true);return} /* alguien ha borrado: se vuelve a pedir entero */
-    me.L=whole?got:me.L.concat(got);me.total=d.total|0;me.yo=String(d.yo||"");me.J=Array.isArray(d.jugadores)?d.jugadores:[];reLlega(me,d);if(n&&me.ok&&window.DSP)DSP.vive();me.last=me.L.length?me.L[me.L.length-1].id|0:0;
-    var hb=(Array.isArray(d.hablan)?d.hablan:[]).filter(function(x){return String(x)!==me.yo}),hj=(Array.isArray(d.jugadores)?d.jugadores:[]).filter(function(j){return hb.indexOf(j.id)>=0}).map(function(j){return j.pj||j.nombre}),he=me.el.querySelector(".ch-hab"),ht=hj.length?hj.join(", ")+(hj.length>1?" están hablando":" está hablando")+" por el micrófono.":"";if(he&&he.textContent!==ht)he.textContent=ht;
+    me.L=whole?got:me.L.concat(got);me.total=d.total|0;me.yo=String(d.yo||"");me.J=Array.isArray(d.jugadores)?d.jugadores:[];reLlega(me,d);if(n&&me.ok)me.viva=Date.now();if(n&&me.ok&&window.DSP)DSP.vive();me.last=me.L.length?me.L[me.L.length-1].id|0:0;
+    var hb=(Array.isArray(d.hablan)?d.hablan:[]).filter(function(x){return String(x)!==me.yo}),hj=(Array.isArray(d.jugadores)?d.jugadores:[]).filter(function(j){return hb.indexOf(j.id)>=0}).map(function(j){return j.pj||j.nombre}),he=me.el.querySelector(".ch-hab"),ht=hj.length?hj.join(", ")+(hj.length>1?" están dictando un mensaje.":" está dictando un mensaje."):"";if(he&&he.textContent!==ht)he.textContent=ht;
     if(n||whole)chDraw();chNote("");var top=me.top|0;if(me.ok)chRoll(got.filter(function(x){return(x.id|0)>top}));me.ok=true;me.top=Math.max(top,me.last|0);if(me.onInfo)me.onInfo(d,null,whole?0:got.filter(function(m){return String(m.de)!==me.yo}).length);chOtra(me)},
   function(e){me.busy=false;me.otra=false;if(CH!==me)return;if(e.status===401||e.status===404){if(me.onInfo)me.onInfo(null,e,0)}else chNote(e.message)})}
 /* una tirada nueva en el chat se ve rodar en la pantalla de quien esté en la mesa */
@@ -9875,7 +9877,7 @@ function psSite(){if(!PS.built)psSiteBuild();var root=$("#ps"),sn=PS.snap||{},in
   if(PS.tab==="tablero"&&!TB.st)PS.tab="mesa";$("#ps-tab-tb").hidden=!TB.st;if(PS.tab==="codice"&&!sn.adult)PS.tab="mesa";$("#ps-tab-cod").hidden=!sn.adult;
   ["mesa","pj","tablero","diario","chat","codice"].forEach(function(k){$("#ps-p-"+k).hidden=PS.tab!==k;$('[data-ps-tab="'+k+'"]').setAttribute("aria-pressed",PS.tab===k)});
   root.classList.toggle("ps-fino",PS.tab!=="mesa");root.classList.toggle("ps-ch",PS.tab==="chat");psYo();
-  $("#ps-codigo").hidden=$("#ps-lim").hidden=$("#ps-aj").hidden=$("#ps-son").hidden=PS.tab!=="mesa";$("#ps-desp").hidden=PS.tab!=="mesa"||!DSP.puede();$("#ps-avi").hidden=PS.tab!=="mesa";$("#ps-desp-c").checked=dspSi();DSP.mira();psLimDraw();$("#ps-dot").hidden=!PS.unread;if(PS.tab==="diario"&&(PS.dv||"notas")==="notas")PS.notaNueva=false;$("#ps-dot-n").hidden=!PS.notaNueva;$("#ps-dot-p").hidden=!guNueva()&&!oriPide1();
+  $("#ps-codigo").hidden=$("#ps-lim").hidden=$("#ps-aj").hidden=PS.tab!=="mesa";$("#ps-son").hidden=psSonOculto();$("#ps-desp").hidden=PS.tab!=="mesa"||!DSP.puede();$("#ps-avi").hidden=PS.tab!=="mesa";$("#ps-desp-c").checked=dspSi();DSP.mira();psLimDraw();$("#ps-dot").hidden=!PS.unread;if(PS.tab==="diario"&&(PS.dv||"notas")==="notas")PS.notaNueva=false;$("#ps-dot-n").hidden=!PS.notaNueva;$("#ps-dot-p").hidden=!guNueva()&&!oriPide1();
   var dv=PS.dv||"notas";$("#ps-notas").hidden=dv!=="notas";$("#ps-libro").hidden=dv!=="libro";[].forEach.call(document.querySelectorAll("[data-ps-dv]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-ps-dv")===dv)});
   if(PS.tab==="mesa"){var party=Array.isArray(sn.party)?sn.party.slice(0,20):[];
     var pm=feCaja()+(guNueva()?'<div class="ps-box"><h2>Tienes una propuesta de personaje</h2><p style="margin:0">El máster te propone a '+esc(HJ.resumen(PS.gd.propuesta))+'.</p><div class="bar"><button type="button" class="pri" data-gu-ver="1">Ver el personaje</button></div></div>':"")+(inv.texto?'<div class="ps-box"><h2>Del máster</h2><p style="white-space:pre-wrap;margin:0;overflow-wrap:anywhere">'+esc(psStr(inv.texto,1200))+'</p>'+(inv.firma?'<p class="sub" style="text-align:right">'+esc(psStr(inv.firma,60))+'</p>':"")+'</div>':"")+(psInfHtml(sn.inf)?'<details class="ps-box ps-inf"><summary>Informe de la aventura</summary>'+psInfHtml(sn.inf)+'</details>':"")+
@@ -9908,7 +9910,9 @@ function psTabB(k,t,svg,extra,dot){return'<button type="button" data-ps-tab="'+k
 var PSN={on:false,v:.6,s:null,t:0,fallos:0,busy:false,mal:false};
 try{var pnv=parseFloat(localStorage.getItem(LS+"-ps-vol"));if(pnv>=0&&pnv<=1)PSN.v=pnv}catch(e){}
 function psSonQuiere(v){try{if(v===undefined)return localStorage.getItem(LS+"-ps-son")==="1";localStorage.setItem(LS+"-ps-son",v?"1":"0")}catch(e){}return false}
-function psSonTxt(){var s=PSN.s;if(PSN.mal)return"No hay conexión con la mesa. Se vuelve a intentar solo.";if(!s)return"Buscando qué suena en la mesa…";var f=SON.frase(s);
+/* Mientras no se haya elegido, el botón sale en todas las pestañas; después, solo en «La mesa» y donde se acaba de tocar. */
+function psSonOculto(){if(PS.tab==="mesa"||PSN.ver===PS.tab)return false;try{return localStorage.getItem(LS+"-ps-son")!==null}catch(e){return true}}
+function psSonTxt(){var s=PSN.s;if(PSN.mal)return"No hay conexión con la mesa. Se vuelve a intentar solo.";if(!s)return"Buscando qué suena en la mesa…";if(AL.parado())return"El móvil ha parado el sonido. Toca la pantalla para que vuelva.";var f=SON.frase(s);
   return(f?"Suena: "+f+".":s.mio?"":"El máster no ha puesto ningún sonido.")+(s.mio?(f?" ":"")+"El máster tiene puesta una música suya, que solo se oye en su pantalla.":"")}
 function psSonDraw(){var el=$("#ps-son");if(!el)return;
   if(!PSN.on){el.innerHTML='<button type="button" data-ps-son="1">Oír el ambiente de la mesa</button>';return}
@@ -9920,7 +9924,7 @@ function psSonPon(on){if(on&&!AL.desbloquear())return;PSN.on=on;PSN.fx=null;psSo
 function psSonPoll(){if(!PSN.on||PSN.busy)return;if(!PS.me){psSonPon(false);return}PSN.busy=true;
   psApi("GET","mesas/"+PS.id+"/sonido",undefined,PS.me.token).then(function(d){if(!PSN.on)return;var s=SON.publico(d&&d.s),a=PSN.s,fx=SON.nuevos(s.fx,PSN.fx);PSN.mal=false;PSN.s=s;PSN.fx=fx.v;fx.L.forEach(function(k){AL.efecto(k)});
     if(!a||a.a!==s.a||JSON.stringify(a.c)!==JSON.stringify(s.c))AL.ambiente(s.a,s.c);if(a&&a.m!==s.m)PSN.fallos=0;if(!a||a.m!==s.m)AL.musica(s.m,null,function(mal){if(mal&&PSN.s===s&&PSN.fallos++<3)PSN.s=null});AL.iniciar();psSonDraw()},function(er){PSN.mal=!!er.corte||er.status>=500;psSonDraw()}).then(function(){PSN.busy=false})}
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-ps-son]");if(b){psSonPon(b.getAttribute("data-ps-son")==="1");return}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-ps-son]");if(b){PSN.ver=PS.tab;psSonPon(b.getAttribute("data-ps-son")==="1");return}if(PSN.on&&AL.parado())AL.iniciar();
   if(!PSN.on&&PS.built&&PS.me&&!PSN.ya&&psSonQuiere()){PSN.ya=true;psSonPon(true)}});
 document.addEventListener("input",function(e){if(e.target.id!=="ps-son-v")return;PSN.v=parseFloat(e.target.value)||0;psSonVol();try{localStorage.setItem(LS+"-ps-vol",String(PSN.v))}catch(er){}});
 /* ---- notas del diario del personaje: las automáticas que manda la app del máster y las que escribe el jugador ---- */

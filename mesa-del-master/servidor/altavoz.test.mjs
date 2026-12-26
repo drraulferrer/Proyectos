@@ -4,7 +4,7 @@ import "../sonido.js";
 import "../altavoz.js";
 
 /* Un AudioContext de mentira que apunta lo que arranca y lo que para. */
-function banco() {
+function banco(nav) {
   const B = { on: [], cargas: [], timers: [], url: [], audio: null };
   const par = () => ({ value: 1, setValueAtTime(v) { this.value = v; }, linearRampToValueAtTime(v) { this.value = v; }, cancelScheduledValues() {}, setTargetAtTime(v) { this.value = v; } });
   const nodo = (x) => ({ connect(d) { this.a = d; return d; }, disconnect() {}, ...x });
@@ -21,7 +21,7 @@ function banco() {
   }
   class Audio { constructor() { B.audio = this; this.paused = true; } play() { this.paused = false; return Promise.resolve(); } pause() { this.paused = true; } }
   B.al = globalThis.ALTAVOZ.crear({
-    base: "snd/", Ctx, Audio, azar: () => 0.5,
+    base: "snd/", nav, Ctx, Audio, azar: () => 0.5,
     bajar: (u) => { B.cargas.push(u); return u.includes("falla") || B.sinRed ? Promise.reject(new Error("red")) : Promise.resolve({ n: u }); },
     bajarBlob: (u) => { B.cargas.push(u); return Promise.resolve({ blob: u }); },
     aUrl: (b) => { const u = "blob:" + (b.blob || b); B.url.push(u); return u; }, sueltaUrl: (u) => { B.url = B.url.filter((x) => x !== u); },
@@ -112,4 +112,28 @@ test("si una música no se puede reproducir, lo dice; si acaba, no", async () =>
   b.audio.play = () => Promise.resolve();
   b.al.musica("victoria", null, (mal) => v.push(mal)); await tic(); await tic(); b.audio.onended();
   assert.deepEqual(v, [true, false]);
+});
+
+test("en el iPhone pide sonar aunque el móvil esté en silencio, y cede mientras se dicta", () => {
+  const nav = { audioSession: { type: "auto" } }, b = banco(nav);
+  assert.equal(nav.audioSession.type, "auto", "sin sonido puesto no toca nada");
+  b.al.micro(true); b.al.micro(false);
+  assert.equal(nav.audioSession.type, "auto", "dictar sin sonido puesto tampoco");
+  b.al.desbloquear();
+  assert.equal(nav.audioSession.type, "playback");
+  b.al.micro(true);
+  assert.equal(nav.audioSession.type, "auto");
+  b.al.iniciar();
+  assert.equal(nav.audioSession.type, "auto", "el sondeo no le quita el micrófono");
+  b.al.micro(false);
+  assert.equal(nav.audioSession.type, "playback");
+});
+
+test("se sabe si el móvil ha parado el sonido, y volver a tocar lo reanuda", () => {
+  const b = banco({});
+  assert.equal(b.al.parado(), false);
+  b.al.desbloquear(); b.al.ctx().state = "interrupted";
+  assert.equal(b.al.parado(), true);
+  b.al.iniciar();
+  assert.equal(b.al.parado(), false);
 });
