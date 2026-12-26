@@ -10,19 +10,32 @@ Un Chrome sin ventana contra un servidor local, con un panel inventado que tiene
 
 | N.º | Qué | Cuándo pasa | Hoy | Estado |
 |---|---|---|---|---|
-| 1 | Cada imagen que sale del almacén repinta la app entera: decenas de repintados seguidos | Al abrir y al cambiar de historia | 904 ms de bloqueo al abrir | hecho: de 64 repintados al abrir a 2; falta la medida buena |
-| 2 | La página principal llega sin marca de versión y se descarga entera | En cada apertura | 500 KB; 0,18-0,24 s con esta conexión | hecho, en revisión: 0 KB si no ha cambiado |
-| 3 | `draw()` pinta todas las pestañas, también las ocultas | En cada clic y cada cambio | 37-49 ms por acción | en curso |
-| 4 | El sondeo del chat hace 10 consultas a la base de datos en fila | Cada 5 s, por pantalla abierta | 10 viajes; 111 ms si cada uno cuesta 10 | hecho, falta la revisión |
-| 5 | El resto de funciones del servidor encadenan de 2 a 4 consultas | Cada 2,5-8 s con la mesa abierta | 23-50 ms si cada una cuesta 10 | hecho, falta la revisión |
-| 6 | La página del jugador se repinta con cada sondeo | Cada 2,5-8 s | por medir | en curso |
-| 7 | Mapas de hasta 9 MB que se decodifican enteros | Al abrir el mapa | por medir | en curso |
-| 8 | Escenas, dados y figuras 3D | Al abrirlas | por medir | en curso |
+| 1 | Cada imagen que sale del almacén repinta la app entera: decenas de repintados seguidos | Al abrir y al cambiar de historia | 904 ms de bloqueo al abrir | hecho y medido |
+| 2 | La página principal llega sin marca de versión y se descarga entera | En cada apertura | 500 KB; 0,18-0,24 s con esta conexión | hecho y revisado: 0 KB si no ha cambiado |
+| 3 | `draw()` pinta todas las pestañas, también las ocultas | En cada clic y cada cambio | 37-49 ms por acción | hecho y medido: solo se pinta al momento la pestaña que se ve |
+| 4 | El sondeo del chat hace 10 consultas a la base de datos en fila | Cada 5 s, por pantalla abierta | 10 viajes; 111 ms si cada uno cuesta 10 | hecho y revisado |
+| 5 | El resto de funciones del servidor encadenan de 2 a 4 consultas | Cada 2,5-8 s con la mesa abierta | 23-50 ms si cada una cuesta 10 | hecho y revisado |
+| 6 | La página del jugador se repinta con cada sondeo | Cada 2,5-8 s | por medir | los sondeos ya eran baratos (57-134 ms por minuto) y no se tocan; se adelanta la apertura |
+| 7 | Mapas de hasta 9 MB que se decodifican enteros | Al abrir el mapa | por medir | el mapa normal ya iba bien; arreglados el mapa completo con niebla y las figuras de «Personajes» |
+| 8 | Escenas, dados y figuras 3D | Al abrirlas | por medir | abrir el 3D para la página la mitad de tiempo; la primera vez sigue lenta por la gráfica |
 | 9 | Cada cambio vuelve a escribir y a subir los 858 KB del panel | En cada cambio | Convertirlo a texto, 0,2 ms; escribirlo, 0,7 ms; copiarlo antes de subirlo, 0,3 ms. La subida (1.015 KB en el banco) va por detrás y no bloquea | no compensa: nadie lo notaría, y subir solo lo cambiado obligaría a tocar cómo se guarda en la cuenta |
 | 10 | 84 módulos de JavaScript sueltos | Primera visita; luego salen de la copia local | 300 KB comprimidos | hecho lo que compensa: ya no se comprueban en cada visita (de 94 peticiones a 6). Cargarlos bajo demanda ahorraría 3 ms |
 | 11 | Tests | Al desarrollar | 1.130 en 7,9 s | no compensa |
 
 ## Resultados
+
+Tres pasadas de cada versión, alternadas y sin nada más en marcha; vale la del medio. Con cuenta y todo junto.
+
+| Qué | Antes | Ahora | ¿Se nota? |
+|---|---|---|---|
+| Página bloqueada al abrir, ordenador | 876 ms | 9 ms | sí |
+| Peor parón al abrir, ordenador | 901 ms | 59 ms | sí |
+| Página bloqueada al abrir, móvil emulado | 4.261 ms | 205 ms | sí |
+| Abrir otra pestaña, ordenador (hasta pintarse) | 39-47 ms | 17-30 ms | no |
+| Abrir otra pestaña, móvil emulado | 72-100 ms | 18-44 ms | a veces |
+| Abrir Historia, ordenador | 38 ms | 42 ms | no, queda igual |
+
+Sin el cambio de las pestañas ocultas, el bloqueo al abrir en el móvil emulado sería de 340 ms y las pestañas seguirían como antes: por eso se queda.
 
 Servidor, con 10 ms simulados por viaje a la base (lo que tarda de verdad cada viaje en Cloudflare no está medido):
 
