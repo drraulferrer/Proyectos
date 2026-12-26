@@ -21,8 +21,11 @@ const sentencia = (sql, args) => ({
   first: async () => sqlite.prepare(sql).get(...args) ?? null,
   all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
   run: async () => {
-    const r = sqlite.prepare(sql).run(...args);
-    return { meta: { last_row_id: Number(r.lastInsertRowid), changes: Number(r.changes) } };
+    const s = sqlite.prepare(sql);
+    // como en D1, dentro de un batch también se devuelven las filas
+    if (s.columns().length) return { results: s.all(...args), meta: { changes: 0 } };
+    const r = s.run(...args);
+    return { results: [], meta: { last_row_id: Number(r.lastInsertRowid), changes: Number(r.changes) } };
   },
 });
 // en local la clave de alta es «local», salvo que se pase otra en CLAVE_ALTA

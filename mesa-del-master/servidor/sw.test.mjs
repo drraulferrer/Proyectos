@@ -70,10 +70,10 @@ test("si la red tarda, sale la copia y, sin cabecera de versión, se compara el 
 test("la página de una mesa y la del panel, que solo se distinguen en el manifiesto, cuentan como la misma versión", async () => {
   const panel = '<link rel="manifest" href="manifest.webmanifest"><body>v1', mesa = '<link rel="manifest" href="/api/mesas/abcd1234efgh/manifest"><body>v1';
   const igual = montar({ guardada: pagina(panel), red: pagina(mesa), tarda: true });
-  assert.equal(await igual.pedir("/?m=abcd1234efgh"), panel);
+  assert.equal(await igual.pedir("/?m=abcd1234efgh"), mesa, "la copia sale con el manifiesto de la mesa que se abre");
   assert.deepEqual(igual.mensajes, []);
   const vuelta = montar({ guardada: pagina(mesa), red: pagina(panel), tarda: true });
-  await vuelta.pedir("/");
+  assert.equal(await vuelta.pedir("/"), panel, "y el panel, con el suyo aunque la copia sea de una mesa");
   assert.deepEqual(vuelta.mensajes, []);
   const nueva = montar({ guardada: pagina(panel), red: pagina(mesa.replace("v1", "v2")), tarda: true });
   await nueva.pedir("/?m=abcd1234efgh");
@@ -156,4 +156,180 @@ test("al instalarse guarda la página limpia aunque la red la traiga redirigida"
   const copia = sw.almacen.get("index.html");
   assert.equal(copia.redirected, false);
   assert.equal(await copia.text(), "instalada");
+});
+
+/* Una red de verdad en pequeño: lo publicado cambia, /api/version dice su marca y cada petición queda apuntada.
+   El reloj es de mentira para poder mirar qué pasa un día después. */
+function mundo({ api = true, copia } = {}) {
+  let ahora = 1e12, pub = "A", red = true, rezaga = "";
+  const oyentes = {}, mensajes = [], almacen = new Map(copia || []), pedidas = [], alBajar = [], ventanas = [], http = new Map();
+  const clave = (k) => new URL(typeof k === "string" ? k : k.url, "https://app.test/").href;
+  const cache = {
+    match: async (k) => { const r = almacen.get(clave(k)); return r ? r.clone() : undefined; },
+    put: async (k, v) => { almacen.set(clave(k), new Response(await v.arrayBuffer(), { status: v.status, headers: v.headers })); },
+    addAll: async () => {},
+  };
+  const self = {
+    addEventListener: (t, f) => { oyentes[t] = f; }, skipWaiting: async () => {},
+    clients: { claim: async () => {}, matchAll: async () => ventanas.map((url) => ({ url, postMessage: (m) => mensajes.push(m) })) },
+  };
+  const html = (v, m) => '<link rel="manifest" href="' + (m ? "/api/mesas/" + m + "/manifest" : "manifest.webmanifest") + '"><script src="uno.js?v=' + (v === "A" ? 1 : 2) + '"></script>' + v;
+  const contesta = (u) => {
+    const v = u.pathname !== "/api/version" && rezaga || pub;
+    if (u.pathname === "/api/version") return api ? Response.json({ data: { p: "marca-" + v } }) : new Response("", { status: 404 });
+    if (u.pathname === "/") return new Response(html(v, (/[?&]m=([a-z0-9]{12})/.exec(u.search) || [])[1]), { headers: { "content-type": "text/html" } });
+    return new Response(u.pathname + " de " + v);
+  };
+  const fetch = async (k, o) => {
+    const u = new URL(clave(k)); ahora += 5;
+    if (o && o.cache === "only-if-cached") { const h = http.get(u.href); if (!h) throw new TypeError("no está"); return new Response(h); }
+    if (!red) throw new Error("sin red");
+    pedidas.push(u.pathname + u.search);
+    const r = contesta(u); if (alBajar.length && u.pathname === "/") alBajar.shift()();
+    ahora += 5; return r;
+  };
+  class Reloj extends Date { static now() { return ahora; } }
+  let plazos = [];
+  const arranca = () => new Function("self", "caches", "fetch", "location", "setTimeout", "Date", CODIGO)(self,
+    { open: async () => cache, keys: async () => [], delete: async () => true }, fetch, { origin: "https://app.test", hostname: "app.test", href: "https://app.test/sw.js" }, (f, ms) => { plazos.push([ms, f]); }, Reloj);
+  arranca();
+  const pide = async (ruta, mode = "no-cors") => {
+    let resp; const esperas = [];
+    ahora += 1000; oyentes.fetch({ request: { url: "https://app.test" + ruta, method: "GET", mode }, respondWith: (p) => { resp = p; }, waitUntil: (p) => { esperas.push(p); } });
+    const r = await resp, t = r && (await r.text()); for (let i = 0; i < esperas.length; i++) await esperas[i];
+    return t;
+  };
+  /* Una visita entera: la página, su módulo y la pregunta de version.js al terminar. Devuelve lo que se ve y lo que se pidió. */
+  const visita = async (ruta = "/") => {
+    pedidas.length = 0; plazos = [];
+    const pagina = await pide(ruta, "navigate"), src = /src="([^"]+)"/.exec(pagina)[1], modulo = await pide("/" + src);
+    await pide("/api/version").catch(() => {});
+    return { pagina, modulo, pedidas: pedidas.slice() };
+  };
+  const instala = async () => { let p; oyentes.install({ waitUntil: (x) => { p = x; } }); await p; };
+  return { visita, instala, pide, html, http, ventanas, mensajes, almacen, alBajar, pedidas, pasa: (ms) => { ahora += ms; }, publica: (v, paginaDe) => { pub = v; rezaga = paginaDe || ""; }, corta: () => { red = false; }, renace: arranca };
+}
+
+test("si lo publicado no ha cambiado, la página sale de la copia sin descargarla", async () => {
+  const w = mundo(); await w.instala();
+  const v = await w.visita();
+  assert.equal(v.pagina, w.html("A"));
+  assert.ok(!v.pedidas.includes("/"), v.pedidas.join(" "));
+});
+
+test("tras publicar, la primera visita ya enseña la versión nueva, sin aviso, y la siguiente sale de la copia", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); w.publica("B");
+  assert.equal((await w.visita()).pagina, w.html("B"));
+  assert.deepEqual(w.mensajes, []);
+  const v = await w.visita();
+  assert.equal(v.pagina, w.html("B"));
+  assert.ok(!v.pedidas.includes("/"));
+});
+
+test("sin red abre igual, con la página y los módulos de la misma versión", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); w.corta();
+  const v = await w.visita();
+  assert.equal(v.pagina, w.html("A")); assert.equal(v.modulo, "/uno.js de A");
+});
+
+test("si se publica mientras se descarga la página, esa copia no se da por buena", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); w.publica("B");
+  w.alBajar.push(() => w.publica("C"));
+  await w.visita(); // la página es la B, pero al terminar ya está publicada la C
+  assert.equal((await w.visita()).pagina, w.html("C"));
+});
+
+test("sin marca que preguntar (GitHub Pages) la página se pide siempre a la red", async () => {
+  const w = mundo({ api: false }); await w.instala(); await w.visita(); w.publica("B");
+  const v = await w.visita();
+  assert.equal(v.pagina, w.html("B")); assert.ok(v.pedidas.includes("/"));
+  assert.equal(v.pedidas.filter((x) => x === "/api/version").length, 1, "el service worker no pregunta por su cuenta");
+});
+
+test("la copia sale con el manifiesto de la mesa que se abre, como la manda el servidor", async () => {
+  const w = mundo(); await w.instala(); const m = "abcd1234efgh";
+  const v = await w.visita("/?m=" + m);
+  assert.equal(v.pagina, w.html("A", m)); assert.ok(!v.pedidas.some((x) => x.startsWith("/?")));
+  w.publica("B"); await w.visita("/?m=" + m); await w.visita("/?m=" + m);
+  assert.equal((await w.visita("/")).pagina, w.html("B"));
+  assert.equal((await w.visita("/?m=zzzz1234efgh")).pagina, w.html("B", "zzzz1234efgh"));
+});
+
+test("la copia se da por buena un día; después sale igual y se comprueba por detrás", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); w.pasa(25 * 3600e3);
+  const v = await w.visita();
+  assert.equal(v.pagina, w.html("A")); assert.ok(v.pedidas.includes("/"));
+  assert.ok(!(await w.visita()).pedidas.includes("/"));
+});
+
+test("lo que sabe el service worker sobrevive a que el navegador lo apague", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); w.renace();
+  assert.ok(!(await w.visita()).pedidas.includes("/"));
+});
+
+test("si la marca ya es la nueva y la página que llega es todavía la de antes, no se queda con ella", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); w.publica("B", "A");
+  assert.equal((await w.visita()).pagina, w.html("A"));
+  w.publica("B");
+  assert.equal((await w.visita()).pagina, w.html("B"));
+});
+
+test("un módulo con ?v= ya comprobado sale de la copia sin volver a pedirlo", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); await w.visita();
+  assert.deepEqual((await w.visita()).pedidas, ["/api/version", "/api/version"]);
+  w.publica("B");
+  const v = await w.visita();
+  assert.equal(v.modulo, "/uno.js de B", "el módulo que cambia de dirección se baja");
+  assert.deepEqual((await w.visita()).pedidas, ["/api/version", "/api/version"]);
+});
+
+test("un módulo bajado a caballo de una publicación no se da por bueno: se vuelve a pedir", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); w.publica("B", "A");
+  await w.pide("/dos.js?v=2"); // la dirección es nueva y el contenido, todavía el de antes
+  w.publica("B"); await w.visita();
+  assert.equal(await w.pide("/dos.js?v=2"), "/dos.js de A");
+  assert.equal(await w.pide("/dos.js?v=2"), "/dos.js de B");
+});
+
+test("los módulos comprobados se vuelven a pedir por detrás al cabo de una hora, por si uno cambió sin cambiar su ?v=", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); await w.visita(); w.pasa(59 * 60e3);
+  assert.ok(!(await w.visita()).pedidas.includes("/uno.js?v=1"));
+  w.pasa(2 * 60e3);
+  assert.ok((await w.visita()).pedidas.includes("/uno.js?v=1"));
+  assert.ok(!(await w.visita()).pedidas.includes("/uno.js?v=1"));
+});
+
+test("lo que no lleva versión en la dirección se sigue refrescando en cada uso; las fuentes, no", async () => {
+  const w = mundo(); await w.instala(); await w.visita();
+  for (const f of ["/img/a.webp", "/fuentes/a.otf"]) await w.pide(f);
+  await w.visita(); w.pedidas.length = 0;
+  for (const f of ["/img/a.webp", "/fuentes/a.otf"]) await w.pide(f);
+  assert.deepEqual(w.pedidas, ["/img/a.webp"]);
+});
+
+test("al instalarse se queda con los módulos que acaba de bajar la página abierta, sin pedirlos a la red", async () => {
+  const w = mundo(); w.ventanas.push("https://app.test/?m=abcd1234efgh");
+  w.http.set("https://app.test/?m=abcd1234efgh", w.html("A", "abcd1234efgh")); w.http.set("https://app.test/uno.js?v=1", "/uno.js de A");
+  await w.instala();
+  assert.deepEqual(w.pedidas, ["/api/version", "/", "/api/version"]);
+  assert.deepEqual((await w.visita()).pedidas, ["/api/version", "/api/version"]);
+});
+
+test("si la página abierta es de otra versión que la publicada, sus módulos no se dan por comprobados", async () => {
+  const w = mundo(); w.ventanas.push("https://app.test/");
+  w.http.set("https://app.test/", w.html("A")); w.http.set("https://app.test/uno.js?v=2", "a medias"); w.publica("B");
+  await w.instala();
+  assert.ok((await w.visita()).pedidas.includes("/uno.js?v=2"));
+});
+
+test("si el reloj se atrasa y después se publica, no se queda con la página de antes", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); await w.visita();
+  w.pasa(-3600e3); w.publica("B"); await w.pide("/api/version"); w.pasa(2 * 3600e3); await w.pide("/api/version");
+  assert.equal((await w.visita()).pagina, w.html("B"));
+});
+
+test("con el reloj atrasado y la vuelta a una versión anterior, no se da por buena la página retirada", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); w.pasa(2 * 3600e3); await w.visita();
+  w.pasa(-3600e3); w.publica("B"); assert.equal(await w.pide("/", "navigate"), w.html("B")); // se cierra antes de que version.js pregunte
+  w.publica("A"); assert.equal((await w.visita()).pagina, w.html("A"));
 });

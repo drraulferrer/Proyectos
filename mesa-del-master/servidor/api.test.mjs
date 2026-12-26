@@ -18,8 +18,26 @@ function d1() {
       const r = db.prepare(sql).run(...args);
       return { meta: { last_row_id: Number(r.lastInsertRowid), changes: Number(r.changes) } };
     },
+    filas: () => {
+      const s = db.prepare(sql);
+      if (s.columns().length) return { results: s.all(...args), meta: { changes: 0 } };
+      const r = s.run(...args);
+      return { results: [], meta: { last_row_id: Number(r.lastInsertRowid), changes: Number(r.changes) } };
+    },
   });
-  return { prepare: (sql) => sentencia(sql, []), batch: async (L) => Promise.all(L.map((s) => s.run())), raw: db };
+  // como en D1: un solo viaje, una transacción (si una sentencia falla no queda ninguna) y cada resultado con sus filas
+  const lote = async (L) => {
+    db.exec("BEGIN");
+    try {
+      const R = L.map((s) => s.filas());
+      db.exec("COMMIT");
+      return R;
+    } catch (e) {
+      db.exec("ROLLBACK");
+      throw e;
+    }
+  };
+  return { prepare: (sql) => sentencia(sql, []), batch: lote, raw: db };
 }
 
 function cliente(env) {

@@ -98,13 +98,24 @@ class Fallo extends Error {
   }
 }
 
+const CABECERAS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...CORS };
 function responder(estado, cuerpo) {
   return new Response(JSON.stringify(cuerpo), {
     status: estado,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...CORS },
+    headers: CABECERAS,
   });
 }
 const bien = (data) => responder(200, { ok: true, data, error: null });
+/* bien({ datos, ...resto }) cuando «datos» ya está escrito en JSON: se comprueba que se lee, pero no se vuelve a escribir. */
+function conTexto(datos, resto) {
+  let t = datos;
+  try {
+    JSON.parse(t);
+  } catch (e) {
+    t = "null";
+  }
+  return new Response('{"ok":true,"data":{"datos":' + t + "," + JSON.stringify(resto).slice(1) + ',"error":null}', { status: 200, headers: CABECERAS });
+}
 
 function azar(n) {
   const b = new Uint8Array(n);
@@ -169,31 +180,33 @@ function portador(req) {
   return m ? m[1] : "";
 }
 
-/* Quién llama: { dm:true } con la clave del máster, { j:fila } con la de un jugador, o null. */
-async function quien(db, mesa, req) {
-  const tk = portador(req);
-  if (!tk) return null;
-  const h = await resumen(tk);
-  if (h === mesa.clave) return { dm: true };
-  const j = await db.prepare("SELECT id,nombre,pj,rsvp FROM jugadores WHERE mesa=? AND token=?").bind(mesa.id, h).first();
-  return j ? { j } : null;
-}
-async function mesaDe(db, id) {
+function idMesa(id) {
   if (!/^[a-z0-9]{12}$/.test(id || "")) throw new Fallo(404, "Esa mesa no existe.");
-  const m = await db.prepare("SELECT id,clave,snap,t FROM mesas WHERE id=?").bind(id).first();
-  if (!m) throw new Fallo(404, "Esa mesa no existe.");
-  return m;
+  return id;
 }
-/* Los votos solo se leen si lo publicado lleva una votación: la lista se pide cada pocos segundos. */
-async function lista(db, mesa) {
-  const id = mesa.id;
-  const r = await conDados(db, () => conPedidos(db, () =>
-    db.prepare("SELECT j.id,j.nombre,j.pj,COALESCE(p.pj,'') AS pide,j.rsvp,d.c AS dado FROM jugadores j LEFT JOIN pedidos_pj p ON p.jugador=j.id AND p.mesa=j.mesa LEFT JOIN dados d ON d.jugador=j.id WHERE j.mesa=? ORDER BY j.t,j.rowid").bind(id).all()
-  ));
-  const L = (r.results || []).map(({ dado, ...j }) => (dado == null ? j : { ...j, dado }));
-  if (!/"fe":\[/.test(mesa.snap || "")) return L;
-  const v = await conVotos(db, () => db.prepare("SELECT jugador,v FROM votos WHERE mesa=?").bind(id).all());
-  const de = new Map((v.results || []).map((x) => [x.jugador, objeto(x.v)]));
+/* Lo publicado llega a 300 KB y casi ninguna petición lo usa: «snap» solo se lee si se pide. «fe» dice si lleva una votación de fechas. */
+const sqlMesa = (db, id, conSnap) => db.prepare("SELECT id,clave," + (conSnap ? "snap," : "") + "t,instr(snap,'\"fe\":[')>0 AS fe FROM mesas WHERE id=?").bind(id);
+/* La mesa y quién llama, en un viaje a la base: q es { dm:true } con la clave del máster, { j:fila } con la de un jugador, o null.
+   Aquí no se lee nada más: lo que depende del permiso se pide después de comprobarlo. */
+async function acceso(db, id, req, conSnap) {
+  const tk = portador(req);
+  const h = tk ? await resumen(tk) : "";
+  const L = [sqlMesa(db, idMesa(id), conSnap)];
+  if (h) L.push(db.prepare("SELECT id,nombre,pj,rsvp FROM jugadores WHERE mesa=? AND token=?").bind(id, h));
+  const [m, j] = (await db.batch(L)).map((r) => r.results[0]);
+  if (!m) throw new Fallo(404, "Esa mesa no existe.");
+  return { mesa: m, q: h && h === m.clave ? { dm: true } : j ? { j } : null };
+}
+/* Los jugadores de la mesa. Los votos solo se leen si lo publicado lleva una votación: la lista se pide cada pocos segundos. */
+function lecturaLista(db, mesa) {
+  const L = [[db.prepare("SELECT j.id,j.nombre,j.pj,COALESCE(p.pj,'') AS pide,j.rsvp,d.c AS dado FROM jugadores j LEFT JOIN pedidos_pj p ON p.jugador=j.id AND p.mesa=j.mesa LEFT JOIN dados d ON d.jugador=j.id WHERE j.mesa=? ORDER BY j.t,j.rowid").bind(mesa.id), PEDIDOS, DADOS]];
+  if (mesa.fe) L.push([db.prepare("SELECT jugador,v FROM votos WHERE mesa=?").bind(mesa.id), VOTOS]);
+  return L;
+}
+function lista(filas, votos) {
+  const L = filas.map(({ dado, ...j }) => (dado == null ? j : { ...j, dado }));
+  if (!votos) return L;
+  const de = new Map(votos.map((x) => [x.jugador, objeto(x.v)]));
   return L.map((j) => (de.has(j.id) ? { ...j, fe: de.get(j.id) } : j));
 }
 function objeto(t) {
@@ -212,6 +225,20 @@ async function conTabla(db, nombre, sql, fn) {
     if (!new RegExp("no such table: " + nombre, "i").test(String(e && e.message))) throw e;
     await db.prepare(sql).run();
     return await fn();
+  }
+}
+/* Varias sentencias en un solo viaje: L es una lista de [sentencia, ...las tablas suyas que pueden faltar], y devuelve lo de cada una.
+   Un batch de D1 es una transacción: si falta una tabla no queda nada hecho, se crean las que falten y se repite entero. */
+async function deUnViaje(db, L) {
+  const pide = () => db.batch(L.map((x) => x[0]));
+  try {
+    return await pide();
+  } catch (e) {
+    const falta = /no such table: (\w+)/i.exec(String(e && e.message));
+    const tablas = [...new Set(L.flatMap((x) => x.slice(1)))];
+    if (!falta || !tablas.some((sql) => sql.startsWith("CREATE TABLE IF NOT EXISTS " + falta[1] + " "))) throw e;
+    await db.batch(tablas.map((sql) => db.prepare(sql)));
+    return await pide();
   }
 }
 const PEDIDOS = "CREATE TABLE IF NOT EXISTS pedidos_pj (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, pj TEXT NOT NULL, t INTEGER NOT NULL)";
@@ -315,16 +342,18 @@ async function recordarEquipo(db, cuenta, equipo) {
   return nuevo;
 }
 const olvidarEquipos = (db, cuenta) => conEquipos(db, () => db.prepare("DELETE FROM equipos WHERE cuenta=?").bind(cuenta).run());
-/* La cuenta de quien llama, o null. */
-async function sesionDe(db, req) {
+/* La cuenta de quien llama, o null. «mas» añade en el mismo viaje datos de esa misma cuenta: { campos, junta, args }. */
+async function sesionDe(db, req, mas) {
   const tk = portador(req);
   if (!/^s_[0-9a-f]{48}$/.test(tk)) return null;
-  const s = await db.prepare("SELECT cuenta FROM sesiones WHERE token=? AND caduca>?").bind(await resumen(tk), Date.now()).first();
-  if (!s) return null;
-  return await db.prepare("SELECT id,usuario,sal,clave FROM cuentas WHERE id=?").bind(s.cuenta).first();
+  const { campos, junta, args } = mas || { campos: "", junta: "", args: [] };
+  return await db
+    .prepare("SELECT c.id,c.usuario,c.sal,c.clave" + campos + " FROM sesiones s JOIN cuentas c ON c.id=s.cuenta" + junta + " WHERE s.token=? AND s.caduca>?")
+    .bind(...args, await resumen(tk), Date.now())
+    .first();
 }
-async function conSesion(db, req) {
-  const c = await sesionDe(db, req);
+async function conSesion(db, req, mas) {
+  const c = await sesionDe(db, req, mas);
   if (!c) throw new Fallo(401, "La sesión ha caducado. Vuelve a entrar con tu usuario y contraseña.");
   return c;
 }
@@ -423,19 +452,16 @@ async function borrarCuenta(db, req) {
   return bien({});
 }
 async function leerPanel(db, req, url) {
-  const c = await conSesion(db, req);
-  const p = await db.prepare("SELECT v,t FROM paneles WHERE cuenta=?").bind(c.id).first();
-  if (!p) return bien({ datos: null, v: 0, t: 0 });
-  // quien ya tiene esa versión no vuelve a descargarla
-  if (String(p.v) === url.searchParams.get("v")) return bien({ igual: true, v: p.v, t: p.t });
-  const d = await db.prepare("SELECT datos FROM paneles WHERE cuenta=?").bind(c.id).first();
-  let datos = null;
-  try {
-    datos = JSON.parse(d.datos);
-  } catch (e) {
-    datos = null;
-  }
-  return bien({ datos, v: p.v, t: p.t });
+  const tiene = url.searchParams.get("v");
+  // quien ya tiene esa versión no vuelve a descargarla: el panel ni sale de la base
+  const p = await conSesion(db, req, {
+    campos: ",p.v,p.t,CASE WHEN CAST(p.v AS TEXT)=? THEN NULL ELSE p.datos END AS datos",
+    junta: " LEFT JOIN paneles p ON p.cuenta=c.id",
+    args: [tiene],
+  });
+  if (p.v == null) return bien({ datos: null, v: 0, t: 0 });
+  if (String(p.v) === tiene) return bien({ igual: true, v: p.v, t: p.t });
+  return conTexto(p.datos, { v: p.v, t: p.t });
 }
 async function guardarPanel(db, req) {
   const c = await conSesion(db, req);
@@ -445,17 +471,22 @@ async function guardarPanel(db, req) {
   if (bytes(s) > LIM.panel) throw new Fallo(413, "El panel ocupa demasiado para guardarlo en el servidor.");
   const base = Number.isInteger(b.v) ? b.v : -1;
   const t = Date.now();
+  if (b.forzar !== true) {
+    // la propia escritura comprueba la versión: si otro dispositivo ha guardado antes, no cambia ninguna fila
+    const r = base === 0 ? await panelNuevo(db, c.id, s, t).run() : await panelSobre(db, c.id, s, t, base).run();
+    if (r.meta.changes === 0) throw new Fallo(409, "El panel se ha guardado desde otro dispositivo.");
+    return bien({ v: base + 1, t });
+  }
+  // b.forzar es la respuesta del máster a «quédate con lo de este dispositivo»
   const p = await db.prepare("SELECT v FROM paneles WHERE cuenta=?").bind(c.id).first();
   const actual = p ? p.v : 0;
-  // b.forzar es la respuesta del máster a «quédate con lo de este dispositivo»
-  if (base !== actual && b.forzar !== true) throw new Fallo(409, "El panel se ha guardado desde otro dispositivo.");
-  const v = actual + 1;
-  const r = p
-    ? await db.prepare("UPDATE paneles SET datos=?,v=?,t=? WHERE cuenta=? AND v=?").bind(s, v, t, c.id, actual).run()
-    : await db.prepare("INSERT OR IGNORE INTO paneles(cuenta,datos,v,t) VALUES(?,?,?,?)").bind(c.id, s, v, t).run();
-  if (r && r.meta && r.meta.changes === 0) throw new Fallo(409, "El panel se ha guardado desde otro dispositivo.");
-  return bien({ v, t });
+  const r = p ? await panelSobre(db, c.id, s, t, actual).run() : await panelNuevo(db, c.id, s, t).run();
+  if (r.meta.changes === 0) throw new Fallo(409, "El panel se ha guardado desde otro dispositivo.");
+  return bien({ v: actual + 1, t });
 }
+/* El primer guardado de la cuenta y los siguientes. Ninguno escribe si la versión no es la esperada. */
+const panelNuevo = (db, cuenta, s, t) => db.prepare("INSERT OR IGNORE INTO paneles(cuenta,datos,v,t) VALUES(?,?,1,?)").bind(cuenta, s, t);
+const panelSobre = (db, cuenta, s, t, v) => db.prepare("UPDATE paneles SET datos=?,v=?,t=? WHERE cuenta=? AND v=?").bind(s, v + 1, t, cuenta, v);
 
 /* ---- imágenes de la cuenta del máster (nube.js) ----
    Retratos, cuerpos enteros, objetos, mapas y ambientaciones que el navegador guarda en IndexedDB.
@@ -583,7 +614,8 @@ async function verMesa(db, mesa) {
   } catch (e) {
     snap = null;
   }
-  return bien({ snap, t: mesa.t, jugadores: await lista(db, mesa) });
+  const [filas, votos] = (await deUnViaje(db, lecturaLista(db, mesa))).map((r) => r.results);
+  return bien({ snap, t: mesa.t, jugadores: lista(filas, votos) });
 }
 
 async function borrarMesa(db, mesa) {
@@ -651,10 +683,7 @@ async function entrar(db, mesa, req) {
 /* Reacciones: una fila por persona, que se reescribe. Viven unos segundos y no pasan por el chat, que lee el máster IA. */
 const REACCIONES = "CREATE TABLE IF NOT EXISTS reacciones (mesa TEXT NOT NULL, j TEXT NOT NULL, k TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY(mesa,j))";
 const conReacciones = (db, fn) => conTabla(db, "reacciones", REACCIONES, fn);
-async function reaccionesDe(db, mesa) {
-  const r = await conReacciones(db, () => db.prepare("SELECT j,k,t FROM reacciones WHERE mesa=? AND t>? ORDER BY t").bind(mesa.id, Date.now() - LIM.reaccion).all());
-  return r.results || [];
-}
+const lecturaReacciones = (db, mesa) => [db.prepare("SELECT j,k,t FROM reacciones WHERE mesa=? AND t>? ORDER BY t").bind(mesa.id, Date.now() - LIM.reaccion), REACCIONES];
 async function reaccionar(db, mesa, q, req) {
   miembro(q);
   const k = (await cuerpo(req, 200)).k, j = q.dm ? "dm" : q.j.id, t = Date.now();
@@ -811,8 +840,9 @@ async function ponerLimites(db, mesa, q, req) {
   await conLimites(db, () => db.prepare("INSERT OR REPLACE INTO limites(jugador,mesa,v) VALUES(?,?,?)").bind(q.j.id, mesa.id, JSON.stringify(v)).run());
   return bien({ mio: v });
 }
+const lecturaPausa = (db, mesa) => [db.prepare("SELECT t FROM pausas WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.pausa), PAUSAS];
 async function pausaDe(db, mesa) {
-  const f = await conPausas(db, () => db.prepare("SELECT t FROM pausas WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.pausa).first());
+  const f = await conPausas(db, () => lecturaPausa(db, mesa)[0].first());
   return f ? f.t : 0;
 }
 async function pedirPausa(db, mesa, q) {
@@ -906,23 +936,30 @@ async function leerChat(db, mesa, q, url) {
   miembro(q);
   const desde = Math.max(0, parseInt(url.searchParams.get("desde"), 10) || 0);
   const tope = q.dm ? 2 : 1; // dm=2 es una tirada secreta: solo la ve el máster
-  let filas;
-  if (desde) {
-    filas = (await db.prepare("SELECT id,de,nombre,dm,texto,t FROM mensajes WHERE mesa=? AND dm<=? AND id>? ORDER BY id LIMIT ?").bind(mesa.id, tope, desde, LIM.pagina).all()).results || [];
-  } else {
-    filas = (await db.prepare("SELECT id,de,nombre,dm,texto,t FROM mensajes WHERE mesa=? AND dm<=? ORDER BY id DESC LIMIT ?").bind(mesa.id, tope, LIM.pagina).all()).results || [];
-    filas.reverse();
-  }
-  // "vivos" permite a cada pantalla retirar los mensajes que el máster ha borrado
-  const vivos = (await db.prepare("SELECT MIN(id) AS a, COUNT(*) AS n FROM mensajes WHERE mesa=? AND dm<=?").bind(mesa.id, tope).first()) || {};
+  const L = [
+    [desde
+      ? db.prepare("SELECT id,de,nombre,dm,texto,t FROM mensajes WHERE mesa=? AND dm<=? AND id>? ORDER BY id LIMIT ?").bind(mesa.id, tope, desde, LIM.pagina)
+      : db.prepare("SELECT id,de,nombre,dm,texto,t FROM mensajes WHERE mesa=? AND dm<=? ORDER BY id DESC LIMIT ?").bind(mesa.id, tope, LIM.pagina)],
+    // "vivos" permite a cada pantalla retirar los mensajes que el máster ha borrado
+    [db.prepare("SELECT MIN(id) AS a, COUNT(*) AS n FROM mensajes WHERE mesa=? AND dm<=?").bind(mesa.id, tope)],
+    [db.prepare("SELECT jugador FROM hablando WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.habla), HABLANDO],
+    lecturaVista(db, mesa, q, "id"),
+    lecturaPausa(db, mesa),
+    lecturaReacciones(db, mesa),
+    q.dm ? null : lecturaPruebas(db, mesa, q.j.id),
+  ].filter(Boolean);
+  const deLista = L.length;
+  const R = (await deUnViaje(db, [...L, ...lecturaLista(db, mesa)])).map((r) => r.results);
+  const [mensajes, [vivos], hablan, [vista], [pausa], reac] = R;
+  const filas = desde ? mensajes : [...mensajes].reverse();
   return bien({
     mensajes: filas.map((m) => ({ id: m.id, de: m.de, nombre: m.nombre, dm: !!m.dm, secreta: m.dm === 2, texto: m.texto, t: m.t })),
-    jugadores: await lista(db, mesa),
-    hablan: ((await conHablando(db, () => db.prepare("SELECT jugador FROM hablando WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.habla).all())).results || []).map((h) => h.jugador),
-    vista: await vistaId(db, mesa, q),
-    pausa: await pausaDe(db, mesa),
-    reac: await reaccionesDe(db, mesa),
-    pruebas: q.dm ? [] : await pruebasDe(db, mesa, q.j.id),
+    jugadores: lista(R[deLista], R[deLista + 1]),
+    hablan: hablan.map((h) => h.jugador),
+    vista: vista ? vista.id : "",
+    pausa: pausa ? pausa.t : 0,
+    reac,
+    pruebas: q.dm ? [] : R[deLista - 1].map(pruebaMovil),
     t: mesa.t,
     yo: q.dm ? "dm" : q.j.id,
     primero: vivos.a || 0,
@@ -1032,20 +1069,21 @@ async function escribir(db, mesa, q, req) {
 async function ponerMensaje(db, mesa, q, texto, secreta) {
   const de = q.dm ? "dm" : q.j.id;
   const ahora = Date.now();
-  const rec = await db.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE mesa=? AND de=? AND t>?").bind(mesa.id, de, ahora - 60000).first();
-  if (rec && rec.n >= (q.dm ? LIM.dmPorMinuto : LIM.porMinuto)) throw new Fallo(429, "Vas muy deprisa. Espera un momento.");
-  const todos = await db.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE mesa=? AND t>?").bind(mesa.id, ahora - 60000).first();
-  if (todos && todos.n >= LIM.mesaPorMinuto) throw new Fallo(429, "El chat va muy cargado. Espera un momento.");
-  const r = await db
-    .prepare("INSERT INTO mensajes(mesa,de,nombre,dm,texto,t) VALUES(?,?,?,?,?,?)")
-    .bind(mesa.id, de, q.dm ? "Máster" : q.j.nombre, q.dm ? (secreta ? 2 : 1) : 0, texto, ahora)
-    .run();
-  await db
-    .prepare("DELETE FROM mensajes WHERE mesa=? AND id NOT IN (SELECT id FROM mensajes WHERE mesa=? ORDER BY id DESC LIMIT ?)")
-    .bind(mesa.id, mesa.id, LIM.mensajes)
-    .run();
-  if (!q.dm) await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE jugador=?").bind(q.j.id).run());
-  return { id: r && r.meta ? r.meta.last_row_id : 0, t: ahora };
+  const [rec, todos] = (
+    await db.batch([
+      db.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE mesa=? AND de=? AND t>?").bind(mesa.id, de, ahora - 60000),
+      db.prepare("SELECT COUNT(*) AS n FROM mensajes WHERE mesa=? AND t>?").bind(mesa.id, ahora - 60000),
+    ])
+  ).map((r) => r.results[0]);
+  if (rec.n >= (q.dm ? LIM.dmPorMinuto : LIM.porMinuto)) throw new Fallo(429, "Vas muy deprisa. Espera un momento.");
+  if (todos.n >= LIM.mesaPorMinuto) throw new Fallo(429, "El chat va muy cargado. Espera un momento.");
+  const L = [
+    [db.prepare("INSERT INTO mensajes(mesa,de,nombre,dm,texto,t) VALUES(?,?,?,?,?,?)").bind(mesa.id, de, q.dm ? "Máster" : q.j.nombre, q.dm ? (secreta ? 2 : 1) : 0, texto, ahora)],
+    [db.prepare("DELETE FROM mensajes WHERE mesa=? AND id NOT IN (SELECT id FROM mensajes WHERE mesa=? ORDER BY id DESC LIMIT ?)").bind(mesa.id, mesa.id, LIM.mensajes)],
+  ];
+  if (!q.dm) L.push([db.prepare("DELETE FROM hablando WHERE jugador=?").bind(q.j.id), HABLANDO]);
+  const [puesto] = await deUnViaje(db, L);
+  return { id: puesto.meta.last_row_id, t: ahora };
 }
 
 /* ---- el personaje que envía cada jugador ----
@@ -1167,47 +1205,40 @@ async function publicarTablero(db, mesa, req) {
   if (bytes(s) > LIM.tablero) throw new Fallo(413, "El tablero ocupa demasiado. Quita fichas o dibujos.");
   const imgk = typeof b.imgk === "string" ? b.imgk.slice(0, 80) : "";
   const t = Date.now();
+  let pon;
   if (b.img !== undefined) {
     if (typeof b.img !== "string" || b.img.length > LIM.tableroImg || (b.img && !IMG_OK.test(b.img))) throw new Fallo(400, "La imagen del mapa no es válida o pesa demasiado.");
-    await db
+    pon = db
       .prepare("INSERT INTO tableros(mesa,estado,img,imgk,v,t) VALUES(?,?,?,?,1,?) ON CONFLICT(mesa) DO UPDATE SET estado=excluded.estado,img=excluded.img,imgk=excluded.imgk,v=v+1,t=excluded.t")
-      .bind(mesa.id, s, b.img, imgk, t)
-      .run();
+      .bind(mesa.id, s, b.img, imgk, t);
   } else {
     // sin imagen nueva: se conserva la que hubiera solo si sigue siendo la misma
-    await db
+    pon = db
       .prepare("INSERT INTO tableros(mesa,estado,img,imgk,v,t) VALUES(?,?,'',?,1,?) ON CONFLICT(mesa) DO UPDATE SET estado=excluded.estado,img=CASE WHEN imgk=excluded.imgk THEN img ELSE '' END,imgk=excluded.imgk,v=v+1,t=excluded.t")
-      .bind(mesa.id, s, imgk, t)
-      .run();
+      .bind(mesa.id, s, imgk, t);
   }
-  const f = await db.prepare("SELECT v,imgk,length(img) AS n FROM tableros WHERE mesa=?").bind(mesa.id).first();
+  const f = (await db.batch([pon, db.prepare("SELECT v,imgk,length(img) AS n FROM tableros WHERE mesa=?").bind(mesa.id)]))[1].results[0];
   return bien({ v: f.v, falta: !!imgk && !f.n });
 }
 async function verTablero(db, mesa, q, url) {
   miembro(q);
-  const f = await db.prepare("SELECT v,imgk FROM tableros WHERE mesa=?").bind(mesa.id).first();
+  const tiene = url.searchParams.get("v");
+  // quien ya tiene esa versión no vuelve a descargar el tablero
+  const L = [db.prepare("SELECT v,imgk,CASE WHEN CAST(v AS TEXT)=? THEN NULL ELSE estado END AS estado FROM tableros WHERE mesa=?").bind(tiene, mesa.id)];
   // al máster se le dan además las jugadas que esperan a que su app las aplique
-  const jugadas = q.dm
-    ? ((await db.prepare("SELECT id,de,tipo,datos FROM jugadas WHERE mesa=? ORDER BY id LIMIT 60").bind(mesa.id).all()).results || []).map((j) => {
-        let d = null;
-        try {
-          d = JSON.parse(j.datos);
-        } catch (e) {
-          d = null;
-        }
-        return { id: j.id, de: j.de, tipo: j.tipo, datos: d };
-      })
-    : undefined;
+  if (q.dm) L.push(db.prepare("SELECT id,de,tipo,datos FROM jugadas WHERE mesa=? ORDER BY id LIMIT 60").bind(mesa.id));
+  const [[f], cola] = (await db.batch(L)).map((r) => r.results);
+  const jugadas = cola && cola.map((j) => ({ id: j.id, de: j.de, tipo: j.tipo, datos: leeJson(j.datos) }));
   if (!f) return bien({ estado: null, v: 0, jugadas });
-  if (String(f.v) === url.searchParams.get("v")) return bien({ igual: true, v: f.v, jugadas });
-  const e = await db.prepare("SELECT estado FROM tableros WHERE mesa=?").bind(mesa.id).first();
-  let estado = null;
+  if (String(f.v) === tiene) return bien({ igual: true, v: f.v, jugadas });
+  return bien({ estado: leeJson(f.estado), v: f.v, imgk: f.imgk, jugadas });
+}
+function leeJson(t) {
   try {
-    estado = JSON.parse(e.estado);
-  } catch (er) {
-    estado = null;
+    return JSON.parse(t);
+  } catch (e) {
+    return null;
   }
-  return bien({ estado, v: f.v, imgk: f.imgk, jugadas });
 }
 /* Recursos de los personajes (experiencia, cansancio, espacios, usos de rasgos y mochila): los publica la app del
    máster cuando cambian y cada jugador lee los de su personaje. Lo que gasta el jugador baja aquí al momento y queda
@@ -1341,15 +1372,13 @@ async function verSonido(db, mesa, q) {
    A quien no va dirigida no le llega ni que existe. */
 const VISTAS = "CREATE TABLE IF NOT EXISTS vistas (mesa TEXT PRIMARY KEY, id TEXT NOT NULL, para TEXT NOT NULL, datos TEXT NOT NULL, t INTEGER NOT NULL)";
 const conVistas = (db, fn) => conTabla(db, "vistas", VISTAS, fn);
-const vistaDe = (db, mesa, q, campos) =>
-  conVistas(db, () => db.prepare("SELECT " + campos + " FROM vistas WHERE mesa=? AND t>? AND (para='' OR para=? OR ?=1)").bind(mesa.id, Date.now() - LIM.vista, q.dm ? "" : q.j.id, q.dm ? 1 : 0).first());
-async function vistaId(db, mesa, q) {
-  const f = await vistaDe(db, mesa, q, "id");
-  return f ? f.id : "";
-}
+const lecturaVista = (db, mesa, q, campos) => [
+  db.prepare("SELECT " + campos + " FROM vistas WHERE mesa=? AND t>? AND (para='' OR para=? OR ?=1)").bind(mesa.id, Date.now() - LIM.vista, q.dm ? "" : q.j.id, q.dm ? 1 : 0),
+  VISTAS,
+];
 async function verVista(db, mesa, q) {
   miembro(q);
-  const f = await vistaDe(db, mesa, q, "para,datos");
+  const f = await conVistas(db, () => lecturaVista(db, mesa, q, "para,datos")[0].first());
   const v = f && VIVO.vista(objeto(f.datos));
   return bien({ v: v ? { ...v, solo: !!f.para } : null });
 }
@@ -1371,10 +1400,10 @@ async function quitarVista(db, mesa) {
 const PRUEBAS = "CREATE TABLE IF NOT EXISTS pruebas (mesa TEXT NOT NULL, id TEXT NOT NULL, jugador TEXT NOT NULL, que TEXT NOT NULL, why TEXT NOT NULL, m INTEGER NOT NULL, modo TEXT NOT NULL, cd INTEGER, ver INTEGER NOT NULL, d INTEGER, tot INTEGER, t INTEGER NOT NULL, PRIMARY KEY (mesa, id))";
 const conPruebas = (db, fn) => conTabla(db, "pruebas", PRUEBAS, fn);
 const pruebaMovil = (f) => ({ id: f.id, que: f.que, why: f.why, m: f.m, modo: f.modo, ...(f.ver && f.cd != null ? { cd: f.cd } : {}) });
-async function pruebasDe(db, mesa, jugador) {
-  const f = await conPruebas(db, () => db.prepare("SELECT id,que,why,m,modo,cd,ver FROM pruebas WHERE mesa=? AND jugador=? AND d IS NULL AND t>? ORDER BY t, id LIMIT 10").bind(mesa.id, jugador, Date.now() - LIM.prueba).all());
-  return (f.results || []).map(pruebaMovil);
-}
+const lecturaPruebas = (db, mesa, jugador) => [
+  db.prepare("SELECT id,que,why,m,modo,cd,ver FROM pruebas WHERE mesa=? AND jugador=? AND d IS NULL AND t>? ORDER BY t, id LIMIT 10").bind(mesa.id, jugador, Date.now() - LIM.prueba),
+  PRUEBAS,
+];
 async function pedirPruebas(db, mesa, req) {
   const b = await cuerpo(req, 8000);
   const L = (Array.isArray(b.L) ? b.L : []).slice(0, LIM.jugadores).map(VIVO.prueba).filter(Boolean);
@@ -1509,14 +1538,15 @@ async function verImagen(db, mesa, q) {
 async function jugar(db, mesa, q, req) {
   if (!q || !q.j) throw new Fallo(403, "Esto es para los jugadores de la mesa.");
   const b = await cuerpo(req, 12000);
-  const f = await db.prepare("SELECT estado FROM tableros WHERE mesa=?").bind(mesa.id).first();
+  const ahora = Date.now();
+  const [f, mias] = (
+    await db.batch([
+      db.prepare("SELECT estado FROM tableros WHERE mesa=?").bind(mesa.id),
+      db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=? AND de=? AND t>?").bind(mesa.id, q.j.id, ahora - 60000),
+    ])
+  ).map((r) => r.results[0]);
   if (!f) throw new Fallo(404, "El máster no está enseñando ningún tablero.");
-  let e;
-  try {
-    e = JSON.parse(f.estado);
-  } catch (er) {
-    e = null;
-  }
+  const e = leeJson(f.estado);
   if (!e || typeof e !== "object") throw new Fallo(404, "El máster no está enseñando ningún tablero.");
   const w = Number(e.w) || 0;
   const h = Number(e.h) || 0;
@@ -1552,15 +1582,16 @@ async function jugar(db, mesa, q, req) {
   } else if (b.tipo === "ataque" || b.tipo === "danio") {
     datos = await jugadaCombate(db, mesa, q, b, e);
   } else throw new Fallo(400, "Jugada desconocida.");
-  const ahora = Date.now();
-  const mias = await db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=? AND de=? AND t>?").bind(mesa.id, q.j.id, ahora - 60000).first();
-  if (mias && mias.n >= LIM.jugadasPorMinuto) throw new Fallo(429, "Vas muy deprisa. Espera un momento.");
+  if (mias.n >= LIM.jugadasPorMinuto) throw new Fallo(429, "Vas muy deprisa. Espera un momento.");
   // un movimiento nuevo sustituye al que ese jugador tuviera en cola, y nadie llena la cola él solo
-  if (b.tipo === "mover") await db.prepare("DELETE FROM jugadas WHERE mesa=? AND de=? AND tipo='mover'").bind(mesa.id, q.j.id).run();
-  const cola = await db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=? AND de=?").bind(mesa.id, q.j.id).first();
-  if (cola && cola.n >= LIM.jugadasPorJugador) throw new Fallo(429, "El máster aún no ha recogido tus dibujos. Espera a que vuelva.");
-  const todas = await db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=?").bind(mesa.id).first();
-  if (todas && todas.n >= LIM.jugadasPendientes) throw new Fallo(429, "El máster no tiene la app abierta: el tablero no admite más cambios hasta que vuelva.");
+  const L = [
+    db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=? AND de=?").bind(mesa.id, q.j.id),
+    db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=?").bind(mesa.id),
+  ];
+  if (b.tipo === "mover") L.unshift(db.prepare("DELETE FROM jugadas WHERE mesa=? AND de=? AND tipo='mover'").bind(mesa.id, q.j.id));
+  const [cola, todas] = (await db.batch(L)).slice(-2).map((r) => r.results[0]);
+  if (cola.n >= LIM.jugadasPorJugador) throw new Fallo(429, "El máster aún no ha recogido tus dibujos. Espera a que vuelva.");
+  if (todas.n >= LIM.jugadasPendientes) throw new Fallo(429, "El máster no tiene la app abierta: el tablero no admite más cambios hasta que vuelva.");
   await db.prepare("INSERT INTO jugadas(mesa,de,tipo,datos,t) VALUES(?,?,?,?,?)").bind(mesa.id, q.j.id, b.tipo, JSON.stringify(datos), ahora).run();
   return bien({});
 }
@@ -1757,10 +1788,10 @@ export async function atender(req, env, tras) {
     }
     if (p[0] !== "mesas") throw new Fallo(404, "No existe.");
     if (p.length === 1 && M === "POST") return await crearMesa(db, env, req);
-    const mesa = await mesaDe(db, p[1]);
+    // solo publicar y votar una fecha miran lo publicado
+    const { mesa, q } = await acceso(db, p[1], req, p.length === 2 || (p.length === 3 && p[2] === "votos"));
     if (p.length === 2 && M === "GET") return await verMesa(db, mesa);
     if (p.length === 3 && p[2] === "jugadores" && M === "POST") return await entrar(db, mesa, req);
-    const q = await quien(db, mesa, req);
     if (p.length === 2 && M === "PUT") return soloDm(q), await publicar(db, mesa, req, avisador(env, tras));
     if (p.length === 2 && M === "DELETE") return soloDm(q), await borrarMesa(db, mesa);
     if (p.length === 3 && p[2] === "reaccion" && M === "POST") return await reaccionar(db, mesa, q, req);
