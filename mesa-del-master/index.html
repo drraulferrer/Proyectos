@@ -1,4 +1,10 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0b0d"><link rel="icon" type="image/png" href="img/app/icono-192.png"><link rel="apple-touch-icon" href="img/app/apple-touch-icon.png"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<script>/* página del jugador (?m=código): lo que pinta la primera pantalla se pide al llegar la cabecera, sin esperar a los módulos. psApi lo recoge una sola vez. */
+(function(){var m=/[?&]m=([a-z0-9]{12})(?:&|$)/.exec(location.search),yo=null,L={};if(!m||!window.fetch||!window.AbortController||window.claude&&window.claude.use)return;
+  try{yo=JSON.parse(localStorage.getItem("mesa-master-v1-ps-"+m[1])||"null")}catch(e){}
+  function pide(r,tk){var ab=new AbortController(),p=fetch("api/mesas/"+m[1]+r,{method:"GET",headers:tk?{authorization:"Bearer "+tk}:{},cache:"no-store",signal:ab.signal});p.then(null,function(){});L["mesas/"+m[1]+r+" "+tk]={p:p,ab:ab}}
+  pide("","");if(yo&&/^[0-9a-f]{12}$/.test(yo.id)&&/^j_[0-9a-f]{48}$/.test(yo.token))["/chat","/tablero?v=0","/recursos"].forEach(function(r){pide(r,yo.token)});
+  window.PS_YA=function(r,tk){var k=r+" "+(tk||""),x=L[k];delete L[k];return x}})();</script>
 <title>Crónicas D&amp;D</title>
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -8331,11 +8337,15 @@ function psSrvOk(u){return/^https:\/\/[a-z0-9.-]+(:\d+)?(\/[\w\/.-]*)?$/i.test(u
 /* Con la conexión cortada (algunas operadoras bloquean la web) la petición no falla: se queda colgada. Por eso lleva un tope. */
 var PS_TOPE=15000,PS_CORTE="El servidor de la mesa no contesta. Puede ser la conexión: algunas operadoras bloquean esta web. Prueba con otra red o con una VPN y vuelve a intentarlo.";
 function psApi(m,path,body,tk){var h={};if(body!==undefined)h["content-type"]="application/json";if(tk)h.authorization="Bearer "+tk;
-  var ab=window.AbortController?new AbortController():null,tt=ab?setTimeout(function(){ab.abort()},m==="GET"?PS_TOPE:PS_TOPE*3):0;
-  return fetch(psRoot()+"api/"+path,{method:m,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",signal:ab?ab.signal:undefined}).then(function(r){clearTimeout(tt);
+  var ya=m==="GET"&&window.PS_YA?window.PS_YA(path,tk):null,ab=ya?ya.ab:window.AbortController?new AbortController():null,tt=ab?setTimeout(function(){ab.abort()},m==="GET"?PS_TOPE:PS_TOPE*3):0;
+  function pide(){return fetch(psRoot()+"api/"+path,{method:m,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",signal:ab?ab.signal:undefined})}
+  // lo adelantado al abrir puede ser de hace un segundo: tras usarlo se vuelve a preguntar, y si falló se pide de nuevo
+  var res=(ya?ya.p.then(function(r){return r.status>=500?pide():r},pide):pide()).then(function(r){clearTimeout(tt);
     return r.json().then(function(j){if(!j||!j.ok){var e=new Error(j&&typeof j.error==="string"?j.error:"El servidor ha respondido con un error.");e.status=r.status;throw e}return j.data},
       function(){var e=new Error("En esta dirección no hay servidor de mesa.");e.status=r.status;throw e})},
-    function(){clearTimeout(tt);var e=new Error(PS_CORTE);e.corte=true;throw e})}
+    function(){clearTimeout(tt);var e=new Error(PS_CORTE);e.corte=true;throw e});
+  if(ya&&tk){var otra=function(){setTimeout(/\/chat$/.test(path)?chPoll:/\/recursos$/.test(path)?recPoll:tbPoll,0)};res.then(otra,otra)}
+  return res}
 function psCopy(text,done){function fb(){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(t);done()}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fb);else fb()}
 
