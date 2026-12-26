@@ -327,3 +327,9 @@ test("si el reloj se atrasa y después se publica, no se queda con la página de
   w.pasa(-3600e3); w.publica("B"); await w.pide("/api/version"); w.pasa(2 * 3600e3); await w.pide("/api/version");
   assert.equal((await w.visita()).pagina, w.html("B"));
 });
+
+test("con el reloj atrasado y la vuelta a una versión anterior, no se da por buena la página retirada", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); w.pasa(2 * 3600e3); await w.visita();
+  w.pasa(-3600e3); w.publica("B"); assert.equal(await w.pide("/", "navigate"), w.html("B")); // se cierra antes de que version.js pregunte
+  w.publica("A"); assert.equal((await w.visita()).pagina, w.html("A"));
+});

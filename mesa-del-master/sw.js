@@ -34,7 +34,7 @@ function leeTramos(c) {
 function apunta(c, m, ini, fin) {
   return cola = cola.then(function () { return leeTramos(c); }).then(function (L) {
     var u = L[L.length - 1];
-    return u && u.m !== m ? sinFuturo(c, fin).then(function () { return L; }) : L;
+    return u && fin < u.h ? sinFuturo(c, fin).then(function () { return []; }) : L; // el reloj ha retrocedido: lo apuntado ya no vale
   }).then(function (L) {
     var u = L[L.length - 1];
     tramos = u && u.m === m ? L.slice(0, -1).concat({ m: m, d: u.d, h: Math.max(u.h, ini) }) : L.concat({ m: m, d: fin, h: ini }).slice(-12);
