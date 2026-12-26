@@ -585,7 +585,7 @@ body.solo #dice-fab,body.solo-cb #dice-fab{display:none}
 .res-fila,.res-man .ms-head{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--divider)}
 .res-man .ms-head{border-top:0}.res-man .ms-head>span{grid-column:1/3;display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px}
 .res-fila>b,.res-man .ms-head b{font-weight:500;color:var(--muted)}.res-fila>span{overflow-wrap:anywhere}
-.ori-p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-top:12px;border-top:1px solid var(--divider)}.ori-p label{display:flex;flex-direction:column;gap:3px;min-width:0}.ori-p input{width:100%}@media (max-width:1000px){.ori-p{grid-template-columns:repeat(2,minmax(0,1fr))}}.ori-l{list-style:none;margin:0;padding:0}.ori-l li{padding:10px 0;border-top:1px solid var(--divider)}.ori-l textarea,.ps-guia textarea[data-pso-t]{width:100%;margin:6px 0 0;min-height:4.2em}.ori-l p{margin:6px 0;overflow-wrap:anywhere}#sd-ori h3{margin:8px 0 0;font-size:1rem}#sd-ori>.sub{margin:0}.res-falta{list-style:none;margin:0 0 12px;padding:0}.res-falta li{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:10px 0;border-top:1px solid var(--divider)}.res-falta li:first-child{border-top:0}.res-falta li>button{flex:none}
+.ori-p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-top:12px;border-top:1px solid var(--divider)}.ori-c{display:flex;flex-direction:column;gap:6px;min-width:0}.ori-p label{display:flex;flex-direction:column;gap:3px;min-width:0}.ori-n{grid-column:1/-1;max-width:24em}.ori-p input,.ori-p select,.ori-p textarea{width:100%}.ori-p textarea{min-height:0;field-sizing:content;resize:vertical}@media (max-width:640px){.ori-p{grid-template-columns:minmax(0,1fr)}}.ori-l{list-style:none;margin:0;padding:0}.ori-l li{padding:10px 0;border-top:1px solid var(--divider)}.ori-l textarea,.ps-guia textarea[data-pso-t]{width:100%;margin:6px 0 0;min-height:4.2em}.ori-l p{margin:6px 0;overflow-wrap:anywhere}#sd-ori h3{margin:8px 0 0;font-size:1rem}#sd-ori>.sub{margin:0}.res-falta{list-style:none;margin:0 0 12px;padding:0}.res-falta li{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:10px 0;border-top:1px solid var(--divider)}.res-falta li:first-child{border-top:0}.res-falta li>button{flex:none}
 @media (max-width:640px){.res-fila{grid-template-columns:minmax(0,1fr) auto}.res-fila>b{grid-column:1/-1;margin-bottom:-4px}.res-man .ms-head{grid-template-columns:minmax(0,1fr) auto}.res-man .ms-head>span{grid-column:1;grid-template-columns:minmax(0,1fr);gap:2px}.res-falta li{flex-wrap:wrap}.mf-nav{gap:0;justify-content:space-between}.mf-sub{gap:18px;overflow-x:auto}}
 .menu-fijo .head{flex-wrap:nowrap;gap:10px;min-height:44px;padding:0;border:0}
 .menu-fijo .head .ttl{flex:1;flex-direction:row;align-items:baseline;gap:12px;min-width:0}
@@ -2597,7 +2597,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=4"></script><script src="voz.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=4"></script>
+<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=4"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=5"></script><script src="aspecto.js?v=1"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=7"></script><script src="oficial.js?v=1"></script><script src="pdfbase.js?v=1"></script><script src="fichapdf.js?v=2"></script>
 <script>
 (function(){
@@ -7026,7 +7026,7 @@ $("#gen-ideas").onclick=function(){var b=this,el=$("#gen-ideas-msg"),R=genGrupo(
   return pide.then(function(j){fin();if(!j)return;var L=IDE.leer(j);if(!L.length){el.textContent="La IA no ha devuelto ninguna idea. Vuelve a intentarlo.";return}
     ideasL=L;ideasVistas=ideasVistas.concat(L.map(function(x){return x.t})).slice(-30);ideasDraw()},function(e){fin();throw e})};
 $("#gen-ideas-l").addEventListener("click",function(e){var b=e.target.closest("[data-idea]"),x=b&&ideasL[+b.dataset.idea],t=$("#gen-idea");if(!x)return;
-  t.value=IDE.pon(t.value,ideaPuesta,x);ideaPuesta=IDE.texto(x);$("#gen-ideas-msg").textContent="Copiada en «Idea de partida». Retócala si quieres y pulsa «Generar historia».";t.focus()});
+  t.value=IDE.pon(t.value,ideaPuesta,x);ideaPuesta=IDE.texto(x);oriGenIdea();$("#gen-ideas-msg").textContent="Copiada en «Idea de partida». Retócala si quieres y pulsa «Generar historia».";t.focus()});
 $("#gen-go").onclick=function(){var el=$("#gen-msg"),oriN=ORI&&$("#gen-ori").checked?ORI.nuevo(oriG):null,R=genGrupo(),n=R.length||4,lvl=Math.max(1,Math.min(20,int($("#gen-lvl").value,1))),band=INV?INV.deNivel(lvl):"",len=int($("#gen-len").value,5),idea=$("#gen-idea").value.trim().slice(0,1500),lim=$("#gen-lim").value.trim().slice(0,1500),pace=!!RT&&$("#gen-pace").value==="creciente",foes=!!RT&&$("#gen-foes").checked,muE=MU&&$("#gen-world").checked&&world()?MU.encargo(S.world):{reglas:"",forma:""};
   genNivel={franja:band,lvl:lvl};
   var picR=PIC&&GUARRO?PIC.reparto(CODICE,Math.max(len,10)):null;
@@ -7051,23 +7051,39 @@ $("#gen-ok").onclick=function(){var d=genData;if(!d)return;genData=null;var s=mk
   if(d.mu&&world()){s.region=d.mu.region;S.world=MU.ampliar(S.world,d.mu)}monAuto(s,d.mons);S.stories.push(s);if(d.ori)oriCrea(s,d.ori);muSync(s);logAct("Historia generada con IA: "+s.title);genShow();$("#gen-msg").textContent=$("#gen-seg").textContent="";secIr("historias","lista");openStory(s.id);draw()};
 
 /* ---- prólogo de origen (origen.js): gente corriente, sin clase, y lo que cada jugador se lleva. Regla de la casa, desactivada por defecto ---- */
-var ORI=window.ORIGEN||null,oriG={pel:0,ter:0,mue:false},oriP=[],oriM="",oriT=0,oriVa=false;
+var ORI=window.ORIGEN||null,OFI=window.OFICIOS||null,oriAuto={},oriG={pel:0,ter:0,mue:false},oriP=[],oriM="",oriT=0,oriVa=false;
 function oriOn(){var s=story();return!!(ORI&&s&&s.origen&&s.origen.st==="juego")}
 function genGrupo(){return ORI&&$("#gen-ori").checked?oriP.filter(function(p){return p.name}):roster()}
 function oriSinClase(p){var s=p&&ORI?storyById(p.story):null;return!!(s&&s.origen&&!p.cls)}
 function oriPer(sid){var p={id:uid(),name:"",race:"",cls:"",player:"",level:1,ac:10,hp:10,max:10,pp:10,init:0,story:sid,status:"activo",corr:{of:"",vin:"",rec:""}};sheetCalc(p);return p}
 function oriTonoHtml(o){var sel=function(k,T){return'<select data-ori-o="'+k+'">'+T.map(function(x,i){return'<option value="'+i+'"'+(i===o[k]?" selected":"")+'>'+x[0]+'</option>'}).join("")+'</select>'};
   return'<div class="fgrid"><label>Peligro'+sel("pel",ORI.PELIGRO)+'</label><label>Terror'+sel("ter",ORI.TERROR)+'</label></div><label class="ck"><input type="checkbox" data-ori-o="mue"'+(o.mue?" checked":"")+'> Un personaje puede morir en el prólogo</label>'}
-function oriGenteHtml(R,quita){return R.map(function(p){var c=p.corr||{},f=function(k,t,v,e){return'<label>'+t+'<input data-ori-k="'+k+'" maxlength="'+(k==="name"?60:ORI.LIM.corto)+'" placeholder="'+e+'" value="'+esc(v||"")+'"></label>'};
-    return'<div class="ori-p" data-ori-p="'+esc(p.id)+'">'+f("name","Nombre",p.name,"Irene")+f("of","Oficio",c.of,"Panadera")+f("vin","Alguien que le importa",c.vin,"Su hermano pequeño")+f("rec","Algo que tiene a mano",c.rec,"Las llaves del horno")+(quita?'<button type="button" class="ghost" data-ori-quita="'+esc(p.id)+'" style="justify-self:start">Quitar</button>':"")+'</div>'}).join("")+
+/* las propuestas de oficio, vínculo y recurso (oficios.js): vienen puestas y se cambian con la lista o escribiendo */
+function oriOps(d,p,k){return'<option value="">Elegir otra opción</option>'+(OFI?OFI.opciones(d,p)[k]:[]).filter(function(x){return x!==(p.corr||{})[k]}).map(function(x){return'<option>'+esc(x)+'</option>'}).join("")}
+function oriGenteHtml(R,quita,d){return R.map(function(p){var c=p.corr||{},f=function(k,t,v,e){var n=k==="name",a=' data-ori-k="'+k+'" maxlength="'+(n?60:ORI.LIM.corto)+'" placeholder="'+e+'"';return'<div class="ori-c'+(n?" ori-n":"")+'"><label>'+t+(n?'<input'+a+' value="'+esc(v||"")+'">':'<textarea rows="2"'+a+'>'+esc(v||"")+'</textarea>')+'</label>'+(k==="name"||!OFI?"":'<select data-ori-op="'+k+'" aria-label="Opciones de «'+t+'»">'+oriOps(d,p,k)+'</select>')+'</div>'};
+    return'<div class="ori-p" data-ori-p="'+esc(p.id)+'">'+f("name","Nombre",p.name,"Irene")+f("of","Oficio",c.of,"Escribe el suyo")+f("vin","Alguien que le importa",c.vin,"Escribe quién")+f("rec","Algo que tiene a mano",c.rec,"Escribe qué")+(quita?'<button type="button" class="ghost" data-ori-quita="'+esc(p.id)+'" style="justify-self:start">Quitar</button>':"")+'</div>'}).join("")+
   '<div class="bar"><button type="button" data-ori-mas>Añadir persona</button></div>'}
-function oriCampo(p,k,v){return k==="name"?Object.assign({},p,{name:str(v,60)}):Object.assign({},p,{corr:Object.assign({of:"",vin:"",rec:""},p.corr,(function(o){o[k]=str(v,ORI.LIM.corto);return o})({}))})}
+function oriCampo(p,k,v){if(k==="name")return Object.assign({},p,{name:str(v,60)});var c=Object.assign({of:"",vin:"",rec:""},p.corr),n={};n[k]=str(v.replace(/\s+/g," "),ORI.LIM.corto);return Object.assign({},p,{corr:k==="of"&&OFI?OFI.cambiaOficio(c,n.of):Object.assign(c,n)})}
+/* cambia una persona de la lista L y repinta solo su fila, para no quitar el foco de donde se está escribiendo */
+function oriCambia(t,L,d){var w=t.closest("[data-ori-p]"),k=t.dataset.oriK||t.dataset.oriOp;if(!w||!k||(t.dataset.oriOp&&!t.value))return null;
+  return L.map(function(p){if(p.id!==w.dataset.oriP)return p;var n=oriCampo(p,k,t.value);
+    ["of","vin","rec"].forEach(function(x){var i=w.querySelector('[data-ori-k="'+x+'"]'),o=w.querySelector('[data-ori-op="'+x+'"]');i.value=(n.corr||{})[x]||"";if(o)o.innerHTML=oriOps(d,n,x)});return n})}
+function oriDatos(s){return OFI?OFI.datos(s,world(),roster()):null}
+function oriGenDatos(){if(!OFI)return null;var i=$("#gen-idea").value,w=MU&&$("#gen-world").checked?world():null,r=w&&w.regions.filter(function(x){return flat(i).indexOf(flat(x.name))>=0})[0];return OFI.datos({desc:i,region:r?r.name:""},w,oriP)}
+/* quien aún no tiene nada recibe una propuesta entera; con hechos ya registrados no se añade nada por detrás */
+function oriRellena(s){if(!OFI||ORI.hechos(s.origen,s.facts).length||(s.sessions||[]).length)return;oriGuarda(OFI.rellena(oriDatos(s),roster()))}
+function oriGuarda(L){var N={};L.forEach(function(p){N[p.id]=p});if(!S.party.some(function(p){return N[p.id]&&N[p.id]!==p}))return;S.party=S.party.map(function(p){return N[p.id]||p});touch(false)}
 function oriOpcion(o,t){var n={},k=t.dataset.oriO;n[k]=k==="mue"?t.checked:+t.value;return Object.assign({},o,n)}
 /* en el generador: estas personas son de la historia nueva y no tocan el grupo de la que esté abierta */
-function oriGenDraw(){var b=$("#gen-ori-box"),on=!!ORI&&$("#gen-ori").checked;b.hidden=!on;b.innerHTML=on?'<p class="sub">El capítulo 1 es el prólogo, de una a tres sesiones. Es una regla de la casa, no una regla oficial de D&D. Estas personas entrarán en la historia nueva y elegirán clase al acabarlo. Sus oficios y recursos no dan bonificadores.</p>'+oriTonoHtml(oriG)+oriGenteHtml(oriP,true):"";genQuien()}
+function oriGenDraw(){var b=$("#gen-ori-box"),on=!!ORI&&$("#gen-ori").checked,d=on?oriGenDatos():null;b.hidden=!on;
+  if(d)oriP=OFI.rellena(d,oriP).map(function(p,i){if(p!==oriP[i])oriAuto[p.id]=JSON.stringify(p.corr);return p});
+  b.innerHTML=on?'<p class="sub">El capítulo 1 es el prólogo, de una a tres sesiones. Es una regla de la casa, no una regla oficial de D&D. Estas personas entrarán en la historia nueva y elegirán clase al acabarlo. Sus oficios y recursos no dan bonificadores.</p>'+oriTonoHtml(oriG)+oriGenteHtml(oriP,true,d):"";genQuien()}
 (function(){var c=$("#gen-ori"),b=$("#gen-ori-box");if(!ORI){c.closest("label").hidden=true;return}c.onchange=function(){if(c.checked&&!oriP.length)oriP=[oriPer("")];oriGenDraw()};
-  b.addEventListener("change",function(e){var t=e.target,w=t.closest("[data-ori-p]");if(t.dataset.oriO)oriG=oriOpcion(oriG,t);else if(w&&t.dataset.oriK){oriP=oriP.map(function(p){return p.id===w.dataset.oriP?oriCampo(p,t.dataset.oriK,t.value):p});genQuien()}});
+  b.addEventListener("change",function(e){var t=e.target;if(t.dataset.oriO)oriG=oriOpcion(oriG,t);else{var L=oriCambia(t,oriP,oriGenDatos());if(L){oriP=L;genQuien()}}});
   b.addEventListener("click",function(e){var q=e.target.closest("[data-ori-quita]");if(q)oriP=oriP.filter(function(p){return p.id!==q.dataset.oriQuita});else if(e.target.closest("[data-ori-mas]"))oriP=oriP.concat(oriPer(""));else return;oriGenDraw()})})();
+/* al cambiar la idea de partida, las propuestas que nadie ha tocado se rehacen con ella */
+function oriGenIdea(){if(!OFI||!$("#gen-ori").checked)return;oriP=oriP.map(function(p){return oriAuto[p.id]===JSON.stringify(p.corr)?Object.assign({},p,{corr:null}):p});oriGenDraw()}
+$("#gen-idea").addEventListener("change",oriGenIdea);$("#gen-world").addEventListener("change",oriGenIdea);
 function oriCrea(s,o){var L=oriP.filter(function(p){return p.name}).map(function(p){return Object.assign({},p,{story:s.id})});s.origen=ORI.nuevo({cap:s.chapters[0]?s.chapters[0].id:"",pel:o.pel,ter:o.ter,mue:o.mue,ahora:Date.now()});S.party=S.party.concat(L);oriP=[];$("#gen-ori").checked=false;oriGenDraw()}
 /* en el resumen de la historia */
 function oriElHtml(e){var T=ORI.TIPOS.filter(function(t){return t[0]===e.k})[0],id=esc(e.id);
@@ -7079,12 +7095,13 @@ function oriAnade(s,c){var o=ORI.nuevo({cap:c.id,pel:0,ter:0,mue:false,ahora:Dat
   $("#ori-add-m").textContent="";msg("Prólogo añadido como primer capítulo. Sus opciones están en el resumen de la historia.")}
 $("#ori-add").addEventListener("click",function(e){var b=e.target.closest("[data-ori-add]"),s=story(),el=$("#ori-add-m"),id=uid();if(!b||!s||!ORI.cabe(s))return;
   if(b.dataset.oriAdd==="mano"){oriAnade(s,ORI.capitulo(id));return}
-  oriVa=true;oriAddDraw(s);askJSON(BASE+"\n\n"+ORI.encargoSuelto(ORI.nuevo({cap:id,pel:0,ter:0,mue:false,ahora:1}),{titulo:s.title,sinopsis:s.desc,capitulos:s.chapters.map(function(c){return c.title+(c.note?". "+c.note:"")}),gente:roster(),limites:s.limites||""}),el).then(function(j){oriVa=false;oriAddDraw(story());if(!j||!ORI.cabe(s))return;
-    var c=Object.assign(ORI.capitulo(id),{title:str(j.titulo,90)||"Prólogo",note:frase(j.resumen,1200)},RT?RT.leerCapitulo(j):{},TRM?TRM.leerCapitulo(j):{});oriAnade(s,c)},function(x){oriVa=false;oriAddDraw(story());el.textContent=x&&x.message||"No se ha podido escribir."})});
+  var G=OFI?OFI.rellena(oriDatos(s),roster()):roster();oriVa=true;oriAddDraw(s);askJSON(BASE+"\n\n"+ORI.encargoSuelto(ORI.nuevo({cap:id,pel:0,ter:0,mue:false,ahora:1}),{titulo:s.title,sinopsis:s.desc,capitulos:s.chapters.map(function(c){return c.title+(c.note?". "+c.note:"")}),gente:G,limites:s.limites||""}),el).then(function(j){oriVa=false;oriAddDraw(story());if(!j||!ORI.cabe(s))return;
+    var c=Object.assign(ORI.capitulo(id),{title:str(j.titulo,90)||"Prólogo",note:frase(j.resumen,1200)},RT?RT.leerCapitulo(j):{},TRM?TRM.leerCapitulo(j):{});oriGuarda(G.map(function(p){var q=pc(p.id);return q&&!ORI.corriente(q.corr)?Object.assign({},q,{corr:p.corr}):q}).filter(Boolean));oriAnade(s,c)},function(x){oriVa=false;oriAddDraw(story());el.textContent=x&&x.message||"No se ha podido escribir."})});
 function oriDraw(){var s=story(),el=$("#sd-ori");if(!el)return;oriAddDraw(s);var c=el.closest(".card"),o=ORI&&s&&!players?s.origen:null,f=document.activeElement;c.hidden=!o;if(!o){el.innerHTML="";return}
   if(el.contains(f)&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName))return;
+  if(o.st==="juego")oriRellena(s);
   var R=roster(),H=ORI.hechos(o,s.facts),m='<p class="sub" id="ori-msg" role="status">'+esc(oriM)+'</p>',n=H.length===1?"1 hecho registrado":H.length+" hechos registrados";
-  if(o.st==="juego"){el.innerHTML='<p class="sub">Regla de la casa, no oficial de D&D. Se tira d20 y característica, y las peleas se resuelven con tiradas y consecuencias, sin abrir el combate del panel.</p>'+oriTonoHtml(o)+oriGenteHtml(R,false)+
+  if(o.st==="juego"){el.innerHTML='<p class="sub">Regla de la casa, no oficial de D&D. Se tira d20 y característica, y las peleas se resuelven con tiradas y consecuencias, sin abrir el combate del panel.</p>'+oriTonoHtml(o)+oriGenteHtml(R,false,oriDatos(s))+
       '<p class="sub">'+n+' en el prólogo. De ahí saldrá lo que se propone a cada jugador.</p><div class="bar"><button type="button" class="pri" data-ori-do="cierra">Cerrar el prólogo</button>'+(H.length||(s.sessions||[]).length?"":'<button type="button" class="ghost" data-ori-do="quita">Quitar el prólogo</button>')+'</div>'+m;return}
   var mesa=apNet&&apNet.mesa(s),P=o.prop,pend=P.some(function(p){return p.L.some(function(e){return!e.st})}),sin=R.filter(function(p){return!p.cls});
   el.innerHTML='<p class="sub">'+(P.length?"Revisa cada propuesta antes de mandarla y quita lo que descubra un secreto, también en la línea «Sale de». Solo lo aceptado pasa a la historia del personaje y a la IA.":H.length?n+" en el prólogo. La IA propondrá recuerdos, vínculos, motivaciones y caminos a partir de ellos.":"El prólogo no tiene hechos registrados. Reábrelo y apunta en el «Libro de hechos» lo que ocurrió.")+'</p>'+
@@ -7114,9 +7131,9 @@ function ccDeHtml(){var p=CC.de&&pc(CC.de);return p&&!p.cls?'<p class="sub" styl
 function ccPon(p){var v=CC.de&&pc(CC.de);if(!v||v.cls){S.party.push(p);return p}
   var n=Object.assign({},v,p,{id:v.id,player:v.player||"",story:v.story,status:v.status||"activo"});S.party=S.party.map(function(x){return x.id===v.id?n:x});return n}
 $("#cc").addEventListener("click",function(e){if(e.target.id==="cc-suelta"){CC=Object.assign({},CC,{de:"",name:"",bio:"",idea:""});ccDraw()}});
-$("#sd-ori").addEventListener("change",function(e){var s=story(),t=e.target,w=t.closest("[data-ori-p]");if(!s||!s.origen)return;if(t.dataset.oriO)oriPon(s,oriOpcion(s.origen,t));
+$("#sd-ori").addEventListener("change",function(e){var s=story(),t=e.target;if(!s||!s.origen)return;if(t.dataset.oriO)oriPon(s,oriOpcion(s.origen,t));
   else if(t.dataset.oriT)oriProp(s,function(L){return L.map(function(x){return x.id===t.dataset.oriT&&str(t.value,ORI.LIM.texto)?Object.assign({},x,{t:t.value}):x})});
-  else if(w&&t.dataset.oriK){S.party=S.party.map(function(p){return p.id===w.dataset.oriP?oriCampo(p,t.dataset.oriK,t.value):p});touch(false)}});
+  else{var L=oriCambia(t,S.party,oriDatos(s));if(L){S.party=L;touch(false)}}});
 $("#sd-ori").addEventListener("click",function(e){var s=story(),b=e.target.closest("button"),k=b&&b.dataset.oriDo;if(!b||!s||!s.origen)return;
   if(b.hasAttribute("data-ori-mas")){S.party=S.party.concat(oriPer(s.id));touch(false)}
   else if(b.dataset.oriCl){var p=pc(b.dataset.oriCl);if(p)oriClase(p);return}
