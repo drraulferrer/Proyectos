@@ -8,6 +8,9 @@
   "use strict";
 
   var MAX = 600, CALLADO = 3, PALABRAS = 25;
+  /* En el iPhone, con la app en la pantalla de inicio, el dictado puede no arrancar ni dar error (WebKit 225298 y 321436): no se espera sin fin. */
+  var ARRANQUE = 10000, SORDO = 20000;
+  var MUDO = "El dictado no responde en este dispositivo. Toca la caja de texto y usa el micrófono del teclado, que escribe lo que dices.";
 
   function junta(a, b) { return [a, b].map(function (x) { return String(x || "").replace(/\s+/g, " ").trim(); }).filter(Boolean).join(" "); }
   function txt(v, n) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n || 200); }
@@ -38,35 +41,49 @@
 
   var ERR = {
     "no-speech": "", aborted: "",
-    "not-allowed": "El navegador no tiene permiso para usar el micrófono. Dáselo en el candado de la barra de direcciones y vuelve a pulsar «Hablar».",
+    "not-allowed": "El navegador no tiene permiso para usar el micrófono. Dáselo en el candado de la barra de direcciones y vuelve a pulsar «Dictar».",
     "service-not-allowed": "Este dispositivo no deja transcribir la voz aquí. Usa el micrófono del teclado o abre la página en Chrome, Edge o Safari.",
     "audio-capture": "No se encuentra ningún micrófono. Conéctalo o revisa cuál usa el navegador.",
     network: "El navegador necesita conexión para transcribir la voz y no la tiene. Escribe o prueba dentro de un rato.",
     "language-not-supported": "Este navegador no transcribe en español. Usa el micrófono del teclado."
   };
   var SIN_MOTOR = "Este navegador no transcribe la voz. Usa el micrófono del teclado o abre la página en Chrome, Edge o Safari.";
-  function error(c) { return ERR[c] !== undefined ? ERR[c] : "El micrófono ha fallado. Vuelve a pulsar «Hablar» o escribe."; }
+  function error(c) { return ERR[c] !== undefined ? ERR[c] : "El micrófono ha fallado. Vuelve a pulsar «Dictar» o escribe."; }
 
-  /* o: { base, max, alTexto(t), alFin(aviso), espera(fn) }. El navegador corta por su cuenta tras un silencio:
+  /* o: { base, max, alTexto(t), alFin(aviso), espera(fn), reloj:{ pon(fn,ms), quita(id) } }. El navegador corta por su cuenta tras un silencio:
      se vuelve a abrir con lo ya dicho, hasta tres cortes seguidos sin voz. */
   function dictado(C, o) {
-    var base = junta(o.base), r = null, est = "oye", vacios = 0, aviso = "", reloj = 0, max = o.max || MAX;
+    var base = junta(o.base), r = null, est = "oye", vacios = 0, aviso = "", reloj = 0, max = o.max || MAX, arranca = 0, sordo = 0, vivo = false, algo = false;
     var espera = o.espera || function (fn) { setTimeout(fn, 200); };
-    function fin() { if (est === "fin") return; est = "fin"; clearTimeout(reloj); o.alFin(aviso); }
+    var T = o.reloj || {
+      pon: function (fn, ms) { var i = setTimeout(fn, ms); if (i && i.unref) i.unref(); return i; },
+      quita: function (i) { clearTimeout(i); }
+    };
+    function limpia() { T.quita(reloj); T.quita(arranca); T.quita(sordo); }
+    function suelta() { try { r.abort(); } catch (e) { /* ya estaba cerrado */ } }
+    function fin() { if (est === "fin") return; est = "fin"; limpia(); o.alFin(aviso); }
+    function mudo() { if (est !== "oye") return; if (!algo) aviso = MUDO; fin(); suelta(); }
     function parar() {
       if (est !== "oye") return;
+      if (!vivo) { fin(); suelta(); return; }
       est = "para";
       try { r.stop(); } catch (e) { fin(); return; }
-      reloj = setTimeout(fin, 2500);
-      if (reloj && reloj.unref) reloj.unref();
+      reloj = T.pon(fin, 2500);
     }
     function abre() {
       if (est !== "oye") { fin(); return; }
       var yo = r = new C(), oido = "", mal = "";
       r.lang = "es-ES"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+      vivo = false;
+      T.quita(arranca);
+      arranca = T.pon(mudo, ARRANQUE);
+      function ya() { if (yo !== r) return; vivo = true; T.quita(arranca); }
+      r.onstart = function () { if (est === "fin") return; ya(); if (!algo && !sordo) sordo = T.pon(mudo, SORDO); };
       r.onresult = function (e) {
         if (est === "fin" || yo !== r) return;
+        ya();
         oido = texto(e.results);
+        if (oido) { algo = true; T.quita(sordo); }
         var c = recorta(junta(base, oido), max);
         o.alTexto(c.t);
         if (c.lleno && est === "oye") { aviso = "Has llegado a " + max + " caracteres, el máximo por mensaje. Envíalo y sigue en otro."; parar(); }
@@ -74,6 +91,7 @@
       r.onerror = function (e) { mal = String((e && e.error) || "otro"); };
       r.onend = function () {
         if (est === "fin" || yo !== r) return;
+        T.quita(arranca);
         if (mal && error(mal)) { aviso = error(mal); fin(); return; }
         if (est === "para") { fin(); return; }
         base = recorta(junta(base, oido), max).t;
@@ -86,7 +104,7 @@
     abre();
     return {
       parar: parar,
-      cortar: function () { if (est === "fin") return; est = "fin"; clearTimeout(reloj); try { r.abort(); } catch (e) { /* ya estaba cerrado */ } }
+      cortar: function () { if (est === "fin") return; est = "fin"; limpia(); suelta(); }
     };
   }
 
@@ -140,5 +158,5 @@
 
   function largo(t) { return txt(t, 9000).split(" ").length >= PALABRAS; }
 
-  g.VOZ = { MAX: MAX, SIN_MOTOR: SIN_MOTOR, motor: motor, texto: texto, recorta: recorta, error: error, dictado: dictado, separar: separar, encargo: encargo, leer: leer, resumen: resumen, largo: largo };
+  g.VOZ = { MAX: MAX, ARRANQUE: ARRANQUE, SORDO: SORDO, MUDO: MUDO, SIN_MOTOR: SIN_MOTOR, motor: motor, texto: texto, recorta: recorta, error: error, dictado: dictado, separar: separar, encargo: encargo, leer: leer, resumen: resumen, largo: largo };
 })(typeof window !== "undefined" ? window : globalThis);

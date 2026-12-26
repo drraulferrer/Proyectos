@@ -131,3 +131,54 @@ test("una frase corta no se resume", () => {
   assert.equal(V.largo("abro la puerta"), false);
   assert.equal(V.largo("palabra ".repeat(30)), true);
 });
+
+/* ---- el iPhone con la app en la pantalla de inicio: el dictado existe, pero puede no arrancar ni avisar ---- */
+function conReloj() {
+  let t = 0, n = 0; const L = new Map();
+  return { pon: (fn, ms) => (L.set(++n, { fn, en: t + ms }), n), quita: (i) => L.delete(i),
+    pasa(ms) { t += ms; for (const [i, x] of [...L]) if (x.en <= t && L.delete(i)) x.fn(); } };
+}
+
+test("si el dictado no arranca, se suelta solo y explica qué hacer", () => {
+  const { R, H } = falso(), F = [], k = conReloj();
+  V.dictado(R, { base: "", reloj: k, alTexto() {}, alFin: (m) => F.push(m) });
+  k.pasa(V.ARRANQUE - 1); assert.deepEqual(F, []);
+  k.pasa(1);
+  assert.deepEqual(F, [V.MUDO]);
+  assert.match(V.MUDO, /micrófono del teclado/);
+  assert.equal(H[0].abortado, true, "suelta el micrófono");
+  H[0].onend(); assert.equal(F.length, 1);
+});
+
+test("si arranca pero no entiende nada, tampoco se queda esperando", () => {
+  const { R, H } = falso(), F = [], k = conReloj();
+  V.dictado(R, { base: "", reloj: k, alTexto() {}, alFin: (m) => F.push(m) });
+  k.pasa(V.ARRANQUE - 1); H[0].onstart();
+  k.pasa(V.SORDO - 1); assert.deepEqual(F, []);
+  k.pasa(1); assert.deepEqual(F, [V.MUDO]);
+});
+
+test("en cuanto llega texto, el límite deja de contar", () => {
+  const { R, H } = falso(), F = [], k = conReloj();
+  V.dictado(R, { base: "", reloj: k, alTexto() {}, alFin: (m) => F.push(m) });
+  H[0].onstart(); H[0].onresult({ results: [prov("abro")] });
+  k.pasa(V.SORDO * 5); assert.deepEqual(F, []);
+});
+
+test("«Parar» responde al momento si no se ha oído nada", () => {
+  const { R, H } = falso(), F = [], k = conReloj();
+  const d = V.dictado(R, { base: "", reloj: k, alTexto() {}, alFin: (m) => F.push(m) });
+  d.parar();
+  assert.deepEqual(F, [""]); assert.equal(H[0].abortado, true);
+  k.pasa(60000); assert.equal(F.length, 1);
+});
+
+test("el chat pregunta más a menudo mientras se conversa y vuelve a su ritmo al callar", async () => {
+  const { readFileSync } = await import("node:fs");
+  const h = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const f = new Function(h.match(/function chCada\(.*\}/)[0] + ";return chCada")();
+  assert.equal(f(1000, 2000), 2000);
+  assert.equal(f(1000, 60999), 2000);
+  assert.equal(f(1000, 61001), 5000);
+  assert.equal(f(0, 5000000), 5000);
+});

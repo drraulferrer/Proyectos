@@ -15,6 +15,16 @@
     var ac = null, bus = {}, vol = { a: 0.5, m: 0.5, e: 0.5 }, buf = {};
     var amb = { k: "silencio", c: {}, turno: 0, nodos: {}, timers: {} }, mus = { k: "", turno: 0, url: "", el: null }, sueltos = [];
 
+    /* Safari trata este sonido como ambiental y el interruptor de silencio del iPhone lo calla, salvo que se pida como reproducción.
+       Con el micrófono abierto se le deja elegir a él: en modo reproducción no hay captura. */
+    var nav = o.nav || g.navigator, dicta = false;
+    function sesion() {
+      var s = nav && nav.audioSession, t = dicta ? "auto" : "playback";
+      if (s && ac && s.type !== t) try { s.type = t; } catch (e) { /* sin esto suena igual, menos en silencio */ }
+    }
+    function micro(si) { dicta = !!si; sesion(); if (!dicta && ac) iniciar(); }
+    function parado() { return !!ac && ac.state !== "running"; }
+
     function iniciar() {
       if (!Ctx) return false;
       try {
@@ -22,6 +32,7 @@
           ac = new Ctx();
           ["a", "m", "e"].forEach(function (k) { bus[k] = ac.createGain(); bus[k].gain.value = vol[k]; bus[k].connect(ac.destination); });
         }
+        sesion();
         if (ac.state !== "running") { var p = ac.resume(); if (p && p.catch) p.catch(function () {}); }
         return true;
       } catch (e) { return false; }
@@ -131,7 +142,7 @@
       if (!mus.k && !el.src) { el.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA="; try { var p = el.play(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* se intentará con la primera pieza */ } }
       return true;
     }
-    return { iniciar: iniciar, desbloquear: desbloquear, volumen: volumen, ambiente: ambiente, efecto: efecto, musica: musica, parar: parar,
+    return { iniciar: iniciar, micro: micro, parado: parado, desbloquear: desbloquear, volumen: volumen, ambiente: ambiente, efecto: efecto, musica: musica, parar: parar,
       estado: function () { return { a: amb.k, m: mus.k }; }, ctx: function () { return ac; }, salida: function () { return bus.a; } };
   }
   g.ALTAVOZ = { crear: crear };

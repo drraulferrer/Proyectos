@@ -91,3 +91,13 @@ test("el panel sin historias ofrece entrar en una mesa con su código", () => {
   assert.match(html, /INV\.codigoMesa\(/);
   assert.match(lee("manual.html"), /Me han invitado a una mesa/);
 });
+
+test("el botón del ambiente puede salir en todas las pestañas; los límites, el código y los ajustes, solo en «La mesa»", () => {
+  const h = lee("index.html"), l = h.match(/\$\("#ps-codigo"\)\.hidden=.*?\$\("#ps-son"\)\.hidden=psSonOculto\(\);/)[0];
+  const E = {}, PS = { tab: "chat" }, $ = (k) => (E[k] = E[k] || {});
+  const pinta = new Function("$", "PS", "psSonOculto", l);
+  pinta($, PS, () => false);
+  assert.deepEqual([E["#ps-codigo"].hidden, E["#ps-lim"].hidden, E["#ps-aj"].hidden, E["#ps-son"].hidden], [true, true, true, false]);
+  PS.tab = "mesa"; pinta($, PS, () => false);
+  assert.deepEqual([E["#ps-codigo"].hidden, E["#ps-lim"].hidden, E["#ps-aj"].hidden], [false, false, false]);
+});
