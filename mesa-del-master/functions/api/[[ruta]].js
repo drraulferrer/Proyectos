@@ -793,11 +793,15 @@ async function avisarCambios(db, mesa, snap, pedir) {
    inicio no comparte nada con Safari. Al usarlo, el acceso anterior se cierra. Solo se guarda su resumen. */
 const PASES = "CREATE TABLE IF NOT EXISTS pases (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, c TEXT NOT NULL, t INTEGER NOT NULL)";
 const conPases = (db, fn) => conTabla(db, "pases", PASES, fn);
-async function crearPase(db, mesa, q) {
-  soloJugador(q);
+async function crearPase(db, mesa, jid) {
   const c = codigo().slice(0, 8);
-  await conPases(db, async () => db.prepare("INSERT OR REPLACE INTO pases(jugador,mesa,c,t) VALUES(?,?,?,?)").bind(q.j.id, mesa.id, await resumen(mesa.id + c), Date.now()).run());
+  await conPases(db, async () => db.prepare("INSERT OR REPLACE INTO pases(jugador,mesa,c,t) VALUES(?,?,?,?)").bind(jid, mesa.id, await resumen(mesa.id + c), Date.now()).run());
   return bien({ c });
+}
+/* El mismo código, pedido por el máster para quien ya no conserva ningún acceso. */
+async function paseDelMaster(db, mesa, jid) {
+  if (!(await db.prepare("SELECT id FROM jugadores WHERE id=? AND mesa=?").bind(jid, mesa.id).first())) throw new Fallo(404, "Ese jugador ya no está en la mesa.");
+  return crearPase(db, mesa, jid);
 }
 async function usarPase(db, mesa, req) {
   const c = String((await cuerpo(req, 200)).c || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 20);
@@ -805,7 +809,7 @@ async function usarPase(db, mesa, req) {
   const f = await conPases(db, () => db.prepare("SELECT jugador FROM pases WHERE mesa=? AND c=? AND t>?").bind(mesa.id, h, Date.now() - LIM.pase).first());
   // si dos lo usan a la vez, solo entra quien lo borra
   const b = f && (await db.prepare("DELETE FROM pases WHERE jugador=? AND c=?").bind(f.jugador, h).run());
-  if (!b || !b.meta.changes) throw new Fallo(404, "Ese código no vale o ha caducado. Pide otro desde donde ya estás en la mesa.");
+  if (!b || !b.meta.changes) throw new Fallo(404, "Ese código no vale o ha caducado. Pide otro desde donde ya estás en la mesa, o al máster.");
   const token = "j_" + azar(24);
   await db.prepare("UPDATE jugadores SET token=? WHERE id=? AND mesa=?").bind(await resumen(token), f.jugador, mesa.id).run();
   await conAvisos(db, () => db.prepare("DELETE FROM avisos WHERE jugador=?").bind(f.jugador).run());
@@ -1867,7 +1871,7 @@ export async function atender(req, env, tras) {
       if (M === "PUT") return await ponerAviso(db, mesa, q, req);
       if (M === "DELETE") return await quitarAviso(db, q, req);
     }
-    if (p.length === 3 && p[2] === "pase" && M === "POST") return await crearPase(db, mesa, q);
+    if (p.length === 3 && p[2] === "pase" && M === "POST") return soloJugador(q), await crearPase(db, mesa, q.j.id);
     if (p.length === 3 && p[2] === "pase" && M === "PUT") return await usarPase(db, mesa, req);
     if (p.length === 3 && p[2] === "manifest" && M === "GET") return manifiesto(mesa);
     if (p.length === 3 && p[2] === "votos" && M === "PUT") return await votar(db, mesa, q, req);
@@ -1926,6 +1930,7 @@ export async function atender(req, env, tras) {
       return bien({});
     }
     if (p.length === 5 && p[2] === "jugadores" && p[4] === "pj" && M === "POST") return soloDm(q), await decidirPj(db, mesa, String(p[3]).slice(0, 20), req);
+    if (p.length === 5 && p[2] === "jugadores" && p[4] === "pase" && M === "POST") return soloDm(q), await paseDelMaster(db, mesa, String(p[3]).slice(0, 20));
     if (p.length === 4 && p[2] === "jugadores" && M === "DELETE") {
       soloDm(q);
       await conPedidos(db, () => db.prepare("DELETE FROM pedidos_pj WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());

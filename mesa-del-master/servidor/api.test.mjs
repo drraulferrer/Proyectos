@@ -1589,6 +1589,31 @@ test("el código para pasar a otro sitio vale una vez, caduca y cierra el acceso
   assert.equal((await api("PUT", "mesas/" + m2.id + "/pase", { c: x })).estado, 404);
 });
 
+test("el máster da a un jugador un código para volver a entrar sin sacarlo de la mesa", async () => {
+  const { api, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana", pj: "Brenna" })).data;
+  const b = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Luis" })).data;
+  const r = "mesas/" + id + "/jugadores/" + a.id + "/pase", usa = "mesas/" + id + "/pase";
+  assert.equal((await api("POST", r, {})).estado, 403);
+  assert.equal((await api("POST", r, {}, b.token)).estado, 403, "otro jugador no puede pedirlo");
+  assert.equal((await api("POST", "mesas/" + id + "/jugadores/noexiste/pase", {}, clave)).estado, 404);
+  const m2 = (await api("POST", "mesas", {})).data;
+  assert.equal((await api("POST", "mesas/" + m2.id + "/jugadores/" + a.id + "/pase", {}, m2.clave)).estado, 404, "ni el máster de otra mesa");
+  await api("POST", "mesas/" + id + "/notas", { x: "El herrero nos debe 20 po" }, a.token);
+  const notas = JSON.stringify((await api("GET", "mesas/" + id + "/notas", undefined, a.token)).data);
+  assert.match(notas, /herrero/);
+  const c = (await api("POST", r, {}, clave)).data.c;
+  assert.match(c, /^[a-z2-9]{8}$/);
+  assert.equal((await api("GET", "mesas/" + id + "/chat", undefined, a.token)).estado, 200, "hasta que se usa, el acceso anterior sigue valiendo");
+  const n = (await api("PUT", usa, { c })).data;
+  assert.equal(n.id, a.id);
+  assert.equal(JSON.stringify((await api("GET", "mesas/" + id + "/notas", undefined, n.token)).data), notas, "conserva sus notas");
+  const yo = (await api("GET", "mesas/" + id, undefined, n.token)).data.jugadores;
+  assert.deepEqual(yo.map((j) => [j.nombre, j.pj]), [["Ana", "Brenna"], ["Luis", ""]]);
+  assert.equal((await api("GET", "mesas/" + id + "/chat", undefined, a.token)).estado, 401);
+  assert.equal((await api("PUT", usa, { c })).estado, 404, "vale una sola vez");
+});
+
 test("el manifiesto de una mesa abre esa mesa", async () => {
   const { env, id } = await montar();
   const m = await (await atender(new Request("https://mesa.test/api/mesas/" + id + "/manifest"), env)).json();

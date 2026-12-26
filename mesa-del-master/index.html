@@ -271,7 +271,7 @@ body.more-open #dice-fab{display:none}
 .mb-coach{flex:1 1 100%;min-width:0}
 .mb-steps{display:none!important}
 .mb-spot{flex:1 1 100%;min-width:0}
-.sj-who label.sj-asig{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:8px;margin:6px 0 0;font-size:.9rem}.sj-asig select{width:auto;min-width:12em;margin:0}
+.sj-who label.sj-asig{display:flex;flex-flow:row wrap;align-items:center;justify-content:flex-start;text-align:left;gap:8px;margin:6px 0 0;font-size:.9rem}.sj-asig select{width:auto;min-width:12em;margin:0}
 canvas.tiempo{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}#board>canvas.tiempo{z-index:auto}body.pelea-on #board>canvas.tiempo{z-index:20}.son-cl{display:block;margin-top:10px}
 .tb-amb{position:relative;margin:0 0 12px;border-radius:12px;overflow:hidden}.tb-amb img{display:block;width:100%;height:auto;max-height:46vh;object-fit:cover}
 .tb-cb{margin-bottom:12px}.tb-cb.toca{border-color:var(--brass);box-shadow:0 0 0 1px var(--brass)}.tb-cb h3{margin:0}.tb-cb label{display:block;margin:8px 0}
@@ -8668,8 +8668,12 @@ function sjPing(){sjSrv="…";psApi("GET","ping").then(function(d){sjSrv=d&&d.db
 function sjSheetHtml(j){var x=sjSheetOf(String(j.id)),s=story();if(!x||!s||!HJ)return"";var ya=sjInParty(s,x.ficha.nombre);
   return'<p class="sub" style="margin:4px 0 0">Ha enviado a '+esc(HJ.resumen(x.ficha))+(ya?". Ya está en el grupo.":'. <button type="button" data-sj-pc="'+esc(x.id)+'">Añadir al grupo</button>')+'</p>'}
 function sjPeople(){sjPeoplePinta();eqDraw()}
+/* El código para que un jugador vuelva a entrar siendo el mismo. Se guarda aquí porque la lista se repinta con cada lectura del chat. */
+var SJP={};
+function sjPaseHtml(j){var x=SJP[j.id];if(x&&x.t&&Date.now()-x.t>600000){delete SJP[j.id];x=null}
+  return'<div class="bar" style="margin:8px 0 4px"><button type="button" data-sj-pase="'+esc(j.id)+'"'+(x&&x.va?" disabled":"")+' aria-label="Código para que '+esc(j.nombre)+' vuelva a entrar">Código para volver a entrar</button></div><p class="sub" role="status">'+(!x||x.va?"":x.c?'Código de '+esc(j.nombre)+': <b>'+esc(AVISAR.pase(x.c))+'</b>. Se escribe en el enlace de la mesa, en «Ya estoy en esta mesa». Vale diez minutos y conserva su personaje y sus notas.':esc(x.m))+'</p>'}
 function sjPeoplePinta(){var el=$("#sj-players");if(!el)return;
-  el.innerHTML=sjPlayers.length?sjPlayers.map(function(j){return'<div class="sj-who"><div><b>'+esc(j.nombre)+'</b>'+(feAbiertas(story()).length?feTag(j):psRsvpTag(j.rsvp))+sjAsigna(j)+(j.pide?'<div class="bar"><span class="sub">Pide llevar a '+esc(j.pide)+'</span><button type="button" data-sj-pj="'+esc(j.id)+'" data-sj-ok="1">Aprobar</button><button type="button" class="ghost" data-sj-pj="'+esc(j.id)+'" data-sj-ok="0">Rechazar</button></div>':"")+sjSheetHtml(j)+sjGuHtml(j)+'</div><button type="button" class="ghost" data-sj-out="'+esc(j.id)+'" aria-label="Sacar a '+esc(j.nombre)+' de la mesa">Sacar</button></div>'}).join(""):'<p class="sub">Todavía nadie. Pásales el enlace.</p>'}
+  el.innerHTML=sjPlayers.length?sjPlayers.map(function(j){return'<div class="sj-who"><div><b>'+esc(j.nombre)+'</b>'+(feAbiertas(story()).length?feTag(j):psRsvpTag(j.rsvp))+sjAsigna(j)+(j.pide?'<div class="bar"><span class="sub">Pide llevar a '+esc(j.pide)+'</span><button type="button" data-sj-pj="'+esc(j.id)+'" data-sj-ok="1">Aprobar</button><button type="button" class="ghost" data-sj-pj="'+esc(j.id)+'" data-sj-ok="0">Rechazar</button></div>':"")+sjSheetHtml(j)+sjGuHtml(j)+sjPaseHtml(j)+'</div><button type="button" class="ghost" data-sj-out="'+esc(j.id)+'" aria-label="Sacar a '+esc(j.nombre)+' de la mesa">Sacar</button></div>'}).join(""):'<p class="sub">Todavía nadie. Pásales el enlace.</p>'}
 /* El máster elige el personaje de cada jugador entre los del grupo de la historia; los que ya lleva otro salen desactivados. */
 function sjAsigna(j){var s=story(),N=s?djParty(s).map(function(p){return String(p.name||"").trim()}).filter(Boolean):[],ot=sjPlayers.filter(function(x){return x.id!==j.id&&x.pj}).map(function(x){return x.pj.toLowerCase()});
   if(j.pj&&N.map(function(n){return n.toLowerCase()}).indexOf(j.pj.toLowerCase())<0)N.unshift(j.pj);
@@ -8930,8 +8934,10 @@ function psAuto(s,m){if(!m.t||PSA.busy)return;var snap=psSnap(s),h=psInvH(snap);
     psApi("POST","mesas/"+m.id+"/jugadores/"+encodeURIComponent(b.getAttribute("data-sj-pj"))+"/pj",{ok:b.getAttribute("data-sj-ok")==="1"},m.clave).then(function(){chPoll(true)},function(er){b.disabled=false;msg(er.message)})});
   $("#sj-players").addEventListener("change",function(e){var c=e.target.closest("[data-sj-asig]"),m=sjMesa(story());if(!c||!m)return;var jid=c.getAttribute("data-sj-asig"),v=c.value,j=sjPlayers.filter(function(x){return x.id===jid})[0];c.disabled=true;
     psApi("POST","mesas/"+m.id+"/jugadores/"+encodeURIComponent(jid)+"/pj",{pj:v},m.clave).then(function(){if(j){j.pj=v;j.pide=""}logAct((j?j.nombre:"Un jugador")+(v?" lleva a "+v:" queda sin personaje"));sjPeople();chPoll(true)},function(er){c.disabled=false;if(j)c.value=j.pj||"";msg(er.message)})});
+  $("#sj-players").addEventListener("click",function(e){var b=e.target.closest("[data-sj-pase]"),m=sjMesa(story());if(!b||!m)return;var id=b.getAttribute("data-sj-pase");SJP[id]={va:true};b.disabled=true;
+    psApi("POST","mesas/"+m.id+"/jugadores/"+encodeURIComponent(id)+"/pase",{},m.clave).then(function(d){SJP[id]={c:d.c,t:Date.now()}},function(er){SJP[id]={m:er.message}}).then(function(){sjPeoplePinta();var n=$('[data-sj-pase="'+id+'"]');if(n)n.focus({preventScroll:true})})});
   $("#sj-players").addEventListener("click",function(e){var b=e.target.closest("[data-sj-out]"),m=sjMesa(story());if(!b||!m)return;
-    if(!confirm("¿Sacar a esta persona de la mesa? Podrá volver a entrar si conserva el enlace."))return;
+    if(!confirm("¿Sacar a esta persona de la mesa? Se borran su ficha enviada, sus votos y sus límites. Si solo ha perdido el acceso, cancela y dale un «Código para volver a entrar»."))return;
     psApi("DELETE","mesas/"+m.id+"/jugadores/"+encodeURIComponent(b.getAttribute("data-sj-out")),undefined,m.clave).then(function(){chPoll(true)},function(er){msg(er.message)})});
   sjPropBind();
   $("#sj-close").onclick=function(){var s=story(),m=sjMesa(s);if(!s||!m)return;
@@ -10048,7 +10054,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&PS.
 /* Dentro de la carta el código está en el formulario de entrar: Intro usa el código y no crea otro jugador. */
 document.addEventListener("keydown",function(e){if(e.key!=="Enter"||!e.target.matches||!e.target.matches("[data-pase-c]"))return;e.preventDefault();e.target.closest("[data-ps-pase]").querySelector("[data-pase-b]").click()});
 /* Seguir siendo el mismo jugador en otro navegador, con un código de un solo uso. */
-function psPaseHtml(){return'<details class="ps-hint" data-ps-pase><summary>Ya estoy en esta mesa</summary><label>Código de «Seguir en otro sitio»<input data-pase-c maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false"></label><button type="button" data-pase-b>Entrar con el código</button><p class="ps-err" role="alert"></p></details>'}
+function psPaseHtml(){return'<details class="ps-hint" data-ps-pase><summary>Ya estoy en esta mesa</summary><p>El código sale en «Seguir en otro sitio», en el móvil donde ya estás. Si no conservas ese móvil o la app, pídeselo al máster.</p><label>Código<input data-pase-c maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false"></label><button type="button" data-pase-b>Entrar con el código</button><p class="ps-err" role="alert"></p></details>'}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#ps-pase,[data-pase-b]");if(!b)return;b.disabled=true;
   if(b.id==="ps-pase"){psApi("POST","mesas/"+PS.id+"/pase",{},PS.me.token).then(function(d){$("#ps-pase-m").textContent="Tu código es "+AVISAR.pase(d.c)+". Abre la mesa donde quieras seguir y escríbelo en «Ya estoy en esta mesa». Vale diez minutos y, al usarlo, sales de aquí."},function(er){$("#ps-pase-m").textContent=er.message}).then(function(){b.disabled=false});return}
   var d=b.closest("[data-ps-pase]"),er=d.querySelector(".ps-err"),c=d.querySelector("[data-pase-c]").value.trim();er.textContent="";
