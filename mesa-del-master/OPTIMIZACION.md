@@ -13,8 +13,8 @@ Un Chrome sin ventana contra un servidor local, con un panel inventado que tiene
 | 1 | Cada imagen que sale del almacén repinta la app entera: decenas de repintados seguidos | Al abrir y al cambiar de historia | 904 ms de bloqueo al abrir | en curso |
 | 2 | La página principal llega sin marca de versión y se descarga entera | En cada apertura | 500 KB; 0,18-0,24 s con esta conexión | en curso |
 | 3 | `draw()` pinta todas las pestañas, también las ocultas | En cada clic y cada cambio | 37-49 ms por acción | en curso |
-| 4 | El sondeo del chat hace 10 consultas a la base de datos en fila | Cada 5 s, por pantalla abierta | 10 viajes; 111 ms si cada uno cuesta 10 | en curso |
-| 5 | El resto de funciones del servidor encadenan de 2 a 4 consultas | Cada 2,5-8 s con la mesa abierta | 23-50 ms si cada una cuesta 10 | en curso |
+| 4 | El sondeo del chat hace 10 consultas a la base de datos en fila | Cada 5 s, por pantalla abierta | 10 viajes; 111 ms si cada uno cuesta 10 | hecho, falta la revisión |
+| 5 | El resto de funciones del servidor encadenan de 2 a 4 consultas | Cada 2,5-8 s con la mesa abierta | 23-50 ms si cada una cuesta 10 | hecho, falta la revisión |
 | 6 | La página del jugador se repinta con cada sondeo | Cada 2,5-8 s | por medir | en curso |
 | 7 | Mapas de hasta 9 MB que se decodifican enteros | Al abrir el mapa | por medir | en curso |
 | 8 | Escenas, dados y figuras 3D | Al abrirlas | por medir | en curso |
@@ -24,4 +24,17 @@ Un Chrome sin ventana contra un servidor local, con un panel inventado que tiene
 
 ## Resultados
 
-Pendiente.
+Servidor, con 10 ms simulados por viaje a la base (lo que tarda de verdad cada viaje en Cloudflare no está medido):
+
+| Qué | Antes | Después |
+|---|---|---|
+| Sondeo del chat, jugador | 10 viajes, 112 ms | 2 viajes, 22 ms |
+| Sondeo del chat, máster | 8 viajes, 88 ms | 2 viajes, 23 ms |
+| Escribir en el chat | 7 viajes, 78 ms | 3 viajes, 34 ms |
+| Mover ficha | 8 viajes | 4 viajes |
+| Pedir el panel, versión nueva | 4 viajes, 47 ms | 1 viaje, 14 ms |
+| Guardar el panel | 4 viajes, 49 ms | 2 viajes, 26 ms |
+
+## Para el máster
+
+- Mirar en Cloudflare el plan y las filas leídas al día: cada sondeo del chat recuenta todos los mensajes de la mesa (hasta 500). Ya pasaba antes.
