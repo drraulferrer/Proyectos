@@ -2756,6 +2756,10 @@ $("#add-mon").addEventListener("submit",function(e){e.preventDefault();var name=
 /* ---- historias, panel y personajes ---- */
 var COVERS={castillo:"Castillo en ruinas",dragon:"Tesoro del dragón",bosque:"Bosque feérico",cripta:"Cripta inundada",puerto:"Puerto de noche",montana:"Fortaleza en la montaña",desierto:"Ruinas del desierto",pantano:"Torre del pantano",taberna:"Taberna del camino",ciudad:"Ciudad gótica",barco:"Barco fantasma",volcan:"Ciudadela del volcán"};
 var coverCache={};
+/* Las imágenes salen del almacén de golpe: un repintado por tanda, no uno por imagen. Con setTimeout y no con
+   requestAnimationFrame, que se para con la pestaña en segundo plano. */
+var tandaT=0;
+function imgTanda(){if(typing())pendingDraw=true;else if(!tandaT)tandaT=setTimeout(function(){tandaT=0;if(typing())pendingDraw=true;else draw()},0)}
 var ST={activa:["Activa","ok"],pausa:["En pausa","pause"],completada:["Completada","done"],borrador:["Borrador","done"]};
 var CST={pend:["Pendiente","done"],curso:["En curso","pause"],hecho:["Completado","ok"]};
 var QST={abierta:["Abierta","pause"],hecha:["Completada","ok"],fallida:["Fallida","done"]},NST={neutral:["Neutral","done"],aliado:["Aliado","ok"],hostil:["Hostil","bad"],muerto:["Muerto","done"]};
@@ -2781,7 +2785,7 @@ function curChap(s){var i,c=s.chapters;for(i=0;i<c.length;i++)if(c[i].st==="curs
 function hours(s){var h=0;s.sessions.forEach(function(x){h+=+x.h||0});return h}
 function badge(st){var b=ST[st]||ST.activa;return'<span class="badge '+b[1]+'">'+b[0]+'</span>'}
 function coverOf(s,big){if(s.cover==="propia"){var ck=s.id+"|"+(s.cv||0);if(coverCache[ck])return coverCache[ck];
-    if(coverCache[ck]===undefined){coverCache[ck]=null;idbGet("cover-"+s.id).then(function(b){if(b){coverCache[ck]=URL.createObjectURL(b);if(typing())pendingDraw=true;else draw()}},function(){})}return"img/castillo.jpg"}
+    if(coverCache[ck]===undefined){coverCache[ck]=null;idbGet("cover-"+s.id).then(function(b){if(b){coverCache[ck]=URL.createObjectURL(b);imgTanda()}},function(){})}return"img/castillo.jpg"}
   var k=COVERS[s.cover]?s.cover:"castillo";return"img/"+k+(big&&k==="castillo"?"-banner":"")+".jpg"}
 function ava(name,sm){var w=(name||"?").replace(/\(.*?\)/g,"").trim().split(/\s+/),i=((w[0]||"?").charAt(0)+(w[1]?w[1].charAt(0):(w[0]||"").charAt(1))).toUpperCase(),h=0;
   for(var k=0;k<name.length;k++)h=(h*31+name.charCodeAt(k))%5;return'<span class="ava a'+h+(sm?" sm":"")+'" title="'+esc(name)+'">'+esc(i)+'</span>'}
@@ -3357,7 +3361,7 @@ function imgPrep(f,max){return new Promise(function(res,rej){var u=URL.createObj
     c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(function(b){b?res({blob:b,url:c.toDataURL("image/jpeg",.85)}):rej()},"image/jpeg",.85)};
   im.onerror=function(){URL.revokeObjectURL(u);rej()};im.src=u})}
 function monPic(name){var s=story(),id=null;if(s)(s.mons||[]).forEach(function(m){if(m[0]===name&&m[9])id=m[9]});
-  if(id){if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet("mon-"+id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);if(typing())pendingDraw=true;else draw()}},function(){})}return""}
+  if(id){if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet("mon-"+id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);imgTanda()}},function(){})}return""}
   var k=slug(name);return MONIMG.indexOf(k)>=0?"img/mon/"+k+".jpg":""}
 function picTag(name,px){var u=monPic(name);return u?'<img class="mpic" src="'+esc(u)+'" data-pic="'+esc(name)+'" alt="" style="width:'+px+'px;height:'+px+'px" loading="lazy">':""}
 function drawFoes(){var seen={},L=[];S.combat.list.forEach(function(c){if(c.pcId||!c.base||seen[c.base])return;seen[c.base]=1;if(monPic(c.base))L.push(c.base)});
@@ -3415,7 +3419,7 @@ $("#bk-go").onclick=function(){if(!bkData)return;S=norm(bkData);bkData=null;this
 
 var NPCA=[["posadero","Posadero",/posad|tabern|mesoner/],["guardia","Guardia",/guard|soldad|sargent|vigil|capit[aá]n de la/],["noble","Noble",/noble|alcald|bar[oó]n|conde|duque|lord|dama|gobern|autoridad/],["sacerdotisa","Sacerdotisa",/sacerd|cl[eé]rig|herman|monj|templ|abad/],["mago","Mago",/mago|hechic|erudit|sabio|alquim|archiv|estudios/],["mercader","Mercader",/mercad|comerci|tender|vended|prestam/],["campesina","Campesina",/campes|granjer|aldean|pastor|pescad/],["ladron","Ladrón",/ladr|contraband|esp[ií]a|asesin|bandid|p[ií]car/],["herrero","Herrero",/herrer|artesan|carpint|miner|enan/],["anciana","Anciana",/ancian|viej|abuel|curander|vident/],["marinero","Marinero",/mariner|farer|pirata|barquer|navegant/],["cazadora","Cazadora",/cazad|explorad|guardabosq|rastread/],["bardo","Bardo",/bard|juglar|m[uú]sic|actor|poeta/],["bruja","Bruja",/bruj|nigrom|sectari|cultist/],["nino","Niño",/niñ|chic[oa]|hu[eé]rfan|aprendiz/],["villano","Villano",/villan|oscuro|tirano|lich|vampir|caudillo/]];
 function npcGuess(n){var t=((n.cl||"")+" "+(n.role||"")+" "+(n.name||"")).toLowerCase();for(var i=0;i<NPCA.length;i++)if(NPCA[i][2].test(t))return NPCA[i][0];var h=0,x=n.name||"?";for(var k=0;k<x.length;k++)h=(h*31+x.charCodeAt(k))%NPCA.length;return NPCA[h][0]}
-function npcPic(n){if(n.pic==="propia"){var id="npc-"+n.id;if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);if(typing())pendingDraw=true;else draw()}},function(){})}return""}
+function npcPic(n){if(n.pic==="propia"){var id="npc-"+n.id;if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);imgTanda()}},function(){})}return""}
   return"img/npc/"+(n.pic&&NPCA.some(function(a){return a[0]===n.pic})?n.pic:npcGuess(n))+".jpg"}
 function npcTag(n){var u=npcPic(n);return u?'<img class="mpic" src="'+esc(u)+'" data-full="'+esc(u)+'" data-cap="'+esc(n.name)+'" alt="" style="width:44px;height:44px" loading="lazy">':ava(n.name||"?",1)}
 function npcCtl(n){var cur=n.pic==="propia"?"propia":n.pic||"";return'<span class="bar dm" style="gap:6px;margin-top:4px">'+npcChapSel(n)+'<select data-npc-pic="'+n.id+'" id="np-'+n.id+'" aria-label="Retrato" style="min-height:28px;padding:0 6px;font-size:.8rem"><option value="">Retrato automático</option>'+NPCA.map(function(a){return'<option value="'+a[0]+'"'+(cur===a[0]?" selected":"")+'>'+a[1]+'</option>'}).join("")+(cur==="propia"?'<option value="propia" selected>Foto propia</option>':"")+'</select></span>'}
@@ -3427,7 +3431,7 @@ function genLoot(xp){var s=story(),po=Math.max(2,Math.round(xp/8*(.6+Math.random
   if(s){s.loot=s.loot||[];out.forEach(function(x,i){var o={id:uid(),x:x,t:Date.now()};if(i>0)o.libro="SRD 5.2.1";s.loot.push(o)})}return out}
 /* los objetos de la historia (objetos.js): registro con su manual, su imagen (obj-<pic>) y paso al botín */
 var OB=window.OBJETOS||null,itGenId=null,itPicId=null;
-function itPic(o){if(!o||!o.pic)return"";var id="obj-"+o.pic;if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);if(typing())pendingDraw=true;else draw()}},function(){})}return""}
+function itPic(o){if(!o||!o.pic)return"";var id="obj-"+o.pic;if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);imgTanda()}},function(){})}return""}
 function itRev(s){return OB&&(s.items||[]).length?"\n\nOBJETOS DE LA HISTORIA (manuales aceptados: "+(EX?EX.resumen(expRaw()):"SRD 5.2.1")+"; también vale «propio»):\n"+OB.paraRevision(s.items.slice(0,40),(s.loot||[]).map(function(o){return o.x})):""}
 function itLibros(){return["SRD 5.2.1"].concat(expRaw()).concat(["Propio"])}
 function itFind(id){var s=story();return s&&(s.items||[]).filter(function(o){return o.id===id})[0]}
@@ -3613,14 +3617,14 @@ $("#cb-auto").addEventListener("click",function(e){if(e.target.closest('[data-au
 
 /* ---- retratos de personajes ---- */
 /* imagen de referencia: la que pone el máster; va aparte (pcr-<id>) para que no la pisen las generadas */
-function pcRefUrl(p){var id="pcr-"+p.id;if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);if(typing())pendingDraw=true;else draw()}},function(){})}return""}
+function pcRefUrl(p){var id="pcr-"+p.id;if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);imgTanda()}},function(){})}return""}
 function setPcRef(p,blob){return imgPrep(blob,1600).then(function(r){return idbPut("pcr-"+p.id,r.blob).then(function(){delete picCache["pcr-"+p.id];p.ref=Date.now();touch();return r.blob})})}
 function pcRefBlob(p){return p.ref?idbGet("pcr-"+p.id).then(function(b){if(!b)throw{aqui:"La imagen de referencia no está en este navegador. Elígela otra vez en «Editar»."};return b}):Promise.resolve(null)}
 /* pide una imagen del personaje: desde la referencia si la hay, o desde el texto */
 function pcKie(btn,p,entero,texto,fin){var el=$("#ch-msg"),ok=entero?"Imagen de cuerpo entero creada."+(p.ref?"":" El avatar es el recorte de la cabeza; si no encaja, sube otro con «Editar», «Cambiar retrato»."):"Retrato creado.";
   pcRefBlob(p).then(function(ref){kieRun(btn,el,ref?CU.encargoDesde(p,entero):texto,entero?CU.ASPECTO:"1:1",function(bl){return(entero?setPcBody(p,bl,!!(ref&&p.pic)):setPcPic(p,bl)).then(function(){if(fin)setTimeout(fin,50)})},null,ok,ref)},function(e){el.textContent=kieErr(e)})}
 var pcGenId=null,pcGenText="",pcPicTarget=null,PCSTYLE="Dark fantasy character portrait, head and shoulders, digital painting, dramatic rim light, moody purple and black background with mist, painterly detailed concept art, centered subject, square format, no text, no frame: ";
-function pcPic(p){if(!p||!p.pic)return"";var id="pc-"+p.id;if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);if(typing())pendingDraw=true;else draw()}},function(){})}return""}
+function pcPic(p){if(!p||!p.pic)return"";var id="pc-"+p.id;if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);imgTanda()}},function(){})}return""}
 function pcAva(p,sm){var u=pcPic(p),n=(p&&p.name)||"?",px=sm?30:42;return u?'<img class="mpic" src="'+esc(u)+'" data-full="'+esc(u)+'" data-cap="'+esc(n)+'" alt="" style="width:'+px+'px;height:'+px+'px">':ava(n,sm)}
 $("#ch-cards").addEventListener("click",function(e){var a=e.target.closest("[data-pc-pic]"),g=e.target.closest("[data-pc-gen]"),c=e.target.closest("[data-pc-copy]"),el=$("#ch-msg"),p;
   if(a){pcPicTarget=a.dataset.pcPic;$("#pc-pic-file").click()}
@@ -3941,7 +3945,7 @@ function placeSetMap(s,c,f){var m=null;S.maps.forEach(function(o){if(o.id===c.ma
   if(imgCache[m.id])URL.revokeObjectURL(imgCache[m.id]);imgCache[m.id]=URL.createObjectURL(f);m.src={t:"idb",v:String(Date.now())};touch(false);return idbPut(m.id,f).then(null,function(){})}
 function npcPrompt(n){return PCSTYLE+[n.name,n.sp,n.cl,n.role,n.look,n.where?"found at "+n.where:""].filter(Boolean).join(", ")+", fantasy non-player character"}
 /* la imagen de cuerpo entero de una criatura (cuerpo.js): va al libro y es la que se manda a Meshy. Se guarda como monf-<m[12]> */
-function monBodyUrl(m){if(!m||!m[12])return"";var id="monf-"+m[12];if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);if(typing())pendingDraw=true;else draw()}},function(){})}return""}
+function monBodyUrl(m){if(!m||!m[12])return"";var id="monf-"+m[12];if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);imgTanda()}},function(){})}return""}
 function setMonBody(name,blob){return imgPrep(blob,1400).then(function(r){var s=story(),i=-1;(s&&s.mons||[]).forEach(function(x,k){if(i<0&&x[0]===name)i=k});if(i<0)return;var id=s.mons[i][12]||uid();
   return idbPut("monf-"+id,r.blob).then(function(){delete picCache["monf-"+id];stEdit(function(x){var m=x.mons[i];if(m.length<12)m[11]=m[11]||"";m[12]=id})})})}
 function monBodyGen(m){var s=story(),su=sjDe("m:"+s.mons.indexOf(m));return sjRef(su).then(function(rf){return kieGen(sjTexto(su,true),"2:3",function(){},null,true,rf)}).then(function(b){return setMonBody(m[0],b)})}
@@ -3959,7 +3963,7 @@ function sjDe(c){var s=story(),x=String(c).slice(2),n,m;if(!s)return null;
   m=(s.mons||[])[int(x,-1)];return m?{c:c,i:int(x,-1),n:m[0],msg:"#mon-msg",bicho:true,look:m[10]||"",ref:m[13]?"monr-"+m[13]:"",body:m[12]?"monf-"+m[12]:"",pic:m[9]?"mon-"+m[9]:"",url:monPic(m[0]),en:ASP.descrito(m,srdFilas||[]),cara:ASP.encargo(m,srdFilas||[],false),cuerpo:ASP.encargo(m,srdFilas||[],true)}:null}
 function sjTexto(su,entero){return su.ref&&CU?CU.encargoDesde({look:su.bicho?su.en:su.look},entero,su.bicho):entero?su.cuerpo:su.cara}
 function sjRef(su){return su&&su.ref?idbGet(su.ref).then(function(b){if(!b)throw{aqui:"La imagen de referencia de "+su.n+" no está en este navegador. Elígela otra vez."};return b}):Promise.resolve(null)}
-function sjUrl(k){if(!k)return"";if(picCache[k])return picCache[k];if(picCache[k]===undefined){picCache[k]=null;idbGet(k).then(function(b){if(b){picCache[k]=URL.createObjectURL(b);if(typing())pendingDraw=true;else draw()}},function(){})}return""}
+function sjUrl(k){if(!k)return"";if(picCache[k])return picCache[k];if(picCache[k]===undefined){picCache[k]=null;idbGet(k).then(function(b){if(b){picCache[k]=URL.createObjectURL(b);imgTanda()}},function(){})}return""}
 /* la posición de la criatura puede haber cambiado mientras se generaba la imagen: manda el nombre */
 function sjPos(su){var M=(story()||{}).mons||[],i=-1;if(M[su.i]&&M[su.i][0]===su.n)return su.i;M.forEach(function(x,k){if(i<0&&x[0]===su.n)i=k});return i}
 function sjPon(su,q,blob){
@@ -3989,7 +3993,7 @@ $("#sj-file").onchange=function(){var f=this.files&&this.files[0],J=SJF,su=J&&J.
 function setMonPic(i,blob){var s=story();if(!s||!s.mons[i])return Promise.reject();return imgPrep(blob,900).then(function(r){var id=s.mons[i][9]||uid();return idbPut("mon-"+id,r.blob).then(function(){delete picCache[id];stEdit(function(x){x.mons[i][9]=id})})})}
 /* la imagen de cuerpo entero (cuerpo.js) se guarda en IndexedDB como pcf-<id>; el avatar es el recorte de su cabeza */
 var CU=window.CUERPO||null;
-function pcBody(p){if(!p||!p.body)return"";var id="pcf-"+p.id;if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);if(typing())pendingDraw=true;else draw()}},function(){})}return""}
+function pcBody(p){if(!p||!p.body)return"";var id="pcf-"+p.id;if(picCache[id])return picCache[id];if(picCache[id]===undefined){picCache[id]=null;idbGet(id).then(function(b){if(b){picCache[id]=URL.createObjectURL(b);imgTanda()}},function(){})}return""}
 /* fgId y fgMeshy los pone el bloque del panel 3D, más abajo */
 function pcBodyTag(p){var fid=window.FGB?FGB.id(p):"",n0=p.name||"Sin nombre";if(fid&&FGB.vista[p.id]!==0)return'<div class="pc-body pc-3d"><canvas data-fg="'+fid+'" role="img" aria-label="'+esc("Figura 3D de "+n0)+'"></canvas><button type="button" class="ghost pc-sw" data-fg-sw="'+p.id+'" aria-label="Ver la imagen" title="Ver la imagen"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><circle cx=\"9\" cy=\"10\" r=\"2\"/><path d=\"m21 16-5-5-9 9\"/></svg></button></div>';return pcBodyImg(p,fid)}
 function pcBodyImg(p,fid){var u=pcBody(p)||pcPic(p),n=p.name||"Sin nombre";return'<div class="pc-body">'+(u?'<img src="'+esc(u)+'" data-full="'+esc(u)+'" data-cap="'+esc(n)+'" alt="'+esc("Imagen de "+n)+'">':'<span class="pc-noimg" aria-hidden="true">'+esc((n.trim().charAt(0)||"?").toUpperCase())+'</span>')+(fid?'<button type="button" class="ghost pc-sw" data-fg-sw="'+p.id+'" aria-label="Ver la figura 3D" title="Ver la figura 3D"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 2 3 7v10l9 5 9-5V7z\"/><path d=\"m3 7 9 5 9-5M12 12v10\"/></svg></button>':"")+'</div>'}
