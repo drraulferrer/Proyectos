@@ -48,6 +48,25 @@ Servidor, con 10 ms simulados por viaje a la base (lo que tarda de verdad cada v
 | Pedir el panel, versión nueva | 4 viajes, 47 ms | 1 viaje, 14 ms |
 | Guardar el panel | 4 viajes, 49 ms | 2 viajes, 26 ms |
 
+Página del jugador, móvil emulado con red lenta (100 ms de latencia y 1.250 kB/s):
+
+| Qué | Antes | Después | ¿Se nota? |
+|---|---|---|---|
+| El chat, primera visita | 1.694 ms | 1.430 ms | a veces |
+| El chat, con la página ya guardada | 1.008 ms | 555 ms | a veces |
+
+Mapa y figuras (medido en su zona):
+
+| Qué | Antes | Después | ¿Se nota? |
+|---|---|---|---|
+| Abrir «Personajes» con 12 figuras | 491-601 ms | 40-56 ms | sí |
+| Mapa completo o pantalla de mesa, con niebla | 11-22 ms | 1-1,4 ms | a veces |
+| Abrir el mapa en 3D | 125-148 ms | 56-74 ms | a veces |
+
+## Descartado
+
+- Guardar la portada y los retratos en el navegador del jugador (rama `claude/rapido-z5`, 461a205). Ahorra unos 400 KB por entrada, pero solo desde la tercera visita, y puede enseñar un rato la portada anterior después de cambiarla.
+
 ## Para el máster
 
 - Mirar en Cloudflare el plan y las filas leídas al día: cada sondeo del chat recuenta todos los mensajes de la mesa (hasta 500). Ya pasaba antes.
