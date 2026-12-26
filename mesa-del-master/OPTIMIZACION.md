@@ -10,8 +10,8 @@ Un Chrome sin ventana contra un servidor local, con un panel inventado que tiene
 
 | N.º | Qué | Cuándo pasa | Hoy | Estado |
 |---|---|---|---|---|
-| 1 | Cada imagen que sale del almacén repinta la app entera: decenas de repintados seguidos | Al abrir y al cambiar de historia | 904 ms de bloqueo al abrir | en curso |
-| 2 | La página principal llega sin marca de versión y se descarga entera | En cada apertura | 500 KB; 0,18-0,24 s con esta conexión | en curso |
+| 1 | Cada imagen que sale del almacén repinta la app entera: decenas de repintados seguidos | Al abrir y al cambiar de historia | 904 ms de bloqueo al abrir | hecho: de 64 repintados al abrir a 2; falta la medida buena |
+| 2 | La página principal llega sin marca de versión y se descarga entera | En cada apertura | 500 KB; 0,18-0,24 s con esta conexión | hecho, en revisión: 0 KB si no ha cambiado |
 | 3 | `draw()` pinta todas las pestañas, también las ocultas | En cada clic y cada cambio | 37-49 ms por acción | en curso |
 | 4 | El sondeo del chat hace 10 consultas a la base de datos en fila | Cada 5 s, por pantalla abierta | 10 viajes; 111 ms si cada uno cuesta 10 | hecho, falta la revisión |
 | 5 | El resto de funciones del servidor encadenan de 2 a 4 consultas | Cada 2,5-8 s con la mesa abierta | 23-50 ms si cada una cuesta 10 | hecho, falta la revisión |
@@ -19,7 +19,7 @@ Un Chrome sin ventana contra un servidor local, con un panel inventado que tiene
 | 7 | Mapas de hasta 9 MB que se decodifican enteros | Al abrir el mapa | por medir | en curso |
 | 8 | Escenas, dados y figuras 3D | Al abrirlas | por medir | en curso |
 | 9 | Cada cambio vuelve a escribir y a subir los 858 KB del panel | En cada cambio | Convertirlo a texto, 0,2 ms; escribirlo, 0,7 ms; copiarlo antes de subirlo, 0,3 ms. La subida (1.015 KB en el banco) va por detrás y no bloquea | no compensa: nadie lo notaría, y subir solo lo cambiado obligaría a tocar cómo se guarda en la cuenta |
-| 10 | 84 módulos de JavaScript sueltos | Primera visita; luego salen de la copia local | 300 KB comprimidos | pendiente |
+| 10 | 84 módulos de JavaScript sueltos | Primera visita; luego salen de la copia local | 300 KB comprimidos | hecho lo que compensa: ya no se comprueban en cada visita (de 94 peticiones a 6). Cargarlos bajo demanda ahorraría 3 ms |
 | 11 | Tests | Al desarrollar | 1.130 en 7,9 s | no compensa |
 
 ## Resultados
