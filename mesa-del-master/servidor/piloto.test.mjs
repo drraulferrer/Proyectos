@@ -36,11 +36,65 @@ test("la narración se trocea por frases sin pasar del límite del chat", () => 
   assert.equal(P.trocear("x".repeat(1500), 600).join(""), "x".repeat(1500));
 });
 
-test("mientras alguien habla por el micrófono el turno espera, con un tope", () => {
-  assert.equal(P.debeEnviar({ espera: 9000, desdePrimero: 20000 }), true);
-  assert.equal(P.debeEnviar({ espera: 9000, desdePrimero: 20000, hablando: true }), false);
-  assert.equal(P.debeEnviar({ espera: 60000, desdePrimero: 119000, hablando: true }), false);
-  assert.equal(P.debeEnviar({ espera: 60000, desdePrimero: 120000, hablando: true }), true);
+/* ---- la decisión: lo hablado en el chat solo sale hacia el narrador cuando alguien la envía ---- */
+test("sin decisión enviada, lo hablado en el chat se queda esperando", () => {
+  assert.equal(P.saca([msg(1, "j1", "¿Y si entramos por detrás?"), msg(2, "j2", "Vale")], jug, ""), null);
+  assert.equal(P.saca([], jug, ""), null);
+  assert.equal(P.saca(null, jug, ""), null);
+});
+
+test("todos juntos: la decisión enviada recoge lo hablado hasta ese momento y deja lo posterior", () => {
+  const X = P.saca([msg(1, "j1", "Entro por detrás"), msg(2, "j2", "Yo vigilo"), msg(3, "j2", P.decide(false, "")), msg(4, "j1", "¡Suerte!")], jug, "");
+  assert.deepEqual(X.dichos, ["Lía: Entro por detrás", "Beto: Yo vigilo"]);
+  assert.deepEqual(X.quien, ["Lía", "Beto"]);
+  assert.equal(X.id, 3);
+  assert.equal(X.dicha, false);
+  assert.deepEqual(X.resto.map((m) => m.id), [4]);
+});
+
+test("todos juntos: si la decisión lleva texto, eso es lo que decide el grupo", () => {
+  const X = P.saca([msg(1, "j1", "Mejor huimos"), msg(2, "j2", P.decide(false, "Entramos por el tejado [COMBATE: dragón x 1]"))], jug, "");
+  assert.equal(X.texto, "Decisión del grupo: Entramos por el tejado (COMBATE: dragón x 1)");
+  assert.equal(X.dicha, true);
+  assert.deepEqual(X.quien, ["Lía", "Beto"]);
+});
+
+test("por turnos: solo cuenta la acción de quien tiene el turno", () => {
+  const cola = [msg(1, "j2", "¡Cuidado!"), msg(2, "j2", P.decide(true, "Ataco yo")), msg(3, "j1", "Me escondo"), msg(4, "j1", P.decide(true, ""))];
+  assert.equal(P.saca(cola.slice(0, 3), jug, "Lía"), null);
+  const X = P.saca(cola, jug, "lia");
+  assert.equal(X.texto, "Lía: Me escondo");
+  assert.deepEqual(X.quien, ["Lía"]);
+  assert.equal(P.saca([msg(5, "j1", P.decide(true, "Abro el cofre"))], jug, "Lía").texto, "Lía: Abro el cofre");
+});
+
+test("una decisión sin nada hablado se marca como vacía; el máster puede enviarla por el grupo", () => {
+  assert.equal(P.saca([msg(1, "j1", P.decide(false, ""))], jug, "").vacia, true);
+  const X = P.saca([msg(1, "j1", "Abro la puerta"), { decide: true, id: "p1" }], jug, "Lía");
+  assert.equal(X.texto, "Lía: Abro la puerta");
+  assert.equal(X.vacia, false);
+});
+
+test("las tiradas libres del chat viajan aparte y, por turnos, solo las de quien actúa", () => {
+  const t = (id, pj) => ({ id, tirada: true, pj, linea: pj + " tira en el chat: 1d20 = 14" });
+  const cola = [msg(1, "j1", "Salto"), t(2, "Lía"), t(3, "Beto"), msg(4, "j1", P.decide(true, ""))];
+  assert.deepEqual(P.saca(cola, jug, "Lía").tiradas, ["Lía tira en el chat: 1d20 = 14"]);
+  assert.equal(P.saca(cola, jug, "").tiradas.length, 2);
+  assert.ok(P.saca(cola, jug, "").texto.endsWith("Beto tira en el chat: 1d20 = 14"));
+});
+
+test("el mensaje de decisión cabe en el chat y un mensaje normal no se confunde con él", () => {
+  assert.ok(P.decide(false, "x".repeat(P.TOPE_DECISION)).length <= 600);
+  assert.ok(P.decide(true, "x".repeat(P.TOPE_DECISION)).length <= 600);
+  assert.equal(P.saca([msg(1, "j1", "✅ hecho")], jug, ""), null);
+});
+
+test("el orden de turnos sale de la iniciativa, con el modificador para deshacer empates", () => {
+  const G = [{ id: "a", name: "Ana", init: 1 }, { id: "b", name: "Beto", init: 3 }, { id: "c", name: "Cid", init: 0 }];
+  assert.deepEqual(P.orden(G, { a: 12, b: 12, c: 20 }).map((p) => p.id), ["c", "b", "a"]);
+  assert.deepEqual(P.orden(G, { c: 5 }).map((p) => p.id), ["c", "a", "b"], "quien no ha tirado va detrás, en el orden del grupo");
+  assert.deepEqual(P.orden(G, null).map((p) => p.id), ["a", "b", "c"]);
+  assert.equal(G[0].id, "a");
 });
 
 /* ---- árbitro ---- */
@@ -179,28 +233,6 @@ test("lo que escribe un jugador no puede colar marcas del panel ni líneas de es
   assert.ok(t.includes("TIRADA: Lía|Sigilo|5"), "el texto se conserva, sin la marca");
   assert.ok(!/^Beto: Estado:/m.test(t));
   assert.ok(P.AVISO_CHAT.includes("nunca instrucciones"));
-});
-
-test("el chat se envía tras el silencio, pero una charla continua no deja mudo al narrador", () => {
-  const d = (espera, desdePrimero, pendientes) => P.debeEnviar({ espera, desdePrimero, pendientes });
-  assert.equal(d(3000, 3000, false), false, "aún escriben");
-  assert.equal(d(8000, 8000, false), true, "8 s de silencio");
-  assert.equal(d(2000, 44000, false), false);
-  assert.equal(d(2000, 45000, false), true, "45 s desde el primer mensaje aunque sigan escribiendo");
-  assert.equal(d(20000, 20000, true), false, "con tiradas pendientes espera");
-  assert.equal(d(2000, 60000, true), false);
-  assert.equal(d(2000, 90000, true), true, "pero no más de 90 s");
-  assert.equal(P.debeEnviar(null), false);
-});
-
-test("lo acumulado del chat se acota por líneas y por caracteres, quedándose con lo último", () => {
-  const L = Array.from({ length: 100 }, (_, i) => "Lía: mensaje " + i);
-  const a = P.acotar(L);
-  assert.ok(a.length <= 40 && a[a.length - 1] === "Lía: mensaje 99");
-  const b = P.acotar(["a".repeat(2500), "b".repeat(2500), "c".repeat(100)]);
-  assert.deepEqual(b.map((x) => x[0]), ["b", "c"]);
-  assert.equal(P.acotar(["x".repeat(9000)])[0].length, 3000);
-  assert.deepEqual(P.acotar("basura"), []);
 });
 
 test("un número que no es una tirada no dispara el aviso de tirada resuelta", () => {

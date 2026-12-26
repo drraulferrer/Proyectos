@@ -71,6 +71,7 @@ export const LIM = {
   moviles: 3, // móviles con avisos por jugador
   votoCada: 5 * 60000, // proponer fechas de una en una da un solo aviso
   pase: 10 * 60000, // lo que vale el código para seguir en otro sitio
+  marcha: 150000, // ms que vale el aviso de sesión en marcha; el panel lo renueva cada 45 s, y cada 60 s en segundo plano
   habla: 25000, // ms que vale el aviso de que alguien habla por el micrófono; su página lo renueva cada 10 s
   modelo: 900000, // caracteres de una figura 3D ya reducida
   modelos: 16, // figuras por mesa
@@ -247,6 +248,8 @@ const DADOS = "CREATE TABLE IF NOT EXISTS dados (jugador TEXT PRIMARY KEY, mesa 
 const conDados = (db, fn) => conTabla(db, "dados", DADOS, fn);
 const TAREAS = "CREATE TABLE IF NOT EXISTS tareas_meshy (id TEXT PRIMARY KEY, mesa TEXT NOT NULL, t INTEGER NOT NULL)";
 const HABLANDO = "CREATE TABLE IF NOT EXISTS hablando (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, t INTEGER NOT NULL)";
+const MARCHA = "CREATE TABLE IF NOT EXISTS marcha (mesa TEXT PRIMARY KEY, d TEXT NOT NULL, t INTEGER NOT NULL)";
+const conMarcha = (db, fn) => conTabla(db, "marcha", MARCHA, fn);
 const conHablando = (db, fn) => conTabla(db, "hablando", HABLANDO, fn);
 const conTareas = (db, fn) => conTabla(db, "tareas_meshy", TAREAS, fn);
 function soloDm(q) {
@@ -571,6 +574,7 @@ async function crearMesa(db, env, req) {
     await conLimites(db, () => db.prepare("DELETE FROM limites WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conPausas(db, () => db.prepare("DELETE FROM pausas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await conMarcha(db, () => db.prepare("DELETE FROM marcha WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await deUnViaje(db, [[db.prepare("DELETE FROM chat_cuentas WHERE mesa NOT IN (SELECT id FROM mesas)"), CHAT_CUENTAS]]);
     await conReacciones(db, () => db.prepare("DELETE FROM reacciones WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conAvisos(db, () => db.prepare("DELETE FROM avisos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
@@ -641,6 +645,7 @@ async function borrarMesa(db, mesa) {
   await conLimites(db, () => db.prepare("DELETE FROM limites WHERE mesa=?").bind(mesa.id).run());
   await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa=?").bind(mesa.id).run());
   await quitarPausa(db, mesa);
+  await conMarcha(db, () => db.prepare("DELETE FROM marcha WHERE mesa=?").bind(mesa.id).run());
   await conReacciones(db, () => db.prepare("DELETE FROM reacciones WHERE mesa=?").bind(mesa.id).run());
   await deUnViaje(db, [[db.prepare("DELETE FROM chat_cuentas WHERE mesa=?").bind(mesa.id), CHAT_CUENTAS]]);
   await db.batch([
@@ -979,11 +984,12 @@ async function leerChat(db, mesa, q, url) {
     lecturaVista(db, mesa, q, "id"),
     lecturaPausa(db, mesa),
     lecturaReacciones(db, mesa),
+    [db.prepare("SELECT d FROM marcha WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.marcha), MARCHA],
     q.dm ? null : lecturaPruebas(db, mesa, q.j.id),
   ].filter(Boolean);
   const deLista = L.length;
   const R = (await deUnViaje(db, [...L, ...lecturaLista(db, mesa)])).map((r) => r.results);
-  const [mensajes, [cuenta], hablan, [vista], [pausa], reac] = R;
+  const [mensajes, [cuenta], hablan, [vista], [pausa], reac, [enMarcha]] = R;
   // una mesa anterior a esta tabla se cuenta la primera vez que alguien pregunta
   const vivos = cuenta || (await deUnViaje(db, [cuentaChat(db, mesa, "IGNORE"), lecturaCuentaChat(db, mesa)]))[1].results[0];
   const filas = desde ? mensajes : [...mensajes].reverse();
@@ -993,6 +999,7 @@ async function leerChat(db, mesa, q, url) {
     hablan: hablan.map((h) => h.jugador),
     vista: vista ? vista.id : "",
     pausa: pausa ? pausa.t : 0,
+    marcha: enMarcha ? objeto(enMarcha.d) : { on: false },
     reac,
     pruebas: q.dm ? [] : R[deLista - 1].map(pruebaMovil),
     t: mesa.t,
@@ -1000,6 +1007,24 @@ async function leerChat(db, mesa, q, url) {
     primero: q.dm ? vivos.ad : vivos.a,
     total: q.dm ? vivos.nd : vivos.n,
   });
+}
+
+/* El panel del máster dice si hay sesión en marcha, si narra la IA y de quién es el turno. Caduca solo: cerrar el panel también la para. */
+async function ponerMarcha(db, mesa, q, req) {
+  soloDm(q);
+  const b = await cuerpo(req, 60000);
+  if (b.on !== true) {
+    await conMarcha(db, () => db.prepare("DELETE FROM marcha WHERE mesa=?").bind(mesa.id).run());
+    return bien({});
+  }
+  const nombre = (v) => (typeof v === "string" ? v.trim().slice(0, 60) : "");
+  const d = {
+    on: true, auto: b.auto === true, turnos: b.turnos === true, toca: nombre(b.toca),
+    orden: (Array.isArray(b.orden) ? b.orden : []).slice(0, 20).map(nombre).filter(Boolean),
+    piensa: b.piensa === true, tiradas: b.tiradas === true,
+  };
+  await conMarcha(db, () => db.prepare("INSERT OR REPLACE INTO marcha(mesa,d,t) VALUES(?,?,?)").bind(mesa.id, JSON.stringify(d), Date.now()).run());
+  return bien({});
 }
 
 /* Un jugador tiene el micrófono abierto o está repasando lo dictado: el turno lo espera. Aquí no llega audio, solo el aviso. */
@@ -1855,6 +1880,7 @@ export async function atender(req, env, tras) {
     if (p.length === 3 && p[2] === "chat" && M === "GET") return await leerChat(db, mesa, q, url);
     if (p.length === 3 && p[2] === "chat" && M === "POST") return await escribir(db, mesa, q, req);
     if (p.length === 3 && p[2] === "hablando" && M === "POST") return await hablar(db, mesa, q, req);
+    if (p.length === 3 && p[2] === "marcha" && M === "POST") return await ponerMarcha(db, mesa, q, req);
     if (p[2] === "meshy") {
       soloDm(q);
       if (p.length === 3 && M === "POST") return await meshyCrear(db, env, mesa, req);

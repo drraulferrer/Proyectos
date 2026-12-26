@@ -1729,6 +1729,7 @@ label{display:flex;flex-direction:column;gap:3px}
         <div id="ia-whobar" class="bar" hidden><label>Quién actúa<select id="ia-who"></select></label>
           <label class="ck"><input type="checkbox" id="ia-turns"> Por turnos, de uno en uno</label>
           <span class="small muted" style="flex:1 1 14em">Elige al personaje que habla para que el máster use sus estadísticas.</span></div>
+        <div id="ia-ini" class="bar" role="group" aria-label="Orden de iniciativa" hidden></div>
         <form id="ia-form" class="bar" autocomplete="off">
           <label><span id="ia-label"></span><textarea id="ia-input"></textarea></label>
           <button type="button" id="ia-mic" aria-pressed="false">Dictar</button>
@@ -1758,6 +1759,7 @@ label{display:flex;flex-direction:column;gap:3px}
             <label class="ck"><input type="checkbox" id="ap-ritmo"> Reloj de sesión</label>
             <label>Duración prevista<select id="ap-plan"><option value="60">1 hora</option><option value="120">2 horas</option><option value="180">3 horas</option><option value="240">4 horas</option></select></label></div>
           <p id="ap-st" class="small muted" role="status"></p>
+          <div class="bar"><button type="button" class="pri" id="ap-dec" hidden>Enviar decisión del chat</button></div>
           <ul id="ap-arb" class="list" hidden></ul>
         </div>
         <div id="pd" class="card dm" hidden>
@@ -1995,7 +1997,7 @@ label{display:flex;flex-direction:column;gap:3px}
   .ch-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:flex-end}
   .ch-form textarea{flex:1 1 12em;min-width:0;min-height:44px;max-height:180px;resize:none;line-height:1.4}
   .ch-mic[aria-pressed="true"],#ia-mic[aria-pressed="true"]{border-color:var(--ember);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ember)}
-  @media (max-width:560px){.ch-form textarea{flex-basis:100%} .ch-mic,.ch-mic+button{flex:1}}
+  @media (max-width:560px){.ch-form textarea{flex-basis:100%} .ch-mic,.ch-mic+button{flex:1} .ch-dec{flex:1 1 100%}}
   .ch-voz:empty,.ch-hab:empty,#ia-mic-msg:empty{display:none} .ch-voz,.ch-hab{margin:6px 0 0}
   .ch-form input{flex:1;min-width:0}
   .ch-dice{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
@@ -2199,6 +2201,8 @@ label{display:flex;flex-direction:column;gap:3px}
   .sj-notas small{color:var(--muted)}
   .sj-notas button{flex:none;min-height:34px;padding:0 10px}
   /* fuera de «La mesa», la portada se queda en una barra con el personaje y sus PG */
+  .ch-dec-p{margin:6px 0 0}
+  .ps-hd p.ps-mar{align-self:flex-start;padding:3px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--muted);font-size:.9rem}.ps-hd p.ps-mar.si{border-color:var(--brass);color:var(--ink)}#ps.ps-fino .ps-mar{order:2;align-self:center}
   #ps-yo{display:none}#ps-aj>summary{cursor:pointer;font-weight:700;min-height:28px}.tb-hp.baja i{background:var(--hurt)}.sj-who .sub{display:block}
   #ps.ps-fino .ps-hd{background:none!important;border:0;border-radius:0;overflow:visible}
   #ps.ps-fino .ps-hd>div{padding:6px 0;background:none;flex-flow:row wrap;align-items:center;gap:8px 14px}
@@ -2598,10 +2602,10 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=2"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=3"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
 <script src="mundo.js?v=6"></script>
 <script src="mundo-mapas.js?v=2"></script>
-<script src="piloto.js?v=4"></script><script src="voz.js?v=2"></script><script src="icono.js?v=1"></script>
+<script src="piloto.js?v=5"></script><script src="voz.js?v=2"></script><script src="icono.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
 <script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=4"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=5"></script><script src="aspecto.js?v=1"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=7"></script><script src="oficial.js?v=1"></script><script src="pdfbase.js?v=1"></script><script src="fichapdf.js?v=2"></script>
@@ -2631,7 +2635,7 @@ function blank(){return{rev:"",party:[],libros:[],manuales:[],expOn:null,combat:
 function mkStory(t,i){return{id:uid(),title:t,system:"D&D 5.5",status:"activa",desc:"",cover:["castillo","dragon","bosque","cripta","puerto","montana","desierto","pantano","taberna","ciudad","barco","volcan"][i%12],chapters:[],sessions:[],notes:[],npcs:[],quests:[],mons:[],places:[],next:{date:"",time:""}}}
 function norm(o){var b=blank(),SN=window.SANEO;if(!o||typeof o!=="object")return b;if(SN)o=SN.ids(o);
   b.maps=Array.isArray(o.maps)?(SN?o.maps.map(SN.mapa).filter(Boolean):o.maps.filter(function(m){return m&&m.id&&m.cell>0&&m.w>0&&m.h>0}).map(function(m){m.tokens=Array.isArray(m.tokens)?m.tokens:[];m.fx=Array.isArray(m.fx)?m.fx:[];return m})):[];b.mapId=o.mapId||null;
-  var a=o.ia||{};b.ia={mode:["copiloto","narrador","auto"].indexOf(a.mode)>=0?a.mode:"copiloto",premise:typeof a.premise==="string"?a.premise:"",summary:typeof a.summary==="string"?a.summary:"",log:Array.isArray(a.log)?a.log.filter(function(x){return x&&typeof x.t==="string"&&x.t}):[]};b.ia.old=window.BITACORA?window.BITACORA.limpiar(a.old):[];if("sid" in a)b.ia.sid=a.sid;if(a.auto&&typeof a.auto==="object")b.ia.auto={chat:a.auto.chat===true,pnj:a.auto.pnj!==false,reglas:a.auto.reglas!==false,ritmo:a.auto.ritmo!==false,plan:parseInt(a.auto.plan,10)||180};b.world=window.MUNDO?window.MUNDO.normalizar(o.world):(o.world||null);
+  var a=o.ia||{};b.ia={mode:["copiloto","narrador","auto"].indexOf(a.mode)>=0?a.mode:"copiloto",premise:typeof a.premise==="string"?a.premise:"",summary:typeof a.summary==="string"?a.summary:"",log:Array.isArray(a.log)?a.log.filter(function(x){return x&&typeof x.t==="string"&&x.t}):[]};b.ia.old=window.BITACORA?window.BITACORA.limpiar(a.old):[];if("sid" in a)b.ia.sid=a.sid;if(a.auto&&typeof a.auto==="object")b.ia.auto={v:2,chat:a.auto.v!==2||a.auto.chat===true,pnj:a.auto.pnj!==false,reglas:a.auto.reglas!==false,ritmo:a.auto.ritmo!==false,plan:parseInt(a.auto.plan,10)||180};b.world=window.MUNDO?window.MUNDO.normalizar(o.world):(o.world||null);
   if(o.anda===false)b.anda=false;b.rev=o.rev||"";b.party=Array.isArray(o.party)?(SN?o.party.map(SN.pj).filter(Boolean):o.party):[];b.notes=typeof o.notes==="string"?o.notes:"";b.checks=o.checks&&typeof o.checks==="object"?o.checks:{};
   var c=o.combat||{};b.combat={round:int(c.round,0),turnId:c.turnId||null,list:Array.isArray(c.list)?(SN?c.list.map(SN.luchador).filter(Boolean):c.list):[],auto:!!c.auto,log:Array.isArray(c.log)?c.log:[],over:c.over||null,byIA:!!c.byIA,simTxt:typeof c.simTxt==="string"?c.simTxt:"",sim:SN?SN.sim(c.sim):null,fx:Array.isArray(c.fx)?c.fx.slice(-12):[],fxn:int(c.fxn,0),goal:c.goal&&typeof c.goal==="object"?c.goal:null,lfx:Array.isArray(c.lfx)?c.lfx.slice(-30):[]};["id","vista","art"].forEach(function(k){if(typeof c[k]==="string"&&/^[A-Za-z0-9_-]{1,60}$/.test(c[k]))b.combat[k]=c[k]});if(c.pd&&typeof c.pd==="object"&&typeof c.pd.c==="string"&&typeof c.pd.i==="string")b.combat.pd={c:c.pd.c,i:c.pd.i,n:String(c.pd.n||"").slice(0,40),cr:c.pd.cr===true};
   function arr(v){return Array.isArray(v)?v:[]}
@@ -3322,7 +3326,7 @@ function endSession(){var s=story();if(!s||!CE)return;if(CI.f&&CI.f!=="nada"&&CI
   CI={f:"pregunta",sid:s.id,t0:t0,raro:H.raro,n:sesLog(s).length,P:[],e:"",av:CE.avisos({ocupado:busy,combate:apFight(),tiradas:pend.filter(function(x){return pc(x.pc)}).length})};ciAbre()}
 /* Espera a que la IA quede libre: un turno encadena varias llamadas, así que tiene que estarlo dos veces seguidas. */
 function ciLibre(fn){var n=0,t0=Date.now();(function mira(){if(busy){n=0;if(ctl)ctl.abort()}else n++;if(n>1||Date.now()-t0>5000){fn();return}setTimeout(mira,150)})()}
-function ciCalla(){pend=[];drawRolls();micCorta();stopSpeak();var A=apS();A.buf=[];A.quien=[];A.hab=[];A.sync=false;A.err=""}
+function ciCalla(){pend=[];drawRolls();micCorta();stopSpeak();var A=apS();A.cola=[];A.dados=[];A.hab=[];A.sync=false;A.err=""}
 function ciCierra(guarda){var eraBusy=busy;ciIr("para");ciLibre(function(){var s=storyById(CI.sid);if(!s||s!==story()){CI={f:""};ciTapa();return}
   var L=sesLog(s),cfg=sjMesaAp(s),H=CE.horas({t0:CI.t0,ahora:Date.now(),ms:s.live&&s.live.ms,plan:apCfg().plan});ciCalla();
   if(!guarda){s.live=null;touch();if(mesa)mesaDraw();CI={f:""};ciTapa();note("Sesión cerrada sin guardar.");return}
@@ -4342,7 +4346,7 @@ function rollDone(){drawRolls();var L=pend.filter(function(x){return pc(x.pc)});
   var H=L.filter(function(x){return x.hid}),t="Resultados de las tiradas, hechas con los modificadores de cada ficha: "+L.map(function(x){return rollLine(x,false)}).join(" ")+(TR&&H.length?" "+TR.aviso(H.length):""),hs=story();
   if(TR&&hs&&H.length){hs.hid=(Array.isArray(hs.hid)?hs.hid:[]).concat(H.filter(function(x){return!x.kept}).map(function(x){x.kept=1;return TR.revelada(rollObj(x))})).slice(-30);touch(false)}
   setTimeout(function envia(){var Q=pend.filter(function(x){return pc(x.pc)});if(!Q.length||Q.some(function(x){return x.res==null}))return;
-    if(busy){if(typeof apOn==="function"&&apOn("chat")){var A=apS();if(!A.buf.length)A.t0=Date.now();A.buf.push(t);A.t=Date.now();pend=[];drawRolls()}else setTimeout(envia,1500);return}
+    if(busy){if(typeof apOn==="function"&&apOn("chat")){apS().dados.push(t);pend=[];drawRolls()}else setTimeout(envia,1500);return}
     if(!ready())return;pend=[];say(t);drawRolls()},700)}
 $("#ia-rolls").addEventListener("click",function(e){var a=e.target.closest("[data-roll]"),o=e.target.closest("[data-roll-own]"),id=a?a.dataset.roll:o?o.dataset.rollOwn:null,x=null;
   var sb=e.target.closest("[data-roll-see]");if(sb){pend.forEach(function(q){if(q.id===sb.dataset.rollSee)q.see=!q.see});drawRolls();return}
@@ -4361,12 +4365,29 @@ function drawHid(){var s=story(),L=s&&Array.isArray(s.hid)?s.hid:[],el=$("#ia-hi
 $("#ia-hid-btn").onclick=function(){hidOpen=!hidOpen;drawHid()};
 $("#ia-hid").addEventListener("click",function(e){if(e.target.id!=="ia-hid-clear")return;var s=story();if(s){s.hid=[];touch(false)}drawHid()});
 $("#ia-hide").onchange=function(){hideSet(this.value)};$("#z-hide").onchange=function(){hideSet(this.value)};
-function drawWho(){var b=$("#ia-whobar");if(!b)return;var R=roster();b.hidden=S.ia.mode==="copiloto"||!R.length;var s=$("#ia-who"),cur=s.value;
-  s.innerHTML='<option value="">Todo el grupo</option>'+R.map(function(p){return'<option value="'+p.id+'">'+esc(p.name||"Sin nombre")+'</option>'}).join("");s.value=cur;if(s.selectedIndex<0)s.selectedIndex=0;
-  $("#ia-turns").checked=turnsOn;if(turnsOn&&!s.value&&R.length)s.value=R[0].id;drawRolls()}
-$("#ia-turns").addEventListener("change",function(){turnsOn=this.checked;try{localStorage.setItem(LS+"-turnos",turnsOn?"1":"0")}catch(e){}drawWho()});
-function whoWrap(q){var R=roster(),p=pc($("#ia-who").value);tAct=tNext="";if(!p)return q;var i=R.indexOf(p),nx=R[(i+1)%R.length];tAct=p.name||"";
-  if(turnsOn&&nx&&nx!==p){tNext=nx.name||"";$("#ia-who").value=nx.id}return(p.name||"Personaje")+": "+q}
+/* Orden de turnos: en un combate, el suyo; fuera de él, la iniciativa que se tira al empezar la sesión (s.live.ini). s.live.tu es quien tiene el turno. */
+function turnoIni(){var s=story(),L=s&&s.live,I={};if(apFight())S.combat.list.forEach(function(c){if(c.pcId&&typeof c.init==="number")I[c.pcId]=c.init});return Object.keys(I).length?I:L&&L.ini||{}}
+function turnoLista(){return PL?PL.orden(roster(),turnoIni()):roster()}
+function turnoAhora(){var R=turnoLista(),s=story(),c=apFight()?pcByName(turnName()):null,tu=s&&s.live&&s.live.tu;return R.filter(function(p){return p===c})[0]||R.filter(function(p){return p.id===tu})[0]||R[0]||null}
+function turnoPon(p){var s=story();if(s&&s.live&&p){s.live.tu=p.id;touch(false)}}
+/* Deja a p como quien actúa y pasa el turno al siguiente. */
+function turnoPasa(p){var R=turnoLista(),nx=R[(R.indexOf(p)+1)%R.length];tAct=p.name||"";tNext=nx&&nx!==p?nx.name||"":"";turnoPon(nx)}
+function turnoTira(todos){var s=story(),L=s&&s.live;if(!L)return;var viejo=todos?{}:L.ini||{},falta=roster().filter(function(p){return typeof viejo[p.id]!=="number"});if(!falta.length)return;
+  L.ini=falta.reduce(function(I,p){I[p.id]=d(20)+int(p.init,0);return I},Object.assign({},viejo));
+  var R=turnoLista(),cfg=sjMesaAp(s),t="Orden de iniciativa: "+R.map(function(p){return(p.name||"Sin nombre")+" "+L.ini[p.id]}).join(", ")+".";if(todos||!viejo||!Object.keys(viejo).length)L.tu=R[0].id;
+  touch(false);note(t);drawWho();if(cfg)apNet.api("POST","mesas/"+cfg.id+"/chat",{texto:t.slice(0,600)},cfg.clave).then(null,function(e){note("El orden de iniciativa no ha llegado al chat: "+e.message)})}
+function turnoMira(){var s=story();if(turnsOn&&S.ia.mode==="auto"&&s&&s.live&&roster().length&&!apFight())turnoTira(false)}
+function drawIni(){var el=$("#ia-ini"),s=story(),L=s&&s.live;el.hidden=!turnsOn||S.ia.mode!=="auto"||!L||!L.ini||apFight();if(el.hidden||el.contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return;
+  el.innerHTML=turnoLista().map(function(p){return'<label>Iniciativa de '+esc(p.name||"Sin nombre")+'<input type="number" min="-5" max="40" data-ini="'+p.id+'" value="'+int(L.ini[p.id],0)+'" style="width:5em"></label>'}).join("")+'<button type="button" id="ia-ini-tira">Volver a tirar iniciativa</button>'}
+$("#ia-ini").addEventListener("change",function(e){var id=e.target.dataset.ini,s=story();if(!id||!s||!s.live)return;s.live.ini=Object.assign({},s.live.ini);s.live.ini[id]=int(e.target.value,0);e.target.blur();touch(false);drawWho()});
+$("#ia-ini").addEventListener("click",function(e){if(e.target.id==="ia-ini-tira"){turnoTira(true);marchaDi()}});
+function drawWho(){var b=$("#ia-whobar");if(!b)return;var R=turnsOn?turnoLista():roster();b.hidden=S.ia.mode==="copiloto"||!R.length;var s=$("#ia-who"),cur=s.value,tu=turnsOn&&S.ia.mode==="auto"?turnoAhora():null;
+  s.innerHTML='<option value="">Todo el grupo</option>'+R.map(function(p){return'<option value="'+p.id+'">'+esc(p.name||"Sin nombre")+'</option>'}).join("");s.value=tu?tu.id:cur;if(s.selectedIndex<0)s.selectedIndex=0;
+  $("#ia-turns").checked=turnsOn;if(turnsOn&&!s.value&&R.length)s.value=R[0].id;if(S.ia.mode==="auto")$("#ia-send").textContent=s.value?"Enviar acción":"Enviar decisión";drawIni();drawRolls()}
+$("#ia-turns").addEventListener("change",function(){turnsOn=this.checked;try{localStorage.setItem(LS+"-turnos",turnsOn?"1":"0")}catch(e){}if(!turnsOn)$("#ia-who").value="";turnoMira();drawWho();apDraw();marchaDi()});
+$("#ia-who").addEventListener("change",function(){if(turnsOn)turnoPon(pc(this.value));drawWho();apDraw();marchaDi()});
+function whoWrap(q){var p=pc($("#ia-who").value);tAct=tNext="";if(S.ia.mode==="auto")apS().cola=[];if(!p)return S.ia.mode==="auto"?"Decisión del grupo: "+q:q;
+  if(turnsOn)turnoPasa(p);else tAct=p.name||"";return(p.name||"Personaje")+": "+q}
 /* ---- monstruos con acciones propias y moral ---- */
 var DISV=["Escondido"],moralOn=true;
 try{moralOn=localStorage.getItem(LS+"-moral")!=="0"}catch(e){}
@@ -7506,7 +7527,7 @@ function lead(m){var t=BASE+"\n\n"+MODES[m].rules;
     var em=escMapas();if(em.sig)t+="\n\nMAPA SIGUIENTE, si la historia sigue lo previsto: "+em.sig.n+". Cuando la narración llegue allí, y no antes, cárgalo con [MAPA: "+em.sig.n+"]. No fuerces a los jugadores a ir ni les adelantes que es el siguiente.";
     t+="\n\nTIRADAS DE LOS PERSONAJES: conoces la ficha de cada uno, más abajo. Cuando una acción sea incierta, decide qué personaje concreto la hace según lo que haya dicho y no la resuelvas ni pidas cifras: termina con una línea exactamente así por cada personaje implicado: [TIRADA: nombre del personaje | habilidad, característica o salvación | CD]. El panel tira el d20, suma el modificador exacto de su ficha y te escribe el resultado; entonces narra la consecuencia sin cambiarlo. Si actúa todo el grupo, pide una tirada por personaje. Ten en cuenta su velocidad, sus conjuros y los espacios que le quedan: no le dejes lanzar un conjuro que no tiene o para el que no le quedan espacios.";
     if(TR)t+=" "+TR.encargo(hideLv());
-    if(tAct)t+="\n\nEl último mensaje es de "+tAct+": resuelve su acción con sus estadísticas, no con las de otro."+(tNext?" RONDA POR TURNOS: los jugadores hablan de uno en uno. Responde en 80 palabras como máximo y termina preguntando por su nombre a "+tNext+" qué hace.":"");
+    if(tAct)t+="\n\nEl último mensaje es de "+tAct+": resuelve su acción con sus estadísticas, no con las de otro, y cuenta sus consecuencias inmediatas."+(tNext?" RONDA POR TURNOS: los jugadores hablan de uno en uno. Responde en 80 palabras como máximo y termina preguntando por su nombre a "+tNext+" qué hace.":"");
     t+="\n\n"+SON.encargo();
     var sq=story(),cn=sq?chapNpcs(sq):[];if(cn.length)t+="\n\nLos PNJ de este capítulo son: "+cn.map(function(n){return n.name}).join(", ")+". Un PNJ solo tiene figura en el mapa cuando le toca: al cambiar de mapa solo aparecen los que acompañan al grupo, y los demás entran cuando hablan o actúan en tu narración. Si quieres fijar la casilla de un PNJ que entra, inclúyelo en la marca [COLOCAR]; si no interviene, no lo des por presente.";
     var cm=curMap();if(MH&&andaOn()&&cm.tokens.length)t+="\n\n"+MH.AVISO;if(cm.src||cm.desc)t+="\n\nLa escena actual transcurre en el mapa en pantalla, descrito más abajo: ambienta la narración en ese lugar concreto y ten en cuenta dónde está cada figura."}
@@ -7560,8 +7581,8 @@ function say(text){liveStart(story());logPush("u",text);touch(false);drawLog();i
 /* ---- piloto del modo autónomo (piloto.js, pnj.js, ritmo.js): chat de los jugadores, PNJ, árbitro y reloj ---- */
 var MH=window.MARCHA||null,VZ=window.VOZ||null,PL=window.PILOTO||null,AP=null,apNet=null; /* apNet lo rellena el bloque del sitio de jugadores, que vive en su propio ámbito */
 function sjMesaAp(s){return apNet?apNet.mesa(s):null}
-function apS(){return AP||(AP={sync:false,mesa:"",last:0,buf:[],quien:[],voz:[],t:0,jug:[],hab:[],busy:false,arb:[],arbFin:"",dec:[],fase:null,err:""})}
-function apCfg(){var a=S.ia.auto;if(!a||typeof a!=="object")a=S.ia.auto={chat:false,pnj:true,reglas:true,ritmo:true,plan:180};return a}
+function apS(){return AP||(AP={sync:false,mesa:"",last:0,cola:[],dados:[],voz:[],tp:0,jug:[],hab:[],busy:false,arb:[],arbFin:"",dec:[],fase:null,err:""})}
+function apCfg(){var a=S.ia.auto;if(!a||typeof a!=="object")a=S.ia.auto={v:2,chat:true,pnj:true,reglas:true,ritmo:true,plan:180};return a}
 function apOn(k){return S.ia.mode==="auto"&&!!PL&&apCfg()[k]===true}
 function apJSON(prompt){return run(prompt,function(){}).then(function(r){if(r.err==="cancelled")apS().stop=true;return r.err?null:parseJSON(r.text)})}
 function apFight(){var C=S.combat;return!!(C.round&&!C.over&&C.list.length)}
@@ -7612,7 +7633,7 @@ function apPost(text){var s=story(),A=apS(),cfg=s&&sjMesaAp(s);if(!s||S.ia.mode!
 function apDado(d){if(/^🎲 [^·]{1,30} \(pedida\) · /.test(d.texto))return; /* la pidió el panel: llega por su sitio, con el modificador ya puesto */
   var A=apS(),R=rollParse(d.texto),p=pcByName(d.pj),K=R&&R.L?R.L.filter(function(x){return x.s===20&&!x.x}):[],q=p?pend.filter(function(x){return x.pc===p.id&&x.res==null&&!x.rod})[0]:null;
   if(q&&K.length===1){q.res={r:K[0].v,tot:K[0].v+q.m};rollDone();return}
-  if(!A.buf.length)A.t0=Date.now();A.buf.push(d.pj+" tira en el chat: "+String(d.texto).slice(3,200));A.buf=PL.acotar(A.buf);A.t=Date.now()}
+  A.cola.push({id:d.id,tirada:true,pj:d.pj,linea:d.pj+" tira en el chat: "+String(d.texto).slice(3,200)})}
 /* Han hablado varios: el motor reúne lo dicho en una decisión del grupo. Va al chat, para que todos la vean, y es lo que resuelve el narrador.
    Si el motor falla, el turno sigue con lo que ha dicho cada uno. */
 function apGrupo(v){var A=apS(),s=story(),id=s&&s.id,cfg=s&&sjMesaAp(s),crudo=v.dichos.concat(v.resto).join("\n");
@@ -7622,22 +7643,40 @@ function apGrupo(v){var A=apS(),s=story(),id=s&&s.id,cfg=s&&sjMesaAp(s),crudo=v.
     var r=VZ.leer(j,v.quien,v.dichos);
     if(r&&cfg)apNet.api("POST","mesas/"+cfg.id+"/chat",{texto:VZ.resumen(r,600)},cfg.clave).then(null,function(e){A.err="La decisión del grupo no ha llegado al chat: "+e.message;apDraw()});
     say(r?[VZ.resumen(r)].concat(v.resto).join("\n"):crudo)})}
-function apFlush(){var A=apS();if(!A.buf.length||busy||!canAsk()||S.ia.mode!=="auto"||!story()||!story().live)return;var now=Date.now();
-  if(!PL.debeEnviar({espera:now-A.t,desdePrimero:now-(A.t0||A.t),hablando:A.hab.length>0,pendientes:pend.some(function(x){return x.res==null&&pc(x.pc)})}))return;
-  var B=A.buf,v=VZ?VZ.separar(B,A.quien):null;A.buf=[];A.voz=A.quien;A.quien=[];tAct=tNext="";if(v&&v.quien.length>1)apGrupo(v);else say(B.join("\n"))}
-function apTick(){var A=apS(),s=story(),cfg=s&&sjMesaAp(s);if(!apOn("chat")||!cfg||!s.live){A.sync=false;A.buf=[];A.quien=[];A.hab=[];return}if(A.busy)return;
-  if(A.mesa!==cfg.id){A.mesa=cfg.id;A.sync=false;A.last=0;A.buf=[]}A.busy=true;
+/* Lo hablado en el chat espera a que alguien pulse «Enviar decisión» («Enviar mi acción» si se juega por turnos). Los resultados de tiradas salen en cuanto el motor queda libre. */
+function apEspera(){return pend.some(function(x){return x.res==null&&pc(x.pc)})}
+function apFlush(){var A=apS(),s=story(),cfg=s&&sjMesaAp(s);if(busy||!canAsk()||S.ia.mode!=="auto"||!s||!s.live)return;
+  if(A.dados.length){var r=A.dados;A.dados=[];say(r.join("\n"));return}
+  var p=turnsOn?turnoAhora():null,X=PL.saca(A.cola,A.jug,p?p.name||"":"");if(!X){A.tp=0;return}
+  if(apEspera()){A.tp=A.tp||Date.now();if(Date.now()-A.tp<90000)return}
+  A.tp=0;A.cola=X.resto;if(!nvMia("decision",(cfg?cfg.id:"")+":"+X.id))return; /* con dos pestañas del panel abiertas, solo una la narra */
+  if(X.vacia){if(cfg)apNet.api("POST","mesas/"+cfg.id+"/chat",{texto:"No hay nada que enviar todavía: escribe la decisión en la caja y vuelve a pulsar el botón."},cfg.clave).then(null,function(){});return}
+  A.voz=X.quien;tAct=tNext="";
+  if(p){turnoPasa(p);say(X.texto);drawWho();marchaDi()}
+  else if(VZ&&!X.dicha&&X.quien.length>1)apGrupo({dichos:X.dichos,resto:X.tiradas,quien:X.quien});
+  else say(X.dicha||!X.dichos.length?X.texto:"Decisión del grupo.\n"+X.texto)}
+function apTick(){var A=apS(),s=story(),cfg=s&&sjMesaAp(s);if(document.body.classList.contains("ps-on"))return;turnoMira();marchaDi();if(!apOn("chat")||!cfg||!s.live){A.sync=false;A.cola=[];A.hab=[];apFlush();return}if(A.busy)return;
+  if(A.mesa!==cfg.id){A.mesa=cfg.id;A.sync=false;A.last=0;A.cola=[]}A.busy=true;
   apNet.api("GET","mesas/"+cfg.id+"/chat"+(A.sync&&A.last?"?desde="+A.last:""),undefined,cfg.clave).then(function(d){A.busy=false;if(A.mesa!==cfg.id)return;if(!/^La narración/.test(A.err))A.err="";var got=Array.isArray(d.mensajes)?d.mensajes:[];A.jug=Array.isArray(d.jugadores)?d.jugadores:[];A.hab=Array.isArray(d.hablan)?d.hablan:[];
-    got=got.filter(function(m){return(m.id|0)>A.last});
-    if(!A.sync){A.sync=true;got.forEach(function(m){A.last=Math.max(A.last,m.id|0)});apDraw();return} /* lo anterior a encender el puente no se narra */
-    var T=PL.turno(got,A.jug);A.last=Math.max(A.last,T.hasta);PL.dados(got,A.jug).forEach(apDado);
-    if(T.texto){if(!A.buf.length)A.t0=Date.now();A.buf.push(T.texto);A.buf=PL.acotar(A.buf);T.quien.forEach(function(n){if(A.quien.indexOf(n)<0)A.quien.push(n)});A.t=Date.now()}
-    apFlush();apDraw()},function(e){A.busy=false;A.hab=[];A.err="No se puede leer el chat: "+e.message;apDraw()})}
+    got=got.filter(function(m){return(m.id|0)>A.last});got.forEach(function(m){A.last=Math.max(A.last,m.id|0)});
+    if(!A.sync){A.sync=true;apDraw();return} /* lo anterior a encender el puente no se narra */
+    got.forEach(function(m){var t=PL.dados([m],A.jug)[0];if(t)apDado(t);else if(!m.dm)A.cola.push(m)});A.cola=A.cola.slice(-120);
+    apFlush();marchaDi();apDraw()},function(e){A.busy=false;A.hab=[];A.err="No se puede leer el chat: "+e.message;apDraw()})}
+/* Los jugadores ven si hay sesión en marcha, de quién es el turno y si la IA está narrando. Se avisa al cambiar y cada 45 s: si el panel se cierra, el aviso caduca solo. */
+var MAR={id:"",clave:"",d:"",t:0};
+function marchaDi(){var s=story(),cfg=s&&sjMesaAp(s),on=!!(cfg&&s.live);if(document.body.classList.contains("ps-on")||!apNet)return;
+  if(MAR.id&&(!on||MAR.id!==cfg.id)){apNet.api("POST","mesas/"+MAR.id+"/marcha",{on:false},MAR.clave).then(null,function(){});MAR={id:"",clave:"",d:"",t:0}}
+  if(!on)return;var auto=apOn("chat")&&canAsk(),p=auto&&turnsOn?turnoAhora():null,x={on:true,auto:auto,turnos:!!p,toca:p?p.name||"":"",orden:p?turnoLista().map(function(q){return q.name||"Sin nombre"}):[],piensa:auto&&!!busy,tiradas:auto&&apEspera()},k=JSON.stringify(x);
+  if(k===MAR.d&&Date.now()-MAR.t<45000)return;MAR={id:cfg.id,clave:cfg.clave,d:k,t:Date.now()};
+  apNet.api("POST","mesas/"+cfg.id+"/marcha",x,cfg.clave).then(null,function(){MAR.d=""})}
+$("#ap-dec").onclick=function(){var A=apS();A.cola.push({decide:true,id:"m"+Date.now()});apFlush();if(busy||A.cola.length)note("La decisión sale en cuanto acabe la narración o la tirada pendiente.");apDraw()};
 setInterval(apTick,5000);
 function apDraw(){var box=$("#ap"),A=apS(),a=apCfg(),s=story();box.hidden=S.ia.mode!=="auto"||!PL;if(box.hidden)return;
   $("#ap-chat").checked=a.chat;$("#ap-pnj").checked=a.pnj;$("#ap-reglas").checked=a.reglas;$("#ap-ritmo").checked=a.ritmo;$("#ap-plan").value=String(a.plan);if($("#ap-plan").selectedIndex<0)$("#ap-plan").value="180";
   var L=[],cfg=s&&sjMesaAp(s),F={apertura:"apertura",desarrollo:"desarrollo",climax:"clímax",cierre:"cierre",prorroga:"fuera de tiempo"};
-  if(a.chat)L.push(A.err||(!cfg?"Esta historia no tiene sitio de jugadores: créalo en «Sitio de jugadores» para usar su chat.":!canAsk()?"Falta configurar el motor de IA.":!s.live?"No hay sesión en marcha: el chat se escucha desde que empezáis a jugar.":!A.sync?"Conectando con el chat de la mesa…":A.hab.length?A.jug.filter(function(j){return A.hab.indexOf(j.id)>=0}).map(function(j){return j.pj||j.nombre}).join(" y ")+(A.hab.length>1?" están hablando":" está hablando")+" por el micrófono: el turno espera.":A.buf.length?"Chat de la mesa: hay mensajes en espera; se narran cuando pasen 8 segundos sin que nadie escriba.":"Escuchando el chat de la mesa. Lo que empiece por // no se narra."));
+  if(a.chat)L.push(A.err||(!cfg?"Esta historia no tiene sitio de jugadores: créalo en «Sitio de jugadores» para usar su chat.":!canAsk()?"Falta configurar el motor de IA.":!s.live?"No hay sesión en marcha: el chat se escucha desde que empezáis a jugar.":!A.sync?"Conectando con el chat de la mesa…":A.hab.length?A.jug.filter(function(j){return A.hab.indexOf(j.id)>=0}).map(function(j){return j.pj||j.nombre}).join(" y ")+(A.hab.length>1?" están hablando":" está hablando")+" por el micrófono.":"Escuchando el chat de la mesa. "+(turnsOn?"Le toca a "+((turnoAhora()||{}).name||"nadie")+": se narra cuando pulse «Enviar mi acción».":"Se narra cuando alguien pulse «Enviar decisión».")+" Lo que empiece por // no se narra."));
+  var D=$("#ap-dec"),dp=turnsOn?turnoAhora():null,dx=a.chat&&A.cola.length?PL.saca(A.cola.filter(function(m){return!m.decide}).concat([{decide:true,id:"x"}]),A.jug,dp?dp.name||"":""):null;
+  D.hidden=!dx||dx.vacia;D.textContent=dp?"Enviar la acción de "+(dp.name||"quien actúa"):"Enviar decisión del chat";
   if(a.ritmo&&s&&s.live){var o=RT&&RT.reloj?RT.reloj({min:(s.live.ms||0)/6e4,plan:a.plan}):null;if(o)L.push("Minuto "+o.min+" de "+o.plan+", "+F[o.fase]+"."+((s.live.sa|0)>=4?" "+(s.live.sa|0)+" turnos sin avance.":""))}
   if(A.dec.length)L.push(A.dec.join(". ")+".");
   $("#ap-st").textContent=L.join(" ");
@@ -8561,12 +8600,13 @@ function chCada(viva,ahora){return viva&&ahora-viva<60000?2000:5000}
 function chNote(t){var n=CH.el&&CH.el.querySelector(".ch-msg");if(n)n.textContent=t||""}
 function chStart(el,o){if(CH.el===el&&CH.id===o.id&&CH.tk===o.tk)return;chStop();
   var me=CH={el:el,id:o.id,tk:o.tk,dm:!!o.dm,always:!!o.always,onInfo:o.onInfo,L:[],last:0,total:0,yo:"",busy:false,timer:0};
-  el.innerHTML='<div class="ch-list" role="log" aria-live="polite" tabindex="0"></div><form class="ch-form" autocomplete="off"><textarea class="ch-in" rows="1" maxlength="600" placeholder="Escribe al grupo, o /roll 2d6+3" aria-label="Mensaje para el grupo"></textarea>'+(o.dm||!VZ?"":'<button type="button" class="ch-mic" aria-pressed="false">Dictar</button>')+'<button type="submit" class="pri">Enviar</button></form><p class="sub ch-voz" role="status"></p><p class="sub ch-hab" role="status"></p>'+
+  el.innerHTML='<div class="ch-list" role="log" aria-live="polite" tabindex="0"></div><form class="ch-form" autocomplete="off"><textarea class="ch-in" rows="1" maxlength="600" placeholder="Escribe al grupo, o /roll 2d6+3" aria-label="Mensaje para el grupo"></textarea>'+(o.dm||!VZ?"":'<button type="button" class="ch-mic" aria-pressed="false">Dictar</button>')+'<button type="submit" class="pri">Enviar</button>'+(o.dm?"":'<button type="button" class="ch-dec" hidden></button>')+'</form>'+(o.dm?"":'<p class="sub ch-dec-p" role="status" hidden></p>')+'<p class="sub ch-voz" role="status"></p><p class="sub ch-hab" role="status"></p>'+
     '<div class="ch-reac" role="group" aria-label="Reaccionar">'+VIVO.REAC.map(function(r){return'<button type="button" data-reac="'+r[0]+'" aria-label="'+r[2]+'" title="'+r[2]+'">'+r[1]+'</button>'}).join("")+'</div>'+(o.dm?'<div class="ch-dice" role="group" aria-label="Tirar dados">'+[4,6,8,10,12,20,100].map(function(n){return'<button type="button" data-ch-d="'+n+'">d'+n+'</button>'}).join("")+'<label><input type="checkbox" class="ch-sec" style="min-height:0"> Secreta</label>':'<div class="ch-dice">'+bdHtml())+'<label><input type="checkbox" class="ch-snd" style="min-height:0"'+(dSnd?" checked":"")+'> Sonido</label></div><p class="sub ch-msg" role="status"></p>';
   el.querySelector(".ch-dice").addEventListener("click",function(e){var b=e.target.closest("[data-ch-d]");if(!b||CH!==me)return;var sec=el.querySelector(".ch-sec");b.disabled=true;
     psApi("POST","mesas/"+me.id+"/chat",{texto:"/roll 1d"+(parseInt(b.getAttribute("data-ch-d"),10)||20),secreta:!!(sec&&sec.checked)},me.tk).then(function(){b.disabled=false;chNote("");chPoll()},function(er){b.disabled=false;chNote(er.message)})});
   el.querySelector("form").addEventListener("submit",function(e){e.preventDefault();var inp=el.querySelector(".ch-in"),t=inp.value.trim();if(!t||CH!==me||inp.disabled)return;var dic=!!me.hab;if(me.mic){me.mic.cortar();me.mic=null;AL.micro(false)}inp.disabled=true;chNote("");chMic(me);
     psApi("POST","mesas/"+me.id+"/chat",{texto:t},me.tk).then(function(){inp.disabled=false;inp.value="";chAlto(inp);chHabla(me,false,true);if(!dic)inp.focus();chPoll()},function(er){inp.disabled=false;chNote(er.message)})});
+  var dec=el.querySelector(".ch-dec");if(dec)dec.onclick=function(){chDecide(me)};
   (function(){var inp=el.querySelector(".ch-in"),b=el.querySelector(".ch-mic");
     inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();el.querySelector(".ch-form [type=submit]").click()}});
     inp.addEventListener("input",function(){me.viva=Date.now();chAlto(inp);if(me.mic){me.mic.cortar();me.mic=null;AL.micro(false);chVoz(me,"");chMic(me)}if(!inp.value.trim())chHabla(me,false)});
@@ -8578,6 +8618,19 @@ function chStart(el,o){if(CH.el===el&&CH.id===o.id&&CH.tk===o.tk)return;chStop()
   el.querySelector(".ch-snd").onchange=function(){dSndSet(this.checked)};
   chPoll();
   me.timer=setInterval(function(){if(CH!==me||document.hidden||Date.now()-(me.t0||0)<chCada(me.viva,Date.now())-100)return;if(me.always||me.el.offsetParent!==null)chPoll()},1000)}
+/* La decisión viaja como un mensaje más del chat: lo que haya en la caja o, si está vacía, el aviso de que vale lo hablado. */
+function chDecide(me){var inp=me.el.querySelector(".ch-in"),b=me.el.querySelector(".ch-dec"),t=inp.value.trim(),M=me.mar,tu=!!(M&&M.mio);if(CH!==me||!M||!M.puede)return;
+  if(t.length>PILOTO.TOPE_DECISION){chNote("La decisión admite "+PILOTO.TOPE_DECISION+" caracteres: te sobran "+(t.length-PILOTO.TOPE_DECISION)+".");return}
+  var i=me.L.length;while(i&&String(me.L[i-1].texto).indexOf("✅ ")!==0)i--;
+  if(!t&&!me.L.slice(i).some(function(m){return!m.dm&&(!tu||String(m.de)===me.yo)&&!/^(🎲 |\/\/)/.test(m.texto)})){chNote(tu?"Escribe lo que haces antes de enviarlo.":"Todavía no habéis hablado nada: escribe la decisión del grupo.");inp.focus();return}
+  if(me.mic){me.mic.cortar();me.mic=null;AL.micro(false);chMic(me)}b.disabled=inp.disabled=true;chNote("");
+  function suelta(){inp.disabled=false;chMar(me)}
+  psApi("POST","mesas/"+me.id+"/chat",{texto:PILOTO.decide(tu,t)},me.tk).then(function(){inp.value="";chAlto(inp);chHabla(me,false,true);me.dh=Date.now()+8000;suelta();setTimeout(function(){if(CH===me)chMar(me)},8100);chNote("Enviado. El máster lo recoge en unos segundos.");chPoll()},function(er){suelta();chNote(er.message)})}
+/* Botón y pista según lo que diga el panel del máster. */
+function chMar(me){var M=me.mar,b=me.el&&me.el.querySelector(".ch-dec"),p=me.el&&me.el.querySelector(".ch-dec-p");if(!b)return;b.hidden=!M||!M.boton;if(!b.hidden){b.textContent=M.boton;b.disabled=!M.puede||(me.dh||0)>Date.now()}
+  p.hidden=b.hidden||!M.pista;var t=p.hidden?"":M.pista;if(p.textContent!==t)p.textContent=t}
+function psMar(m,pausa){var y=psMine(),M=JUGADOR.marcha(m,pausa,y&&y.pj||y&&y.nombre),el=$("#ps-mar");CH.mar=M;chMar(CH);if(!el)return;el.hidden=!M;if(!M)return;
+  if(el.textContent!==M.t)el.textContent=M.t;el.className="ps-mar "+M.cl;if(M.mio&&!PS.mio)try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}PS.mio=M.mio}
 /* Tras escribir o tirar: si ya hay una lectura en marcha, puede haber salido antes, así que se repite al acabar. */
 function chYa(){if(CH.busy)CH.otra=true;else chPoll()}
 function chOtra(me){if(me.otra){me.otra=false;chPoll()}}
@@ -9833,7 +9886,7 @@ function psYo(){var el=$("#ps-yo");if(!el)return;var m=psMine(),X=HJ?psHoja():nu
   if(PS.yoH!==h||!el.firstChild){PS.yoH=h;el.innerHTML=h}
   var toca=!!(M&&(M.toca||M.danio)),t=$("#ps-turno");if(toca&&!PS.toca)try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}PS.toca=toca;if(t)t.hidden=!toca||PS.tab==="tablero"}
 function psSiteBuild(){var root=$("#ps");PS.built=true;TB.cbKey="";if(TB.v3){TB.v3.cerrar();TB.v3=null}TB.d3=false;
-  root.innerHTML='<header class="ps-hd" id="ps-hd"><div><p class="dj-k" style="color:var(--brass)">Mesa de juego</p><h1 id="ps-title"></h1><p id="ps-next"></p><div id="ps-cal"></div><p id="ps-iam" class="sub"></p><div id="ps-myrsvp"></div><button type="button" id="ps-vi-b" hidden>Ver lo que enseña el máster</button><div id="ps-yo"></div><button type="button" id="ps-pausa" class="ghost">Pedir una pausa</button><div id="ps-turno" role="alert" hidden><p><b>Te toca</b> en el combate.</p><button type="button" class="pri" data-ps-ir="tablero">Ir al tablero</button></div></div></header><div class="ps-son" id="ps-son"></div>'+
+  root.innerHTML='<header class="ps-hd" id="ps-hd"><div><p class="dj-k" style="color:var(--brass)">Mesa de juego</p><h1 id="ps-title"></h1><p id="ps-mar" role="status" hidden></p><p id="ps-next"></p><div id="ps-cal"></div><p id="ps-iam" class="sub"></p><div id="ps-myrsvp"></div><button type="button" id="ps-vi-b" hidden>Ver lo que enseña el máster</button><div id="ps-yo"></div><button type="button" id="ps-pausa" class="ghost">Pedir una pausa</button><div id="ps-turno" role="alert" hidden><p><b>Te toca</b> en el combate.</p><button type="button" class="pri" data-ps-ir="tablero">Ir al tablero</button></div></div></header><div class="ps-son" id="ps-son"></div>'+
     '<nav class="ps-tabs" aria-label="Secciones">'+psTabB("mesa","La mesa",'<circle cx="7" cy="7" r="2.6"/><circle cx="15" cy="7" r="2.6"/><path d="M2.5 17c.4-3 2.2-4.6 4.5-4.6s4.1 1.6 4.5 4.6M10.5 17c.4-3 2.2-4.6 4.5-4.6s4.1 1.6 4.5 4.6"/>')+psTabB("pj","Personaje",'<circle cx="11" cy="6.5" r="3.2"/><path d="M4.5 19c.6-4.3 3.1-6.6 6.5-6.6s5.9 2.3 6.5 6.6"/>',"",'<span class="ps-dot" id="ps-dot-p" hidden></span>')+
       psTabB("tablero","Tablero",'<rect x="3" y="3" width="16" height="16" rx="1.5"/><path d="M3 8.3h16M3 13.7h16M8.3 3v16M13.7 3v16"/>',' id="ps-tab-tb" hidden')+psTabB("diario","Diario",'<path d="M11 5.5C9 4 6.3 3.5 3.5 4v12c2.8-.5 5.5 0 7.5 1.500 2-1.500 4.700-2 7.500-1.500V4C15.700 3.500 13 4 11 5.500zM11 5.500V17"/>',"",'<span class="ps-dot" id="ps-dot-n" hidden></span>')+
       psTabB("chat","Chat",'<path d="M4 4.5h14v10H9l-4 3.5v-3.5H4z"/>',"",'<span class="ps-dot" id="ps-dot" hidden></span>')+
@@ -9863,7 +9916,7 @@ function psSiteBuild(){var root=$("#ps");PS.built=true;TB.cbKey="";if(TB.v3){TB.
   if(HJ)psApi("GET","mesas/"+PS.id+"/ficha",undefined,PS.me.token).then(function(d){var f=HJ.limpia(d&&d.ficha);if(f){PS.ficha=f;PS.pjKey="";if(PS.built)psSite()}},function(){});
   chStart($("#ps-chat"),{id:PS.id,tk:PS.me.token,always:true,onInfo:function(d,err,fresh){
     if(err){chStop();psForget();PS.open=false;PS.note=err.status===404?"Esta mesa ya no existe.":"El máster te ha sacado de la mesa, has seguido en otro sitio o este navegador ha perdido tu acceso. Puedes volver a entrar.";if(err.status===404)psFail(PS.note);else psRender();return}
-    psVista(d.vista);psPide(d.pruebas);psPausa(d.pausa);PS.players=Array.isArray(d.jugadores)?d.jugadores:[];if(fresh&&PS.tab!=="chat")PS.unread=true;
+    psVista(d.vista);psPide(d.pruebas);psPausa(d.pausa);PS.players=Array.isArray(d.jugadores)?d.jugadores:[];psMar(d.marcha,d.pausa);if(fresh&&PS.tab!=="chat")PS.unread=true;
     if((+d.t||0)!==PS.t)psLoad();else psSite()}})}
 function psBook(turn){var P=psPages(),one=djOne.matches,step=one?1:2,book=$("#ps-book");if(!book)return;
   if(!P.length){book.className="dj-book one";book.innerHTML='<div class="dj-pg"><p class="dj-m">El máster todavía no ha publicado el diario.</p></div>';$("#ps-dtabs").innerHTML="";$("#ps-pos").textContent="";$("#ps-prev").disabled=$("#ps-next-pg").disabled=true;return}
