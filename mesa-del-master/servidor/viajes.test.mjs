@@ -97,3 +97,39 @@ test("el panel del máster: abrir la sesión, saber la versión y traerlo es un 
   assert.equal((await api("GET", "panel", undefined, "s_" + "0".repeat(48))).estado, 401);
   igualViajes(await api("GET", "imagenes", undefined, T), 2, "imágenes");
 });
+
+const PEREZOSAS = ["pedidos_pj", "dados", "votos", "hablando", "vistas", "pausas", "reacciones", "pruebas"];
+test("el chat, que cada pantalla pide cada 5 segundos, son dos viajes, y crea solo las tablas que falten", async () => {
+  const { DB, api, ruta, dm, ana } = await montar();
+  await api("PUT", ruta, { snap: { title: "Banco", fe: ["2099-01-01"] } }, dm);
+  await api("PUT", ruta + "/votos", { v: { "2099-01-01": "si" } }, ana);
+  await api("POST", ruta + "/chat", { texto: "/secreta d20" }, dm);
+  await api("POST", ruta + "/chat", { texto: "hola" }, ana);
+  for (const que of ["/chat", "/chat?desde=1"]) {
+    igualViajes(await api("GET", ruta + que, undefined, ana), 2, que);
+    igualViajes(await api("GET", ruta + que, undefined, dm), 2, que + " del máster");
+  }
+  const jug = await api("GET", ruta + "/chat", undefined, ana), jefe = await api("GET", ruta + "/chat", undefined, dm);
+  assert.deepEqual([jug.data.mensajes.length, jug.data.total, jefe.data.mensajes.length, jefe.data.total], [1, 1, 2, 2], "la tirada secreta solo la ve el máster");
+  assert.deepEqual(jug.data.jugadores[0].fe, { "2099-01-01": "si" });
+  // una base ya desplegada puede no tener ninguna, o solo algunas
+  for (const faltan of [PEREZOSAS, ...PEREZOSAS.map((t) => [t])]) {
+    for (const t of faltan) DB.raw.exec("DROP TABLE " + t);
+    const r = await api("GET", ruta + "/chat", undefined, ana);
+    assert.equal(r.estado, 200, "sin " + faltan);
+    assert.equal(r.data.mensajes.length, 1);
+    igualViajes(await api("GET", ruta + "/chat", undefined, ana), 2, "ya creadas");
+  }
+  for (const tk of [undefined, "j_" + "0".repeat(48)]) assert.deepEqual([(await api("GET", ruta + "/chat", undefined, tk)).estado, DB.viajes], [401, 1]);
+  igualViajes(await api("GET", ruta), 2, "abrir la mesa con votación");
+});
+
+test("si falta una tabla que no se crea sola, el error sigue siendo el de siempre", async () => {
+  const { DB, api, ruta, ana } = await montar();
+  DB.raw.exec("DROP TABLE mensajes");
+  const callado = console.error;
+  console.error = () => {};
+  const r = await api("GET", ruta + "/chat", undefined, ana);
+  console.error = callado;
+  assert.deepEqual([r.estado, r.error], [503, "A la base de datos le faltan las tablas (servidor/esquema.sql)."]);
+});

@@ -197,16 +197,16 @@ async function acceso(db, id, req, conSnap) {
   if (!m) throw new Fallo(404, "Esa mesa no existe.");
   return { mesa: m, q: h && h === m.clave ? { dm: true } : j ? { j } : null };
 }
-/* Los votos solo se leen si lo publicado lleva una votación: la lista se pide cada pocos segundos. */
-async function lista(db, mesa) {
-  const id = mesa.id;
-  const r = await conDados(db, () => conPedidos(db, () =>
-    db.prepare("SELECT j.id,j.nombre,j.pj,COALESCE(p.pj,'') AS pide,j.rsvp,d.c AS dado FROM jugadores j LEFT JOIN pedidos_pj p ON p.jugador=j.id AND p.mesa=j.mesa LEFT JOIN dados d ON d.jugador=j.id WHERE j.mesa=? ORDER BY j.t,j.rowid").bind(id).all()
-  ));
-  const L = (r.results || []).map(({ dado, ...j }) => (dado == null ? j : { ...j, dado }));
-  if (!mesa.fe) return L;
-  const v = await conVotos(db, () => db.prepare("SELECT jugador,v FROM votos WHERE mesa=?").bind(id).all());
-  const de = new Map((v.results || []).map((x) => [x.jugador, objeto(x.v)]));
+/* Los jugadores de la mesa. Los votos solo se leen si lo publicado lleva una votación: la lista se pide cada pocos segundos. */
+function lecturaLista(db, mesa) {
+  const L = [[db.prepare("SELECT j.id,j.nombre,j.pj,COALESCE(p.pj,'') AS pide,j.rsvp,d.c AS dado FROM jugadores j LEFT JOIN pedidos_pj p ON p.jugador=j.id AND p.mesa=j.mesa LEFT JOIN dados d ON d.jugador=j.id WHERE j.mesa=? ORDER BY j.t,j.rowid").bind(mesa.id), PEDIDOS, DADOS]];
+  if (mesa.fe) L.push([db.prepare("SELECT jugador,v FROM votos WHERE mesa=?").bind(mesa.id), VOTOS]);
+  return L;
+}
+function lista(filas, votos) {
+  const L = filas.map(({ dado, ...j }) => (dado == null ? j : { ...j, dado }));
+  if (!votos) return L;
+  const de = new Map(votos.map((x) => [x.jugador, objeto(x.v)]));
   return L.map((j) => (de.has(j.id) ? { ...j, fe: de.get(j.id) } : j));
 }
 function objeto(t) {
@@ -225,6 +225,20 @@ async function conTabla(db, nombre, sql, fn) {
     if (!new RegExp("no such table: " + nombre, "i").test(String(e && e.message))) throw e;
     await db.prepare(sql).run();
     return await fn();
+  }
+}
+/* Varias sentencias en un solo viaje: L es una lista de [sentencia, ...las tablas suyas que pueden faltar], y devuelve lo de cada una.
+   Un batch de D1 es una transacción: si falta una tabla no queda nada hecho, se crean las que falten y se repite entero. */
+async function deUnViaje(db, L) {
+  const pide = () => db.batch(L.map((x) => x[0]));
+  try {
+    return await pide();
+  } catch (e) {
+    const falta = /no such table: (\w+)/i.exec(String(e && e.message));
+    const tablas = [...new Set(L.flatMap((x) => x.slice(1)))];
+    if (!falta || !tablas.some((sql) => sql.startsWith("CREATE TABLE IF NOT EXISTS " + falta[1] + " "))) throw e;
+    await db.batch(tablas.map((sql) => db.prepare(sql)));
+    return await pide();
   }
 }
 const PEDIDOS = "CREATE TABLE IF NOT EXISTS pedidos_pj (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, pj TEXT NOT NULL, t INTEGER NOT NULL)";
@@ -600,7 +614,8 @@ async function verMesa(db, mesa) {
   } catch (e) {
     snap = null;
   }
-  return bien({ snap, t: mesa.t, jugadores: await lista(db, mesa) });
+  const [filas, votos] = (await deUnViaje(db, lecturaLista(db, mesa))).map((r) => r.results);
+  return bien({ snap, t: mesa.t, jugadores: lista(filas, votos) });
 }
 
 async function borrarMesa(db, mesa) {
@@ -668,10 +683,7 @@ async function entrar(db, mesa, req) {
 /* Reacciones: una fila por persona, que se reescribe. Viven unos segundos y no pasan por el chat, que lee el máster IA. */
 const REACCIONES = "CREATE TABLE IF NOT EXISTS reacciones (mesa TEXT NOT NULL, j TEXT NOT NULL, k TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY(mesa,j))";
 const conReacciones = (db, fn) => conTabla(db, "reacciones", REACCIONES, fn);
-async function reaccionesDe(db, mesa) {
-  const r = await conReacciones(db, () => db.prepare("SELECT j,k,t FROM reacciones WHERE mesa=? AND t>? ORDER BY t").bind(mesa.id, Date.now() - LIM.reaccion).all());
-  return r.results || [];
-}
+const lecturaReacciones = (db, mesa) => [db.prepare("SELECT j,k,t FROM reacciones WHERE mesa=? AND t>? ORDER BY t").bind(mesa.id, Date.now() - LIM.reaccion), REACCIONES];
 async function reaccionar(db, mesa, q, req) {
   miembro(q);
   const k = (await cuerpo(req, 200)).k, j = q.dm ? "dm" : q.j.id, t = Date.now();
@@ -828,8 +840,9 @@ async function ponerLimites(db, mesa, q, req) {
   await conLimites(db, () => db.prepare("INSERT OR REPLACE INTO limites(jugador,mesa,v) VALUES(?,?,?)").bind(q.j.id, mesa.id, JSON.stringify(v)).run());
   return bien({ mio: v });
 }
+const lecturaPausa = (db, mesa) => [db.prepare("SELECT t FROM pausas WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.pausa), PAUSAS];
 async function pausaDe(db, mesa) {
-  const f = await conPausas(db, () => db.prepare("SELECT t FROM pausas WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.pausa).first());
+  const f = await conPausas(db, () => lecturaPausa(db, mesa)[0].first());
   return f ? f.t : 0;
 }
 async function pedirPausa(db, mesa, q) {
@@ -923,23 +936,30 @@ async function leerChat(db, mesa, q, url) {
   miembro(q);
   const desde = Math.max(0, parseInt(url.searchParams.get("desde"), 10) || 0);
   const tope = q.dm ? 2 : 1; // dm=2 es una tirada secreta: solo la ve el máster
-  let filas;
-  if (desde) {
-    filas = (await db.prepare("SELECT id,de,nombre,dm,texto,t FROM mensajes WHERE mesa=? AND dm<=? AND id>? ORDER BY id LIMIT ?").bind(mesa.id, tope, desde, LIM.pagina).all()).results || [];
-  } else {
-    filas = (await db.prepare("SELECT id,de,nombre,dm,texto,t FROM mensajes WHERE mesa=? AND dm<=? ORDER BY id DESC LIMIT ?").bind(mesa.id, tope, LIM.pagina).all()).results || [];
-    filas.reverse();
-  }
-  // "vivos" permite a cada pantalla retirar los mensajes que el máster ha borrado
-  const vivos = (await db.prepare("SELECT MIN(id) AS a, COUNT(*) AS n FROM mensajes WHERE mesa=? AND dm<=?").bind(mesa.id, tope).first()) || {};
+  const L = [
+    [desde
+      ? db.prepare("SELECT id,de,nombre,dm,texto,t FROM mensajes WHERE mesa=? AND dm<=? AND id>? ORDER BY id LIMIT ?").bind(mesa.id, tope, desde, LIM.pagina)
+      : db.prepare("SELECT id,de,nombre,dm,texto,t FROM mensajes WHERE mesa=? AND dm<=? ORDER BY id DESC LIMIT ?").bind(mesa.id, tope, LIM.pagina)],
+    // "vivos" permite a cada pantalla retirar los mensajes que el máster ha borrado
+    [db.prepare("SELECT MIN(id) AS a, COUNT(*) AS n FROM mensajes WHERE mesa=? AND dm<=?").bind(mesa.id, tope)],
+    [db.prepare("SELECT jugador FROM hablando WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.habla), HABLANDO],
+    lecturaVista(db, mesa, q, "id"),
+    lecturaPausa(db, mesa),
+    lecturaReacciones(db, mesa),
+    q.dm ? null : lecturaPruebas(db, mesa, q.j.id),
+  ].filter(Boolean);
+  const deLista = L.length;
+  const R = (await deUnViaje(db, [...L, ...lecturaLista(db, mesa)])).map((r) => r.results);
+  const [mensajes, [vivos], hablan, [vista], [pausa], reac] = R;
+  const filas = desde ? mensajes : [...mensajes].reverse();
   return bien({
     mensajes: filas.map((m) => ({ id: m.id, de: m.de, nombre: m.nombre, dm: !!m.dm, secreta: m.dm === 2, texto: m.texto, t: m.t })),
-    jugadores: await lista(db, mesa),
-    hablan: ((await conHablando(db, () => db.prepare("SELECT jugador FROM hablando WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.habla).all())).results || []).map((h) => h.jugador),
-    vista: await vistaId(db, mesa, q),
-    pausa: await pausaDe(db, mesa),
-    reac: await reaccionesDe(db, mesa),
-    pruebas: q.dm ? [] : await pruebasDe(db, mesa, q.j.id),
+    jugadores: lista(R[deLista], R[deLista + 1]),
+    hablan: hablan.map((h) => h.jugador),
+    vista: vista ? vista.id : "",
+    pausa: pausa ? pausa.t : 0,
+    reac,
+    pruebas: q.dm ? [] : R[deLista - 1].map(pruebaMovil),
     t: mesa.t,
     yo: q.dm ? "dm" : q.j.id,
     primero: vivos.a || 0,
@@ -1358,15 +1378,13 @@ async function verSonido(db, mesa, q) {
    A quien no va dirigida no le llega ni que existe. */
 const VISTAS = "CREATE TABLE IF NOT EXISTS vistas (mesa TEXT PRIMARY KEY, id TEXT NOT NULL, para TEXT NOT NULL, datos TEXT NOT NULL, t INTEGER NOT NULL)";
 const conVistas = (db, fn) => conTabla(db, "vistas", VISTAS, fn);
-const vistaDe = (db, mesa, q, campos) =>
-  conVistas(db, () => db.prepare("SELECT " + campos + " FROM vistas WHERE mesa=? AND t>? AND (para='' OR para=? OR ?=1)").bind(mesa.id, Date.now() - LIM.vista, q.dm ? "" : q.j.id, q.dm ? 1 : 0).first());
-async function vistaId(db, mesa, q) {
-  const f = await vistaDe(db, mesa, q, "id");
-  return f ? f.id : "";
-}
+const lecturaVista = (db, mesa, q, campos) => [
+  db.prepare("SELECT " + campos + " FROM vistas WHERE mesa=? AND t>? AND (para='' OR para=? OR ?=1)").bind(mesa.id, Date.now() - LIM.vista, q.dm ? "" : q.j.id, q.dm ? 1 : 0),
+  VISTAS,
+];
 async function verVista(db, mesa, q) {
   miembro(q);
-  const f = await vistaDe(db, mesa, q, "para,datos");
+  const f = await conVistas(db, () => lecturaVista(db, mesa, q, "para,datos")[0].first());
   const v = f && VIVO.vista(objeto(f.datos));
   return bien({ v: v ? { ...v, solo: !!f.para } : null });
 }
@@ -1388,10 +1406,10 @@ async function quitarVista(db, mesa) {
 const PRUEBAS = "CREATE TABLE IF NOT EXISTS pruebas (mesa TEXT NOT NULL, id TEXT NOT NULL, jugador TEXT NOT NULL, que TEXT NOT NULL, why TEXT NOT NULL, m INTEGER NOT NULL, modo TEXT NOT NULL, cd INTEGER, ver INTEGER NOT NULL, d INTEGER, tot INTEGER, t INTEGER NOT NULL, PRIMARY KEY (mesa, id))";
 const conPruebas = (db, fn) => conTabla(db, "pruebas", PRUEBAS, fn);
 const pruebaMovil = (f) => ({ id: f.id, que: f.que, why: f.why, m: f.m, modo: f.modo, ...(f.ver && f.cd != null ? { cd: f.cd } : {}) });
-async function pruebasDe(db, mesa, jugador) {
-  const f = await conPruebas(db, () => db.prepare("SELECT id,que,why,m,modo,cd,ver FROM pruebas WHERE mesa=? AND jugador=? AND d IS NULL AND t>? ORDER BY t, id LIMIT 10").bind(mesa.id, jugador, Date.now() - LIM.prueba).all());
-  return (f.results || []).map(pruebaMovil);
-}
+const lecturaPruebas = (db, mesa, jugador) => [
+  db.prepare("SELECT id,que,why,m,modo,cd,ver FROM pruebas WHERE mesa=? AND jugador=? AND d IS NULL AND t>? ORDER BY t, id LIMIT 10").bind(mesa.id, jugador, Date.now() - LIM.prueba),
+  PRUEBAS,
+];
 async function pedirPruebas(db, mesa, req) {
   const b = await cuerpo(req, 8000);
   const L = (Array.isArray(b.L) ? b.L : []).slice(0, LIM.jugadores).map(VIVO.prueba).filter(Boolean);
