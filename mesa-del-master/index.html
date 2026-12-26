@@ -9570,7 +9570,7 @@ function tbArriba(){tbTiempo();psYo();var a=$("#tb-amb"),cbx=$("#tb-cb"),md=$("#
   a.hidden=!TB.amb;var im=a.querySelector("img");if(TB.amb&&im.getAttribute("src")!==TB.amb)im.src=TB.amb;
   if(md&&TB.mapaUsr==null&&md.open!==!TB.amb)md.open=!TB.amb;
   var fase=JSON.stringify(M&&[M.toca,M.danio,st.cb.r,st.cb.t]);if(fase!==TB.cbFase){if(TB.cbFase!=null&&!/^Tirando/.test(TB.cbMsg||""))TB.cbMsg="";TB.cbFase=fase}
-  var key=JSON.stringify([M,st&&st.cb&&st.cb.r,st&&st.cb&&st.cb.obj,TB.cbMsg]);if(key===TB.cbKey)return;TB.cbKey=key;
+  var key=JSON.stringify([M,st&&st.cb&&st.cb.r,st&&st.cb&&st.cb.obj,TB.cbMsg,!!(mine&&!mine.pj)]);if(key===TB.cbKey)return;TB.cbKey=key;
   if(!M){cbx.innerHTML=st&&st.cb&&mine&&!mine.pj?'<div class="ps-box tb-cb"><p class="sub">Hay un combate en marcha. Pide al máster que te asigne un personaje para jugarlo desde aquí.</p></div>':"";return}
   var p=M.pc,O=st.cb.obj,pd=st.cb.pd,ob=pd?O.filter(function(x){return x.i===pd.i})[0]:null,h=[];
   h.push('<div class="ps-box tb-cb'+(M.toca||M.danio?" toca":"")+'"><div class="rowb"><h3>Ronda '+st.cb.r+'</h3><span class="sub">CA '+p.ac+' · Daño '+esc(p.dmg)+'</span></div>'+(p.st.length?'<p class="sub warn">'+esc(p.st.join(", "))+'</p>':""));
@@ -9799,7 +9799,7 @@ function psYo(){var el=$("#ps-yo");if(!el)return;var m=psMine(),X=HJ?psHoja():nu
     h=!v?'<b>'+esc(psStr((PS.snap||{}).title,120)||"Mesa de juego")+'</b>':'<div class="rowb"><b>'+esc(v.n)+'</b>'+(v.max?'<span>'+(v.hp==null?v.max+" PG de máximo":'<b>'+v.hp+'</b>/'+v.max+' PG')+'</span>':"")+'</div>'+(v.hp==null?"":'<div class="tb-hp'+(v.baja?" baja":"")+'" aria-hidden="true"><i style="width:'+v.pc+'%"></i></div>');
   if(PS.yoH!==h||!el.firstChild){PS.yoH=h;el.innerHTML=h}
   var toca=!!(M&&(M.toca||M.danio)),t=$("#ps-turno");if(toca&&!PS.toca)try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}PS.toca=toca;if(t)t.hidden=!toca||PS.tab==="tablero"}
-function psSiteBuild(){var root=$("#ps");PS.built=true;if(TB.v3){TB.v3.cerrar();TB.v3=null}TB.d3=false;
+function psSiteBuild(){var root=$("#ps");PS.built=true;TB.cbKey="";if(TB.v3){TB.v3.cerrar();TB.v3=null}TB.d3=false;
   root.innerHTML='<header class="ps-hd" id="ps-hd"><div><p class="dj-k" style="color:var(--brass)">Mesa de juego</p><h1 id="ps-title"></h1><p id="ps-next"></p><div id="ps-cal"></div><p id="ps-iam" class="sub"></p><div id="ps-myrsvp"></div><button type="button" id="ps-vi-b" hidden>Ver lo que enseña el máster</button><div id="ps-yo"></div><button type="button" id="ps-pausa" class="ghost">Pedir una pausa</button><div id="ps-turno" role="alert" hidden><p><b>Te toca</b> en el combate.</p><button type="button" class="pri" data-ps-ir="tablero">Ir al tablero</button></div></div></header><div class="ps-son" id="ps-son"></div>'+
     '<nav class="ps-tabs" aria-label="Secciones">'+psTabB("mesa","La mesa",'<circle cx="7" cy="7" r="2.6"/><circle cx="15" cy="7" r="2.6"/><path d="M2.5 17c.4-3 2.2-4.6 4.5-4.6s4.1 1.6 4.5 4.6M10.5 17c.4-3 2.2-4.6 4.5-4.6s4.1 1.6 4.5 4.6"/>')+psTabB("pj","Personaje",'<circle cx="11" cy="6.5" r="3.2"/><path d="M4.5 19c.6-4.3 3.1-6.6 6.5-6.6s5.9 2.3 6.5 6.6"/>',"",'<span class="ps-dot" id="ps-dot-p" hidden></span>')+
       psTabB("tablero","Tablero",'<rect x="3" y="3" width="16" height="16" rx="1.5"/><path d="M3 8.3h16M3 13.7h16M8.3 3v16M13.7 3v16"/>',' id="ps-tab-tb" hidden')+psTabB("diario","Diario",'<path d="M11 5.5C9 4 6.3 3.5 3.5 4v12c2.8-.5 5.5 0 7.5 1.500 2-1.500 4.700-2 7.500-1.500V4C15.700 3.500 13 4 11 5.500zM11 5.500V17"/>',"",'<span class="ps-dot" id="ps-dot-n" hidden></span>')+
@@ -9861,7 +9861,7 @@ function psSite(){if(!PS.built)psSiteBuild();var root=$("#ps"),sn=PS.snap||{},in
         return'<div class="sj-who">'+psCompB(pj,t)+(!j?"":vota?feTag(j):psRsvpTag(j.rsvp))+'</div>'}).join("")||'<p class="sub">Aún no ha entrado nadie más.</p>')+'</div>';
     // si no ha cambiado nada no se repinta: el foco se queda donde estaba al cerrar la ficha de un compañero
     if(PS.mesaH!==pm||!$("#ps-p-mesa").firstChild){PS.mesaH=pm;$("#ps-p-mesa").innerHTML=pm}}
-  if(PS.tab==="pj")psPj();if(PS.tab==="diario"){if(dv==="libro")psBook();else psNotas()}if(PS.tab==="tablero")tbDraw();if(PS.tab==="codice")psCod();TB.cbKey="";tbArriba()}
+  if(PS.tab==="pj")psPj();if(PS.tab==="diario"){if(dv==="libro")psBook();else psNotas()}if(PS.tab==="tablero")tbDraw();if(PS.tab==="codice")psCod();tbArriba()}
 /* ---- pestaña «Códice»: enfermedades y artes con sus láminas (codicejug.js), solo en historias +18 y tras decir que se es mayor de edad ---- */
 var PSC={v:"pox",q:"",g:"",mio:false};
 function psMayor(){try{return localStorage.getItem(LS+"-mayor")==="1"}catch(e){return PSC.ok===true}}
