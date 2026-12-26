@@ -7988,11 +7988,24 @@ function route(){if(tv&&location.hash!=="#mapa-completo"){location.hash="mapa-co
   TABS.forEach(function(t){$("#tab-"+t).hidden=t!==h});if(h==="mapa")drawMapUI();
   [].forEach.call(document.querySelectorAll(".side nav a"),function(a){if(a.getAttribute("href")==="#"+h||a.dataset.also===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
 window.addEventListener("hashchange",function(){route();draw();window.scrollTo(0,0)});
+/* Las pestañas que más cuestan solo se pintan en la acción si se ven. Las ocultas quedan apuntadas y se ponen al día en un hueco, para que
+   pidan sus imágenes y el resto del código las encuentre como siempre; si se abren antes, las pinta draw() o, si nadie la llama, route().
+   «en»: las pestañas donde se ve algo de lo que pinta cada función. */
+var LUEGO={panel:{en:["panel","ajustes"],f:function(){drawPanel()}},historia:{en:["historia"],f:function(){drawStory()}},personajes:{en:["personajes","ajustes"],f:function(){drawChars()}}},luegoT=0,LUEGO_MS=250;
+function seVe(k){return LUEGO[k].en.some(function(t){var e=$("#tab-"+t);return!!e&&(!e.hidden||location.hash==="#"+t)})}
+function pintaYa(k){LUEGO[k].debe=false;LUEGO[k].f()}
+function pintaOLuego(k){if(seVe(k)){pintaYa(k);return}LUEGO[k].debe=true;clearTimeout(luegoT);luegoT=setTimeout(pintaLuego,LUEGO_MS)}
+function luegoDebe(){return Object.keys(LUEGO).filter(function(k){return LUEGO[k].debe})}
+/* de una en una, para no retener un clic que llegue en medio */
+function pintaLuego(){var k=luegoDebe()[0];if(!k)return;pintaYa(k);if(luegoDebe().length)luegoT=setTimeout(pintaLuego,0)}
+function alDia(){luegoDebe().filter(seVe).forEach(pintaYa)}
+/* fin de LUEGO */
 $("#btn-players").onclick=playersBtn;
 $("#btn-dice").onclick=function(){diceOn=!diceOn;try{localStorage.setItem(LS+"-dados",diceOn?"1":"0")}catch(e){}V.fit=false;draw()};
 function draw(){iaBind();tpoVe();document.body.classList.toggle("help-on",helpOn);$("#btn-help").checked=helpOn;document.body.classList.toggle("players",players);document.body.classList.toggle("tv",tv);$("#btn-players").setAttribute("aria-pressed",players);$("#btn-players").lastChild.textContent=inArtifact?"Pantalla de jugadores":"Abrir la pantalla de mesa";
   $("#app").classList.toggle("dice-on",diceOn);if(window.dicePut)window.dicePut();$("#btn-dice").setAttribute("aria-pressed",diceOn);
-  drawPanel();drawStories();drawStory();drawChars();drawPick();drawDiff();drawOrder();drawFoes();drawDuels();drawAuto();drawNotes();drawIA();if(!$("#tab-mapa").hidden)drawMapUI();tvDraw();perfilDraw()}
+  $("#side-story").textContent=story()?story().title:"Sin historia en mesa";
+  pintaOLuego("panel");drawStories();pintaOLuego("historia");pintaOLuego("personajes");drawPick();drawDiff();drawOrder();drawFoes();drawDuels();drawAuto();drawNotes();drawIA();if(!$("#tab-mapa").hidden)drawMapUI();tvDraw();perfilDraw()}
 /* ---- ampliación: buscador global, textos para leer en voz alta y diario de campaña ---- */
 try{(function(){
 TABS.push("diario");
@@ -10290,7 +10303,9 @@ function secApply(k){var top=$("#top-"+k);if(!top)return;var nav=top.querySelect
 function secTodas(){SEC.todas().forEach(secApply)}
 secTodas();
 var drawSec=draw;draw=function(){drawSec();secTodas()};
-var routeSec=route;route=function(){routeSec();secTodas()};
+var routeSec=route;route=function(){routeSec();secTodas();Promise.resolve().then(alDia)};
+var pintaLuegoSec=pintaLuego;pintaLuego=function(){pintaLuegoSec();secTodas()};
+var alDiaSec=alDia;alDia=function(){if(luegoDebe().some(seVe)){alDiaSec();secTodas()}};
 (function(){var on=$("#sj-on"),cu=$("#cu-card");if(!window.MutationObserver)return;var ob=new MutationObserver(secTodas);[on,cu].forEach(function(e){if(e)ob.observe(e,{attributes:true,attributeFilter:["hidden"]})})})();
 /* ---- fichas: un solo botón «Añadir» por lista, y las opciones de cada ficha plegadas ---- */
 var ADD={npc:{l:"sd-npcs",b:"Añadir PNJ",n:"npcs",v:[["npc-form","Crear a mano"],["#npc-ai","Proponer uno con la IA"]],h:["npc-all","npc-stop"],m:["npc-lote","npc-msg"]},
