@@ -1,7 +1,8 @@
 /* Crónicas D&D: copia local para abrir la app sin conexión.
    Con red, la página se abre en su última versión: si la copia guardada ya es la publicada sale ella, sin descargarla otra vez, y si no,
    la de la red. Sin red o con la red lenta, sale la copia y, si luego cambia, avisa.
-   Imágenes, sonidos y datos se guardan la primera vez que se usan y se refrescan en segundo plano.
+   Imágenes, sonidos y datos se guardan la primera vez que se usan y se refrescan en segundo plano. Los módulos con ?v= y las fuentes
+   no cambian sin cambiar de dirección: una vez comprobados, solo se vuelven a pedir al cabo de un día.
    Las llamadas a motores de IA y a Kie.ai nunca pasan por aquí. */
 var V = "cronicas-v6";
 var ESPERA = 3000; // ms que se espera a la red antes de abrir la copia guardada
@@ -20,6 +21,7 @@ function limpia(res) {
    entero dentro de un tramo es de esa versión seguro; lo que se bajó a caballo de una publicación queda fuera y se vuelve a pedir.
    La copia de GitHub Pages no tiene /api, así que no hay tramos y todo se pide a la red como siempre. */
 var TRAMOS = "tramos.json", tramos = null, cola = Promise.resolve();
+var FIJO = /[?&]v=[0-9.]+(&|$)|\/fuentes\/[^\/?]+\.(otf|woff2)$/;
 /* En estos dominios la raíz es la portada y no la app: lo que diga /api/version no habla de ella. */
 var PORTADA = /^(www\.)?cronicasdnd\.com$/;
 function leeTramos(c) {
@@ -55,6 +57,26 @@ function sella(b, res, ini, mesa) {
   h.set("x-mesa", mesa || "");
   return new Response(b, { status: res.status, statusText: res.statusText, headers: h });
 }
+function guarda(c, r, res, ini) { return res.blob().then(function (b) { return c.put(r, sella(b, res, ini)); }); }
+/* Al instalarse con la app ya abierta, sus módulos están en la memoria del navegador: se copian de ahí, sin red. Si esa página es la misma
+   que se acaba de bajar, son de la versión publicada; si no, se guardan sin comprobar y se pedirán en la visita siguiente. */
+function deLaMemoria(url) {
+  return fetch(url, { cache: "only-if-cached", mode: "same-origin" }).then(function (res) { return res.ok ? res : null; }, function () { return null; });
+}
+function recoge(c, texto, cuando) {
+  return self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (L) {
+    var w = L.filter(function (x) { return /\/(index\.html)?$/.test(new URL(x.url).pathname); })[0];
+    return w && deLaMemoria(w.url).then(function (res) { return res && res.text(); }).then(function (t) {
+      var ini = t && neutra(t) === neutra(texto) ? cuando : 0;
+      return Promise.all((texto.match(/(src|href)="[^":]+\?v=[0-9.]+"/g) || []).map(function (x) {
+        var url = new URL(x.replace(/^[^"]*"|"$/g, ""), w.url).href;
+        return c.match(url).then(function (hit) {
+          return hit || deLaMemoria(url).then(function (res) { return res && guarda(c, url, res, ini); });
+        });
+      }));
+    });
+  }).catch(function () {});
+}
 function visto(res) { return (res.headers.get("x-visto") || "").split(",").map(Number); }
 function versionDe(L, res) {
   var x = visto(res);
@@ -63,10 +85,14 @@ function versionDe(L, res) {
 function reciente(res) { var hace = Date.now() - visto(res)[1]; return hace >= 0 && hace < DIA; }
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(V).then(function (c) {
-    var ini;
+    var ini, texto = "";
     return c.addAll(BASE).then(function () { return pregunta(c); })
       .then(function () { ini = Date.now(); return fetch("./", { cache: "reload" }); })
-      .then(function (res) { if (res && res.ok) return res.blob().then(function (b) { return c.put("index.html", sella(b, res, ini)); }); })
+      .then(function (res) { if (res && res.ok) return res.blob().then(function (b) {
+        var copia = sella(b, res, ini);
+        return copia.clone().text().then(function (t) { texto = t; return c.put("index.html", copia); });
+      }); })
+      .then(function () { return recoge(c, texto, ini); })
       .then(function () { return pregunta(c); }).then(function () { return cola; });
   }).then(function () { return self.skipWaiting(); }));
 });
@@ -167,9 +193,16 @@ self.addEventListener("fetch", function (e) {
     }));
     return;
   }
+  var fijo = FIJO.test(u.pathname + u.search);
   e.respondWith(caches.open(V).then(function (c) {
-    return c.match(r).then(function (hit) {
-      var net = fetch(r).then(function (res) { if (res.ok) c.put(r, res.clone()); return res; });
+    return Promise.all([c.match(r), fijo ? leeTramos(c) : []]).then(function (x) {
+      var hit = x[0], ini = Date.now();
+      if (hit && fijo && versionDe(x[1], hit) && reciente(hit)) return hit;
+      var net = fetch(r, fijo ? { cache: "no-cache" } : undefined).then(function (res) {
+        if (res.ok && fijo) e.waitUntil(guarda(c, r, res.clone(), ini).catch(function () {}));
+        else if (res.ok) c.put(r, res.clone());
+        return res;
+      });
       if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
       return net;
     });

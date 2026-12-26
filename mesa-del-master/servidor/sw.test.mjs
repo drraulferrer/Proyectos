@@ -273,3 +273,49 @@ test("si la marca ya es la nueva y la página que llega es todavía la de antes,
   w.publica("B");
   assert.equal((await w.visita()).pagina, w.html("B"));
 });
+
+test("un módulo con ?v= ya comprobado sale de la copia sin volver a pedirlo", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); await w.visita();
+  assert.deepEqual((await w.visita()).pedidas, ["/api/version", "/api/version"]);
+  w.publica("B");
+  const v = await w.visita();
+  assert.equal(v.modulo, "/uno.js de B", "el módulo que cambia de dirección se baja");
+  assert.deepEqual((await w.visita()).pedidas, ["/api/version", "/api/version"]);
+});
+
+test("un módulo bajado a caballo de una publicación no se da por bueno: se vuelve a pedir", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); w.publica("B", "A");
+  await w.pide("/dos.js?v=2"); // la dirección es nueva y el contenido, todavía el de antes
+  w.publica("B"); await w.visita();
+  assert.equal(await w.pide("/dos.js?v=2"), "/dos.js de A");
+  assert.equal(await w.pide("/dos.js?v=2"), "/dos.js de B");
+});
+
+test("los módulos comprobados se vuelven a pedir por detrás al cabo de un día", async () => {
+  const w = mundo(); await w.instala(); await w.visita(); await w.visita(); w.pasa(25 * 3600e3);
+  assert.ok((await w.visita()).pedidas.includes("/uno.js?v=1"));
+  assert.ok(!(await w.visita()).pedidas.includes("/uno.js?v=1"));
+});
+
+test("lo que no lleva versión en la dirección se sigue refrescando en cada uso; las fuentes, no", async () => {
+  const w = mundo(); await w.instala(); await w.visita();
+  for (const f of ["/img/a.webp", "/fuentes/a.otf"]) await w.pide(f);
+  await w.visita(); w.pedidas.length = 0;
+  for (const f of ["/img/a.webp", "/fuentes/a.otf"]) await w.pide(f);
+  assert.deepEqual(w.pedidas, ["/img/a.webp"]);
+});
+
+test("al instalarse se queda con los módulos que acaba de bajar la página abierta, sin pedirlos a la red", async () => {
+  const w = mundo(); w.ventanas.push("https://app.test/?m=abcd1234efgh");
+  w.http.set("https://app.test/?m=abcd1234efgh", w.html("A", "abcd1234efgh")); w.http.set("https://app.test/uno.js?v=1", "/uno.js de A");
+  await w.instala();
+  assert.deepEqual(w.pedidas, ["/api/version", "/", "/api/version"]);
+  assert.deepEqual((await w.visita()).pedidas, ["/api/version", "/api/version"]);
+});
+
+test("si la página abierta es de otra versión que la publicada, sus módulos no se dan por comprobados", async () => {
+  const w = mundo(); w.ventanas.push("https://app.test/");
+  w.http.set("https://app.test/", w.html("A")); w.http.set("https://app.test/uno.js?v=2", "a medias"); w.publica("B");
+  await w.instala();
+  assert.ok((await w.visita()).pedidas.includes("/uno.js?v=2"));
+});
