@@ -571,6 +571,7 @@ async function crearMesa(db, env, req) {
     await conLimites(db, () => db.prepare("DELETE FROM limites WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conPausas(db, () => db.prepare("DELETE FROM pausas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await deUnViaje(db, [[db.prepare("DELETE FROM chat_cuentas WHERE mesa NOT IN (SELECT id FROM mesas)"), CHAT_CUENTAS]]);
     await conReacciones(db, () => db.prepare("DELETE FROM reacciones WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conAvisos(db, () => db.prepare("DELETE FROM avisos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conPases(db, () => db.prepare("DELETE FROM pases WHERE mesa NOT IN (SELECT id FROM mesas) OR t<?").bind(Date.now() - LIM.pase).run());
@@ -641,6 +642,7 @@ async function borrarMesa(db, mesa) {
   await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa=?").bind(mesa.id).run());
   await quitarPausa(db, mesa);
   await conReacciones(db, () => db.prepare("DELETE FROM reacciones WHERE mesa=?").bind(mesa.id).run());
+  await deUnViaje(db, [[db.prepare("DELETE FROM chat_cuentas WHERE mesa=?").bind(mesa.id), CHAT_CUENTAS]]);
   await db.batch([
     db.prepare("DELETE FROM jugadas WHERE mesa=?").bind(mesa.id),
     db.prepare("DELETE FROM tableros WHERE mesa=?").bind(mesa.id),
@@ -932,6 +934,17 @@ async function decidirPj(db, mesa, jid, req) {
   return bien({ pj: b.ok === true ? p.pj : null });
 }
 
+/* Cuántos mensajes tiene cada mesa y cuál es el primero: a, n para los jugadores; ad, nd para el máster, que ve también las tiradas ocultas.
+   D1 cobra por fila leída y el chat se pregunta cada 5 s desde cada pantalla, así que solo se cuenta al escribir o borrar, entero y en el
+   mismo batch: si alguna vez se desviara, el mensaje siguiente lo corrige. */
+const CHAT_CUENTAS = "CREATE TABLE IF NOT EXISTS chat_cuentas (mesa TEXT PRIMARY KEY, a INTEGER NOT NULL, n INTEGER NOT NULL, ad INTEGER NOT NULL, nd INTEGER NOT NULL)";
+function cuentaChat(db, mesa, siHay) {
+  return [db.prepare("INSERT OR " + siHay + " INTO chat_cuentas(mesa,a,n,ad,nd) SELECT ?,COALESCE(MIN(CASE WHEN dm<2 THEN id END),0),COUNT(CASE WHEN dm<2 THEN 1 END),COALESCE(MIN(id),0),COUNT(*) FROM mensajes WHERE mesa=?").bind(mesa.id, mesa.id), CHAT_CUENTAS];
+}
+function lecturaCuentaChat(db, mesa) {
+  return [db.prepare("SELECT a,n,ad,nd FROM chat_cuentas WHERE mesa=?").bind(mesa.id), CHAT_CUENTAS];
+}
+
 async function leerChat(db, mesa, q, url) {
   miembro(q);
   const desde = Math.max(0, parseInt(url.searchParams.get("desde"), 10) || 0);
@@ -941,7 +954,7 @@ async function leerChat(db, mesa, q, url) {
       ? db.prepare("SELECT id,de,nombre,dm,texto,t FROM mensajes WHERE mesa=? AND dm<=? AND id>? ORDER BY id LIMIT ?").bind(mesa.id, tope, desde, LIM.pagina)
       : db.prepare("SELECT id,de,nombre,dm,texto,t FROM mensajes WHERE mesa=? AND dm<=? ORDER BY id DESC LIMIT ?").bind(mesa.id, tope, LIM.pagina)],
     // "vivos" permite a cada pantalla retirar los mensajes que el máster ha borrado
-    [db.prepare("SELECT MIN(id) AS a, COUNT(*) AS n FROM mensajes WHERE mesa=? AND dm<=?").bind(mesa.id, tope)],
+    lecturaCuentaChat(db, mesa),
     [db.prepare("SELECT jugador FROM hablando WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.habla), HABLANDO],
     lecturaVista(db, mesa, q, "id"),
     lecturaPausa(db, mesa),
@@ -950,7 +963,9 @@ async function leerChat(db, mesa, q, url) {
   ].filter(Boolean);
   const deLista = L.length;
   const R = (await deUnViaje(db, [...L, ...lecturaLista(db, mesa)])).map((r) => r.results);
-  const [mensajes, [vivos], hablan, [vista], [pausa], reac] = R;
+  const [mensajes, [cuenta], hablan, [vista], [pausa], reac] = R;
+  // una mesa anterior a esta tabla se cuenta la primera vez que alguien pregunta
+  const vivos = cuenta || (await deUnViaje(db, [cuentaChat(db, mesa, "IGNORE"), lecturaCuentaChat(db, mesa)]))[1].results[0];
   const filas = desde ? mensajes : [...mensajes].reverse();
   return bien({
     mensajes: filas.map((m) => ({ id: m.id, de: m.de, nombre: m.nombre, dm: !!m.dm, secreta: m.dm === 2, texto: m.texto, t: m.t })),
@@ -962,8 +977,8 @@ async function leerChat(db, mesa, q, url) {
     pruebas: q.dm ? [] : R[deLista - 1].map(pruebaMovil),
     t: mesa.t,
     yo: q.dm ? "dm" : q.j.id,
-    primero: vivos.a || 0,
-    total: vivos.n || 0,
+    primero: q.dm ? vivos.ad : vivos.a,
+    total: q.dm ? vivos.nd : vivos.n,
   });
 }
 
@@ -1079,7 +1094,8 @@ async function ponerMensaje(db, mesa, q, texto, secreta) {
   if (todos.n >= LIM.mesaPorMinuto) throw new Fallo(429, "El chat va muy cargado. Espera un momento.");
   const L = [
     [db.prepare("INSERT INTO mensajes(mesa,de,nombre,dm,texto,t) VALUES(?,?,?,?,?,?)").bind(mesa.id, de, q.dm ? "Máster" : q.j.nombre, q.dm ? (secreta ? 2 : 1) : 0, texto, ahora)],
-    [db.prepare("DELETE FROM mensajes WHERE mesa=? AND id NOT IN (SELECT id FROM mensajes WHERE mesa=? ORDER BY id DESC LIMIT ?)").bind(mesa.id, mesa.id, LIM.mensajes)],
+    [db.prepare("DELETE FROM mensajes WHERE mesa=? AND id<=(SELECT id FROM mensajes WHERE mesa=? ORDER BY id DESC LIMIT 1 OFFSET ?)").bind(mesa.id, mesa.id, LIM.mensajes)],
+    cuentaChat(db, mesa, "REPLACE"),
   ];
   if (!q.dm) L.push([db.prepare("DELETE FROM hablando WHERE jugador=?").bind(q.j.id), HABLANDO]);
   const [puesto] = await deUnViaje(db, L);
@@ -1906,7 +1922,7 @@ export async function atender(req, env, tras) {
     }
     if (p.length === 4 && p[2] === "chat" && M === "DELETE") {
       soloDm(q);
-      await db.prepare("DELETE FROM mensajes WHERE mesa=? AND id=?").bind(mesa.id, parseInt(p[3], 10) || 0).run();
+      await deUnViaje(db, [[db.prepare("DELETE FROM mensajes WHERE mesa=? AND id=?").bind(mesa.id, parseInt(p[3], 10) || 0)], cuentaChat(db, mesa, "REPLACE")]);
       return bien({});
     }
     if (p.length === 5 && p[2] === "jugadores" && p[4] === "pj" && M === "POST") return soloDm(q), await decidirPj(db, mesa, String(p[3]).slice(0, 20), req);

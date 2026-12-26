@@ -69,4 +69,4 @@ Mapa y figuras (medido en su zona):
 
 ## Para el máster
 
-- Mirar en Cloudflare el plan y las filas leídas al día: cada sondeo del chat recuenta todos los mensajes de la mesa (hasta 500). Ya pasaba antes.
+- Mirar en Cloudflare el plan y las filas leídas al día. El chat ya no recuenta los mensajes en cada pregunta (26-dic-2026, tabla `chat_cuentas`): con 500 mensajes, medido en un D1 local, cada pregunta de un jugador pasa de 515 filas leídas a 16. Con cinco pantallas abiertas son unas 58.000 filas por hora en vez de 1,85 millones.

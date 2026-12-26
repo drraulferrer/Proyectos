@@ -27,6 +27,14 @@ CREATE TABLE IF NOT EXISTS mensajes (
   t INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS mensajes_mesa ON mensajes(mesa, id);
+-- Recuento del chat de cada mesa, para no contar los mensajes en cada pregunta. El servidor también la crea sola si falta.
+CREATE TABLE IF NOT EXISTS chat_cuentas (
+  mesa TEXT PRIMARY KEY,
+  a INTEGER NOT NULL,             -- primer mensaje que ve un jugador
+  n INTEGER NOT NULL,             -- cuántos ve un jugador
+  ad INTEGER NOT NULL,            -- lo mismo para el máster, con las tiradas ocultas
+  nd INTEGER NOT NULL
+);
 
 -- Cuenta del máster: guarda el panel entero para abrirlo desde cualquier dispositivo.
 CREATE TABLE IF NOT EXISTS cuentas (
