@@ -1205,47 +1205,40 @@ async function publicarTablero(db, mesa, req) {
   if (bytes(s) > LIM.tablero) throw new Fallo(413, "El tablero ocupa demasiado. Quita fichas o dibujos.");
   const imgk = typeof b.imgk === "string" ? b.imgk.slice(0, 80) : "";
   const t = Date.now();
+  let pon;
   if (b.img !== undefined) {
     if (typeof b.img !== "string" || b.img.length > LIM.tableroImg || (b.img && !IMG_OK.test(b.img))) throw new Fallo(400, "La imagen del mapa no es válida o pesa demasiado.");
-    await db
+    pon = db
       .prepare("INSERT INTO tableros(mesa,estado,img,imgk,v,t) VALUES(?,?,?,?,1,?) ON CONFLICT(mesa) DO UPDATE SET estado=excluded.estado,img=excluded.img,imgk=excluded.imgk,v=v+1,t=excluded.t")
-      .bind(mesa.id, s, b.img, imgk, t)
-      .run();
+      .bind(mesa.id, s, b.img, imgk, t);
   } else {
     // sin imagen nueva: se conserva la que hubiera solo si sigue siendo la misma
-    await db
+    pon = db
       .prepare("INSERT INTO tableros(mesa,estado,img,imgk,v,t) VALUES(?,?,'',?,1,?) ON CONFLICT(mesa) DO UPDATE SET estado=excluded.estado,img=CASE WHEN imgk=excluded.imgk THEN img ELSE '' END,imgk=excluded.imgk,v=v+1,t=excluded.t")
-      .bind(mesa.id, s, imgk, t)
-      .run();
+      .bind(mesa.id, s, imgk, t);
   }
-  const f = await db.prepare("SELECT v,imgk,length(img) AS n FROM tableros WHERE mesa=?").bind(mesa.id).first();
+  const f = (await db.batch([pon, db.prepare("SELECT v,imgk,length(img) AS n FROM tableros WHERE mesa=?").bind(mesa.id)]))[1].results[0];
   return bien({ v: f.v, falta: !!imgk && !f.n });
 }
 async function verTablero(db, mesa, q, url) {
   miembro(q);
-  const f = await db.prepare("SELECT v,imgk FROM tableros WHERE mesa=?").bind(mesa.id).first();
+  const tiene = url.searchParams.get("v");
+  // quien ya tiene esa versión no vuelve a descargar el tablero
+  const L = [db.prepare("SELECT v,imgk,CASE WHEN CAST(v AS TEXT)=? THEN NULL ELSE estado END AS estado FROM tableros WHERE mesa=?").bind(tiene, mesa.id)];
   // al máster se le dan además las jugadas que esperan a que su app las aplique
-  const jugadas = q.dm
-    ? ((await db.prepare("SELECT id,de,tipo,datos FROM jugadas WHERE mesa=? ORDER BY id LIMIT 60").bind(mesa.id).all()).results || []).map((j) => {
-        let d = null;
-        try {
-          d = JSON.parse(j.datos);
-        } catch (e) {
-          d = null;
-        }
-        return { id: j.id, de: j.de, tipo: j.tipo, datos: d };
-      })
-    : undefined;
+  if (q.dm) L.push(db.prepare("SELECT id,de,tipo,datos FROM jugadas WHERE mesa=? ORDER BY id LIMIT 60").bind(mesa.id));
+  const [[f], cola] = (await db.batch(L)).map((r) => r.results);
+  const jugadas = cola && cola.map((j) => ({ id: j.id, de: j.de, tipo: j.tipo, datos: leeJson(j.datos) }));
   if (!f) return bien({ estado: null, v: 0, jugadas });
-  if (String(f.v) === url.searchParams.get("v")) return bien({ igual: true, v: f.v, jugadas });
-  const e = await db.prepare("SELECT estado FROM tableros WHERE mesa=?").bind(mesa.id).first();
-  let estado = null;
+  if (String(f.v) === tiene) return bien({ igual: true, v: f.v, jugadas });
+  return bien({ estado: leeJson(f.estado), v: f.v, imgk: f.imgk, jugadas });
+}
+function leeJson(t) {
   try {
-    estado = JSON.parse(e.estado);
-  } catch (er) {
-    estado = null;
+    return JSON.parse(t);
+  } catch (e) {
+    return null;
   }
-  return bien({ estado, v: f.v, imgk: f.imgk, jugadas });
 }
 /* Recursos de los personajes (experiencia, cansancio, espacios, usos de rasgos y mochila): los publica la app del
    máster cuando cambian y cada jugador lee los de su personaje. Lo que gasta el jugador baja aquí al momento y queda
@@ -1545,14 +1538,15 @@ async function verImagen(db, mesa, q) {
 async function jugar(db, mesa, q, req) {
   if (!q || !q.j) throw new Fallo(403, "Esto es para los jugadores de la mesa.");
   const b = await cuerpo(req, 12000);
-  const f = await db.prepare("SELECT estado FROM tableros WHERE mesa=?").bind(mesa.id).first();
+  const ahora = Date.now();
+  const [f, mias] = (
+    await db.batch([
+      db.prepare("SELECT estado FROM tableros WHERE mesa=?").bind(mesa.id),
+      db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=? AND de=? AND t>?").bind(mesa.id, q.j.id, ahora - 60000),
+    ])
+  ).map((r) => r.results[0]);
   if (!f) throw new Fallo(404, "El máster no está enseñando ningún tablero.");
-  let e;
-  try {
-    e = JSON.parse(f.estado);
-  } catch (er) {
-    e = null;
-  }
+  const e = leeJson(f.estado);
   if (!e || typeof e !== "object") throw new Fallo(404, "El máster no está enseñando ningún tablero.");
   const w = Number(e.w) || 0;
   const h = Number(e.h) || 0;
@@ -1588,15 +1582,16 @@ async function jugar(db, mesa, q, req) {
   } else if (b.tipo === "ataque" || b.tipo === "danio") {
     datos = await jugadaCombate(db, mesa, q, b, e);
   } else throw new Fallo(400, "Jugada desconocida.");
-  const ahora = Date.now();
-  const mias = await db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=? AND de=? AND t>?").bind(mesa.id, q.j.id, ahora - 60000).first();
-  if (mias && mias.n >= LIM.jugadasPorMinuto) throw new Fallo(429, "Vas muy deprisa. Espera un momento.");
+  if (mias.n >= LIM.jugadasPorMinuto) throw new Fallo(429, "Vas muy deprisa. Espera un momento.");
   // un movimiento nuevo sustituye al que ese jugador tuviera en cola, y nadie llena la cola él solo
-  if (b.tipo === "mover") await db.prepare("DELETE FROM jugadas WHERE mesa=? AND de=? AND tipo='mover'").bind(mesa.id, q.j.id).run();
-  const cola = await db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=? AND de=?").bind(mesa.id, q.j.id).first();
-  if (cola && cola.n >= LIM.jugadasPorJugador) throw new Fallo(429, "El máster aún no ha recogido tus dibujos. Espera a que vuelva.");
-  const todas = await db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=?").bind(mesa.id).first();
-  if (todas && todas.n >= LIM.jugadasPendientes) throw new Fallo(429, "El máster no tiene la app abierta: el tablero no admite más cambios hasta que vuelva.");
+  const L = [
+    db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=? AND de=?").bind(mesa.id, q.j.id),
+    db.prepare("SELECT COUNT(*) AS n FROM jugadas WHERE mesa=?").bind(mesa.id),
+  ];
+  if (b.tipo === "mover") L.unshift(db.prepare("DELETE FROM jugadas WHERE mesa=? AND de=? AND tipo='mover'").bind(mesa.id, q.j.id));
+  const [cola, todas] = (await db.batch(L)).slice(-2).map((r) => r.results[0]);
+  if (cola.n >= LIM.jugadasPorJugador) throw new Fallo(429, "El máster aún no ha recogido tus dibujos. Espera a que vuelva.");
+  if (todas.n >= LIM.jugadasPendientes) throw new Fallo(429, "El máster no tiene la app abierta: el tablero no admite más cambios hasta que vuelva.");
   await db.prepare("INSERT INTO jugadas(mesa,de,tipo,datos,t) VALUES(?,?,?,?,?)").bind(mesa.id, q.j.id, b.tipo, JSON.stringify(datos), ahora).run();
   return bien({});
 }

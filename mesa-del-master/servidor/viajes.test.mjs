@@ -148,3 +148,23 @@ test("escribir en el chat son tres viajes, y si hay que crear una tabla el mensa
   assert.deepEqual(M.map((m) => m.id), [a.data.id, b.data.id, c.data.id]);
   assert.deepEqual(M.map((m) => m.dm), [0, 0, 2]);
 });
+
+test("el tablero, que se pide cada dos segundos y medio, son dos viajes, y mover una ficha, cuatro", async () => {
+  const { DB, api, ruta, dm, ana, jid } = await montar();
+  await api("POST", ruta + "/jugadores/" + jid + "/pj", { pj: "Ana" }, dm);
+  const estado = { w: 700, h: 500, c: 70, mv: true, dr: true, tk: [{ i: "t1", pj: true, n: "Ana" }] };
+  igualViajes(await api("GET", ruta + "/tablero", undefined, ana), 2, "sin tablero");
+  const p = await api("PUT", ruta + "/tablero", { estado, imgk: "k" }, dm);
+  igualViajes(p, 2, "publicarlo");
+  assert.deepEqual(p.data, { v: 1, falta: true });
+  igualViajes(await api("POST", ruta + "/tablero/jugadas", { tipo: "mover", tok: "t1", x: 1, y: 1 }, ana), 4, "mover");
+  igualViajes(await api("POST", ruta + "/tablero/jugadas", { tipo: "mover", tok: "t1", x: 2, y: 1 }, ana), 4, "mover otra vez");
+  const a = await api("GET", ruta + "/tablero?v=0", undefined, ana);
+  igualViajes(a, 2, "una versión vieja");
+  assert.deepEqual(a.data, { estado, v: 1, imgk: "k" }, "al jugador no se le dan las jugadas en cola");
+  const d = await api("GET", ruta + "/tablero?v=1", undefined, dm);
+  igualViajes(d, 2, "el máster, ya al día");
+  assert.deepEqual([d.data.igual, d.data.jugadas.map((j) => j.datos)], [true, [{ tok: "t1", x: 2, y: 1 }]]);
+  await api("GET", ruta + "/tablero?v=1");
+  assert.equal(DB.viajes, 1, "sin permiso no se lee el tablero");
+});
