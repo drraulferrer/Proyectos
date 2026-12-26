@@ -93,7 +93,7 @@ function avisar() {
 /* Con red, una versión nueva se abre a la primera, sin recargar dos veces. Si se sabe de qué versión es la copia, se pregunta cuál está
    publicada: si es la misma sale la copia; si es otra, o tarda en saberse, la página se pide a la red. */
 function abre(e, c, hit, version, mesa) {
-  var e1 = { servida: false }, bajada = null;
+  var e1 = { servida: false, corte: new AbortController() }, bajada = null;
   function baja() { return bajada = bajada || deRed(e, c, hit, version, mesa, e1); }
   if (!version) return baja();
   var igual = pregunta(c).then(function (m) { return m === version; });
@@ -105,7 +105,8 @@ function abre(e, c, hit, version, mesa) {
   }).then(function (res) {
     if (res !== true) return res;
     e1.servida = true;
-    if (!bajada && !reciente(hit)) e.waitUntil(baja().catch(function () {}));
+    if (reciente(hit)) e1.corte.abort(); // si ya se estaba bajando por si acaso, sobra
+    else if (!bajada) e.waitUntil(baja().catch(function () {}));
     return paraMesa(hit.clone(), mesa);
   });
 }
@@ -115,7 +116,7 @@ function deRed(e, c, hit, version, mesa, e1) {
   /* La copia se clona antes de entregarla: cuando responda la red, el navegador ya habrá leído su cuerpo
      y no se podría comparar. Sin esto la comparación fallaba en silencio y la copia no se renovaba nunca. */
   var vieja = hit ? hit.clone() : null;
-  var net = fetch(r).then(function (res) {
+  var net = fetch(r, { signal: e1.corte.signal }).then(function (res) {
     if (!res.ok) return limpia(res);
     return res.blob().then(function (b) {
       var copia = sella(b, res, ini, mesa);
