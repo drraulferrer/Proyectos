@@ -39,3 +39,11 @@ test("si el máster quita el personaje en pleno combate, el aviso sale aunque el
   c.yo.pj = ""; c.f();
   assert.match(c.caja.innerHTML, /Pide al máster que te asigne un personaje/);
 });
+
+test("al pasar el turno de uno a otro en la misma ronda, la tarjeta dice a quién le toca ahora", () => {
+  const c = tarjeta("Ana", CB);
+  c.f(); assert.equal(c.n(), 1);
+  c.TB.st = { cb: { ...CB, t: "Berta" } }; c.f(); assert.equal(c.n(), 2);
+  c.TB.st = { cb: { ...CB, t: "Carlos" } }; c.f(); assert.equal(c.n(), 3);
+  c.TB.st = { cb: { ...CB, t: "Carlos", pd: { j: "Ana", o: "e2", c: 1 } } }; c.f(); assert.equal(c.n(), 4);
+});

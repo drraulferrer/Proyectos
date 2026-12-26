@@ -9570,7 +9570,7 @@ function tbArriba(){tbTiempo();psYo();var a=$("#tb-amb"),cbx=$("#tb-cb"),md=$("#
   a.hidden=!TB.amb;var im=a.querySelector("img");if(TB.amb&&im.getAttribute("src")!==TB.amb)im.src=TB.amb;
   if(md&&TB.mapaUsr==null&&md.open!==!TB.amb)md.open=!TB.amb;
   var fase=JSON.stringify(M&&[M.toca,M.danio,st.cb.r,st.cb.t]);if(fase!==TB.cbFase){if(TB.cbFase!=null&&!/^Tirando/.test(TB.cbMsg||""))TB.cbMsg="";TB.cbFase=fase}
-  var key=JSON.stringify([M,st&&st.cb&&st.cb.r,st&&st.cb&&st.cb.obj,TB.cbMsg,!!(mine&&!mine.pj)]);if(key===TB.cbKey)return;TB.cbKey=key;
+  var key=JSON.stringify([M,st&&st.cb&&st.cb.r,st&&st.cb&&st.cb.t,st&&st.cb&&st.cb.pd,st&&st.cb&&st.cb.obj,TB.cbMsg,!!(mine&&!mine.pj)]);if(key===TB.cbKey)return;TB.cbKey=key;
   if(!M){cbx.innerHTML=st&&st.cb&&mine&&!mine.pj?'<div class="ps-box tb-cb"><p class="sub">Hay un combate en marcha. Pide al máster que te asigne un personaje para jugarlo desde aquí.</p></div>':"";return}
   var p=M.pc,O=st.cb.obj,pd=st.cb.pd,ob=pd?O.filter(function(x){return x.i===pd.i})[0]:null,h=[];
   h.push('<div class="ps-box tb-cb'+(M.toca||M.danio?" toca":"")+'"><div class="rowb"><h3>Ronda '+st.cb.r+'</h3><span class="sub">CA '+p.ac+' · Daño '+esc(p.dmg)+'</span></div>'+(p.st.length?'<p class="sub warn">'+esc(p.st.join(", "))+'</p>':""));
