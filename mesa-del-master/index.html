@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0b0d"><link rel="icon" type="image/png" href="img/app/icono-192.png"><link rel="apple-touch-icon" href="img/app/apple-touch-icon.png"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials"><meta name="theme-color" content="#0b0b0d"><link rel="icon" type="image/png" href="img/app/icono-192.png"><link rel="apple-touch-icon" href="img/app/apple-touch-icon.png"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <script>/* página del jugador (?m=código): lo que pinta la primera pantalla se pide al llegar la cabecera, sin esperar a los módulos. psApi lo recoge una sola vez. */
 (function(){var m=/[?&]m=([a-z0-9]{12})(?:&|$)/.exec(location.search),yo=null,L={};if(!m||!window.fetch||!window.AbortController||window.claude&&window.claude.use)return;
   try{yo=JSON.parse(localStorage.getItem("mesa-master-v1-ps-"+m[1])||"null")}catch(e){}
@@ -2601,7 +2601,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=2"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script>
 <script src="mundo.js?v=6"></script>
 <script src="mundo-mapas.js?v=2"></script>
-<script src="piloto.js?v=4"></script><script src="voz.js?v=2"></script>
+<script src="piloto.js?v=4"></script><script src="voz.js?v=2"></script><script src="icono.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
 <script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=4"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=5"></script><script src="aspecto.js?v=1"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=7"></script><script src="oficial.js?v=1"></script><script src="pdfbase.js?v=1"></script><script src="fichapdf.js?v=2"></script>
@@ -8353,7 +8353,8 @@ function psLink(id){return(psRoot()||location.origin+location.pathname)+"?m="+id
 function psSrvOk(u){return/^https:\/\/[a-z0-9.-]+(:\d+)?(\/[\w\/.-]*)?$/i.test(u)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w\/.-]*)?$/.test(u)}
 /* Con la conexión cortada (algunas operadoras bloquean la web) la petición no falla: se queda colgada. Por eso lleva un tope. */
 var PS_TOPE=15000,PS_CORTE="El servidor de la mesa no contesta. Puede ser la conexión: algunas operadoras bloquean esta web. Prueba con otra red o con una VPN y vuelve a intentarlo.";
-function psApi(m,path,body,tk){var h={};if(body!==undefined)h["content-type"]="application/json";if(tk)h.authorization="Bearer "+tk;
+var PS_VUELO=0; /* envíos sin contestar */
+function psApi(m,path,body,tk){var h={};if(m!=="GET"){PS_VUELO++;var baja=function(){PS_VUELO--}}if(body!==undefined)h["content-type"]="application/json";if(tk)h.authorization="Bearer "+tk;
   var ya=m==="GET"&&window.PS_YA?window.PS_YA(path,tk):null,ab=ya?ya.ab:window.AbortController?new AbortController():null,tt=ab?setTimeout(function(){ab.abort()},m==="GET"?PS_TOPE:PS_TOPE*3):0;
   function pide(){return fetch(psRoot()+"api/"+path,{method:m,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",signal:ab?ab.signal:undefined})}
   // lo adelantado al abrir puede ser de hace un segundo: tras usarlo se vuelve a preguntar, y si falló se pide de nuevo
@@ -8362,6 +8363,7 @@ function psApi(m,path,body,tk){var h={};if(body!==undefined)h["content-type"]="a
       function(){var e=new Error("En esta dirección no hay servidor de mesa.");e.status=r.status;throw e})},
     function(){clearTimeout(tt);var e=new Error(PS_CORTE);e.corte=true;throw e});
   if(ya&&tk){var otra=function(){setTimeout(/\/chat$/.test(path)?chPoll:/\/recursos$/.test(path)?recPoll:tbPoll,0)};res.then(function(){if(/\/tablero/.test(path))TB.ade=true;otra()},otra)}
+  if(baja)res.then(baja,baja);
   return res}
 function psCopy(text,done){function fb(){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(t);done()}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fb);else fb()}
@@ -9637,7 +9639,13 @@ function tbBind(){var sv=$("#tb-svg");
 /* ---- la página de los jugadores: se abre con ?m=código y tapa todo lo demás ---- */
 var PS={id:"",me:null,snap:null,t:0,players:[],tab:"mesa",pg:0,open:false,rsvp:"",note:"",unread:false,built:false,para:"",ficha:null,modo:"n",pjKey:"",pjForm:false,pjMsg:"",gu:null,gd:null,guT:0};
 function psKey(){return LS+"-ps-"+PS.id}
-function psForget(){PS.me=null;PS.built=false;PS.ficha=null;PS.pjKey="";PS.pjForm=false;PS.gu=null;PS.gd=null;TB.st=null;TB.v=0;if(TB.v3){TB.v3.cerrar();TB.v3=null}TB.d3=false;try{localStorage.removeItem(psKey());localStorage.removeItem(aviK())}catch(e){}}
+/* Safari de iPhone: el icono de la pantalla de inicio se lleva el acceso, si la página se cargó con la cookie ya puesta (icono.js). */
+function psIcono(){var tk=PS.me&&PS.me.token,IC=window.ICONO;if(!tk||!IC||PS.ico===tk||!IC.haceFalta(navigator))return;PS.ico=tk;
+  psApi("POST","mesas/"+PS.id+"/manifest",{},tk).then(function(d){if(d.ya)return;var k=LS+"-ps-ico";
+    try{if(sessionStorage.getItem(k)===IC.marca(tk))return;sessionStorage.setItem(k,IC.marca(tk))}catch(e){return} /* una vez: si no acepta cookies, no se insiste */
+    var t=setInterval(function(){if(!PS.me||PS.me.token!==tk){clearInterval(t);return}
+      var a=document.activeElement;if(IC.puede({vuelo:PS_VUELO,foco:a&&a.tagName,falta:PS.falta,abierto:PS.pjForm||PS.gu&&PS.gu.modo})){clearInterval(t);location.reload()}},400)},function(){PS.ico=""})}
+function psForget(){if(PS.me&&window.ICONO){try{localStorage.setItem(LS+"-ps-fuera-"+PS.id,ICONO.marca(PS.me.token))}catch(e){}if(ICONO.haceFalta(navigator))psApi("DELETE","mesas/"+PS.id+"/manifest").catch(function(){})}PS.me=null;PS.built=false;PS.ficha=null;PS.pjKey="";PS.pjForm=false;PS.gu=null;PS.gd=null;TB.st=null;TB.v=0;if(TB.v3){TB.v3.cerrar();TB.v3=null}TB.d3=false;try{localStorage.removeItem(psKey());localStorage.removeItem(aviK())}catch(e){}}
 function psMine(){for(var i=0;i<PS.players.length;i++)if(PS.me&&PS.players[i].id===PS.me.id)return PS.players[i];return null}
 function psPages(){var P=PS.snap&&Array.isArray(PS.snap.pages)?PS.snap.pages:[];return P.slice(0,200).map(function(p){return{tab:psStr(p&&p.tab,8),html:psSafe(p&&p.html)}})}
 function psCover(){var po=(PS.rec&&PS.rec.po||PS.snap&&PS.snap.po)||"";
@@ -9725,7 +9733,7 @@ if(GU){document.addEventListener("click",function(e){var b=e.target.closest&&e.t
   // Intro en un campo de las preguntas no entra en la mesa a medias
   document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.matches&&e.target.matches("[data-gu] input"))e.preventDefault()})}
 /* Envía la ficha y pide llevar ese personaje; el máster lo aprueba si hace falta. */
-function psFichaPon(f){var mine=psMine(),nm=f.nombre.slice(0,40);return psFichaSend(f).then(function(){PS.pjForm=false;PS.pjMsg="Ficha enviada. El máster la verá en su panel.";
+function psFichaPon(f){var mine=psMine(),nm=f.nombre.slice(0,40);return psFichaSend(f).then(function(){PS.pjForm=false;PS.falta=false;PS.pjMsg="Ficha enviada. El máster la verá en su panel.";
   if(mine&&mine.pj!==nm)return psApi("PATCH","mesas/"+PS.id+"/yo",{pj:nm},PS.me.token).then(function(d){mine.pj=d.pj;mine.pide=d.pide;if(d.pide)PS.pjMsg="Ficha enviada. Llevarás a "+d.pide+" cuando el máster lo apruebe."},function(er){PS.pjMsg="Ficha enviada, pero no se ha podido poner el personaje a tu nombre: "+er.message})})}
 /* ---- videollamada: ventana propia, para usarla en cualquier momento y sin depender del sitio de jugadores ---- */
 function reuBtn(sn){var u=reuDe(sn);return u?'<a class="btn ps-reu" data-reu-ir target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">Entrar en la videollamada ('+esc(REUNION.servicio(u))+')</a>':""}
@@ -9807,7 +9815,7 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
     var gu=pj===""&&PS.gu&&PS.gu.modo?PS.gu:null,gr=null;
     if(gu&&gu.modo==="yo"&&gu.fin){mio=HJ.limpia(gu.f);if(!mio){el.textContent="Ponle nombre a tu personaje.";return}pj=mio.nombre.slice(0,40)}else if(gu)gr=GU.limpia(gu.r);
     bt.disabled=true;el.textContent="";
-    psEntra(name,pj).then(function(){if(mio){PS.ficha=mio;psFichaSend(mio).then(null,function(){PS.pjMsg="La ficha no ha llegado al máster. Vuelve a enviarla desde la pestaña «Personaje»."});PS.gu=null}
+    psEntra(name,pj).then(function(){if(mio){PS.ficha=mio;psFichaSend(mio).then(null,function(){PS.falta=true;PS.pjMsg="La ficha no ha llegado al máster. Vuelve a enviarla desde la pestaña «Personaje»."});PS.gu=null}
       if(gr)guGustos(gr).then(function(){PS.gu=null;PS.pjKey="";if(PS.built)psSite()},function(){if(PS.gu)PS.gu.msg="Tus respuestas no han llegado al máster. Vuelve a enviarlas.";PS.pjKey="";if(PS.built)psSite()});
       if(vota){if(!Object.keys(feVotos()).length)return null;feListo();return feManda()}
       return PS.rsvp?psApi("PATCH","mesas/"+PS.id+"/yo",{rsvp:PS.rsvp},PS.me.token).then(null,function(){}):null}).then(function(){PS.note="";psLoad()},function(er){bt.disabled=false;el.textContent=er.message})})}
@@ -10205,11 +10213,14 @@ function psPjBind(){var el=$("#ps-p-pj");
     bt.disabled=true;
     psFichaPon(f).then(function(){psSite()},function(er){bt.disabled=false;PS.pjMsg=er.message;psPj()})})}
 function psFail(t){chStop();window.PS_YA=null;$("#ps").innerHTML='<div class="ps-box" style="margin-top:14vh"><h2>No se puede abrir la mesa</h2><p class="sub">'+esc(t)+'</p><div class="bar"><button type="button" id="ps-retry">Reintentar</button></div></div>';$("#ps-retry").onclick=function(){PS.built=false;psLoad()}}
-function psRender(){if(PS.me)psSite();else{PS.built=false;psInvite()}}
+function psRender(){if(PS.me){psSite();psIcono()}else{PS.built=false;psInvite()}}
 function psLoad(){psApi("GET","mesas/"+PS.id).then(function(d){PS.snap=d.snap&&typeof d.snap==="object"?d.snap:null;PS.t=+d.t||0;PS.players=Array.isArray(d.jugadores)?d.jugadores:[];psRender()},
   function(e){psFail(e.status===404?"Este enlace no corresponde a ninguna mesa. Puede que el máster la haya cerrado.":e.message)})}
 (function(){var m=/[?&]m=([a-z0-9]{12})(?:&|$)/.exec(location.search);if(!m||inArtifact)return;
   PS.id=m[1];PS.para=INV?INV.leerPara(location.hash):"";PS.rapida=!!(FE&&FE.leer(location.hash));try{var me=JSON.parse(localStorage.getItem(psKey())||"null");if(me&&/^[0-9a-f]{12}$/.test(me.id)&&/^j_[0-9a-f]{48}$/.test(me.token))PS.me={id:me.id,token:me.token}}catch(e){}
+  if(window.ICONO&&/[?&]yo=/.test(location.search)){var fu="";try{fu=localStorage.getItem(LS+"-ps-fuera-"+PS.id)||""}catch(e){}
+    if(!PS.me&&(PS.me=ICONO.quien(null,location.search,fu)))try{localStorage.setItem(psKey(),JSON.stringify(PS.me))}catch(e){}
+    history.replaceState(null,"",location.pathname+ICONO.limpia(location.search)+location.hash)} /* el acceso no se queda a la vista en la dirección */
   psCfg={srv:"",mesas:{}}; /* la página de jugadores habla siempre con el servidor de su propia dirección */
   var root=document.createElement("div");root.id="ps";root.setAttribute("role","main");document.body.appendChild(root);document.body.classList.add("ps-on");
   var mf=document.querySelector('link[rel="manifest"]');if(mf)mf.href="api/mesas/"+PS.id+"/manifest"; /* instalada desde aquí, la app se abre en esta mesa */

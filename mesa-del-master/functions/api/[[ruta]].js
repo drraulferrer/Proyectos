@@ -815,11 +815,27 @@ async function usarPase(db, mesa, req) {
   await conAvisos(db, () => db.prepare("DELETE FROM avisos WHERE jugador=?").bind(f.jugador).run());
   return bien({ id: f.jugador, token });
 }
+/* En el iPhone la app de la pantalla de inicio no comparte nada con Safari: el acceso del jugador viaja en la dirección de inicio
+   (icono.js). La cookie solo sale hacia el manifiesto de su mesa y la página no puede leerla. */
+const galleta = (req) => (/(?:^|;\s*)icono=(j_[0-9a-f]{48})(?:;|$)/.exec(req.headers.get("cookie") || "") || [])[1] || "";
+function conGalleta(res, req, mesa, valor) {
+  const h = new Headers(res.headers), seguro = new URL(req.url).protocol === "https:" ? "; Secure" : "";
+  h.set("set-cookie", "icono=" + valor + "; Path=/api/mesas/" + mesa.id + "/manifest; HttpOnly; SameSite=Lax; Max-Age=" + (valor ? 31536000 : 0) + seguro);
+  return new Response(res.body, { status: res.status, headers: h });
+}
+/* ya: la petición traía la cookie, así que el manifiesto con el que se cargó la página ya llevaba el acceso. */
+function ponerIcono(mesa, q, req) {
+  soloJugador(q);
+  const tk = portador(req);
+  return conGalleta(bien({ ya: galleta(req) === tk }), req, mesa, tk);
+}
 /* Instalada desde el enlace de una mesa, la app se abre en esa mesa. */
-function manifiesto(mesa) {
-  const ruta = "/?m=" + mesa.id, icono = (n, t, p) => ({ src: "/img/app/" + n + ".png", sizes: t, type: "image/png", purpose: p });
+async function manifiesto(db, mesa, req) {
+  const tk = galleta(req);
+  const j = tk && (await db.prepare("SELECT id FROM jugadores WHERE mesa=? AND token=?").bind(mesa.id, await resumen(tk)).first());
+  const ruta = "/?m=" + mesa.id, inicio = ruta + (j ? "&yo=" + j.id + "." + tk : ""), icono = (n, t, p) => ({ src: "/img/app/" + n + ".png", sizes: t, type: "image/png", purpose: p });
   return new Response(
-    JSON.stringify({ name: "Crónicas D&D", short_name: "Crónicas D&D", lang: "es", id: ruta, start_url: ruta, scope: "/", display: "standalone", background_color: "#0b0b0d", theme_color: "#0b0b0d", icons: [icono("icono-192", "192x192", "any"), icono("icono-512", "512x512", "any"), icono("icono-mascara-512", "512x512", "maskable")] }),
+    JSON.stringify({ name: "Crónicas D&D", short_name: "Crónicas D&D", lang: "es", id: ruta, start_url: inicio, scope: "/", display: "standalone", background_color: "#0b0b0d", theme_color: "#0b0b0d", icons: [icono("icono-192", "192x192", "any"), icono("icono-512", "512x512", "any"), icono("icono-mascara-512", "512x512", "maskable")] }),
     { headers: { "content-type": "application/manifest+json; charset=utf-8", "cache-control": "no-store", ...CORS } }
   );
 }
@@ -1873,7 +1889,9 @@ export async function atender(req, env, tras) {
     }
     if (p.length === 3 && p[2] === "pase" && M === "POST") return soloJugador(q), await crearPase(db, mesa, q.j.id);
     if (p.length === 3 && p[2] === "pase" && M === "PUT") return await usarPase(db, mesa, req);
-    if (p.length === 3 && p[2] === "manifest" && M === "GET") return manifiesto(mesa);
+    if (p.length === 3 && p[2] === "manifest" && M === "GET") return await manifiesto(db, mesa, req);
+    if (p.length === 3 && p[2] === "manifest" && M === "POST") return ponerIcono(mesa, q, req);
+    if (p.length === 3 && p[2] === "manifest" && M === "DELETE") return conGalleta(bien({}), req, mesa, "");
     if (p.length === 3 && p[2] === "votos" && M === "PUT") return await votar(db, mesa, q, req);
     if (p.length === 4 && p[2] === "votos" && p[3] === "fijar" && M === "POST") return soloDm(q), await fijarFecha(db, mesa, req);
     if (p.length === 3 && p[2] === "sonido" && M === "PUT") return soloDm(q), await publicarSonido(db, mesa, req);

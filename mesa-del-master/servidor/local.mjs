@@ -9,6 +9,7 @@ import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { atender } from "../functions/api/[[ruta]].js";
+import { mesaDe } from "../functions/_middleware.js";
 
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
 const PUERTO = parseInt(process.argv[2], 10) || 8788;
@@ -50,7 +51,9 @@ createServer(async (req, res) => {
     }
     const ruta = normalize(join(RAIZ, decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname)));
     if (!ruta.startsWith(RAIZ.endsWith(sep) ? RAIZ : RAIZ + sep)) throw Object.assign(new Error("fuera"), { code: "ENOENT" });
-    const datos = await readFile(ruta);
+    let datos = await readFile(ruta);
+    const mesa = mesaDe(url.pathname, url.search); // lo que hace HTMLRewriter en producción
+    if (mesa) datos = String(datos).replace('rel="manifest" href="manifest.webmanifest"', 'rel="manifest" href="/api/mesas/' + mesa + '/manifest"');
     res.writeHead(200, { "content-type": TIPOS[extname(ruta)] || "application/octet-stream", "cache-control": "no-store" });
     res.end(datos);
   } catch (e) {

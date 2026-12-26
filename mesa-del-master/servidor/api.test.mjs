@@ -1621,6 +1621,32 @@ test("el manifiesto de una mesa abre esa mesa", async () => {
   assert.ok(m.icons.every((i) => i.src.startsWith("/img/app/")));
 });
 
+test("el icono de un jugador lleva dentro su acceso, y el de los demás no", async () => {
+  const { env, api, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const u = "https://mesa.test/api/mesas/" + id + "/manifest";
+  const pide = (M, cab) => atender(new Request(u, { method: M, headers: cab || {} }), env);
+  const abre = async (cookie) => (await (await pide("GET", cookie ? { cookie } : {})).json()).start_url;
+  assert.equal((await pide("POST")).status, 401);
+  assert.notEqual((await pide("POST", { authorization: "Bearer " + clave })).status, 200, "el máster no es un jugador");
+  const r = await pide("POST", { authorization: "Bearer " + a.token }), sc = r.headers.get("set-cookie");
+  assert.deepEqual((await r.json()).data, { ya: false });
+  for (const x of ["Path=/api/mesas/" + id + "/manifest", "HttpOnly", "Secure", "SameSite=Lax"]) assert.ok(sc.includes(x), x);
+  const c = "otra=1; " + sc.split(";")[0];
+  assert.equal(await abre(c), "/?m=" + id + "&yo=" + a.id + "." + a.token);
+  assert.equal((await (await pide("GET", { cookie: c })).json()).id, "/?m=" + id, "sigue siendo la misma app");
+  assert.deepEqual((await (await pide("POST", { authorization: "Bearer " + a.token, cookie: c })).json()).data, { ya: true });
+  assert.equal(await abre(), "/?m=" + id);
+  assert.equal(await abre("icono=j_" + "0".repeat(48)), "/?m=" + id, "un acceso que no vale no entra en el icono");
+  assert.equal(await abre("icono=%22malo"), "/?m=" + id);
+  const m2 = (await api("POST", "mesas", {})).data;
+  const otra = await (await atender(new Request("https://mesa.test/api/mesas/" + m2.id + "/manifest", { headers: { cookie: c } }), env)).json();
+  assert.equal(otra.start_url, "/?m=" + m2.id, "ni el de otra mesa");
+  assert.match((await pide("DELETE")).headers.get("set-cookie"), /^icono=;.*Max-Age=0/);
+  const local = await atender(new Request("http://localhost/api/mesas/" + id + "/manifest", { method: "POST", headers: { authorization: "Bearer " + a.token } }), env);
+  assert.doesNotMatch(local.headers.get("set-cookie"), /Secure/, "sin https, Safari descarta una cookie Secure");
+});
+
 test("la pausa la pide cualquiera, no se guarda quién y solo la quita el máster", async () => {
   const { env, api, id, clave } = await montar();
   const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
