@@ -111,6 +111,26 @@ function etiqueta(texto) {
   return s;
 }
 
+/* Las imágenes guardadas en el navegador (blob:) se descomprimen fuera del hilo de la página: hacerlo al subirlas a la gráfica
+   la dejaba parada. Las de otro sitio, o si algo falla, van por el camino de siempre: aquí sale null.
+   Las alturas del relieve no van por aquí: reducir un mapa de bits da píxeles algo distintos, y cambiarían. */
+async function descomprimir(img) {
+  if (!/^blob:/.test(img) || typeof createImageBitmap !== "function") return null;
+  try {
+    return await createImageBitmap(await (await fetch(img)).blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" });
+  } catch (x) { return null; }
+}
+/* el mapa de bits llega con la fila de arriba primero y no se puede girar al subirlo: lo gira la propia textura */
+function texturaDe(bits) {
+  const tex = new THREE.Texture(bits);
+  tex.flipY = false;
+  tex.repeat.set(1, -1);
+  tex.offset.set(0, 1);
+  tex.needsUpdate = true;
+  tex.addEventListener("dispose", () => bits.close());
+  return tex;
+}
+
 function soltar(o) {
   o.traverse((x) => {
     if (x.isInstancedMesh) x.dispose();
@@ -276,13 +296,17 @@ export function crear(caja, o) {
     const mat = amp ? new THREE.MeshStandardMaterial({ color: 0x2a2436, roughness: 1 }) : new THREE.MeshBasicMaterial({ color: 0x1d1826 });
     levantar(e, mat);
     if (!img) return;
-    new THREE.TextureLoader().load(img, (tex) => {
+    const vestir = (tex) => {
       if (!vivo || mia !== clave) { tex.dispose(); return; }
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = Math.min(8, rend.capabilities.getMaxAnisotropy());
       mat.map = tex; mat.color.set(0xffffff); mat.needsUpdate = true;
       pedir();
-    }, undefined, () => {});
+    };
+    descomprimir(img).then((bits) => {
+      if (bits) vestir(texturaDe(bits));
+      else if (vivo && mia === clave) new THREE.TextureLoader().load(img, vestir, undefined, () => {});
+    });
     if (!amp) return;
     leerAlturas(img, e).then((a) => {
       if (!vivo || mia !== clave || !a || !st) return;
