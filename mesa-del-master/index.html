@@ -9304,23 +9304,41 @@ function v3Bar(){var t=selTok&&tokGet(selTok),row=$("#tk-m3");if(!t||!V3OK){row.
   $("#tk-m3-rot").hidden=$("#tk-m3-up").hidden=$("#tk-m3-del").hidden=!cur;$("#tk-m3-ai").hidden=!V3.meshy;
   if(V3.meshy===undefined){V3.meshy=false;psApi("GET","ping").then(function(d){V3.meshy=!!(d&&d.meshy);v3Bar()},function(){})}}
 /* ---- figura 3D con textura en la tarjeta del personaje (figpc.js, giro3d.js) ---- */
-var FP=window.FIGPC||null,FG={load:null,vista:{},tgt:"",img:{},on:[],t:0};
+var FP=window.FIGPC||null,FG={load:null,vista:{},tgt:"",img:{},bmp:{},io:null,on:[],t:0};
 function fgLoad(){if(FG.load)return FG.load;FG.load=new Promise(function(ok,ko){if(window.GIRO3D){ok(window.GIRO3D);return}var s=document.createElement("script");s.type="module";s.src="giro3d.js?v=1";
   s.onload=function(){if(window.GIRO3D)ok(window.GIRO3D);else ko(new Error("giro3d"))};s.onerror=function(){ko(new Error("giro3d"))};document.head.appendChild(s)});FG.load.catch(function(){FG.load=null});return FG.load}
 function fgMesa(p){var m=p&&sjMesa(storyById(p.story));if(m)return m;for(var i=0;i<S.stories.length;i++){m=sjMesa(S.stories[i]);if(m)return m}return null}
 function fgId(p){return FP&&V3OK&&p?FP.dePersonaje(S.fig3,S.models,p.id):""}
 /* la tarjeta pasa los fotogramas de la vuelta ya hecha: 72 en una rejilla de 9 columnas de 300 × 450 */
 var FGV={n:72,cols:9,w:300,h:450,ms:90},FGQ=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-function fgImg(id){if(!FG.img[id])FG.img[id]=idbGet("m3s:"+id).then(function(b){if(!b)throw new Error("sin vuelta");return new Promise(function(ok,ko){var im=new Image();im.onload=function(){ok(im)};im.onerror=ko;im.src=URL.createObjectURL(b)})});
+/* Descomprimida, una vuelta ocupa 39 MB y tarda unos 40 ms: se hace fuera del hilo de la página, solo con su tarjeta a la vista o cerca, y se suelta al alejarse. */
+function fgImg(id){if(!FG.img[id])FG.img[id]=idbGet("m3s:"+id).then(function(b){if(!b)throw new Error("sin vuelta");return b});
   FG.img[id].catch(function(){delete FG.img[id]});return FG.img[id]}
-function fgFrame(o,i){var cv=o.cv,w=cv.clientWidth,h=cv.clientHeight,q=Math.min(2,window.devicePixelRatio||1),W=Math.round(w*q),H=Math.round(h*q),c,s,dw,dh;if(!w||!h)return;
-  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}c=cv.getContext("2d");c.clearRect(0,0,W,H);s=Math.min(W/FGV.w,H/FGV.h);dw=FGV.w*s;dh=FGV.h*s;
-  var fq=FP.fotograma(o.im.naturalWidth,o.im.naturalHeight,FGV.cols,FGV.n);if(!fq)return;c.drawImage(o.im,(i%FGV.cols)*fq.w,Math.floor(i/FGV.cols)*fq.h,fq.w,fq.h,(W-dw)/2,H-dh,dw,dh)}
-function fgTick(t){FG.on=FG.on.filter(function(o){return o.cv.isConnected});if(!FG.on.length){FG.t=0;return}
-  if(!document.hidden){var i=Math.floor(t/FGV.ms)%FGV.n;FG.on.forEach(function(o){if(o.i!==i){o.i=i;fgFrame(o,i)}})}requestAnimationFrame(fgTick)}
-function fgMount(){[].forEach.call(document.querySelectorAll("#ch-cards canvas[data-fg]"),function(cv){var id=cv.dataset.fg;
-  if(FG.on.some(function(o){return o.cv===cv}))return;
-  fgImg(id).then(function(im){var o={cv:cv,im:im,i:-1};fgFrame(o,0);if(FGQ)return;FG.on.push(o);if(!FG.t){FG.t=1;requestAnimationFrame(fgTick)}}).catch(function(){var b=cv.closest(".pc-body");if(b)b.classList.add("fg-ko")})})}
+function fgAbre(b){if(typeof createImageBitmap==="function")return createImageBitmap(b);
+  return new Promise(function(ok,ko){var u=URL.createObjectURL(b),im=new Image();im.onload=function(){URL.revokeObjectURL(u);ok(im)};im.onerror=function(){URL.revokeObjectURL(u);ko(new Error("vuelta"))};im.src=u})}
+function fgKo(cv){var b=cv.closest(".pc-body");if(b)b.classList.add("fg-ko")}
+function fgTrae(id){if(FG.bmp[id])return;var k=FG.bmp[id]={im:null};
+  fgImg(id).then(fgAbre).then(function(im){if(FG.bmp[id]!==k){if(im.close)im.close();return}
+    k.im=im;FG.on.forEach(function(o){if(o.id===id&&o.ve!==false)fgFrame(o,0)});fgGira()})
+  .catch(function(){if(FG.bmp[id]===k)delete FG.bmp[id];delete FG.img[id];FG.on.forEach(function(o){if(o.id===id)fgKo(o.cv)})})}
+function fgSuelta(){FG.on=FG.on.filter(function(o){return o.cv.isConnected});
+  Object.keys(FG.bmp).forEach(function(id){if(FG.on.some(function(o){return o.id===id&&o.ve!==false}))return;var im=FG.bmp[id].im;delete FG.bmp[id];if(im&&im.close)im.close()})}
+function fgVe(L){L.forEach(function(e){if(!e.target.isConnected){FG.io.unobserve(e.target);return}
+    FG.on.forEach(function(o){if(o.cv!==e.target)return;o.ve=e.isIntersecting;if(o.ve)fgTrae(o.id)})});fgSuelta();fgGira()}
+function fgMide(cv){var w=cv.clientWidth,h=cv.clientHeight,q=Math.min(2,window.devicePixelRatio||1),W=Math.round(w*q),H=Math.round(h*q);if(!w||!h)return false;
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}return true}
+function fgFrame(o,i){var cv=o.cv,k=FG.bmp[o.id],im=k&&k.im,W,H,c,s,dw,dh;if(!im||!fgMide(cv))return;W=cv.width;H=cv.height;
+  c=cv.getContext("2d");c.clearRect(0,0,W,H);s=Math.min(W/FGV.w,H/FGV.h);dw=FGV.w*s;dh=FGV.h*s;
+  var fq=FP.fotograma(im.width,im.height,FGV.cols,FGV.n);if(!fq)return;c.drawImage(im,(i%FGV.cols)*fq.w,Math.floor(i/FGV.cols)*fq.h,fq.w,fq.h,(W-dw)/2,H-dh,dw,dh)}
+function fgGiran(){return FG.on.filter(function(o){return o.cv.isConnected&&o.ve!==false&&FG.bmp[o.id]&&FG.bmp[o.id].im})}
+function fgGira(){if(FGQ||FG.t||!fgGiran().length)return;FG.t=1;requestAnimationFrame(fgTick)}
+function fgTick(t){var L=fgGiran();if(!L.length){FG.t=0;return}
+  if(!document.hidden){var i=Math.floor(t/FGV.ms)%FGV.n;L.forEach(function(o){if(o.i!==i){o.i=i;fgFrame(o,i)}})}requestAnimationFrame(fgTick)}
+function fgMount(){if(!FG.io&&window.IntersectionObserver)FG.io=new IntersectionObserver(fgVe,{rootMargin:"400px 0px"});
+  FG.on=FG.on.filter(function(o){return o.cv.isConnected});
+  [].forEach.call(document.querySelectorAll("#ch-cards canvas[data-fg]"),function(cv){var o={cv:cv,id:cv.dataset.fg,i:-1};
+    if(FG.on.some(function(x){return x.cv===cv}))return;
+    FG.on.push(o);fgMide(cv);fgFrame(o,0);fgImg(o.id).catch(function(){fgKo(cv)});if(FG.io)FG.io.observe(cv);else fgTrae(o.id)});fgGira()}
 /* quita una figura con textura que ya no usa ninguna ficha */
 function fgDrop(id,todas){var mo=v3Model(id);if(!mo||!mo.tx&&!todas)return;for(var k in S.fig3)if(S.fig3[k].m===id)return;
   S.models=S.models.filter(function(x){return x.id!==id});idbDel("m3:"+id);idbDel("m3s:"+id);delete FG.img[id];delete V3.cache[id];touch(false)}
