@@ -12,13 +12,13 @@ const res = (data, status = 200) => ({ ok: status < 400, status, json: () => Pro
 const espera = (ms = 15) => new Promise((r) => setTimeout(r, ms));
 
 function navegador({ search = "?m=" + MESA, yo = YO, responde = (u) => Promise.resolve(res(u)), claude } = {}) {
-  const L = [], win = { fetch: 1, AbortController, claude }, rep = [];
+  const L = [], win = { fetch: 1, AbortController, claude }, rep = [], TB = {};
   const fetch = (u, o) => { L.push({ u, m: o.method || "GET", tk: (o.headers || {}).authorization || "", cache: o.cache, signal: o.signal }); return responde(u, L.length); };
   const localStorage = { getItem: (k) => (k === "mesa-master-v1-ps-" + MESA ? yo : null) };
   new Function("window", "location", "localStorage", "fetch", "AbortController", cabeza())(win, { search }, localStorage, fetch, AbortController);
-  const psApi = new Function("window", "fetch", "AbortController", "psRoot", "chPoll", "tbPoll", "recPoll",
-    trozo("var PS_TOPE=", "function psCopy(") + ";return psApi")(win, fetch, AbortController, () => "", () => rep.push("chat"), () => rep.push("tablero"), () => rep.push("recursos"));
-  return { L, psApi, rep, win };
+  const psApi = new Function("window", "fetch", "AbortController", "psRoot", "chPoll", "tbPoll", "recPoll", "TB",
+    trozo("var PS_TOPE=", "function psCopy(") + ";return psApi")(win, fetch, AbortController, () => "", () => rep.push("chat"), () => rep.push("tablero"), () => rep.push("recursos"), TB);
+  return { L, psApi, rep, win, TB };
 }
 
 test("quien ya está en la mesa adelanta la mesa, el chat, el tablero y los recursos, con su acceso", () => {
@@ -77,4 +77,25 @@ test("un 404 o un 401 adelantado se da por bueno: es la misma respuesta", async 
   const { L, psApi } = navegador({ yo: null, responde: () => Promise.resolve(res(null, 404)) });
   await assert.rejects(psApi("GET", "mesas/" + MESA), (e) => e.status === 404 && e.message === "mal");
   assert.equal(L.length, 1);
+});
+
+test("si la mesa no se pudo abrir, «Reintentar» no usa lo adelantado de hace rato", async () => {
+  const { L, psApi, win } = navegador({ responde: (u) => (u.endsWith("/chat") ? new Promise(() => {}) : Promise.resolve(res(u))) }), boton = {};
+  new Function("window", "chStop", "$", "esc", "PS", "psLoad", trozo("function psFail(", "\nfunction ") + ';psFail("Sin conexión")')(win, () => {}, () => boton, String, {}, () => {});
+  const r = psApi("GET", "mesas/" + MESA + "/tablero?v=0", undefined, TOKEN);
+  assert.equal(await r, "api/mesas/" + MESA + "/tablero?v=0");
+  assert.equal(L.length, 5, "lo pide de nuevo");
+});
+
+test("la pestaña con la que se abre se decide con el tablero de ahora, no con el adelantado", async () => {
+  const { psApi, TB } = navegador();
+  await psApi("GET", "mesas/" + MESA + "/tablero?v=0", undefined, TOKEN);
+  assert.equal(TB.ade, true);
+  const PS = { abre: "decide", tab: "mesa" }, st = { cb: { r: 1 } };
+  const f = new Function("PS", "TB", "psMine", "feDe", "psSite", "JUGADOR", trozo("function psAbreYa(){", "\nfunction ") + ";return psAbreYa")(
+    PS, TB, () => ({ rsvp: 1 }), () => [], () => {}, { inicio: (o) => (o.combate ? "tablero" : "mesa") });
+  f(); assert.equal(PS.abre, "decide");
+  TB.st = st; f();
+  assert.equal(PS.tab, "tablero");
+  assert.match(trozo("function tbPoll(){", "\nfunction "), /if\(d\.igual\)\{psAbreYa\(\);return\}/);
 });

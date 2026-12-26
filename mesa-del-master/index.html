@@ -8344,7 +8344,7 @@ function psApi(m,path,body,tk){var h={};if(body!==undefined)h["content-type"]="a
     return r.json().then(function(j){if(!j||!j.ok){var e=new Error(j&&typeof j.error==="string"?j.error:"El servidor ha respondido con un error.");e.status=r.status;throw e}return j.data},
       function(){var e=new Error("En esta dirección no hay servidor de mesa.");e.status=r.status;throw e})},
     function(){clearTimeout(tt);var e=new Error(PS_CORTE);e.corte=true;throw e});
-  if(ya&&tk){var otra=function(){setTimeout(/\/chat$/.test(path)?chPoll:/\/recursos$/.test(path)?recPoll:tbPoll,0)};res.then(otra,otra)}
+  if(ya&&tk){var otra=function(){setTimeout(/\/chat$/.test(path)?chPoll:/\/recursos$/.test(path)?recPoll:tbPoll,0)};res.then(function(){if(/\/tablero/.test(path))TB.ade=true;otra()},otra)}
   return res}
 function psCopy(text,done){function fb(){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(t);done()}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fb);else fb()}
@@ -9555,7 +9555,7 @@ function tbPerfil(t){if(!t)return;if(t.pj&&psCompP(t.n)){psCompAbre(t.n);return}
     '<h2 id="ps-comp-t">'+esc(t.n||"Sin nombre")+'</h2>'+(e?'<p>Estado: '+esc(e.toLowerCase())+'.</p>':"")+'<div class="bar"><button type="button" data-ps-comp-x="1">Cerrar</button></div>';PS.comp="";$("#ps-comp").showModal()}
 function tbSay(t){TB.note=t;$("#tb-msg").textContent=t;clearTimeout(TB.nt);TB.nt=setTimeout(function(){TB.note="";tbDraw()},4000)}
 function tbPoll(){if(!PS.me||TB.busy||!PS.built)return;TB.busy=true;
-  psApi("GET","mesas/"+PS.id+"/tablero?v="+TB.v,undefined,PS.me.token).then(function(d){TB.busy=false;if(d.igual)return;var had=!!TB.st;TB.v=d.v|0;TB.st=tbClean(d.estado);TB.mine=[];
+  psApi("GET","mesas/"+PS.id+"/tablero?v="+TB.v,undefined,PS.me.token).then(function(d){TB.busy=false;if(d.igual){psAbreYa();return}var had=!!TB.st;TB.v=d.v|0;TB.st=tbClean(d.estado);TB.mine=[];
     if(TB.st&&TB.st.k&&!TB.st.u&&TB.st.k!==TB.imgk){var k=TB.st.k;psApi("GET","mesas/"+PS.id+"/tablero/img",undefined,PS.me.token).then(function(r){
       if(typeof r.img==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+=*$/.test(r.img)){TB.img=r.img;TB.imgk=k;tbDraw()}},function(){})}
     if(TB.st&&TB.st.ak&&TB.st.ak!==TB.ak){var ak=TB.st.ak;psApi("GET","mesas/"+PS.id+"/tablero/amb",undefined,PS.me.token).then(function(r){
@@ -9792,7 +9792,7 @@ function psVe(k){var antes=PS.tab;PS.abre="";PS.tab=k;if(k==="chat")PS.unread=fa
   if(PS.tab==="chat"){var l=$("#ps-chat .ch-list");if(l)l.scrollTop=l.scrollHeight}}
 /* Al recargar vuelve a la pestaña en que estaba. Si no, se decide al llegar el primer tablero (psAbreYa). */
 function psAbre(){var k="";try{k=sessionStorage.getItem(psTabK())||""}catch(e){}if(/^(mesa|pj|diario|chat)$/.test(k)){PS.tab=k;PS.abre="";return}PS.abre=k==="tablero"?"tablero":"decide"}
-function psAbreYa(){var a=PS.abre,sn=PS.snap||{},m=psMine(),d=new Date();if(!a||!m)return;PS.abre="";
+function psAbreYa(){var a=PS.abre,sn=PS.snap||{},m=psMine(),d=new Date();if(TB.ade){TB.ade=false;return}if(!a||!m)return;PS.abre="";
   var k=a==="tablero"&&TB.st?a:JUGADOR.inicio({tablero:!!TB.st,combate:!!(TB.st&&TB.st.cb),fecha:(sn.next||{}).date,hoy:d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2),falta:!m.rsvp||feDe().length>0});if(k!==PS.tab){PS.tab=k;psSite()}}
 function psYo(){var el=$("#ps-yo");if(!el)return;var m=psMine(),X=HJ?psHoja():null,M=TB.st&&window.TURNO?TURNO.mio(TB.st.cb,m&&m.pj):null,
     v=JUGADOR.vitales({n:m&&m.pj||"",pc:M&&M.pc,pg:PS.rec&&PS.rec.pg,max:X&&X.h&&X.h.pg}),
@@ -10177,7 +10177,7 @@ function psPjBind(){var el=$("#ps-p-pj");
     if(e.target.id!=="ps-ficha")return;var f=psFichaRead("psf-"),bt=e.target.querySelector('[type="submit"]');if(!f){PS.pjMsg="Ponle nombre a tu personaje.";psPj();return}
     bt.disabled=true;
     psFichaPon(f).then(function(){psSite()},function(er){bt.disabled=false;PS.pjMsg=er.message;psPj()})})}
-function psFail(t){chStop();$("#ps").innerHTML='<div class="ps-box" style="margin-top:14vh"><h2>No se puede abrir la mesa</h2><p class="sub">'+esc(t)+'</p><div class="bar"><button type="button" id="ps-retry">Reintentar</button></div></div>';$("#ps-retry").onclick=function(){PS.built=false;psLoad()}}
+function psFail(t){chStop();window.PS_YA=null;$("#ps").innerHTML='<div class="ps-box" style="margin-top:14vh"><h2>No se puede abrir la mesa</h2><p class="sub">'+esc(t)+'</p><div class="bar"><button type="button" id="ps-retry">Reintentar</button></div></div>';$("#ps-retry").onclick=function(){PS.built=false;psLoad()}}
 function psRender(){if(PS.me)psSite();else{PS.built=false;psInvite()}}
 function psLoad(){psApi("GET","mesas/"+PS.id).then(function(d){PS.snap=d.snap&&typeof d.snap==="object"?d.snap:null;PS.t=+d.t||0;PS.players=Array.isArray(d.jugadores)?d.jugadores:[];psRender()},
   function(e){psFail(e.status===404?"Este enlace no corresponde a ninguna mesa. Puede que el máster la haya cerrado.":e.message)})}
