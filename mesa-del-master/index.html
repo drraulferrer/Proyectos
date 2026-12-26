@@ -3582,8 +3582,11 @@ function fogAuto(m,t){var f=m.fog;if(!f||!f.on||!f.auto)return false;var c=t.ref
 function fogVisSet(m){var f=m.fog,V={},r=Math.max(1,int(f.rad,4));m.tokens.forEach(function(t){if(!(t.ref&&pc(t.ref)))return;var sz=t.size||1;
     if(CQ.esHex(m)){CQ.bloque(t.x,t.y,sz).forEach(function(p){CQ.enRadio(m,p[0],p[1],r).forEach(function(q){if(losClear(m,p[0],p[1],q[0],q[1]))V[q[0]+","+q[1]]=1})});return}
     for(var a=-r;a<=r+sz-1;a++)for(var b=-r;b<=r+sz-1;b++){var dx=a<0?a:a>=sz?a-sz+1:0,dy=b<0?b:b>=sz?b-sz+1:0;if(dx*dx+dy*dy<=r*r+r&&losClear(m,t.x,t.y,t.x+a,t.y+b))V[(t.x+a)+","+(t.y+b)]=1}});return V}
-function fogShow(m,x,y){var f=m.fog;if(!f||!f.on)return true;if(!fogSeen(m,x,y))return false;return f.mode==="memo"||!!fogVisSet(m)[x+","+y]}
-function fogSvg(m){var f=m.fog;if(!f||!f.on)return"";var z=fogSize(m),c=m.cell,dark=[],dim=[],vis=f.mode==="memo"?null:fogVisSet(m);
+/* lo que ve el grupo, calculado una sola vez mientras dura un repintado: drawSvg pregunta por cada ficha */
+var FOGV=null;
+function fogVis(m){if(!FOGV||FOGV.m!==m)return fogVisSet(m);return FOGV.v||(FOGV.v=fogVisSet(m))}
+function fogShow(m,x,y){var f=m.fog;if(!f||!f.on)return true;if(!fogSeen(m,x,y))return false;return f.mode==="memo"||!!fogVis(m)[x+","+y]}
+function fogSvg(m){var f=m.fog;if(!f||!f.on)return"";var z=fogSize(m),c=m.cell,dark=[],dim=[],vis=f.mode==="memo"?null:fogVis(m);
   if(CQ.esHex(m)){var nb=CQ.niebla(m,function(x,y){return(f.r[y]||"").charAt(x)!=="1"?0:vis&&!vis[x+","+y]?1:2});dim=nb.tenue?[nb.tenue]:[];dark=nb.oscura?[nb.oscura]:[];z={c:0,r:0}}
   function run(out,y,x0,x1){out.push("M"+(m.ox+x0*c)+" "+(m.oy+y*c)+"h"+(x1-x0)*c+"v"+c+"h"+(-(x1-x0)*c)+"z")}
   for(var y=0;y<z.r;y++){var row=f.r[y]||"",x=0;while(x<z.c){var st=row.charAt(x)!=="1"?0:vis&&!vis[x+","+y]?1:2;if(st===2){x++;continue}var x0=x;
@@ -7751,7 +7754,8 @@ function tbNear(L,x,y,max){var best=-1,bd=max*max;(Array.isArray(L)?L:[]).forEac
 function tbCut(L,i){return L.slice(0,i).concat(L.slice(i+1))}
 function tbMarks(L,c){return(Array.isArray(L)?L:[]).map(function(k){var P=[];for(var i=0;k&&k.p&&i+1<k.p.length;i+=2)P.push((+k.p[i]|0)+","+(+k.p[i+1]|0));
   return P.length>1?'<polyline points="'+P.join(" ")+'" fill="none" stroke="'+TBC[(k.c|0)%6]+'" stroke-width="'+c*.09+'" stroke-linecap="round" stroke-linejoin="round" opacity=".9" pointer-events="none"/>':""}).join("")}
-function drawSvg(){var m=curMap(),c=m.cell,h=[],fs=14/V.z;
+function drawSvg(){FOGV={m:curMap(),v:null};try{svgPinta()}finally{FOGV=null}}
+function svgPinta(){var m=curMap(),c=m.cell,h=[],fs=14/V.z;
   h.push('<defs>'+CQ.patron(m,"grid")+'<clipPath id="tkc" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>');
   if(!m.src)h.push('<rect class="blank" width="'+m.w+'" height="'+m.h+'"/>');
   if(CQ.grosor(m))h.push('<rect width="'+m.w+'" height="'+m.h+'" fill="url(#grid)"/>');
