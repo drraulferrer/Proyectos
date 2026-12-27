@@ -2665,7 +2665,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=5"></script><script src="voz.js?v=2"></script><script src="icono.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=2"></script><script src="conjuros-fx.js?v=2"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=7"></script><script src="area.js?v=2"></script><script src="objetivo.js?v=1"></script><script src="ejemplo.js?v=1"></script><script src="prueba.js?v=1"></script><script src="practica-guion.js?v=1"></script><script src="practica.js?v=1"></script>
+<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=2"></script><script src="conjuros-fx.js?v=2"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=7"></script><script src="area.js?v=2"></script><script src="objetivo.js?v=1"></script><script src="ejemplo.js?v=1"></script><script src="prueba.js?v=1"></script><script src="practica-guion.js?v=1"></script><script src="practica.js?v=2"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=5"></script><script src="aspecto.js?v=1"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=7"></script><script src="oficial.js?v=2"></script><script src="pdfbase.js?v=2"></script><script src="fichapdf.js?v=2"></script>
 <script>
 (function(){
@@ -8938,7 +8938,7 @@ var SJP={};
 function sjPaseHtml(j){var x=SJP[j.id];if(x&&x.t&&Date.now()-x.t>600000){delete SJP[j.id];x=null}
   return'<div class="bar" style="margin:8px 0 4px"><button type="button" data-sj-pase="'+esc(j.id)+'"'+(x&&x.va?" disabled":"")+' aria-label="Código para que '+esc(j.nombre)+' vuelva a entrar">Código para volver a entrar</button></div><p class="sub" role="status">'+(!x||x.va?"":x.c?'Código de '+esc(j.nombre)+': <b>'+esc(AVISAR.pase(x.c))+'</b>. Se escribe en el enlace de la mesa, en «Ya estoy en esta mesa». Vale diez minutos y conserva su personaje y sus notas.':esc(x.m))+'</p>'}
 function sjPeoplePinta(){var el=$("#sj-players");if(!el)return;
-  el.innerHTML=sjPlayers.length?sjPlayers.map(function(j){return'<div class="sj-who"><div><b>'+esc(j.nombre)+'</b>'+(feAbiertas(story()).length?feTag(j):psRsvpTag(j.rsvp))+sjAsigna(j)+(j.pide?'<div class="bar"><span class="sub">Pide llevar a '+esc(j.pide)+'</span><button type="button" data-sj-pj="'+esc(j.id)+'" data-sj-ok="1">Aprobar</button><button type="button" class="ghost" data-sj-pj="'+esc(j.id)+'" data-sj-ok="0">Rechazar</button></div>':"")+sjSheetHtml(j)+sjGuHtml(j)+sjPaseHtml(j)+'</div><button type="button" class="ghost" data-sj-out="'+esc(j.id)+'" aria-label="Sacar a '+esc(j.nombre)+' de la mesa">Sacar</button></div>'}).join(""):'<p class="sub">Todavía nadie. Pásales el enlace.</p>'}
+  el.innerHTML=sjPlayers.length?sjPlayers.map(function(j){return'<div class="sj-who"><div><b>'+esc(j.nombre)+'</b>'+(feAbiertas(story()).length?feTag(j):psRsvpTag(j.rsvp))+'<p class="sub" style="margin:2px 0 0">'+esc(PRACTICA.dicho(j.prac))+'</p>'+sjAsigna(j)+(j.pide?'<div class="bar"><span class="sub">Pide llevar a '+esc(j.pide)+'</span><button type="button" data-sj-pj="'+esc(j.id)+'" data-sj-ok="1">Aprobar</button><button type="button" class="ghost" data-sj-pj="'+esc(j.id)+'" data-sj-ok="0">Rechazar</button></div>':"")+sjSheetHtml(j)+sjGuHtml(j)+sjPaseHtml(j)+'</div><button type="button" class="ghost" data-sj-out="'+esc(j.id)+'" aria-label="Sacar a '+esc(j.nombre)+' de la mesa">Sacar</button></div>'}).join(""):'<p class="sub">Todavía nadie. Pásales el enlace.</p>'}
 /* El máster elige el personaje de cada jugador entre los del grupo de la historia; los que ya lleva otro salen desactivados. */
 function sjAsigna(j){var s=story(),N=s?djParty(s).map(function(p){return String(p.name||"").trim()}).filter(Boolean):[],ot=sjPlayers.filter(function(x){return x.id!==j.id&&x.pj}).map(function(x){return x.pj.toLowerCase()});
   if(j.pj&&N.map(function(n){return n.toLowerCase()}).indexOf(j.pj.toLowerCase())<0)N.unshift(j.pj);
@@ -9005,7 +9005,7 @@ $("#sj-notas").addEventListener("click",function(e){var b=e.target.closest("[dat
   psApi("DELETE","mesas/"+m.id+"/notas/"+id,undefined,m.clave).then(function(){SJN.L=SJN.L.filter(function(n){return n.id!==id});sjNotasDraw()},function(er){$("#sj-nota-msg").textContent=er.message})});
 function sjChat(m){if(sjBad===m.id)return;chStart($("#sj-chat"),{id:m.id,tk:m.clave,dm:true,always:true,onInfo:function(d,err){
     if(err){chNote(err.status===404?"Esta mesa ya no existe en el servidor.":"La clave de máster de este navegador no vale para esta mesa.");sjBad=m.id;if(CH.timer)clearInterval(CH.timer);CH.timer=0;return}
-    pausaLlega(m,d.pausa);sjPlayers=Array.isArray(d.jugadores)?d.jugadores:[];sjFichas(m);sjGuias(m);sjPeople();var sf=story();if(sf&&sjMesa(sf)===m)sjFe(sf,m)}})}
+    pausaLlega(m,d.pausa);sjPlayers=(Array.isArray(d.jugadores)?d.jugadores:[]).map(function(j){return Object.assign({},j,{prac:(d.practicas||{})[j.id]})});sjFichas(m);sjGuias(m);sjPeople();var sf=story();if(sf&&sjMesa(sf)===m)sjFe(sf,m)}})}
 function sjFichas(m,ya){if(!HJ||(!ya&&sjSheetsFor===m.id&&Date.now()-sjSheetsT<20000))return;sjSheetsFor=m.id;sjSheetsT=Date.now();
   psApi("GET","mesas/"+m.id+"/ficha",undefined,m.clave).then(function(d){if(sjSheetsFor!==m.id)return;var n=sjSheets.length;sjSheets=(Array.isArray(d&&d.fichas)?d.fichas:[]).map(function(x){return{id:String(x.id||""),nombre:psStr(x.nombre,40),ficha:HJ.limpia(x.ficha)}}).filter(function(x){return x.ficha});
     if(sjSheets.length>n&&n>=0&&sjSheetsSeen===m.id)msg("Un jugador ha enviado su personaje. Está en «Sitio de jugadores».");sjSheetsSeen=m.id;sjPeople()},function(){})}
@@ -10609,7 +10609,7 @@ function psPjBind(){var el=$("#ps-p-pj");
     bt.disabled=true;
     psFichaPon(f).then(function(){psSite()},function(er){bt.disabled=false;PS.pjMsg=er.message;psPj()})})}
 function psFail(t){chStop();window.PS_YA=null;$("#ps").innerHTML='<div class="ps-box" style="margin-top:14vh"><h2>No se puede abrir la mesa</h2><p class="sub">'+esc(t)+'</p><div class="bar"><button type="button" id="ps-retry">Reintentar</button></div></div>';$("#ps-retry").onclick=function(){PS.built=false;psLoad()}}
-function psRender(){if(PS.me){psSite();psIcono();pracPinta()}else{PS.built=false;psInvite()}}
+function psRender(){if(PS.me){psSite();psIcono();pracPinta();pracAvisa()}else{PS.built=false;psInvite()}}
 function psLoad(){psApi("GET","mesas/"+PS.id).then(function(d){PS.snap=d.snap&&typeof d.snap==="object"?d.snap:null;PS.t=+d.t||0;PS.players=Array.isArray(d.jugadores)?d.jugadores:[];psRender()},
   function(e){psFail(e.status===404?"Este enlace no corresponde a ninguna mesa. Puede que el máster la haya cerrado.":e.message)})}
 /* ---- partida de práctica: la pantalla es la de siempre y quien contesta es practica.js, sin salir del navegador ---- */
@@ -10620,18 +10620,23 @@ function pracPide(m,path,body){return new Promise(function(ok,no){setTimeout(fun
 function pracLee(){try{return localStorage.getItem(LSP+"-practica")}catch(e){return"no"}}
 function pracPon(v){try{localStorage.setItem(LSP+"-practica",v)}catch(e){}}
 /* La oferta sale en la invitación y en «La mesa» hasta que se dice que no o se termina; la respuesta vale para todas las mesas de este navegador. */
-function pracOferta(){return PRAC||!PRACTICA.ofrece(pracLee())?"":'<section class="ps-box ps-prac-of" aria-labelledby="ps-prac-t"><h2 id="ps-prac-t">¿Primera vez con la app?</h2><p>Haz antes una partida de práctica. Son seis pasos, la juegas a solas y no cambia nada de esta mesa.</p><div class="bar"><button type="button" class="pri" data-prac="ir">Practicar</button><button type="button" data-prac="no">Ya conozco la app</button></div></section>'}
+function pracOferta(){return PRAC||!PRACTICA.ofrece(pracLee())?"":'<section class="ps-box ps-prac-of" aria-labelledby="ps-prac-t"><h2 id="ps-prac-t">¿Primera vez con la app?</h2><p>Haz antes una partida de práctica. Son seis pasos, la juegas a solas y no cambia nada de esta mesa. El máster solo ve si la has hecho o si dices que ya conoces la app.</p><div class="bar"><button type="button" class="pri" data-prac="ir">Practicar</button><button type="button" data-prac="no">Ya conozco la app</button></div></section>'}
 function pracPinta(){if(!PRAC||!PS.built)return;var x=pracMotor().guia(),el=$("#ps-prac"),k=JSON.stringify([x,PS.tab]);
   if(!el){el=document.createElement("section");el.id="ps-prac";el.setAttribute("aria-label","Guía de la práctica");$("#ps").insertBefore(el,$("#ps").firstChild);PRV=""}
   if(k===PRV)return;PRV=k;
   [].forEach.call(document.querySelectorAll(".ps-tabs [data-ps-tab]"),function(b){var si=!x.fin&&!x.espera&&b.getAttribute("data-ps-tab")===x.tab&&PS.tab!==x.tab;b.classList.toggle("ps-aqui",si)});
   el.innerHTML='<div class="rowb"><span><b>'+esc(x.t)+'</b>'+(x.fin?"":' <small>'+x.n+' de '+x.total+'</small>')+'</span>'+(x.fin?'<button type="button" class="ghost" data-prac="otra">Repetir</button>':'<button type="button" class="ghost" data-prac="salta" aria-label="Saltar este paso">Saltar</button>')+'<button type="button" class="ghost" data-prac="fin" aria-label="Salir de la práctica">Salir</button></div><p role="status">'+esc(x.x)+'</p>'+
     (x.boton?'<button type="button" class="pri" data-prac="hecho">Ya la he visto</button>':x.fin&&PRAC.de?'<button type="button" class="pri" data-prac="fin">Volver a la mesa</button>':"");
-  if(x.fin)pracPon("hecha")}
+  if(x.fin)pracPon(PRACTICA.apunta(pracLee(),x.saltos))}
+/* Al entrar en una mesa se le cuenta una sola vez al máster; si no llega, se intenta la próxima vez que se abra. */
+var PRA="";
+function pracAvisa(){if(PRAC||!PS.me)return;var c=PRACTICA.codigo(pracLee()),k=LSP+"-practica-"+PS.id,v=c+":"+PS.me.id,ya="";if(!c||PRA===v)return;PRA=v;
+  try{ya=localStorage.getItem(k)}catch(e){}if(ya===v)return;
+  psApi("PUT","mesas/"+PS.id+"/practica",{v:c},PS.me.token).then(function(){try{localStorage.setItem(k,v)}catch(e){}},function(){})}
 /* el reloj del guion: cuando algo cambia, la página pregunta sin esperar a su turno */
 function pracTic(){var a=PRV,n=PRN;pracPinta();if(a===PRV)return;chYa();tbPoll();recPoll();PRN=pracMotor().guia().n;if(PRN!==n)window.scrollTo(0,0)} /* lo del paso nuevo está arriba */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-prac]"),k=b&&b.getAttribute("data-prac");if(!k)return;
-  if(k==="no"){pracPon("no");[].forEach.call(document.querySelectorAll(".ps-prac-of"),function(x){x.innerHTML='<p role="status">No volverá a salir en este navegador. Si la necesitas, está en «Cómo se usa».</p>'});return}
+  if(k==="no"){pracPon("no");[].forEach.call(document.querySelectorAll(".ps-prac-of"),function(x){x.innerHTML='<p role="status">No volverá a salir en este navegador. Si la necesitas, está en «Cómo se usa».</p>'});pracAvisa();return}
   if(k==="ir"){try{sessionStorage.setItem(LSP+"-practica-vuelta",location.hash||"#")}catch(x){}location.href=PRACTICA.enlace(location.pathname,PS.id);return}
   if(k==="otra"){location.reload();return}
   if(k==="fin"){location.href=PRAC.de?"./?m="+PRAC.de+pracHash():"manual.html";return}

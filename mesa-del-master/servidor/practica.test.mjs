@@ -51,6 +51,19 @@ test("la invitación la ofrece hasta que alguien dice que ya conoce la app o la 
   assert.equal(P.ofrece("cualquiera"), true);
   assert.equal(P.ofrece("no"), false);
   assert.equal(P.ofrece("hecha"), false);
+  assert.equal(P.ofrece("saltada"), false);
+});
+
+test("lo que se cuenta al máster distingue entre hacerla, saltársela y decir que ya se conoce la app", () => {
+  assert.deepEqual(["hecha", "saltada", "no", null, "x"].map(P.codigo), [1, 2, 3, 0, 0]);
+  [1, 2, 3].forEach((v) => assert.ok(P.dicho(v).length > 10));
+  assert.equal(new Set([0, 1, 2, 3].map(P.dicho)).size, 4);
+  assert.equal(P.dicho(undefined), P.dicho(0));
+  assert.equal(P.dicho("<b>"), P.dicho(0));
+  assert.equal(P.apunta(null, 0), "hecha");
+  assert.equal(P.apunta(null, 2), "saltada");
+  assert.equal(P.apunta("hecha", 2), "hecha", "repetirla saltando no borra que ya la hizo");
+  assert.equal(P.apunta("saltada", 0), "hecha");
 });
 
 test("se recorre entera, paso a paso", () => {
@@ -101,6 +114,7 @@ test("se recorre entera, paso a paso", () => {
   assert.equal(j.m.guia().boton, true);
   j.m.hecho(); j.pasa();
   assert.equal(j.m.guia().fin, true);
+  assert.equal(j.m.guia().saltos, 0);
 });
 
 test("la poción cura sin pasar del máximo y se gasta; un conjuro gasta su espacio", () => {
@@ -132,6 +146,7 @@ test("saltar todos los pasos lleva al final sin quedarse atascado", () => {
   const j = juego();
   for (let i = 0; i < 20 && !j.m.guia().fin; i++) j.m.salta();
   assert.equal(j.m.guia().fin, true);
+  assert.equal(j.m.guia().saltos, 6);
   assert.deepEqual(j.chat().pruebas, []);
   j.m.salta();
   assert.equal(j.m.guia().fin, true);

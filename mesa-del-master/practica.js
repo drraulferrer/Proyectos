@@ -21,7 +21,13 @@
     return { de: m ? m[1] : "" };
   }
   function enlace(base, de) { return base + "?practica=1" + (MESA.test(String(de || "")) ? "&de=" + de : ""); }
-  function ofrece(v) { return v !== "no" && v !== "hecha"; }
+  function ofrece(v) { return !codigo(v); }
+  /* Lo que se apunta en el navegador y, dentro de una mesa, llega al máster. */
+  var CODIGO = { hecha: 1, saltada: 2, no: 3 };
+  var DICHO = ["No consta que haya hecho la partida de práctica.", "Ha hecho la partida de práctica.", "Ha pasado la partida de práctica saltándose pasos.", "Dice que ya conoce la app."];
+  function codigo(v) { return CODIGO.hasOwnProperty(v) ? CODIGO[v] : 0; }
+  function dicho(n) { return DICHO[n === 1 || n === 2 || n === 3 ? n : 0]; }
+  function apunta(antes, saltos) { return saltos && antes !== "hecha" ? "saltada" : "hecha"; }
 
   /* ---------- los dados, con el mismo texto que escribe el servidor ---------- */
   function dado(azar, n) { return Math.min(n, Math.floor(azar() * n) + 1); }
@@ -61,7 +67,7 @@
   /* ---------- la partida ---------- */
   function motor(o) {
     var ahora = o.ahora || Date.now, azar = o.azar || Math.random, yo = o.grupo[0], sira = o.grupo[1], N = yo.name;
-    var s = { paso: 0, L: [], cola: [], pruebas: [], tab: false, v: 1, pos: G.SITIO.yo, rec: conPocion(yo.rec), combate: null, notas: [], nid: 0, otra: 0, dado: null, rsvp: "si" };
+    var s = { paso: 0, L: [], cola: [], pruebas: [], tab: false, v: 1, pos: G.SITIO.yo, rec: conPocion(yo.rec), combate: null, notas: [], nid: 0, otra: 0, saltos: 0, dado: null, rsvp: "si" };
 
     function dice(st, de, nombre, texto) {
       return pon(st, { L: st.L.concat([{ id: st.L.length + 1, de: de, nombre: nombre, dm: de === "dm", secreta: false, texto: texto, t: ahora() }]) });
@@ -124,6 +130,7 @@
     /* Hace el paso por el jugador: lo que estuviera en camino llega de golpe y se sigue con lo de después. */
     function salta() {
       avanza(true);
+      if (s.paso < G.PASOS.length) s = pon(s, { saltos: s.saltos + 1 });
       if (s.paso === 0) trasChat();
       else if (s.paso === 1) trasPrueba(true);
       else if (s.paso === 2) trasMover();
@@ -251,7 +258,7 @@
     function guia() {
       avanza(false);
       var P = G.PASOS[s.paso], c = s.combate;
-      if (!P) return { n: G.PASOS.length, total: G.PASOS.length, fin: true, espera: false, boton: false, tab: "", t: "Has terminado la práctica", x: "Nada de esto ha llegado a ninguna mesa. En la tuya encontrarás las mismas pestañas." };
+      if (!P) return { n: G.PASOS.length, total: G.PASOS.length, fin: true, saltos: s.saltos, espera: false, boton: false, tab: "", t: "Has terminado la práctica", x: "Lo que has hecho aquí no llega a ninguna mesa. En la tuya, el máster solo verá que has practicado." };
       var espera = s.cola.length > 0;
       return { n: s.paso + 1, total: G.PASOS.length, fin: false, espera: espera, boton: !!P.boton && !espera, tab: P.tab, t: P.t, x: espera ? "El máster está contestando…" : c && c.pd && P.danio || P.x };
     }
@@ -260,5 +267,5 @@
     return { pide: pide, guia: guia, salta: salta, hecho: hecho };
   }
 
-  g.PRACTICA = { CLAVE: "mesa-master-practica", ID: ID, YO: YO, FIGURA: FIGURA, lee: lee, enlace: enlace, ofrece: ofrece, motor: motor };
+  g.PRACTICA = { CLAVE: "mesa-master-practica", ID: ID, YO: YO, FIGURA: FIGURA, lee: lee, enlace: enlace, ofrece: ofrece, codigo: codigo, dicho: dicho, apunta: apunta, motor: motor };
 })(typeof window !== "undefined" ? window : globalThis);
