@@ -4,7 +4,7 @@
   "use strict";
 
   /* Lo que se deja para la segunda parte. Título, resumen, tramo y tensión los fija el esquema. */
-  var DETALLE = ["leer", "tiradas", "desenlaces", "vias", "pistas", "interludio", "enemigos", "picante"];
+  var DETALLE = ["leer", "tiradas", "desenlaces", "vias", "pistas", "interludio", "tienda", "monedas", "enemigos", "picante"];
   var EN_CASA = /^https?:\/\/(?:localhost|127(?:\.\d+){3}|0\.0\.0\.0|\[::1\]|10(?:\.\d+){3}|192\.168(?:\.\d+){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d+){2}|[^\/:]+\.local)(?=[:\/]|$)/i;
 
   /* Un motor en el propio ordenador atiende las peticiones en fila: repartirlas solo añade trabajo. */
