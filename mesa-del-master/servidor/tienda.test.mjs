@@ -520,3 +520,13 @@ test("la página pide el catálogo con la marca de su contenido, para que un cam
   assert.ok(fijo.test("/" + m[1]), "sw.js no trata esa dirección como versionada");
 });
 
+
+test("la ventana de la tienda deja libre la franja de la hora y la cámara del teléfono", () => {
+  const css = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const regla = css.match(/\n  #td\{[^}]*\}/)[0];
+  assert.match(regla, /inset-block:env\(safe-area-inset-top,0px\) env\(safe-area-inset-bottom,0px\)/);
+  assert.match(regla, /--td-h:calc\(100dvh - env\(safe-area-inset-top,0px\) - env\(safe-area-inset-bottom,0px\) - 24px\)/);
+  assert.match(regla, /max-height:var\(--td-h\)/);
+  assert.match(css, /#td \.dlg-in\{width:100%;max-height:var\(--td-h\)\}/);
+  assert.doesNotMatch(css, /#td[^{}]*\{[^}]*max-height:calc\(100dvh/, "ninguna regla la vuelve a estirar a toda la pantalla");
+});
