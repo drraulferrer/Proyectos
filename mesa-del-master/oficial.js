@@ -30,7 +30,7 @@
   var HOJA = { "guia": "Orientación divina", "imponer las manos": "Imposición de manos" };
   var HOJA_ESP = { "diestro": "Habilidoso" };
   /* El panel de combate tiene algunos conjuros con otro nombre: con cuál están en la SRD. */
-  var SRD = { "orientacion divina": "guia", "rayo guia": "saeta guia", "onda atronadora": "ola atronadora", "estallar": "hacer anicos", "sueño": "dormir", "miedo": "terror", "toque gelido": "toque helado" };
+  var SRD = { "orientacion divina": "guia", "rayo guia": "saeta guia", "onda atronadora": "ola atronadora", "estallar": "hacer añicos", "sueño": "dormir", "miedo": "terror", "toque gelido": "toque helado" };
 
   var ATRIBUTOS = {
     "Dracónido": ["Linaje dracónico", "Ataque de aliento", "Resistencia al daño", "Visión en la oscuridad", "Vuelo dracónico"], "Elfo": ["Linaje élfico", "Linaje feérico", "Sentidos agudos", "Trance", "Visión en la oscuridad"],
@@ -56,6 +56,8 @@
   function clases(cls) { return txt(cls).split(/\s*\/\s*/).filter(function (c) { return tiene(CLASE, c); }); }
 
   function enHoja(n, especie) { var k = llave(n), T = especie ? HOJA_ESP : HOJA; return tiene(T, k) ? T[k] : txt(n); }
+  /* Las claves con las que puede venir escrito algo: la del SRD y las de otras traducciones. */
+  function nombres(n) { var k = enSrd(n); return [k].concat(Object.keys(SRD).filter(function (x) { return SRD[x] === k; })); }
   function enSrd(n) { var k = llave(n); return tiene(SRD, k) ? SRD[k] : k; }
 
   /* La página de algo: primero la que vino con su ficha importada. Los rasgos que comparten varias clases llevan la suya detrás. */
@@ -184,5 +186,5 @@
     return o;
   }
 
-  g.OFICIAL = { CONJ: CONJ, EQUIPO: EQUIPO, RASGO: RASGO, ATRIBUTOS: ATRIBUTOS, CLASE: CLASE, llave: llave, enHoja: enHoja, enSrd: enSrd, pagina: pagina, entreno: entreno, ataques: ataques, truco: truco, especie: especie, deBeyond: deBeyond };
+  g.OFICIAL = { CONJ: CONJ, EQUIPO: EQUIPO, RASGO: RASGO, ATRIBUTOS: ATRIBUTOS, CLASE: CLASE, llave: llave, enHoja: enHoja, enSrd: enSrd, nombres: nombres, pagina: pagina, entreno: entreno, ataques: ataques, truco: truco, especie: especie, deBeyond: deBeyond };
 })(typeof window !== "undefined" ? window : globalThis);

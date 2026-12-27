@@ -51,5 +51,5 @@ test("la vista 3D y la página los usan y respetan a quien pide menos movimiento
   assert.match(v, /conjuros3d\.js\?v=1/);
   assert.match(c, /prefers-reduced-motion/);
   const h = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(h, /<script src="conjuros-fx\.js\?v=1">/);
+  assert.match(h, /<script src="conjuros-fx\.js\?v=2">/);
 });

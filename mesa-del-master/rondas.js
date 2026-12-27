@@ -6,8 +6,8 @@
   "use strict";
   var TOPE = 100;
   /* SRD 5.2.1: 1 minuto son 10 rondas. Lo que dura más de un combate (Telaraña, Escudo de fe) va sin cuenta. */
-  var CONJURO = { "Bendición": { n: 10 }, "Fuego feérico": { n: 10 }, "Inmovilizar persona": { n: 10 }, "Risa horrible": { n: 10 }, "Miedo": { n: 10 }, "Sueño": { n: 10 },
-    "Rayo guía": { fin: "lanza" }, "Burla dañina": { fin: "objetivo" } };
+  var CONJURO = { "Bendición": { n: 10 }, "Fuego feérico": { n: 10 }, "Inmovilizar persona": { n: 10 }, "Risa horrible": { n: 10 }, "Terror": { n: 10 }, "Dormir": { n: 10 },
+    "Saeta guía": { fin: "lanza" }, "Burla dañina": { fin: "objetivo" } };
 
   function lista(C) { return C && Array.isArray(C.list) ? C.list : []; }
   function puesto(C, id) { return lista(C).map(function (x) { return x.id; }).indexOf(id); }

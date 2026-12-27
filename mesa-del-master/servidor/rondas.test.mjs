@@ -98,12 +98,12 @@ test("una ficha importada con duraciones rotas se queda sin ellas", () => {
 test("las duraciones de los conjuros salen del SRD", () => {
   const L = JSON.parse(readFileSync(new URL("../data/srd-conjuros.json", import.meta.url), "utf8")).c;
   const dura = (n) => L.find((x) => x[0] === n)[7];
-  for (const [panel, srd] of [["Bendición", "Bendición"], ["Fuego feérico", "Fuego feérico"], ["Inmovilizar persona", "Inmovilizar persona"], ["Risa horrible", "Risa horrible"], ["Miedo", "Terror"], ["Sueño", "Dormir"]]) {
-    assert.match(dura(srd), /1 minuto/);
-    assert.deepEqual(R.CONJURO[panel], { n: 10 });
+  for (const n of ["Bendición", "Fuego feérico", "Inmovilizar persona", "Risa horrible", "Terror", "Dormir"]) {
+    assert.match(dura(n), /1 minuto/);
+    assert.deepEqual(R.CONJURO[n], { n: 10 });
   }
   assert.equal("Telaraña" in R.CONJURO, false, "una hora: más que cualquier combate");
-  assert.deepEqual(R.CONJURO["Rayo guía"], { fin: "lanza" });
+  assert.deepEqual(R.CONJURO["Saeta guía"], { fin: "lanza" });
   assert.deepEqual(R.CONJURO["Burla dañina"], { fin: "objetivo" });
 });
 
