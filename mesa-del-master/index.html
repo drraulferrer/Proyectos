@@ -919,7 +919,7 @@ body.tv #board{height:100dvh;min-height:0;border:0;border-radius:0}
 body.jugar .side nav>a:not(#side-prep):not(.more-btn),body.jugar .side nav>.sep{display:none!important}
 #side-prep{display:none!important}body.jugar #side-prep{display:flex!important}
 body:not(.jugar) #btn-dice,body:not(.jugar) .side .amb{display:none!important}
-body.jugar #map-cfg,body.jugar #drv,body.jugar #map-new,body.jugar #v3-ed{display:none!important}
+body.jugar #map-cfg,body.jugar #drv,body.jugar #map-new,body.jugar #map-maz,body.jugar #v3-ed{display:none!important}
 body.mesa :is(#mesa-lado,#mesa-son){grid-column:2;grid-row:2;position:sticky;top:10px;max-height:calc(100dvh - 20px);overflow-y:auto;padding:16px;border:1px solid var(--line);border-radius:var(--rc);background:var(--surface);display:flex;flex-direction:column;gap:14px}
 :is(#mesa-lado,#mesa-son)[hidden]{display:none!important}
 :is(#mesa-lado,#mesa-son) h2{font-size:1rem;margin:0 0 6px}:is(#mesa-lado,#mesa-son) .ml-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -1496,6 +1496,7 @@ label{display:flex;flex-direction:column;gap:3px}
     <div class="bar" id="map-bar">
       <label>Mapa<select id="map-sel" style="max-width:16em"></select></label>
       <button type="button" id="map-new" class="dm">Nuevo mapa</button>
+      <button type="button" id="map-maz" class="dm">Generar mazmorra</button>
       <span style="flex:1"></span>
       <label>Tamaño del efecto (m)<input id="fx-m" type="number" min="1.5" max="90" step="1.5" value="6"></label>
       <button type="button" id="fx-undo">Quitar último efecto</button>
@@ -1633,6 +1634,12 @@ label{display:flex;flex-direction:column;gap:3px}
       </div></details>
       <label>Qué hay en este mapa, para el máster IA<textarea id="map-desc" placeholder="Callejón estrecho entre dos almacenes. Barriles al fondo, una escalera de incendios al este."></textarea></label>
       <div class="bar"><button type="button" id="map-ai">Describir el mapa con la IA</button><span id="map-ai-msg" class="sub" role="status"></span></div>
+      <details class="ops" id="map-imp"><summary>Imprimir a escala real</summary>
+        <p class="sub">Una pulgada (2,54 cm) por casilla, para jugar con miniaturas. Salen el dibujo, la cuadrícula y las puertas, sin figuras.</p>
+        <div class="bar"><label>Papel<select id="imp-papel"><option value="a4">A4</option><option value="carta">Carta</option></select></label>
+          <label id="imp-tinta-l" style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input id="imp-tinta" type="checkbox" checked style="min-height:0"> Fondo claro, gasta menos tinta</label>
+          <button type="button" id="imp-go">Crear el PDF</button></div>
+        <p id="imp-msg" class="sub" role="status"></p></details>
       <div class="bar"><button type="button" id="map-del" class="ghost hurt">Eliminar este mapa</button></div>
     </details>
   </section>
@@ -2612,6 +2619,7 @@ body.mesa #mj-vista{display:flex}
 /* la escena en el panel */
 body.mesa .mb-scene select{width:14em;min-width:0}
 .lg h3{font-size:.95rem;margin:10px 0 4px}#mesa-lado .lg{margin-bottom:16px}.lg .lg-n{white-space:pre-wrap;margin-top:6px}.lg summary{min-height:32px;display:list-item;padding:6px 0}#mesa-lee .lg h2{font-size:1rem;margin:0}
+#mz-c{display:block;width:100%;height:auto;border-radius:var(--rc)}.mz-n{fill:#fff;stroke:#000;stroke-width:3px;paint-order:stroke;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 #lg-f .lg-q{flex:1 1 14em}#lg-f .lg-q input{width:100%}#lg-l li{display:flex;align-items:center;justify-content:space-between;gap:10px}
 /* franja: lo que ven los jugadores */
 #tv-negro{position:fixed;inset:0;z-index:1500;background:#000}#tv-negro.detras{z-index:89}
@@ -2625,7 +2633,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 @media (min-width:1101px){body.mesa.con-franja #board{height:calc(100dvh - 262px)}body.mesa.con-franja :is(#tab-ia,#tab-combate,#mesa-lado,#mesa-son){max-height:calc(100dvh - 238px)}}
 @media (max-width:1100px){body.mesa #tv-franja{position:sticky;top:env(safe-area-inset-top,0px);z-index:29}}
 </style>
-<script src="rondas.js?v=2"></script><script src="tactica.js?v=1"></script><script src="saneo.js?v=6"></script><script src="cuadricula.js?v=1"></script><script src="muros.js?v=1"></script><script src="marcha.js?v=2"></script>
+<script src="rondas.js?v=2"></script><script src="tactica.js?v=1"></script><script src="saneo.js?v=7"></script><script src="cuadricula.js?v=1"></script><script src="muros.js?v=2"></script><script src="marcha.js?v=2"></script>
 <script src="libro.js?v=9"></script>
 <script src="escena.js?v=6"></script>
 <script src="ritmo.js?v=8"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="visor-grupo.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script><script src="metas.js?v=1"></script><script src="preguntas.js?v=1"></script>
@@ -2636,13 +2644,13 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=3"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=4"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script><script src="activo.js?v=1"></script><script src="activo-pose.js?v=3"></script><script src="activo-red.js?v=1"></script><script src="activo-ui.js?v=3"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=3"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="mazmorra.js?v=1"></script><script src="mazmorra-dibujo.js?v=1"></script><script src="mapa-pdf.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=4"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script><script src="activo.js?v=1"></script><script src="activo-pose.js?v=3"></script><script src="activo-red.js?v=1"></script><script src="activo-ui.js?v=3"></script>
 <script src="mundo.js?v=6"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=5"></script><script src="voz.js?v=2"></script><script src="icono.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
 <script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=2"></script><script src="conjuros-fx.js?v=2"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=6"></script><script src="area.js?v=2"></script><script src="objetivo.js?v=1"></script><script src="ejemplo.js?v=1"></script><script src="prueba.js?v=1"></script>
-<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=5"></script><script src="aspecto.js?v=1"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=7"></script><script src="oficial.js?v=2"></script><script src="pdfbase.js?v=1"></script><script src="fichapdf.js?v=2"></script>
+<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=5"></script><script src="aspecto.js?v=1"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=7"></script><script src="oficial.js?v=2"></script><script src="pdfbase.js?v=2"></script><script src="fichapdf.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -3195,7 +3203,15 @@ function autoPlace(){var m=curMap(),cols=Math.max(4,Math.floor(m.w/m.cell)),rows
   m.tokens=m.tokens.filter(function(t){return!t.ref||String(t.ref).indexOf("npc:")===0||pc(t.ref)||find(t.ref)});
   S.combat.list.forEach(function(c){var ref=c.pcId||c.id;if(m.tokens.some(function(t){return t.ref===ref}))return;(c.pcId?P:M).push(ref)});
   function col(L,x){var y0=Math.max(0,Math.floor(rows/2-L.length));L.forEach(function(ref,i){m.tokens.push({id:uid(),ref:ref,name:"",x:Math.min(cols-1,x+(i%2)),y:Math.min(rows-1,y0+i*2-(i%2)),size:1})})}
+  if(mzDe(m)){mzPon(m,P,0);mzPon(m,M,5);return}
   col(P,Math.max(1,Math.floor(cols*.2)));col(M,Math.max(2,Math.floor(cols*.7)))}
+/* En una mazmorra generada las figuras salen en el suelo y cerca del grupo, o de la escalera si aún no hay nadie (mazmorra.js).
+   Vale mientras el mapa siga con su dibujo y sus medidas. */
+function mzDe(m){var z=m&&m.maz,T=z&&window.MAZMORRA&&MAZMORRA.TAM[z.t];return T&&m.src&&String(m.src.v)===z.v&&!CQ.esHex(m)&&CQ.columnas(m)===T.w&&CQ.filas(m)===T.h?z:null}
+/* Los números de sala son para quien dirige: no salen en la pantalla de los jugadores ni en el dibujo. */
+function mzSvg(m){var z=!players&&!solo&&mzDe(m);return z?z.salas.map(function(r){return'<text class="mz-n" font-size="'+m.cell*.5+'" x="'+(+r.x+.5)*m.cell+'" y="'+(+r.y+.5)*m.cell+'">'+(+r.n)+'</text>'}).join(""):""}
+function mzSitios(m,n,separa){var z=mzDe(m);if(!z)return[];var g=m.tokens.filter(function(t){return!!pc(t.ref)})[0];return MAZMORRA.puestos(m,g||z.ent,n,separa,m.tokens.map(function(t){return[t.x,t.y]}))}
+function mzPon(m,refs,separa){var Q=mzSitios(m,refs.length,separa);refs.forEach(function(ref,i){if(Q[i])m.tokens.push({id:uid(),ref:ref,name:"",x:Q[i][0],y:Q[i][1],size:1})})}
 function combatFromText0(t){var g=/\[COMBATE:?\s*([^\]]*)\]/i.exec(t||""),C=S.combat;if(!g||(C.round&&!C.over&&C.list.length))return false;
   if(!roster().length){note("El máster quería iniciar un combate, pero no hay personajes en esta historia.");return false}
   var raw=g[1].trim(),qm=/(?:x|×|\*)\s*(\d+)\s*$/i.exec(raw)||/^(\d+)\s+/.exec(raw),q=qm?int(qm[1],1):0,n=raw.replace(/(?:x|×|\*)\s*\d+\s*$/i,"").replace(/^\d+\s+/,"").trim().toLowerCase(),hit=null;
@@ -3870,7 +3886,7 @@ function npcOfTok(t){return t&&typeof t.ref==="string"&&t.ref.indexOf("npc:")===
 function chapNpcs(s){var i=curChap(s),c=i>=0?s.chapters[i]:null,open={};s.quests.forEach(function(q){if(q.st==="abierta"&&q.giver)open[q.giver.toLowerCase()]=1});
   return s.npcs.filter(function(n){if(n.st==="muerto")return false;if(n.chap)return!!c&&n.chap===c.id;var k=(n.name||"").toLowerCase();return Object.keys(open).some(function(g){return g.indexOf(k)>=0||k.indexOf(g)>=0})})}
 function placeParty(){var m=curMap(),cols=Math.max(4,Math.floor(m.w/m.cell)),rows=Math.max(4,Math.floor(m.h/m.cell)),L=roster().filter(function(p){return!m.tokens.some(function(t){return t.ref===p.id})}),x0=Math.max(1,Math.floor(cols*.2)),y0=Math.max(0,Math.floor(rows/2-L.length/2));
-  L.forEach(function(p,i){var t={id:uid(),ref:p.id,name:"",x:x0+(i%2),y:Math.min(rows-1,y0+i),size:1};m.tokens.push(t);fogAuto(m,t)});return L.length}
+  var Q=mzSitios(m,L.length,0);L.forEach(function(p,i){var t={id:uid(),ref:p.id,name:"",x:Q[i]?Q[i][0]:x0+(i%2),y:Q[i]?Q[i][1]:Math.min(rows-1,y0+i),size:1};m.tokens.push(t);fogAuto(m,t)});return L.length}
 $("#tok-npcs").onclick=function(){var s=story();if(!s){mapMsg("No hay ninguna historia en mesa.");return}placeNpcs(s,false);drawSvg()};
 $("#sd-npcs").addEventListener("change",function(e){var id=e.target.dataset.npcChap;if(!id)return;var v=e.target.value;stEdit(function(s){s.npcs.forEach(function(n){if(n.id===id)n.chap=v||null})},false)});
 function npcChapSel(n){var s=story();if(!s||!s.chapters.length)return"";return'<select data-npc-chap="'+n.id+'" id="nc-'+n.id+'" aria-label="Capítulo en el que aparece" style="min-height:28px;padding:0 6px;font-size:.8rem;max-width:14em"><option value="">Aparece en: sin fijar</option>'+s.chapters.map(function(c,i){return'<option value="'+c.id+'"'+(n.chap===c.id?" selected":"")+'>Aparece en: '+(i+1)+". "+esc(c.title)+'</option>'}).join("")+'</select>'+npcFollowCk(n)}
@@ -4610,7 +4626,7 @@ function murAbre(k){var m=curMap(),n=MURO.abrir(m.mur,k);if(n===m.mur)return;m.m
 function murVe(m){var f=m.fog;if(!f||!f.on)return null;var z=fogSize(m),L=[];for(var y=0;y<z.r;y++){var s="";for(var x=0;x<z.c;x++)s+=fogSeen(m,x,y)?"2":"0";L.push(s)}return L}
 function murSvg(m){var pub=players||solo;return m.mur&&!CQ.esHex(m)?MURO.svg(m,MURO.lista(m.mur,pub?murVe(m):null),!pub||!m.src,!pub):""}
 function terPaint(m,c){if(c.x<0||c.y<0||c.x>=Math.ceil(m.w/m.cell)||c.y>=CQ.filas(m))return;m.ter=m.ter||{};var k=c.x+","+c.y;if(TOOL==="terx")delete m.ter[k];else m.ter[k]=TOOL==="terd"?"d":TOOL==="terw"?"w":"c"}
-function terSvg(m){var c=m.cell,h=[];Object.keys(m.ter||{}).forEach(function(k){var q=k.split(","),d0=m.ter[k]==="d",w0=m.ter[k]==="w";if(w0&&(players||solo))return;h.push('<path class="'+(w0?"terw":d0?"terd":"terc")+'" d="'+CQ.contorno(m,+q[0],+q[1])+'"/>')});return h.join("")}
+function terSvg(m){var c=m.cell,h=[],dib=TOOL.indexOf("ter")!==0&&!!mzDe(m);Object.keys(m.ter||{}).forEach(function(k){var q=k.split(","),d0=m.ter[k]==="d",w0=m.ter[k]==="w";if(w0&&(players||solo||dib))return;h.push('<path class="'+(w0?"terw":d0?"terd":"terc")+'" d="'+CQ.contorno(m,+q[0],+q[1])+'"/>')});return h.join("")}
 function pathCost(m,x0,y0,x1,y1){if(CQ.esHex(m))return CQ.linea(m,x0,y0,x1,y1).slice(1).reduce(function(a,q){return a+(terOf(m,q[0],q[1])==="d"?2:1)},0);var x=x0,y=y0,n=0,g=0;while((x!==x1||y!==y1)&&g++<400){x+=Math.sign(x1-x);y+=Math.sign(y1-y);n+=terOf(m,x,y)==="d"?2:1}return n}
 function coverBetween(m,a,b){if(CQ.esHex(m))return CQ.linea(m,a.x,a.y,b.x,b.y).slice(1).some(function(q){return terOf(m,q[0],q[1])==="c"});var x0=a.x+(a.size||1)/2,y0=a.y+(a.size||1)/2,x1=b.x+(b.size||1)/2,y1=b.y+(b.size||1)/2,n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*2);
   for(var i=1;i<=n;i++){var cx=Math.floor(x0+(x1-x0)*i/n),cy=Math.floor(y0+(y1-y0)*i/n);if(cx===a.x&&cy===a.y)continue;if(terOf(m,cx,cy)==="c")return true}return false}
@@ -4756,7 +4772,7 @@ function placeNpcs(s,quiet){if(!s)return 0;var m=curMap(),cols=Math.max(4,Math.f
 /* Un PNJ entra en el mapa cuando le toca: cuando actúa en lo que narra el máster (pnj.js, enEscena). */
 function npcFromText(t){var s=story();if(!s||!PJ||!PJ.enEscena||!S.maps.length)return;var m=curMap(),cols=Math.max(4,Math.floor(m.w/m.cell)),rows=Math.max(4,Math.floor(m.h/m.cell)),
     L=PJ.enEscena(s.npcs,clean(t)).filter(function(n){return!m.tokens.some(function(k){return k.ref==="npc:"+n.id})}),y0=Math.max(0,Math.floor(rows/2-L.length/2));if(!L.length)return;
-  L.forEach(function(n,i){npcOff("npc:"+n.id,m);var x=Math.floor(cols*.55)+(i%2),y=Math.min(rows-1,y0+i);while(m.tokens.some(function(k){return k.x===x&&k.y===y})&&x<cols-1)x++;m.tokens.push({id:uid(),ref:"npc:"+n.id,name:n.name,kind:"oth",x:x,y:y,size:1})});
+  L.forEach(function(n,i){npcOff("npc:"+n.id,m);var q=mzSitios(m,1,3)[0],x=q?q[0]:Math.floor(cols*.55)+(i%2),y=q?q[1]:Math.min(rows-1,y0+i);while(m.tokens.some(function(k){return k.x===x&&k.y===y})&&x<cols-1)x++;m.tokens.push({id:uid(),ref:"npc:"+n.id,name:n.name,kind:"oth",x:x,y:y,size:1})});
   touch(false);mapMsg("Entran en escena: "+L.map(function(n){return n.name}).join(", ")+".")}
 function npcWhere(s){var L=[];s.npcs.forEach(function(n){var m=npcTokMap(n);if(m)L.push(n.name+": "+(m===curMap()?"aquí, en el mapa en pantalla":"se quedó en «"+m.name+"»")+(n.follow?", acompaña al grupo":""))});return L.length?"DÓNDE ESTÁ CADA PNJ CON FIGURA: "+L.join("; ")+". Un PNJ que se quedó en otro mapa no está en esta escena: no habla ni actúa aquí salvo que la historia lo traiga, y entonces inclúyelo en la marca [COLOCAR].":""}
 $("#sd-npcs").addEventListener("change",function(e){var id=e.target.dataset.npcFollow;if(!id)return;var v=e.target.checked;stEdit(function(s){s.npcs.forEach(function(n){if(n.id===id)n.follow=v})},false);var s=story();if(s&&v){placeNpcs(s,true);touch(false)}});
@@ -4886,8 +4902,7 @@ $("#cb-auto").addEventListener("click",function(e){var b=e.target.closest("[data
   else if(b.dataset.au==="ease"){var F=foes().filter(function(c){return!c.boss});if(F.length<1||foes().length<2)return;var x=F.slice().sort(function(a,b2){return hpOf(b2)-hpOf(a)})[F.length-1];x.fled="huye";addCond(x,"Huido");clog(view(x).name+" se retira del combate: quien dirige ha aligerado el encuentro.");C.simTxt="";C.sim=null;if(C.turnId===x.id){advance();autoStep()}touch()}});
 $("#cb-auto").addEventListener("change",function(e){if(e.target.id!=="au-target")return;var c=find(S.combat.turnId);if(c&&isPc(c)){c.tgt=e.target.value;touch()}});
 /* ---- muros: bloquean el paso, la vista y los disparos ---- */
-function losClear(m,x0,y0,x1,y1){if(!MURO.ve(m,x0,y0,x1,y1))return false;if(!m.ter)return true;if(CQ.esHex(m))return!CQ.linea(m,x0,y0,x1,y1).slice(1,-1).some(function(q){return terOf(m,q[0],q[1])==="w"});var n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*2;
-  for(var i=1;i<n;i++){var cx=Math.floor(x0+.5+(x1-x0)*i/n),cy=Math.floor(y0+.5+(y1-y0)*i/n);if((cx===x0&&cy===y0)||(cx===x1&&cy===y1))continue;if(terOf(m,cx,cy)==="w")return false}return true}
+function losClear(m,x0,y0,x1,y1){if(!MURO.ve(m,x0,y0,x1,y1))return false;if(!m.ter)return true;if(CQ.esHex(m))return!CQ.linea(m,x0,y0,x1,y1).slice(1,-1).some(function(q){return terOf(m,q[0],q[1])==="w"});return MURO.libre(m,x0,y0,x1,y1)}
 function tokLos(m,a,b){return losClear(m,a.x,a.y,b.x,b.y)}
 function fogLos(m,t,rad){var ch=false;if(CQ.esHex(m)){CQ.enRadio(m,t.x,t.y,rad).forEach(function(q){if(losClear(m,t.x,t.y,q[0],q[1]))ch=fogSet(m,q[0],q[1],true)||ch});return ch}for(var i=-rad;i<=rad;i++)for(var j=-rad;j<=rad;j++)if(i*i+j*j<=rad*rad+rad&&losClear(m,t.x,t.y,t.x+i,t.y+j))ch=fogSet(m,t.x+i,t.y+j,true)||ch;return ch}
 function pathTo(m,t,g){var cols=Math.ceil(m.w/m.cell),rows=CQ.filas(m),s=t.size||1,occ={},D={},prev={},k0=t.x+","+t.y,Q=[[0,t.x,t.y]],best=null;
@@ -5127,7 +5142,7 @@ function peDesenlace(C){if(!C.over||tv||players||stBusy||peFinId===C.id)return;p
 /* #cb-stage es uno solo: se muda al mapa o vuelve a la pantalla completa del combate, según dónde se esté mirando. */
 var peLoc=null; /* la vista pedida en la propia tele, que no escribe la partida */
 function peVista(){var C=S.combat,v=PE2?PE2.vista(C):"";return tv||players?PE2?PE2.elige(v,C.id||"",peLoc):"":v}
-function peLugar(m,cb){ambSrc(m,function(u){if(u)cb(u);else if(m.src)mapSrc(m,cb);else cb(null)})}
+function peLugar(m,cb){ambSrc(m,function(u){if(u)cb(u);else if(m.src&&!(m.fog&&m.fog.on))mapSrc(m,cb);else cb(null)})} /* con niebla, el plano de fondo destaparía lo que no han visto */
 function peleaUI(){var el=$("#pelea"),st=$("#cb-stage"),bar=$("#pelea-bar"),C=S.combat,v=!soloCb&&!$("#tab-mapa").hidden?peVista():"";
   if(soloCb){if(st.parentNode===el)$("#cb-auto").parentNode.insertBefore(st,$("#cb-auto"))}else if(st.parentNode!==el)el.appendChild(st);
   el.hidden=!v;el.classList.toggle("tira",v==="mapa");bar.hidden=!v;document.body.classList.toggle("pelea-on",!!v&&mesa);document.body.classList.toggle("pelea-esc",v==="escena"&&mesa);if(!v)return;peDesenlace(C);
@@ -7967,7 +7982,7 @@ function svgPinta(){var m=curMap(),c=m.cell,h=[],fs=14/V.z;
   m.fx.concat(drag&&drag.k==="fx"?[drag.fx]:[]).forEach(function(f){var s=fxShape(m,f);
     fxCells(m,f).forEach(function(q){h.push('<path class="fxc" d="'+CQ.contorno(m,q[0],q[1])+'"/>')});
     h.push(s.c?'<circle class="fxo" cx="'+s.c[0]+'" cy="'+s.c[1]+'" r="'+s.c[2]+'"/>':'<polygon class="fxo" points="'+s.p.map(function(q){return q[0]+","+q[1]}).join(" ")+'"/>')});
-  h.push(terSvg(m));h.push(fogSvg(m));h.push(murSvg(m));h.push(tbMarks(m.marks,c));
+  h.push(terSvg(m));h.push(fogSvg(m));h.push(murSvg(m));h.push(mzSvg(m));h.push(tbMarks(m.marks,c));
   m.tokens.forEach(function(t){if((players||solo)&&(t.hidden||(!fogShow(m,t.x,t.y)&&!(t.ref&&pc(t.ref)))))return;var s=t.size||1,r=s*c/2,n=tokName(t),o=CQ.centro(m,t.x,t.y,s);
     h.push('<g class="tk '+tokKind(t)+(t.id===selTok?" sel":"")+(t.hidden?" hid":"")+'" data-tok="'+t.id+'" transform="translate('+o.x+","+o.y+')"><title>'+esc(n)+'</title>'+(isChest(t)?chestSvg(r*.86,t.open):'<circle r="'+r*.86+'"/>'+tokBody(t,n,r*.86,c*.42*Math.min(s,2)))+'</g>')});
   S.combat.list.forEach(function(cc){var tg=cc.tgt&&find(cc.tgt);if(!tg||!S.combat.round||S.combat.over||hpOf(cc)<=0||(!isPc(tg)&&hpOf(tg)<=0))return;var A=null,B=null;
@@ -10441,10 +10456,11 @@ function psPdfDatos(X){var h=X.h,sn=PS.snap||{},f=PS.ficha,y=psMine()||{},E=CODI
   return FPDF.datos({h:h,rec:PS.rec,especie:ek?OFICIAL.especie(ek,T[ek]):[],tam:/ o /.test(tam)?"":tam,trasfondo:CC_BG[id.bg],armas:PG?PG.ARMAS:[],maestrias:PG?PG.MAESTRIAS:{},sabe:psSabeL(h),jugador:y.nombre,mesa:sn.title,historia:suya?f.historia:"",equipo:suya?f.equipo:[],cast:castGuess(h.id&&h.id.cls||h.cls||h.sub),estado:E.L.map(function(x){return x.n}),nota:PS.srd?PDF_SRD:""},HJ,SKL)}
 function psPdfBaja(b,n){var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
 /* En un móvil se abre el menú de compartir, desde el que se guarda en Archivos: la app instalada en el iPhone no baja ficheros de otra forma. */
+function pdfDa(b,n){var F=matchMedia("(pointer:coarse)").matches&&window.File?new File([b],n,{type:"application/pdf"}):null;
+  if(F&&navigator.canShare&&navigator.canShare({files:[F]})){navigator.share({files:[F]}).then(null,function(e){if(e&&e.name!=="AbortError")psPdfBaja(b,n)});return false}
+  psPdfBaja(b,n);return true}
 function psPdf(){var X=psHoja(),m=$("#ps-pdf-m");if(!X||!FPDF)return;
-  try{var n=FPDF.nombre(X.h.n,X.h.niv),b=new Blob([FPDF.crea(psPdfDatos(X))],{type:"application/pdf"}),F=matchMedia("(pointer:coarse)").matches&&window.File?new File([b],n,{type:"application/pdf"}):null;
-    if(F&&navigator.canShare&&navigator.canShare({files:[F]})){navigator.share({files:[F]}).then(null,function(e){if(e&&e.name!=="AbortError")psPdfBaja(b,n)});return}
-    psPdfBaja(b,n);m.textContent="Ficha descargada: "+n}
+  try{var n=FPDF.nombre(X.h.n,X.h.niv);if(pdfDa(new Blob([FPDF.crea(psPdfDatos(X))],{type:"application/pdf"}),n))m.textContent="Ficha descargada: "+n}
   catch(e){console.error("ficha en PDF",e);m.textContent="No se ha podido crear el PDF. Recarga la página y prueba otra vez."}}
 function psNum(v,d){v=+v;return isFinite(v)?v:d}
 /* ---- lo que quieres para tu personaje (banderas.js): lo escribe su jugador y lo confirma el máster ---- */
@@ -10643,7 +10659,60 @@ function tlDraw(){if(!window.TALLER)return;var on=document.body.classList.contai
   [].forEach.call(document.querySelectorAll("#map-tools .tgrp"),function(g){g.classList.toggle("tl-off",on&&!g.querySelector("[data-tool]:not(.tl-off)"))});
   [].forEach.call(document.querySelectorAll("#tl-nav [data-paso]"),function(b){if(b.dataset.paso===TLP)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   var a=B.filter(function(b){return b.dataset.tool===TOOL})[0];$("#tl-ayuda").textContent=TOOL==="mover"?"Elige una herramienta y toca las casillas del mapa.":(a&&a.title)||"Toca una casilla marcada para dejarla libre."}
-var drawMapTl=drawMapUI;drawMapUI=function(){tlDraw();drawMapTl();mjDraw()};
+var drawMapTl=drawMapUI;drawMapUI=function(){tlDraw();drawMapTl();mjDraw();impDraw()};
+
+/* ---- generar una mazmorra (mazmorra.js, mazmorra-dibujo.js) e imprimir un mapa a escala real (mapa-pdf.js) ---- */
+var MZ={M:null,foco:null};
+function mzLienzo(w,h){var c=document.createElement("canvas");c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c}
+(function(){if(!window.MAZMORRA||!window.MAZDIBUJO){$("#map-maz").hidden=true;return}
+  var d=document.createElement("div");d.id="mz-dlg";d.className="dlg";d.hidden=true;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","mz-h");
+  function op(o){return Object.keys(o).map(function(k){return'<option value="'+k+'">'+esc(o[k].t||o[k])+'</option>'}).join("")}
+  d.innerHTML='<div class="dlg-in"><div class="rowb"><h2 id="mz-h">Generar una mazmorra</h2><button type="button" class="ghost" data-mz="x" aria-label="Cerrar">✕</button></div>'+
+    '<div class="bar"><label>Tamaño<select id="mz-t">'+op(MAZMORRA.TAM)+'</select></label><label>Estilo<select id="mz-e">'+op(MAZMORRA.ESTILO)+'</select></label><label id="mz-l-l" style="flex:1 1 12em">Para el lugar<select id="mz-l"></select></label></div>'+
+    '<canvas id="mz-c" role="img"></canvas><p id="mz-r" class="sub" role="status"></p>'+
+    '<label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input id="mz-n" type="checkbox" checked style="min-height:0"> Empezar con la niebla de guerra puesta</label>'+
+    '<div class="bar"><button type="button" class="pri" data-mz="ok">Crear el mapa</button><button type="button" data-mz="otra">Otra distinta</button></div></div>';document.body.appendChild(d);
+  $("#mz-t").value="m";
+  function otra(){MZ.M=MAZMORRA.generar({t:$("#mz-t").value,e:$("#mz-e").value,s:Math.floor(Math.random()*4294967296)});var M=MZ.M,c=$("#mz-c"),l=Math.floor(1200/M.plano[0].length),k=c.getContext("2d");
+    c.width=l*M.plano[0].length;c.height=l*M.plano.length;MAZDIBUJO.pinta(k,M,l);MAZDIBUJO.puertas(k,M,l);k.font="700 "+Math.round(l*.8)+"px sans-serif";k.textAlign="center";k.textBaseline="middle";k.lineWidth=l*.16;k.strokeStyle="#000";k.fillStyle="#fff";
+    M.salas.forEach(function(r){var x=(r.x+.6)*l,y=(r.y+.6)*l;k.strokeText(r.n,x,y);k.fillText(r.n,x,y)});
+    c.setAttribute("aria-label","Plano de la mazmorra, con "+M.salas.length+" salas numeradas");$("#mz-r").textContent=M.plano[0].length+" × "+M.plano.length+" casillas. "+MAZMORRA.texto(M)}
+  function abre(){var s=story(),L=((s&&s.places)||[]).filter(function(p){return!p.map||!mapName(p.map)});MZ.foco=document.activeElement;
+    $("#mz-l").innerHTML='<option value="">Ninguno</option>'+L.map(function(p){return'<option value="'+esc(p.id)+'">'+esc(p.title)+'</option>'}).join("");$("#mz-l-l").hidden=!L.length;otra();d.hidden=false;$("#mz-t").focus()}
+  function cierra(){d.hidden=true;if(MZ.foco)MZ.foco.focus();MZ.foco=null}
+  function crea(b){var M=MZ.M,s=story(),lid=$("#mz-l").value,p=((s&&s.places)||[]).filter(function(x){return x.id===lid})[0],m=newMap(),c=mzLienzo(M.plano[0].length*m.cell,M.plano.length*m.cell),v=String(Date.now()),niebla=$("#mz-n").checked;
+    b.disabled=true;MAZDIBUJO.pinta(c.getContext("2d"),M,m.cell);
+    c.toBlob(function(f){b.disabled=false;if(!f){$("#mz-r").textContent="El navegador no ha podido guardar el dibujo. Prueba con una mazmorra más pequeña.";return}
+      m=Object.assign(m,MAZMORRA.tablero(M,m.cell),{name:p?p.title:"Mazmorra "+(S.maps.length+1),src:{t:"idb",v:v},maz:MAZMORRA.ficha(M,v),tokens:[{id:uid(),name:"Cofre",kind:"chest",x:M.fin.x,y:M.fin.y,size:1}]});if(s)m.story=s.id;
+      if(niebla){fogOf(m).on=true;m.fog.rad=6;fogAll(m,false)}
+      imgCache[m.id]=URL.createObjectURL(f);S.maps=S.maps.concat([m]);S.mapId=m.id;selTok=null;V.fit=false;if(p)stEdit(function(q){q.places=q.places.map(function(x){return x.id===lid?Object.assign({},x,{map:m.id}):x})});
+      idbPut(m.id,f).then(function(){mapMsg("Mazmorra creada. Los números de sala solo los ves tú. Toca el cofre para decir qué guarda.")},function(){mapMsg("Mazmorra creada solo para esta sesión: este navegador no deja guardar el dibujo.")});
+      touch(false);cierra();drawMapUI()},"image/jpeg",.88)}
+  $("#map-maz").onclick=abre;$("#mz-t").onchange=$("#mz-e").onchange=otra;
+  d.addEventListener("click",function(e){var b=e.target.closest("[data-mz]");if(!b)return;if(b.dataset.mz==="x")cierra();else if(b.dataset.mz==="otra")otra();else crea(b)});
+  d.addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();cierra()}})})();
+
+/* El JPEG de un trozo del mapa, como texto binario. */
+function impJpg(c){return{w:c.width,h:c.height,b:atob(c.toDataURL("image/jpeg",.9).split(",")[1])}}
+/* Las casillas enteras que cubren el mapa, aunque la cuadrícula esté desplazada. */
+function impMarco(m){var u=m.ox-Math.ceil(m.ox/m.cell-1e-6)*m.cell,v=m.oy-Math.ceil(m.oy/m.cell-1e-6)*m.cell;
+  return{u:u,v:v,dx:Math.round((m.ox-u)/m.cell),dy:Math.round((m.oy-v)/m.cell),c:Math.max(1,Math.ceil((m.w-u)/m.cell-.02)),f:Math.max(1,Math.ceil((m.h-v)/m.cell-.02))}}
+function impMaz(z,tinta){var M=MAZMORRA.generar(z);return{vacia:function(h){return!M.plano.slice(h.y,h.y+h.h).some(function(f){return/[^#]/.test(f.slice(h.x,h.x+h.w))})},
+  foto:function(h){var l=h.todo?Math.floor(1000/h.w):150,c=mzLienzo(h.w*l,h.h*l);MAZDIBUJO.pinta(c.getContext("2d"),M,l,{x:h.x,y:h.y,w:h.w,h:h.h,tinta:tinta});return impJpg(c)}}}
+function impImg(m,I,R){var e=I.naturalWidth/m.w;return{foto:function(h){var l=h.todo?1000/h.w:Math.min(200,m.cell*e),c=mzLienzo(h.w*l,h.h*l),k=c.getContext("2d");k.fillStyle="#fff";k.fillRect(0,0,c.width,c.height);
+  k.setTransform(l/m.cell,0,0,l/m.cell,-(R.u+h.x*m.cell)*l/m.cell,-(R.v+h.y*m.cell)*l/m.cell);k.drawImage(I,0,0,m.w,m.h);return impJpg(c)}}}
+function impCarga(m){return new Promise(function(si,no){mapSrc(m,function(u){if(!u){no({msg:"La imagen de este mapa no está guardada en este dispositivo."});return}var I=new Image();if(/^https?:/.test(u))I.crossOrigin="anonymous";
+  I.onload=function(){si(I)};I.onerror=function(){no({msg:"El sitio donde está la imagen no deja copiarla. Descárgala y súbela con «Imagen desde un archivo»."})};I.src=u})})}
+function impHojas(m){var z=mzDe(m),R=impMarco(m);return{R:R,z:z,n:MAPAPDF.hojas(R.c,R.f,$("#imp-papel").value,z?impMaz(z,true).vacia:null).L.length}}
+function impDraw(){if(!window.MAPAPDF||!$("#map-imp").open)return;var m=curMap(),hx=CQ.esHex(m),H=hx?null:impHojas(m),mucho=H&&H.n>MAPAPDF.MAX;$("#imp-tinta-l").hidden=!H||!H.z;$("#imp-go").disabled=hx||mucho;
+  $("#imp-msg").textContent=hx?"Solo se imprimen mapas de casillas cuadradas.":mucho?"Este mapa ocuparía "+H.n+" hojas y el máximo son "+MAPAPDF.MAX+". Revisa las casillas a lo ancho.":(H.n===1?"1 hoja":H.n+" hojas")+" de mapa y una con el plano de montaje."}
+$("#map-imp").addEventListener("toggle",impDraw);$("#imp-papel").onchange=impDraw;
+$("#imp-go").onclick=function(){var b=this,m=curMap(),H=impHojas(m),el=$("#imp-msg");b.disabled=true;el.textContent="Preparando el PDF…";
+  (H.z||!m.src?Promise.resolve(null):impCarga(m)).then(function(I){var F=H.z?impMaz(H.z,$("#imp-tinta").checked):I?impImg(m,I,H.R):{};
+    var by=MAPAPDF.crea({nombre:m.name,cols:H.R.c,filas:H.R.f,papel:$("#imp-papel").value,vacia:F.vacia,foto:F.foto,rejilla:CQ.grosor(m)>0,salas:H.z?H.z.salas:[],
+      muros:MURO.lista(m.mur,null).map(function(e){return[e[0]+H.R.dx,e[1]+H.R.dy,e[2],e[3]]})});
+    pdfDa(new Blob([by],{type:"application/pdf"}),MAPAPDF.nombre(m.name));el.textContent="PDF creado: "+(H.n===1?"1 hoja":H.n+" hojas")+" de mapa y una con el plano de montaje. Imprímelo al 100 %, sin ajustar a la página."})
+  .catch(function(e){console.error("mapa en PDF",e);el.textContent=e&&e.msg||"No se ha podido crear el PDF. Recarga la página y prueba otra vez."}).then(function(){b.disabled=false})};
 
 /* ---- barra del mapa al jugar (dirigir.js): mover y medir a la vista; lo demás, un grupo cada vez ---- */
 var mjG="";

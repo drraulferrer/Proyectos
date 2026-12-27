@@ -42,18 +42,36 @@
     return true;
   }
 
-  /* De centro a centro: ¿cruza algún muro o puerta cerrada? Si pasa justo por un vértice hacen falta dos para tapar. */
+  /* De centro a centro: ¿cruza algún muro o puerta cerrada? Si pasa justo por un vértice hacen falta dos para tapar, o uno que acabe en una casilla de roca. */
   function ve(m, x0, y0, x1, y1) {
     if (!hay(m)) return true;
     var M = m.mur, dx = x1 - x0, dy = y1 - y0, i, p, c, r;
-    function vertice(X, Y) { return [firme(M, X, Y, "o"), firme(M, X, Y - 1, "o"), firme(M, X, Y, "n"), firme(M, X - 1, Y, "n")].filter(Boolean).length > 1; }
+    function roca(X, Y) { return [[X, Y], [X - 1, Y], [X, Y - 1], [X - 1, Y - 1]].some(function (q) { return (m.ter || {})[q[0] + "," + q[1]] === "w"; }); }
+    function vertice(X, Y) { var n = [firme(M, X, Y, "o"), firme(M, X, Y - 1, "o"), firme(M, X, Y, "n"), firme(M, X - 1, Y, "n")].filter(Boolean).length; return n > 1 || n === 1 && roca(X, Y); }
+    /* junto al marco de una puerta tampoco se cuela la mirada rozando la roca; la de los extremos sí se ve */
+    function marco(x, y, n) {
+      if (!(n ? firme(M, x - 1, y, "n") || firme(M, x + 1, y, "n") : firme(M, x, y - 1, "o") || firme(M, x, y + 1, "o"))) return false;
+      return [[x, y], n ? [x, y - 1] : [x - 1, y]].some(function (q) { return (m.ter || {})[q[0] + "," + q[1]] === "w" && !(q[0] === x0 && q[1] === y0) && !(q[0] === x1 && q[1] === y1); });
+    }
     for (i = Math.min(x0, x1) + 1; i <= Math.max(x0, x1); i++) {
       p = y0 + 0.5 + dy * (i - x0 - 0.5) / dx; r = Math.round(p);
-      if (Math.abs(p - r) < 1e-9) { if (vertice(i, r)) return false; } else if (firme(M, i, Math.floor(p), "o")) return false;
+      if (Math.abs(p - r) < 1e-9) { if (vertice(i, r)) return false; } else if (firme(M, i, Math.floor(p), "o") || marco(i, Math.floor(p), false)) return false;
     }
     for (i = Math.min(y0, y1) + 1; i <= Math.max(y0, y1); i++) {
       c = x0 + 0.5 + dx * (i - y0 - 0.5) / dy; r = Math.round(c);
-      if (Math.abs(c - r) >= 1e-9 && firme(M, Math.floor(c), i, "n")) return false; // los vértices ya se han mirado
+      if (Math.abs(c - r) >= 1e-9 && (firme(M, Math.floor(c), i, "n") || marco(Math.floor(c), i, true))) return false; // los vértices ya se han mirado
+    }
+    return true;
+  }
+
+  /* Lo mismo con las casillas de roca (ter = w): la de los extremos se ve, y entre dos que se tocan por la esquina no se cuela la mirada. */
+  function libre(m, x0, y0, x1, y1) {
+    var T = m.ter || {}, n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2, i, cx, cy, ax = x0, ay = y0;
+    function w(x, y) { return T[x + "," + y] === "w"; }
+    for (i = 1; i <= n; i++) {
+      cx = Math.floor(x0 + 0.5 + (x1 - x0) * i / n); cy = Math.floor(y0 + 0.5 + (y1 - y0) * i / n);
+      if ((cx !== x0 || cy !== y0) && (cx !== x1 || cy !== y1) && w(cx, cy) || cx !== ax && cy !== ay && w(cx, ay) && w(ax, cy)) return false;
+      ax = cx; ay = cy;
     }
     return true;
   }
@@ -98,5 +116,5 @@
     }).join("");
   }
 
-  g.MUROS = { borde: borde, poner: poner, abrir: abrir, pasa: pasa, ve: ve, toca: toca, lista: lista, deLista: deLista, limpia: limpia, svg: svg };
+  g.MUROS = { borde: borde, poner: poner, abrir: abrir, pasa: pasa, ve: ve, libre: libre, toca: toca, lista: lista, deLista: deLista, limpia: limpia, svg: svg };
 })(typeof window !== "undefined" ? window : globalThis);
