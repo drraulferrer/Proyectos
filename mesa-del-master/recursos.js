@@ -51,6 +51,12 @@
     return Object.keys(o).length ? o : null;
   }
 
+  /* La tienda que el máster tiene abierta en la escena (tienda.js): viaja con los recursos para que el jugador compre desde el móvil. */
+  function tienda(x) {
+    if (!esObj(x) || typeof x.k !== "string" || !/^[a-z]{2,12}$/.test(x.k)) return null;
+    return { k: x.k, t: x.t === "aldea" || x.t === "ciudad" ? x.t : "pueblo", n: txt(x.n, LIM.nombre) };
+  }
+
   function limpia(r) {
     if (!esObj(r)) return null;
     var o = {}, ofi = oficial(r.ofi);
@@ -77,6 +83,8 @@
     if (typeof r.po === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(r.po)) o.po = r.po;
     // el objetivo que el jugador tiene siempre a la vista (objetivo.js)
     if (typeof r.ob === "string" && txt(r.ob, 140)) o.ob = txt(r.ob, 140);
+    var td = tienda(r.td);
+    if (td) o.td = td;
     return o;
   }
 
