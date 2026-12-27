@@ -71,7 +71,7 @@ test("quién usa cada figura guardada", () => {
 });
 
 test("con el cupo lleno se puede rehacer la figura propia, porque la anterior se borra", () => {
-  const L = Array.from({ length: 16 }, (_, i) => ({ id: "f" + i, n: "x", tx: 1 })), f = { "p:a": { m: "f0" }, "n:ogro": { m: "f1" } };
+  const L = Array.from({ length: F.CUPO }, (_, i) => ({ id: "f" + i, n: "x", tx: 1 })), f = { "p:a": { m: "f0" }, "n:ogro": { m: "f1" } };
   assert.equal(F.lleno(L, f, PJ), true);
   assert.equal(F.lleno(L, f, PJ, "p:a"), false);
   assert.equal(F.lleno(L, f, PJ, "p:nuevo"), true);
