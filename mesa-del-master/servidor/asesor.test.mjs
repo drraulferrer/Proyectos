@@ -47,3 +47,17 @@ test("los pasos guían de la idea a la propuesta y saltan la subclase antes de n
   assert.deepEqual(A.pasos(1), ["Concepto", "Clase", "Especie", "Trasfondo", "Personalidad", "Aspecto y nombre"]);
   assert.deepEqual(A.pasos(3).slice(0, 4), ["Concepto", "Clase", "Subclase", "Especie"]);
 });
+
+test("el encargo de la historia personal lleva la ficha, la campaña, los límites y lo ya confirmado", () => {
+  const t = A.historia({ name: "Vesna", banderas: { conflicto: [{ t: "Debe dinero a su hermana", ok: true }, { t: "Sin confirmar", ok: false }] } }, "Vesna, tiefling pícara, nivel 1", { limites: "Sin arañas", titulo: "La mina ahogada", desc: "Una mina se inunda." });
+  ["Vesna, tiefling pícara, nivel 1", "Sin arañas", "La mina ahogada", "Una mina se inunda.", "Debe dinero a su hermana"].forEach((x) => assert.ok(t.includes(x), x));
+  assert.ok(!t.includes("Sin confirmar"));
+  assert.match(t, /"historia":"".*"vinculo":"".*"defecto":""/);
+  assert.match(t, /nivel 1/);
+});
+
+test("si ya hay historia, el encargo la respeta; sin nada más tampoco falla", () => {
+  assert.match(A.historia({ name: "Vesna", bio: "Creció en un faro." }, "", {}), /Creció en un faro\./);
+  const t = A.historia(null, null, null);
+  assert.ok(!/undefined|null|LÍMITES|CAMPAÑA/.test(t), t);
+});
