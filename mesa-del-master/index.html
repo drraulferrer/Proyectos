@@ -10686,13 +10686,14 @@ route();draw();
 })();
 </script>
 
-<script src="version.js?v=1"></script>
+<script src="version.js?v=2"></script>
 <script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol)&&!(window.claude&&window.claude.use)){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
 navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.t==="version")nuevaV()})}
-function nuevaV(luego){if(document.getElementById("nueva-v"))return;
+var NV=0; /* reloj del aviso: mientras está puesto, sigue a la ventana que tape la app */
+function nuevaV(luego){if(NV)return;
   var b=document.createElement("div");b.id="nueva-v";b.setAttribute("role","status");b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));z-index:95;display:flex;gap:10px;align-items:center;padding:8px 10px 8px 14px;border-radius:12px;background:var(--raised);border:1px solid var(--brass);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:.9rem;width:max-content;max-width:calc(100vw - 24px)";
   var t=document.createElement("span");t.textContent="Hay una versión nueva.";var ok=document.createElement("button");ok.type="button";ok.className="pri";ok.textContent="Actualizar";ok.onclick=function(){location.reload()};
-  var no=document.createElement("button");no.type="button";no.className="ghost";no.textContent="Luego";no.onclick=function(){b.remove();if(luego)luego()};b.appendChild(t);b.appendChild(ok);b.appendChild(no);document.body.appendChild(b)}
+  var no=document.createElement("button");no.type="button";no.className="ghost";no.textContent="Luego";no.onclick=function(){clearInterval(NV);NV=0;b.remove();if(luego)luego()};b.appendChild(t);b.appendChild(ok);b.appendChild(no);VERSION.cuelga(b,document);NV=setInterval(function(){VERSION.cuelga(b,document)},700)}
 /* con la app ya abierta (version.js): al volver a primer plano, al recuperar la red y cada diez minutos */
 (function(){if(!window.VERSION||!/^https?:$/.test(location.protocol)||window.claude&&window.claude.use)return;var sinApi=false;
   function marca(){return fetch("./",{method:"HEAD",cache:"no-store"}).then(function(r){return r.ok&&r.headers.get("etag")||""})} // la copia de GitHub Pages no tiene servidor
