@@ -92,6 +92,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--divider);colo
 
   <section id="entrar">
     <h2>Entrar por primera vez</h2>
+    <p>Si no has usado nunca la app, haz la <a id="prac" href="./?practica=1">partida de práctica</a>: seis pasos con un personaje de ejemplo en los que hablas con el máster, tiras, mueves tu figura, atacas y gastas una poción. La juegas a solas y no llega a ninguna mesa. La invitación también la ofrece; si pulsas «Ya conozco la app», ese navegador no vuelve a proponértela, y la encuentras aquí y en «La mesa», dentro de «Ajustes de este dispositivo».</p>
     <p>Al abrir el enlace aparece un sobre cerrado con el lacre de la mesa. Al tocar el lacre se parte, la solapa se abre y sale la carta: lleva la portada de la historia, la fecha y la hora, el lugar y el mensaje del máster, si los ha puesto. Si el móvil tiene activado «Reducir movimiento» en sus ajustes de accesibilidad, la carta aparece directamente, sin animación. Pruébalo con esta mesa de ejemplo (me la invento).</p>
     <div class="demo" id="d-env">
       <button type="button" class="env" id="env" aria-label="Abrir la invitación"><img src="img/app/lacre.webp" alt=""></button>
@@ -265,7 +266,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--divider);colo
   function rnd(n){var a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n+1}
   /* volver a la mesa: solo con un código con la forma que usa el sitio */
   var m=/[?&]m=([a-z0-9]{12})(?:&|$)/.exec(location.search),back=$("#back");
-  if(m){back.href="./?m="+m[1];back.hidden=false}
+  if(m){back.href="./?m="+m[1];back.hidden=false;$("#prac").href="./?practica=1&de="+m[1]}
   /* sobre e invitación */
   $("#env").onclick=function(){var b=this,rm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;b.classList.add("go");
     setTimeout(function(){b.hidden=true;$("#env-hint").hidden=true;$("#letter").hidden=false;$("#e-name").focus()},rm?0:600)};

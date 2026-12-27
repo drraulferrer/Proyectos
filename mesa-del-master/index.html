@@ -2250,6 +2250,11 @@ label{display:flex;flex-direction:column;gap:3px}
   .ac-pi{font-size:1.1rem;margin:0}.ac-pi b{font-size:2.4rem;line-height:1}.ac-ej{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;border-top:1px solid var(--line);padding:4px 0}.ac-ej .ck{flex:1 1 11em}#ps-act .ac-n{display:flex;flex-direction:row;align-items:center;gap:8px;color:var(--muted)}.ac-n input{width:5em;min-height:44px}
   .ac-num{font-size:min(44vw,15rem);line-height:1;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}.ac-u{text-align:center;font-size:1.3rem}.ac-m:empty{display:none}
   .ac-cam{position:relative;height:72dvh;background:#000;border-radius:var(--r);overflow:hidden}.ac-cam video,.ac-cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}.ac-cam video{opacity:.55}.ac-cam .ac-num{position:absolute;inset:8px 0 auto;margin:0;color:#fff;font-size:min(30vw,11rem);text-shadow:0 2px 14px #000}.ac-cam .ac-av{position:absolute;inset:auto 0 0;margin:0;padding:14px;background:rgba(0,0,0,.72);color:#fff;font-size:1.7rem;line-height:1.2;text-align:center}
+  #ps-prac{position:sticky;top:env(safe-area-inset-top,0px);z-index:45;order:-1;width:min(1040px,100%);box-sizing:border-box;padding:4px 6px 10px 14px;border:1px solid var(--brass);border-radius:var(--r);background:var(--surface);color:var(--ink)}#ps-prac p{margin:0;line-height:1.35;padding-right:8px}#ps-prac .rowb{display:flex;align-items:center;gap:4px;min-height:44px}#ps-prac .rowb>span{flex:1;min-width:0;color:var(--ink);font-size:1rem}#ps-prac .rowb small{color:var(--muted);font-size:.85rem;white-space:nowrap}#ps-prac .rowb button{min-height:44px;padding:0 10px}#ps-prac>.pri{margin-top:8px;min-height:44px}
+  .ps-prac #ps.ps-fino .ps-hd,.ps-prac .ps-hd{position:static;box-shadow:none}
+  .ps-prac :is(#ps-cal,#ps-next,#ps-iam,#ps-myrsvp,#ps-pausa,#ps-son,#ps-codigo,#ps-lim,#ps-aj,#ps-tab-cod,#ps-mar,.ps-cambia,.ch-mic,.ch-reac){display:none!important}
+  .ps-tabs button.ps-aqui{color:var(--brass);outline:2px solid var(--brass);outline-offset:-4px;border-radius:var(--r)}
+  .ps-prac-of h2,.ps-prac-of p{margin:0}.ps-letter .ps-prac-of{background:none;border:0;border-top:1px solid #d2c198;border-radius:0;padding:14px 0 0;color:#2a1d0c;font-style:normal;font-family:var(--body);font-size:1rem;width:auto}.ps-letter .ps-prac-of h2{color:#4a2c12}.ps-letter .ps-prac-of button:not(.pri){background:#fbf4e0;color:#2a1d0c;border:1px solid #b9a678}
   #ps-act-b{align-self:flex-start;min-height:44px}#ps.ps-fino #ps-act-b{order:3;align-self:center}
   .ps-hd p.ps-mar{align-self:flex-start;padding:3px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--muted);font-size:.9rem}.ps-hd p.ps-mar.si{border-color:var(--brass);color:var(--ink)}#ps.ps-fino .ps-mar{order:2;align-self:center}
   .ps-hd p#ps-obj{color:var(--ink);overflow-wrap:anywhere}.ps-hd p#ps-obj b{color:var(--brass)}#ps.ps-fino #ps-obj{order:4;flex:1 0 100%;font-size:.95rem;line-height:1.35}
@@ -2380,6 +2385,7 @@ label{display:flex;flex-direction:column;gap:3px}
         <p class="sub">Escribe a quién va dirigido y copia su enlace: el sobre le llega a su nombre y el formulario de entrada lo trae ya escrito. El nombre viaja en el propio enlace y no se guarda en el servidor.</p>
         <label class="wide">Para<input id="sj-para" maxlength="40" placeholder="Marta" autocomplete="off"></label>
         <div class="sj-link"><input id="sj-para-link" readonly aria-label="Enlace con nombre"><button type="button" id="sj-para-copy">Copiar su enlace</button></div>
+        <p class="sub">Quien no haya usado nunca la app puede hacer antes una partida de práctica. La invitación ya la ofrece; si prefieres mandarla aparte, copia el enlace.</p><div class="bar"><button type="button" id="sj-prac">Copiar el enlace de la práctica</button></div>
       </div>
       <div class="card"><h3>Quién ha entrado</h3><div id="sj-players"><p class="sub">Todavía nadie.</p></div><div id="sj-prop" hidden></div></div>
       <div class="card"><h3>Equilibrio del grupo</h3><div id="sj-eq"></div></div>
@@ -2659,7 +2665,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=5"></script><script src="voz.js?v=2"></script><script src="icono.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=2"></script><script src="conjuros-fx.js?v=2"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=7"></script><script src="area.js?v=2"></script><script src="objetivo.js?v=1"></script><script src="ejemplo.js?v=1"></script><script src="prueba.js?v=1"></script>
+<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=2"></script><script src="conjuros-fx.js?v=2"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=7"></script><script src="area.js?v=2"></script><script src="objetivo.js?v=1"></script><script src="ejemplo.js?v=1"></script><script src="prueba.js?v=1"></script><script src="practica-guion.js?v=1"></script><script src="practica.js?v=1"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=5"></script><script src="aspecto.js?v=1"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=7"></script><script src="oficial.js?v=2"></script><script src="pdfbase.js?v=2"></script><script src="fichapdf.js?v=2"></script>
 <script>
 (function(){
@@ -2703,9 +2709,11 @@ function norm(o){var b=blank(),SN=window.SANEO;if(!o||typeof o!=="object")return
     b.party.forEach(function(p){if(!p.story)p.story=st.id});b.stories=[st];b.storyId=st.id}
   b.notes="";return b}
 /* «Probar como jugador» (prueba.js): en esa pestaña todo se guarda con otra clave, así que no hay cuenta, ni mesa conectada, ni partida que tocar. */
-var PRU=(function(){try{return!/[?&]m=/.test(location.search)&&!(window.claude&&window.claude.use)&&sessionStorage.getItem(PRUEBA.CLAVE+"-on")==="1"&&!!localStorage.getItem(PRUEBA.CLAVE)}catch(e){return false}})();
+/* ?practica=1: la partida de práctica del jugador. Todo lo que guarde la página cuelga entonces de otra clave (practica.js). */
+var PRAC=PRACTICA.lee(location.search);if(window.claude&&window.claude.use)PRAC=null;
+var PRU=(function(){try{return!PRAC&&!/[?&]m=/.test(location.search)&&!(window.claude&&window.claude.use)&&sessionStorage.getItem(PRUEBA.CLAVE+"-on")==="1"&&!!localStorage.getItem(PRUEBA.CLAVE)}catch(e){return false}})();
 var pruImg={}; /* imágenes que la prueba escribe o borra: solo en memoria */
-var S=blank(), LSP="mesa-master-v1", LS=PRU?PRUEBA.CLAVE:"mesa-master-v1", players=false, tv=false, mode="norm";
+var S=blank(), LSP="mesa-master-v1", LS=PRAC?PRACTICA.CLAVE:PRU?PRUEBA.CLAVE:"mesa-master-v1", players=false, tv=false, mode="norm";
 try{var raw=localStorage.getItem(LS);if(raw)S=norm(JSON.parse(raw));players=localStorage.getItem(LS+"-players")==="1"&&!!(window.claude&&window.claude.use);try{if(location.hash==="#jugadores"){sessionStorage.setItem(LS+"-jug","1");location.hash="mapa-completo"}if(sessionStorage.getItem(LS+"-jug")==="1"){players=true;tv=window.MESATV?MESATV.esMesa({marca:"1",artefacto:!!(window.claude&&window.claude.use)}):false}}catch(e){}}catch(e){}
 
 if(PRU){players=true;tv=false}
@@ -8567,7 +8575,7 @@ function psSrvOk(u){return/^https:\/\/[a-z0-9.-]+(:\d+)?(\/[\w\/.-]*)?$/i.test(u
 /* Con la conexión cortada (algunas operadoras bloquean la web) la petición no falla: se queda colgada. Por eso lleva un tope. */
 var PS_TOPE=15000,PS_CORTE="El servidor de la mesa no contesta. Puede ser la conexión: algunas operadoras bloquean esta web. Prueba con otra red o con una VPN y vuelve a intentarlo.";
 var PS_VUELO=0; /* envíos sin contestar */
-function psApi(m,path,body,tk){var h={};if(m!=="GET"){PS_VUELO++;var baja=function(){PS_VUELO--}}if(body!==undefined)h["content-type"]="application/json";if(tk)h.authorization="Bearer "+tk;
+function psApi(m,path,body,tk){if(PRAC)return pracPide(m,path,body);var h={};if(m!=="GET"){PS_VUELO++;var baja=function(){PS_VUELO--}}if(body!==undefined)h["content-type"]="application/json";if(tk)h.authorization="Bearer "+tk;
   var ya=m==="GET"&&window.PS_YA?window.PS_YA(path,tk):null,ab=ya?ya.ab:window.AbortController?new AbortController():null,tt=ab?setTimeout(function(){ab.abort()},m==="GET"?PS_TOPE:PS_TOPE*3):0;
   function pide(){return fetch(psRoot()+"api/"+path,{method:m,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",signal:ab?ab.signal:undefined})}
   // lo adelantado al abrir puede ser de hace un segundo: tras usarlo se vuelve a preguntar, y si falló se pide de nuevo
@@ -9182,6 +9190,7 @@ function psAuto(s,m){if(!m.t||PSA.busy)return;var snap=psSnap(s),h=psInvH(snap);
   $("#sj-key-copy").onclick=function(){psCopy($("#sj-key").value,function(){msg("Clave de máster copiada. Guárdala en un sitio seguro.")})};
   $("#sj-franja").onchange=function(){stFranja(this.value);sjDraw()};
   $("#sj-para").oninput=sjPara;
+  $("#sj-prac").onclick=function(){var m=sjMesa(story());psCopy(PRACTICA.enlace(psRoot()||location.origin+location.pathname,m?m.id:""),function(){msg("Enlace de la práctica copiado.")})};
   $("#sj-para-copy").onclick=function(){var n=INV?INV.nombre($("#sj-para").value):"";if(!n){msg("Escribe antes el nombre de quien recibe el sobre.");return}psCopy($("#sj-para-link").value,function(){msg("Enlace de "+n+" copiado.")})};
   $("#sj-ia").onclick=function(){var btn=this,s0=story(),el=$("#sj-ia-msg");if(!s0||!INV)return;var inv=s0.invite||{};
     if(inv.texto&&!confirm("La propuesta sustituye el mensaje que hay escrito. ¿Seguir?"))return;btn.disabled=true;
@@ -9890,7 +9899,8 @@ function tbBind(){var sv=$("#tb-svg");
     TB.stroke={c:TB.col,p:[Math.round(p.x),Math.round(p.y)]}});
   sv.addEventListener("pointermove",function(e){var k=TB.stroke,st=TB.st;if(!k||!st)return;var p=at(e);if(!p)return;var n=k.p.length,dx=p.x-k.p[n-2],dy=p.y-k.p[n-1];
     if(dx*dx+dy*dy<st.c*st.c*.02||n>=400)return;k.p.push(Math.max(0,Math.min(st.w,Math.round(p.x))),Math.max(0,Math.min(st.h,Math.round(p.y))));sv.innerHTML=tbSvg(st)});
-  function up(){var k=TB.stroke;TB.stroke=null;if(!k||k.p.length<4){tbDraw();return}k.p[0]=Math.max(0,Math.min(TB.st.w,k.p[0]));k.p[1]=Math.max(0,Math.min(TB.st.h,k.p[1]));TB.mine.push(k);tbDraw();
+  function up(){var k=TB.stroke;TB.stroke=null;if(!k)return; /* sin trazo no se repinta: con ratón, cambiar el mapa al soltar se come el clic */
+    if(k.p.length<4){tbDraw();return}k.p[0]=Math.max(0,Math.min(TB.st.w,k.p[0]));k.p[1]=Math.max(0,Math.min(TB.st.h,k.p[1]));TB.mine.push(k);tbDraw();
     psApi("POST","mesas/"+PS.id+"/tablero/jugadas",{tipo:"trazo",c:k.c,p:k.p},PS.me.token).then(function(){setTimeout(tbPoll,1500)},function(er){TB.mine=TB.mine.filter(function(x){return x!==k});tbSay(er.message)})}
   sv.addEventListener("pointerup",up);sv.addEventListener("pointercancel",up);
   tbPoll();if(!TB.timer)TB.timer=setInterval(function(){if(!document.hidden)tbPoll()},2500)}
@@ -9899,7 +9909,7 @@ function tbBind(){var sv=$("#tb-svg");
 var PS={id:"",me:null,snap:null,t:0,players:[],tab:"mesa",pg:0,open:false,rsvp:"",note:"",unread:false,built:false,para:"",ficha:null,modo:"n",pjKey:"",pjForm:false,pjMsg:"",gu:null,gd:null,guT:0};
 function psKey(){return LS+"-ps-"+PS.id}
 /* Safari de iPhone: el icono de la pantalla de inicio se lleva el acceso, si la página se cargó con la cookie ya puesta (icono.js). */
-function psIcono(){var tk=PS.me&&PS.me.token,IC=window.ICONO;if(!tk||!IC||PS.ico===tk||!IC.haceFalta(navigator))return;PS.ico=tk;
+function psIcono(){if(PRAC)return;var tk=PS.me&&PS.me.token,IC=window.ICONO;if(!tk||!IC||PS.ico===tk||!IC.haceFalta(navigator))return;PS.ico=tk;
   psApi("POST","mesas/"+PS.id+"/manifest",{},tk).then(function(d){if(d.ya)return;var k=LS+"-ps-ico";
     try{if(sessionStorage.getItem(k)===IC.marca(tk))return;sessionStorage.setItem(k,IC.marca(tk))}catch(e){return} /* una vez: si no acepta cookies, no se insiste */
     var t=setInterval(function(){if(!PS.me||PS.me.token!==tk){clearInterval(t);return}
@@ -10171,7 +10181,7 @@ function psInvite(){var sn=PS.snap||{},inv=sn.inv||{},root=$("#ps"),when=psWhen(
     (sn.system?'<p class="dj-m">'+esc(psStr(sn.system,80))+'</p>':"")+'<img id="ps-cov" src="'+esc(psCover())+'" alt="">'+(TRA&&TRA.esClave(sn.tr)?'<p class="ps-tra-b"><button type="button" data-ps-tra="'+esc(sn.tr)+'">Ver el tráiler</button></p>':"")+
     (when?'<p class="ps-when">'+esc(when)+'</p>'+psCalBtn(sn):'<p class="dj-m">La fecha de la próxima sesión está por decidir.'+(vota?" Más abajo puedes marcar qué días te vienen bien.":"")+'</p>')+reuBtn(sn)+
     (inv.lugar?'<p>'+esc(psStr(inv.lugar,120))+'</p>':"")+(sn.lvl?'<p class="ps-lvl">'+esc(psStr(sn.lvl,240))+'</p>':"")+(sn.adult?'<p class="ps-lvl">Historia para mayores de 18 años.</p>':"")+(inv.texto?'<p class="ps-tx">'+esc(psStr(inv.texto,1200))+'</p>':"")+(inv.firma?'<p class="ps-sig">'+esc(psStr(inv.firma,60))+'</p>':"")+(psInfHtml(sn.inf)?'<details class="ps-inf"><summary>Leer el informe de la aventura</summary>'+psInfHtml(sn.inf)+'</details>':"")+
-    '<form id="ps-join" autocomplete="off"><label>Tu nombre<input id="ps-name" maxlength="40" required autocomplete="given-name" value="'+esc(PS.para)+'"></label>'+
+    pracOferta()+'<form id="ps-join" autocomplete="off"><label>Tu nombre<input id="ps-name" maxlength="40" required autocomplete="given-name" value="'+esc(PS.para)+'"></label>'+
     '<label>Tu personaje<select id="ps-pc"><option value="">Todavía no lo sé</option>'+party.map(function(p){var n=psStr(p&&p.name,60);return n?'<option value="'+esc(n)+'">'+esc(n)+(p.info?" · "+esc(psStr(p.info,90)):"")+'</option>':""}).join("")+(HJ?'<option value="\u0001mio">Traigo mi propio personaje</option>':"")+'</select></label>'+
     (GU&&HJ?'<div class="ps-guia" id="ps-guia" data-gu="inv"></div>':"")+
     '<div id="ps-mio" hidden><p class="dj-m">Rellena lo que sepas: el máster recibe la ficha, la revisa y la añade al grupo. Podrás cambiarla después en la pestaña «Personaje».</p>'+psFichaForm("psm-",null)+'</div>'+
@@ -10219,7 +10229,7 @@ function psSiteBuild(){var root=$("#ps");PS.built=true;TB.cbKey="";if(TB.v3){TB.
       '<div id="ps-libro"><div class="dj-tabs" id="ps-dtabs" role="group" aria-label="Secciones del diario"></div><div class="dj-book" id="ps-book"></div><div class="dj-nav"><button type="button" id="ps-prev">← Anterior</button><span id="ps-pos" role="status"></span><button type="button" id="ps-next-pg">Siguiente →</button></div></div></div>'+
     '<div class="ps-pane" id="ps-p-tablero"><figure class="tb-amb" id="tb-amb" hidden><img alt="La escena"></figure><div id="tb-cb"></div><details class="ps-box tb-mapd" id="tb-mapd" open><summary>Mapa<span id="tb-n"></span></summary><div class="tb-bar" id="tb-bar"></div><div id="tb-3d" hidden></div><div class="tb-wrap" id="tb-wrap"><div class="tb-stage" id="tb-stage"><img id="tb-img" alt="" hidden><svg id="tb-svg" xmlns="http://www.w3.org/2000/svg"></svg></div></div><p class="sub" id="tb-msg" role="status"></p></details></div>'+
     '<div class="ps-pane" id="ps-p-chat"><div class="ps-box"><div id="ps-chat"></div></div></div><div class="ps-pane" id="ps-p-codice" hidden></div>'+
-    '<div id="ps-pide" role="alert" hidden></div><details id="ps-lim" class="ps-box" hidden><summary>Tus límites</summary><div id="ps-lim-c"></div></details><div id="ps-codigo" class="ps-box"></div><details id="ps-aj" class="ps-box" hidden><summary>Ajustes de este dispositivo</summary><label id="ps-desp" class="ps-hint" style="flex-direction:row;justify-content:center;align-items:center;gap:8px;min-height:44px" hidden><input type="checkbox" id="ps-desp-c"> Mantener la pantalla encendida</label><div id="ps-avi" hidden><label class="ps-hint" style="flex-direction:row;justify-content:center;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="ps-avi-c"> Avisos con la app cerrada</label><p class="ps-hint" id="ps-avi-m" role="status"></p><p class="ps-hint"><button type="button" class="ghost" id="ps-pase">Seguir en otro sitio</button></p><p class="ps-hint" id="ps-pase-m" role="status"></p></div><p class="ps-hint"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p><p class="ps-hint"><button type="button" class="ghost" id="ps-leave">Salir de esta mesa en este navegador</button></p></details>';
+    '<div id="ps-pide" role="alert" hidden></div><details id="ps-lim" class="ps-box" hidden><summary>Tus límites</summary><div id="ps-lim-c"></div></details><div id="ps-codigo" class="ps-box"></div><details id="ps-aj" class="ps-box" hidden><summary>Ajustes de este dispositivo</summary><label id="ps-desp" class="ps-hint" style="flex-direction:row;justify-content:center;align-items:center;gap:8px;min-height:44px" hidden><input type="checkbox" id="ps-desp-c"> Mantener la pantalla encendida</label><div id="ps-avi" hidden><label class="ps-hint" style="flex-direction:row;justify-content:center;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="ps-avi-c"> Avisos con la app cerrada</label><p class="ps-hint" id="ps-avi-m" role="status"></p><p class="ps-hint"><button type="button" class="ghost" id="ps-pase">Seguir en otro sitio</button></p><p class="ps-hint" id="ps-pase-m" role="status"></p></div><p class="ps-hint"><a href="manual.html?m='+PS.id+'">Cómo se usa</a></p><p class="ps-hint"><button type="button" class="ghost" data-prac="ir">Hacer la partida de práctica</button></p><p class="ps-hint"><button type="button" class="ghost" id="ps-leave">Salir de esta mesa en este navegador</button></p></details>';
   root.querySelector(".ps-tabs").addEventListener("click",function(e){var b=e.target.closest("[data-ps-tab]");if(b)psVe(b.getAttribute("data-ps-tab"))});
   $("#ps-turno").addEventListener("click",function(e){var b=e.target.closest("[data-ps-ir]");if(b)psVe(b.getAttribute("data-ps-ir"))});psAbre();
   function rsvpClick(e){var b=e.target.closest("[data-ps-rsvp]");if(!b||!PS.me)return;var mine=psMine(),v=b.getAttribute("data-ps-rsvp");if(mine&&mine.rsvp===v)v="";
@@ -10262,9 +10272,9 @@ function psSite(){if(!PS.built)psSiteBuild();var root=$("#ps"),sn=PS.snap||{},in
   $("#ps-codigo").hidden=$("#ps-lim").hidden=$("#ps-aj").hidden=PS.tab!=="mesa";$("#ps-son").hidden=psSonOculto();$("#ps-desp").hidden=PS.tab!=="mesa"||!DSP.puede();$("#ps-avi").hidden=PS.tab!=="mesa";$("#ps-desp-c").checked=dspSi();DSP.mira();psLimDraw();$("#ps-dot").hidden=!PS.unread;if(PS.tab==="diario"&&(PS.dv||"notas")==="notas")PS.notaNueva=false;$("#ps-dot-n").hidden=!PS.notaNueva;$("#ps-dot-p").hidden=!guNueva()&&!oriPide1();
   var dv=PS.dv||"notas";$("#ps-notas").hidden=dv!=="notas";$("#ps-libro").hidden=dv!=="libro";[].forEach.call(document.querySelectorAll("[data-ps-dv]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-ps-dv")===dv)});
   if(PS.tab==="mesa"){var party=Array.isArray(sn.party)?sn.party.slice(0,20):[];
-    var pm=feCaja()+(guNueva()?'<div class="ps-box"><h2>Tienes una propuesta de personaje</h2><p style="margin:0">El máster te propone a '+esc(HJ.resumen(PS.gd.propuesta))+'.</p><div class="bar"><button type="button" class="pri" data-gu-ver="1">Ver el personaje</button></div></div>':"")+(inv.texto?'<div class="ps-box"><h2>Del máster</h2><p style="white-space:pre-wrap;margin:0;overflow-wrap:anywhere">'+esc(psStr(inv.texto,1200))+'</p>'+(inv.firma?'<p class="sub" style="text-align:right">'+esc(psStr(inv.firma,60))+'</p>':"")+'</div>':"")+(psInfHtml(sn.inf)?'<details class="ps-box ps-inf"><summary>Informe de la aventura</summary>'+psInfHtml(sn.inf)+'</details>':"")+
+    var pm=feCaja()+pracOferta()+(guNueva()?'<div class="ps-box"><h2>Tienes una propuesta de personaje</h2><p style="margin:0">El máster te propone a '+esc(HJ.resumen(PS.gd.propuesta))+'.</p><div class="bar"><button type="button" class="pri" data-gu-ver="1">Ver el personaje</button></div></div>':"")+(inv.texto?'<div class="ps-box"><h2>Del máster</h2><p style="white-space:pre-wrap;margin:0;overflow-wrap:anywhere">'+esc(psStr(inv.texto,1200))+'</p>'+(inv.firma?'<p class="sub" style="text-align:right">'+esc(psStr(inv.firma,60))+'</p>':"")+'</div>':"")+(psInfHtml(sn.inf)?'<details class="ps-box ps-inf"><summary>Informe de la aventura</summary>'+psInfHtml(sn.inf)+'</details>':"")+
       '<div class="ps-box"><h2>El grupo</h2>'+(mine&&mine.rsvp==="si"&&!vota?'<details class="ps-cambia"><summary>Cambiar mi respuesta</summary>'+psRsvpBtns("si")+'</details>':"")+
-      (JUGADOR.grupo(PS.players,party).map(function(x){var j=x.j,pj=psStr(x.pj,60),t='<b>'+esc(pj||j.nombre)+'</b><span class="sub">'+esc([psStr(x.info,90),!j?"sin jugador":pj?"lo lleva "+j.nombre:"sin personaje"].filter(Boolean).join(", "))+'</span>';
+      (JUGADOR.grupo(PS.players,party).map(function(x){var j=x.j,pj=psStr(x.pj,60),t='<b>'+esc(pj||j.nombre)+'</b><span class="sub">'+esc([psStr(x.info,90),!j?"sin jugador":pj?PRAC&&PS.me&&j.id===PS.me.id?"lo llevas tú":"lo lleva "+j.nombre:"sin personaje"].filter(Boolean).join(", "))+'</span>';
         return'<div class="sj-who">'+psCompB(pj,t)+(!j?"":vota?feTag(j):psRsvpTag(j.rsvp))+'</div>'}).join("")||'<p class="sub">Aún no ha entrado nadie más.</p>')+'</div>';
     // si no ha cambiado nada no se repinta: el foco se queda donde estaba al cerrar la ficha de un compañero
     if(PS.mesaH!==pm||!$("#ps-p-mesa").firstChild){PS.mesaH=pm;$("#ps-p-mesa").innerHTML=pm}}
@@ -10599,11 +10609,41 @@ function psPjBind(){var el=$("#ps-p-pj");
     bt.disabled=true;
     psFichaPon(f).then(function(){psSite()},function(er){bt.disabled=false;PS.pjMsg=er.message;psPj()})})}
 function psFail(t){chStop();window.PS_YA=null;$("#ps").innerHTML='<div class="ps-box" style="margin-top:14vh"><h2>No se puede abrir la mesa</h2><p class="sub">'+esc(t)+'</p><div class="bar"><button type="button" id="ps-retry">Reintentar</button></div></div>';$("#ps-retry").onclick=function(){PS.built=false;psLoad()}}
-function psRender(){if(PS.me){psSite();psIcono()}else{PS.built=false;psInvite()}}
+function psRender(){if(PS.me){psSite();psIcono();pracPinta()}else{PS.built=false;psInvite()}}
 function psLoad(){psApi("GET","mesas/"+PS.id).then(function(d){PS.snap=d.snap&&typeof d.snap==="object"?d.snap:null;PS.t=+d.t||0;PS.players=Array.isArray(d.jugadores)?d.jugadores:[];psRender()},
   function(e){psFail(e.status===404?"Este enlace no corresponde a ninguna mesa. Puede que el máster la haya cerrado.":e.message)})}
+/* ---- partida de práctica: la pantalla es la de siempre y quien contesta es practica.js, sin salir del navegador ---- */
+var PRM=null,PRV="",PRN=0;
+function pracMotor(){if(PRM)return PRM;var L=demoGrupo("practica").map(function(p){return{name:p.name,info:[p.race,p.cls,"nivel "+p.level].join(", "),f:HJ.publica(p),rec:recDe(p,null)}}),de=function(n){return L.filter(function(x){return x.name===n})[0]};
+  return PRM=PRACTICA.motor({grupo:[de("Tobías"),de("Sira")]})}
+function pracPide(m,path,body){return new Promise(function(ok,no){setTimeout(function(){try{ok(pracMotor().pide(m,path,body))}catch(e){no(e)}},60)})}
+function pracLee(){try{return localStorage.getItem(LSP+"-practica")}catch(e){return"no"}}
+function pracPon(v){try{localStorage.setItem(LSP+"-practica",v)}catch(e){}}
+/* La oferta sale en la invitación y en «La mesa» hasta que se dice que no o se termina; la respuesta vale para todas las mesas de este navegador. */
+function pracOferta(){return PRAC||!PRACTICA.ofrece(pracLee())?"":'<section class="ps-box ps-prac-of" aria-labelledby="ps-prac-t"><h2 id="ps-prac-t">¿Primera vez con la app?</h2><p>Haz antes una partida de práctica. Son seis pasos, la juegas a solas y no cambia nada de esta mesa.</p><div class="bar"><button type="button" class="pri" data-prac="ir">Practicar</button><button type="button" data-prac="no">Ya conozco la app</button></div></section>'}
+function pracPinta(){if(!PRAC||!PS.built)return;var x=pracMotor().guia(),el=$("#ps-prac"),k=JSON.stringify([x,PS.tab]);
+  if(!el){el=document.createElement("section");el.id="ps-prac";el.setAttribute("aria-label","Guía de la práctica");$("#ps").insertBefore(el,$("#ps").firstChild);PRV=""}
+  if(k===PRV)return;PRV=k;
+  [].forEach.call(document.querySelectorAll(".ps-tabs [data-ps-tab]"),function(b){var si=!x.fin&&!x.espera&&b.getAttribute("data-ps-tab")===x.tab&&PS.tab!==x.tab;b.classList.toggle("ps-aqui",si)});
+  el.innerHTML='<div class="rowb"><span><b>'+esc(x.t)+'</b>'+(x.fin?"":' <small>'+x.n+' de '+x.total+'</small>')+'</span>'+(x.fin?'<button type="button" class="ghost" data-prac="otra">Repetir</button>':'<button type="button" class="ghost" data-prac="salta" aria-label="Saltar este paso">Saltar</button>')+'<button type="button" class="ghost" data-prac="fin" aria-label="Salir de la práctica">Salir</button></div><p role="status">'+esc(x.x)+'</p>'+
+    (x.boton?'<button type="button" class="pri" data-prac="hecho">Ya la he visto</button>':x.fin&&PRAC.de?'<button type="button" class="pri" data-prac="fin">Volver a la mesa</button>':"");
+  if(x.fin)pracPon("hecha")}
+/* el reloj del guion: cuando algo cambia, la página pregunta sin esperar a su turno */
+function pracTic(){var a=PRV,n=PRN;pracPinta();if(a===PRV)return;chYa();tbPoll();recPoll();PRN=pracMotor().guia().n;if(PRN!==n)window.scrollTo(0,0)} /* lo del paso nuevo está arriba */
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-prac]"),k=b&&b.getAttribute("data-prac");if(!k)return;
+  if(k==="no"){pracPon("no");[].forEach.call(document.querySelectorAll(".ps-prac-of"),function(x){x.innerHTML='<p role="status">No volverá a salir en este navegador. Si la necesitas, está en «Cómo se usa».</p>'});return}
+  if(k==="ir"){try{sessionStorage.setItem(LSP+"-practica-vuelta",location.hash||"#")}catch(x){}location.href=PRACTICA.enlace(location.pathname,PS.id);return}
+  if(k==="otra"){location.reload();return}
+  if(k==="fin"){location.href=PRAC.de?"./?m="+PRAC.de+pracHash():"manual.html";return}
+  if(k==="salta")pracMotor().salta();else if(k==="hecho")pracMotor().hecho();pracTic()});
+function pracHash(){try{var h=sessionStorage.getItem(LSP+"-practica-vuelta")||"";return h.length>1?h:""}catch(e){return""}}
+/* de vuelta de la práctica, la invitación sale ya abierta: el sobre se rompió antes de ir */
+function pracVuelve(){try{var k=LSP+"-practica-vuelta",v=sessionStorage.getItem(k);sessionStorage.removeItem(k);return v!==null}catch(e){return false}}
+function pracEntra(){PS.id=PRACTICA.ID;PS.me=PRACTICA.YO;psCfg={srv:"",mesas:{}};
+  var root=document.createElement("div");root.id="ps";root.setAttribute("role","main");document.body.appendChild(root);document.body.classList.add("ps-on","ps-prac");psLoad();setInterval(pracTic,400)}
+if(PRAC)pracEntra();
 (function(){var m=/[?&]m=([a-z0-9]{12})(?:&|$)/.exec(location.search);if(!m||inArtifact)return;
-  PS.id=m[1];PS.para=INV?INV.leerPara(location.hash):"";PS.rapida=!!(FE&&FE.leer(location.hash));try{var me=JSON.parse(localStorage.getItem(psKey())||"null");if(me&&/^[0-9a-f]{12}$/.test(me.id)&&/^j_[0-9a-f]{48}$/.test(me.token))PS.me={id:me.id,token:me.token}}catch(e){}
+  PS.id=m[1];PS.open=pracVuelve();PS.para=INV?INV.leerPara(location.hash):"";PS.rapida=!!(FE&&FE.leer(location.hash));try{var me=JSON.parse(localStorage.getItem(psKey())||"null");if(me&&/^[0-9a-f]{12}$/.test(me.id)&&/^j_[0-9a-f]{48}$/.test(me.token))PS.me={id:me.id,token:me.token}}catch(e){}
   if(window.ICONO&&/[?&]yo=/.test(location.search)){var fu="";try{fu=localStorage.getItem(LS+"-ps-fuera-"+PS.id)||""}catch(e){}
     if(!PS.me&&(PS.me=ICONO.quien(null,location.search,fu)))try{localStorage.setItem(psKey(),JSON.stringify(PS.me))}catch(e){}
     history.replaceState(null,"",location.pathname+ICONO.limpia(location.search)+location.hash)} /* el acceso no se queda a la vista en la dirección */
