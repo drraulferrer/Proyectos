@@ -135,6 +135,24 @@
   /* El dossier, para guardarlo como nota del máster. */
   function dossier(paginas) { return [].concat.apply([], paginas || []).map(function (l) { return l.t; }).join("\n").slice(0, MAX_DOSSIER); }
 
+  function igual(a, b) { return limpio(a).toLowerCase() === limpio(b).toLowerCase(); }
+  /* El personaje del grupo que lleva ese nombre: primero el de la historia abierta y, si no está en ella, el de cualquier otra. */
+  function cual(grupo, nombre, historia) {
+    var L = (grupo || []).filter(function (p) { return igual(p.name, nombre); });
+    return L.filter(function (p) { return p.story === historia; })[0] || L[0] || null;
+  }
+  /* Las notas de cada historia con el dossier puesto en la del personaje; null en las que no cambian. Una copia idéntica en una
+     historia donde el personaje no está se quita: la dejó ahí una importación anterior. */
+  function conDossier(historias, grupo, p, texto, nueva) {
+    var ti = "Dossier de " + p.name;
+    return (historias || []).map(function (s) {
+      var N = s.notes || [], esta = N.filter(function (n) { return n.title === ti; })[0];
+      if (s.id === p.story) return esta ? N.map(function (n) { return n === esta ? Object.assign({}, n, { text: texto, t: nueva.t }) : n; }) : N.concat({ id: nueva.id, title: ti, text: texto, t: nueva.t });
+      var suya = (grupo || []).some(function (q) { return q.story === s.id && igual(q.name, p.name); });
+      return !suya && esta && N.some(function (n) { return n.title === ti && n.text === texto; }) ? N.filter(function (n) { return n.title !== ti || n.text !== texto; }) : null;
+    });
+  }
+
   /* ---- el .zip: solo se abren los PDF y las imágenes ---- */
   function tipo(n) { var m = /\.(pdf|jpe?g|png|webp)$/i.exec(n); return !m ? "" : /pdf/i.test(m[1]) ? "application/pdf" : "image/" + m[1].toLowerCase().replace("jpg", "jpeg"); }
   async function inflar(d, tope) {
@@ -163,5 +181,5 @@
     return R.sort(function (a, b) { return a.name.localeCompare(b.name, "es", { numeric: true }); });
   }
 
-  g.KIT = { lineas: lineas, esHoja: esHoja, esDossier: esDossier, leer: leer, dossier: dossier, abrir: abrir, especie: especie };
+  g.KIT = { lineas: lineas, esHoja: esHoja, esDossier: esDossier, leer: leer, dossier: dossier, cual: cual, conDossier: conDossier, abrir: abrir, especie: especie };
 })(typeof window !== "undefined" ? window : globalThis);
