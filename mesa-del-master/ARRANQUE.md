@@ -365,6 +365,7 @@ Las claves quedaron guardadas en el entorno de la sesión, no en el repositorio:
 ## Historia personal y retratos de los personajes
 
 - Al editar un personaje hay un campo «Historia personal y trasfondo». Se guarda al escribir, se ve plegada en la tarjeta y sale en la documentación de personajes. El desplegable que antes se llamaba «Historia» ahora se llama «Campaña en la que juega», para no confundirlos.
+- **Escribirla con la IA** (27-dic-2026): «Escribir con la IA» sale en la tarjeta cuando el personaje no tiene historia, y siempre en «Editar». El encargo es `ASESOR.historia` (ficha, campaña, límites y conflictos confirmados) y la respuesta la junta `ASESOR.bioDe`. Si no había texto entra directamente; si lo había, `BIA.prop` guarda una propuesta que no cambia nada hasta pulsar «Cambiar la suya por esta».
 - El botón «Retrato con Kie.ai» está también en la tarjeta, sin entrar a editar, y se ve siempre. Sin clave de Kie.ai, lleva al apartado donde se pone. En la versión de claude.ai explica que Kie.ai solo funciona en la web.
 
 ## Máster con IA usando créditos de Kie.ai
