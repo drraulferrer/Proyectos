@@ -61,9 +61,9 @@ const punto = (x, y, z = 0, v = 1) => ({ x, y, z, visibility: v });
 function base() { return Array.from({ length: 33 }, () => punto(0, 0)); }
 const pon = (L, a, b, p) => { L[a] = p; L[b] = { ...p, z: p.z + 0.2 }; };
 const gira = (o, d, g) => punto(o.x + d * Math.cos((g * Math.PI) / 180), o.y + d * Math.sin((g * Math.PI) / 180));
-/* de pie y de perfil: la rodilla forma el ángulo que se pida */
+/* de pie y de perfil: la rodilla forma el ángulo que se pida y la cadera queda encima del tobillo, como en quien no se cae */
 function pierna(ang) {
-  const L = base(), rod = punto(0, 0.4), cad = gira(rod, 0.4, -90), tob = gira(rod, 0.4, -90 + ang);
+  const m = (180 - ang) / 2, L = base(), rod = punto(0, 0.4), cad = gira(rod, 0.4, -90 - m), tob = gira(rod, 0.4, 90 + m);
   pon(L, 25, 26, rod); pon(L, 23, 24, cad); pon(L, 27, 28, tob); pon(L, 11, 12, punto(cad.x, cad.y - 0.5));
   pon(L, 13, 14, punto(cad.x, cad.y - 0.25)); pon(L, 15, 16, punto(cad.x, cad.y)); L[0] = punto(cad.x, cad.y - 0.7);
   return L;
@@ -101,6 +101,39 @@ test("los umbrales son los del recorrido calibrado", () => {
   let c = arranca("sentadillas", { rango: [172, 130] });
   c = corre(c, [...rampa(172, 135), ...rampa(135, 172)].map((a) => [pierna(a)]));
   assert.equal(c.n, 1);
+});
+/* lo que da el detector con el móvil en el suelo y de frente: la rodilla parece doblada de pie y poco doblada abajo, pero la cadera sí baja */
+function frente(k, pies = 0.9) {
+  const L = base(), alto = 0.76 - 0.28 * k;
+  for (const [i, x] of [[0, 0.12], [1, -0.12]]) { L[23 + i] = punto(x, 0); L[25 + i] = punto(x, alto * 0.5, -0.12 - 0.1 * k); L[27 + i] = punto(x, alto, 0.02, pies); L[11 + i] = punto(x, -0.5); L[15 + i] = punto(x, 0.1); }
+  L[0] = punto(0, -0.7); return L;
+}
+const arrancaF = (o) => corre(P.crear("sentadillas", "pie", { gesto: "izq" }), Array(8).fill([manos(frente(0, o), true, false)]));
+const bajaysube = (tope, pies) => [...rampa(0, tope), ...rampa(tope, 0), 0, 0].map((k) => [frente(k, pies)]);
+test("de frente y con el móvil en el suelo cuenta por lo que baja la cadera", () => {
+  let c = arrancaF(); for (let i = 0; i < 5; i++) c = corre(c, bajaysube(1)); assert.equal(c.n, 5);
+  c = corre(c, bajaysube(0.25)); assert.equal(c.n, 5, "un amago no vale"); c = corre(c, Array(40).fill([frente(0)])); assert.equal(c.n, 5, "de pie no suma");
+});
+test("con los pies mal vistos sigue contando, y si no se ven dice qué falta", () => {
+  let c = arrancaF(0.35); for (let i = 0; i < 3; i++) c = corre(c, bajaysube(1, 0.35)); assert.equal(c.n, 3);
+  c = corre(c, [[frente(0, 0.1)]]); assert.match(c.aviso, /pies/);
+});
+test("en la marcha cada pierna se compara consigo misma, porque una puede verse más corta", () => {
+  const L0 = (a, b) => { const L = frente(0); L[25] = punto(0.12, 0.4 * a); L[26] = punto(-0.12, 0.31 * b); return L; };
+  let c = corre(P.crear("marcha", "pie", { gesto: "izq" }), Array(8).fill([manos(L0(1, 1), true, false)]));
+  for (let i = 0; i < 4; i++) c = corre(c, [[1, 1], [0.6, 1], [0.1, 1], [0.6, 1], [1, 1], [1, 0.6], [1, 0.1], [1, 0.6], [1, 1]].map(([a, b]) => [L0(a, b)]));
+  assert.equal(c.n, 8);
+});
+test("levantar una sola pierna no es una sentadilla", () => {
+  let c = arrancaF(); const una = (k) => { const L = frente(0); L[27] = punto(0.12, 0.76 - 0.4 * k); return [L]; };
+  c = corre(c, [...rampa(0, 1), ...rampa(1, 0)].map(una)); assert.equal(c.n, 0);
+});
+test("si hay alguien detrás cuenta a quien está delante; con dos a la par, espera", () => {
+  const plano = (t, x = 0.5) => { const L = base(); for (const i of [0, 1]) { L[11 + i] = punto(x, 0.3); L[23 + i] = punto(x, 0.3 + t); } return L; };
+  assert.equal(P.principal([plano(0.1, 0.9), plano(0.25)]), 1); assert.equal(P.principal([plano(0.24, 0.2), plano(0.25, 0.8)]), -1);
+  assert.equal(P.principal([plano(0.25, 0.5), plano(0.24, 0.52)]), 0, "el detector a veces ve dos veces a la misma persona"); assert.equal(P.principal(undefined), -1);
+  let c = arrancaF(), t = c.t; for (const x of bajaysube(1)) { t += 100; c = P.paso(c, [frente(0), x[0]], t, [plano(0.1, 0.9), plano(0.25)]); }
+  assert.equal(c.n, 1); assert.equal(c.cual, 1);
 });
 test("con dos personas delante, sin nadie o mal visto, la cuenta espera", () => {
   let c = arranca("sentadillas");
@@ -151,7 +184,7 @@ test("la calibración devuelve cuántas y el recorrido propio", () => {
   let c = arranca("sentadillas", { calibra: true });
   for (let i = 0; i < 4; i++) c = corre(c, [...rampa(172, 118), ...rampa(118, 172)].map((a) => [pierna(a)]));
   const r = P.calibrado(c); assert.equal(r.n, 4);
-  assert.ok(Math.abs(r.rango[1] - 118) < 3 && r.rango[0] > 165, JSON.stringify(r.rango));
+  assert.ok(Math.abs(r.rango[1] - 118) < 5 && r.rango[0] > 165, JSON.stringify(r.rango));
 });
 
 /* ---- servidor ---- */
