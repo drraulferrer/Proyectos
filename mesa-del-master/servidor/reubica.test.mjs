@@ -27,3 +27,10 @@ test("la aventura para imprimir es del máster y cuelga de la historia, no del D
   }
   assert.match(html, /<details id="sd-mas"[^\n]*data-sdtab="imp"/);
 });
+
+test("el modo activo y la marca +18 van con los datos de la historia, no entre la portada y la preparación", () => {
+  for (const id of ["sd-18", "sd-act"]) {
+    const i = html.indexOf(`id="${id}">`), linea = html.slice(html.lastIndexOf("\n", i), i);
+    assert.match(linea, /\$\("#sd-res"\)\)?\.insertAdjacentHTML\("afterend"/, id);
+  }
+});
