@@ -1170,7 +1170,7 @@ label{display:flex;flex-direction:column;gap:3px}
   <!-- HISTORIAS -->
   <section class="tab" id="tab-historias" hidden>
     <div class="head"><div class="ttl"><h1>Historias</h1><p class="sub" id="st-sub"></p></div>
-      <div class="acts dm"><details class="mf-mas mf-add"><summary>Nueva historia</summary><div><button type="button" class="ghost" data-new-story>En blanco</button><button type="button" class="ghost" id="gen-open">Generar con IA</button></div></details></div></div>
+      <div class="acts dm"><details class="mf-mas mf-add"><summary>Nueva historia</summary><div><button type="button" class="ghost" data-new-story>En blanco</button><button type="button" class="ghost" id="gen-open">Generar con IA</button><button type="button" class="ghost" data-jugar-ya>Jugar la de ejemplo</button></div></details></div></div>
     <details class="card dm" id="gen"><summary>Generar una historia completa con la IA</summary>
       <p class="sub">La IA escribe el conflicto, los capítulos, los PNJ y las misiones. La revisas antes de crearla.</p>
       <p class="sub" id="gen-quien"></p>
@@ -1212,7 +1212,7 @@ label{display:flex;flex-direction:column;gap:3px}
     <div id="sd" class="stack">
       <div class="menu-fijo" id="sd-top">
         <div class="mf-tit"><a href="#historias" class="mf-volver">← Historias</a><b id="sd-top-t"></b>
-          <details id="sd-mas" class="mf-mas"><summary>Más</summary><div><button type="button" class="ghost" data-doc="story">Documentación de la historia</button><button type="button" class="ghost hurt dm" id="sd-del">Eliminar historia</button></div></details></div>
+          <details id="sd-mas" class="mf-mas"><summary>Más</summary><div><button type="button" class="ghost" data-doc="story">Documentación de la historia</button><button type="button" class="ghost hurt dm" id="sd-del" data-sd-del>Eliminar historia</button></div></details></div>
         <nav class="mf-nav" id="sd-menu" aria-label="Secciones de la historia"></nav>
         <nav class="mf-sub" id="sd-sub" aria-label="Dentro de esta sección" hidden></nav>
       </div>
@@ -2630,7 +2630,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=5"></script><script src="voz.js?v=2"></script><script src="icono.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=5"></script><script src="area.js?v=1"></script><script src="objetivo.js?v=1"></script>
+<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=5"></script><script src="area.js?v=1"></script><script src="objetivo.js?v=1"></script><script src="ejemplo.js?v=1"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=5"></script><script src="aspecto.js?v=1"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=7"></script><script src="oficial.js?v=1"></script><script src="pdfbase.js?v=1"></script><script src="fichapdf.js?v=2"></script>
 <script>
 (function(){
@@ -2759,7 +2759,7 @@ function drawOrder(){var L=S.combat.list,el=$("#order");
 
 function find(id){for(var i=0;i<S.combat.list.length;i++)if(S.combat.list[i].id===id)return S.combat.list[i];return null}
 $("#order").addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act,c=find(b.dataset.id);
-  if(a==="demo"){var ds=story();S.party=S.party.concat([["Brenna","","Guerrera",1,16,12,10,2],["Tobías","","Mago",1,12,8,13,2],["Sira","","Pícara",1,14,9,14,3],["Hermano Odo","","Clérigo",1,16,10,13,0]].map(function(x){return{id:uid(),name:x[0]+" (ejemplo)",player:x[1],cls:x[2],level:x[3],ac:x[4],hp:x[5],max:x[5],pp:x[6],init:x[7],race:"",story:ds?ds.id:"",status:"activo"}}));addParty();return}
+  if(a==="demo"){demoParty();addParty();return}
   if(!c)return;
   if(a==="dmg"||a==="heal"){var n=int($("#amt-"+c.id).value,0);if(n<=0)return;var v=view(c);setHp(c,v.hp+(a==="dmg"?-n:n));
     if(a==="dmg"&&view(c).hp<=0&&(c.conds||[]).indexOf("Inconsciente")<0&&c.pcId){c.conds=(c.conds||[]).concat("Inconsciente")}
@@ -2909,7 +2909,7 @@ $("#st-date").onchange=function(){var v=this.value;stEdit(function(s){s.next.dat
 $("#st-time").onchange=function(){var v=this.value;stEdit(function(s){s.next.time=v})};
 $("#st-desc").oninput=function(){var v=this.value;stEdit(function(s){s.desc=v},false)};
 var stDelArm=0;
-$("#st-del").onclick=function(){var b=this,s=story();if(!s)return;if(Date.now()-stDelArm<4000){stDelArm=0;b.textContent="Eliminar esta historia";S.stories=S.stories.filter(function(x){return x!==s});S.party.forEach(function(p){if(p.story===s.id)p.story=""});S.storyId=S.stories[0]?S.stories[0].id:null;touch(false);location.hash="historias";draw()}
+$("#st-del").onclick=function(){var b=this,s=story();if(!s)return;if(Date.now()-stDelArm<4000){stDelArm=0;b.textContent="Eliminar esta historia";S.stories=S.stories.filter(function(x){return x!==s});sinEjemplo(s);S.storyId=S.stories[0]?S.stories[0].id:null;touch(false);location.hash="historias";draw()}
   else{stDelArm=Date.now();b.textContent="Pulsa otra vez para eliminarla";setTimeout(function(){b.textContent="Eliminar esta historia"},4000)}};
 $("#chap-form").addEventListener("submit",function(e){e.preventDefault();var i=$("#chap-title"),v=i.value.trim();if(!v)return;i.value="";stEdit(function(s){s.chapters.push({id:uid(),title:v,st:s.chapters.some(function(c){return c.st==="curso"})||s.chapters.length?"pend":"curso"})})});
 $("#tab-historia").addEventListener("click",function(e){var b;
@@ -2976,7 +2976,7 @@ $("#imp-add").onclick=function(){var d=impData;if(!d)return;impData=null;
     d.n.forEach(function(x){x.id=uid();x.st="neutral";s.npcs.push(x)});d.q.forEach(function(x){x.id=uid();x.st="abierta";s.quests.push(x)});
     logAct("Material añadido a "+s.title+": "+d.c.length+" capítulos, "+d.n.length+" PNJ y "+d.q.length+" misiones")});
   impShow();$("#imp-text").value="";$("#imp-msg").textContent="Añadido a la historia."};
-function demoStory(){var s=mkStory("La campana hundida (ejemplo)",S.stories.length);
+function demoHistoria(){var s=mkStory("La campana hundida (ejemplo)",S.stories.length);
   s.desc="Historia de ejemplo para probar el panel. En el pueblo costero de Brumaverde la campana del templo lleva un año sin sonar, desde la noche en que se hundió con la barca que la traía. Ahora suena bajo el agua cada luna nueva y, cada vez, alguien del pueblo desaparece.";
   s.chapters=[["Llegada a Brumaverde","hecho"],["El faro viejo","curso"],["Lo que guarda la cripta inundada","pend"]].map(function(c){return{id:uid(),title:c[0],st:c[1]}});
   s.npcs=[["Maese Ordul","Farero retirado","El faro viejo","Que nadie baje a la cripta","Cortó las amarras de la barca la noche del hundimiento","neutral"],["Alcaldesa Yeva Torrent","Autoridad del pueblo","La casa consistorial","Acabar con las desapariciones sin escándalo","Paga al farero por su silencio","aliado"],["Hermana Calia","Sacerdotisa joven","El templo sin campana","Recuperar la campana","Oye la campana en sueños desde hace un mes","aliado"]].map(function(n){return{id:uid(),name:n[0],role:n[1],where:n[2],wants:n[3],secret:n[4],st:n[5]}});
@@ -2985,7 +2985,19 @@ function demoStory(){var s=mkStory("La campana hundida (ejemplo)",S.stories.leng
   s.npcs[0].chap=s.chapters[1].id;s.npcs[1].chap=s.chapters[0].id;s.npcs[2].chap=s.chapters[1].id;
   s.zero="Brumaverde es un pueblo de pescadores apretado contra un acantilado, donde la niebla entra cada tarde y no se va hasta el alba. Vive del arenque, de la sal y de lo poco que traen los barcos que se atreven con sus bajíos. Hace un año la campana nueva del templo se hundió con la barca que la traía, y desde entonces los viejos dicen que el mar se la quedó a cambio de algo. Nadie habla mucho del faro viejo, y menos aún de noche. Habéis llegado por el camino de la costa, cada uno con sus motivos, y la alcaldesa busca gente de fuera para un trabajo que los del pueblo no quieren hacer.\n\n¿Qué te ha traído a un pueblo tan apartado?\n¿Qué es lo que más te inquieta del mar?\n¿A quién del grupo conocías ya, y de qué?";
   s.notes=[{id:uid(),title:"Cómo usar este ejemplo",text:"Cambia los estados de capítulos, misiones y PNJ pulsando sus etiquetas. Cuando tengas tu propia historia, elimina esta en «Editar historia».",t:Date.now()}];
-  S.stories.push(s);logAct("Historia de ejemplo cargada");openStory(s.id);draw()}
+  return s}
+function demoStory(){var s=demoHistoria();S.stories.push(s);logAct("Historia de ejemplo cargada");openStory(s.id);draw()}
+/* Cuatro personajes de nivel 1 con la ficha entera, para la historia sid (ejemplo.js). */
+function demoGrupo(sid){return EJEMPLO.fichas(GUIA,{cl:CC_CL,sp:CC_SP,bg:CC_BG}).map(function(f){var p=HJ.aPc(f,"");p.id=uid();p.story=sid;p.status="activo";p.pp=10;p.init=0;p.clsf=PG.rasgos(p.cls,p.level,p.sub||"",libros()).map(function(x){return x.n}).filter(function(x,i,A){return A.indexOf(x)===i});sheetCalc(p);return p})}
+/* «Jugar ahora»: monta la partida de ejemplo y abre la mesa. Si ya hay una, la sigue. No llama a la IA ni pide configurarla. */
+function jugarYa(){var s=EJEMPLO.busca(S.stories);
+  if(!s){var r=EJEMPLO.monta(demoHistoria(),uid),G=demoGrupo(r.s.id).map(function(p){return Object.assign(p,{ej:1})});s=r.s;S.maps=S.maps.concat(r.mapas);S.stories=S.stories.concat([s]);S.party=S.party.concat(G);logAct("Partida de ejemplo empezada")}
+  S.storyId=s.id;iaBind();selTok=null;useStoryMap();chapterMap(s);liveStart(s);placeParty();placeNpcs(s,true);mesaLeft=mesaCombat()?"combate":"lado";mesaMov="panel";touch(false);
+  if(location.hash!=="#mesa")location.hash="mesa";route();draw();window.scrollTo(0,0)}
+document.addEventListener("click",function(e){if(e.target.closest("[data-jugar-ya]"))jugarYa()});
+/* Al borrar la partida de ejemplo se van también sus personajes y sus tableros. En las demás, los personajes se quedan sin historia. */
+function sinEjemplo(s){if(s.ej)S.maps=S.maps.filter(function(m){return m.story!==s.id});S.party=pjsSin(s.id)}
+function pjsSin(id){return S.party.filter(function(p){return!(p.ej&&p.story===id)}).map(function(p){if(p.story===id)p.story="";return p})}
 document.addEventListener("click",function(e){if(e.target.closest("[data-demo-story]"))demoStory()});
 
 /* ---- combate automático ---- */
@@ -5294,7 +5306,7 @@ function mesaHtml(){var s=story();if(!s)return'<div class="mb-t"><b>No hay histo
   if((s.places||[]).length)acts.push('<label class="mb-scene"><select id="mesa-scene" aria-label="Cambiar de escena"><option value="">Cambiar de escena…</option>'+s.places.map(function(p){return'<option value="'+p.id+'">'+esc(p.title)+(p.map&&mapName(p.map)?p.map===S.mapId?" (estáis aquí)":"":" · sin mapa")+'</option>'}).join("")+'</select></label>');
   if(live)acts.push('<button type="button" class="mb-a" data-mesa="end">Terminar la sesión</button>');
   return'<div class="mb-t"><b>'+esc(s.title)+'</b><span class="sub">'+(ch?"Capítulo "+(i+1)+": "+esc(ch.title):"Sin capítulo en curso")+(live?" · en juego desde hace "+(mins<60?mins+" min":Math.floor(mins/60)+" h "+(mins%60)+" min"):"")+'</span></div><div class="mb-acts">'+acts.join("")+'</div>'}
-function mesaSide(){return DIRIGIR.panel(mesaLeft,{combate:mesaCombat(),narroYo:coachManual&&!inArtifact&&!canAsk()})}
+function mesaSide(){return DIRIGIR.panel(mesaLeft,{combate:mesaCombat(),narroYo:narraMesa(story())&&!inArtifact&&!canAsk()})}
 /* Pestañas del panel: van pegadas a él, y no cambian de sitio al cambiar de una a otra. */
 /* En el móvil son la barra de abajo, con «Mapa» delante y «Más» al final, y solo se ve una cosa cada vez (body[data-mov]). */
 var MESA_TABS=[["mapa","Mapa",'<path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2z"/><path d="M7 3v12M13 5v12"/>'],["ia","Narración",'<path d="M3 4h14v9H9l-4 4v-4H3z"/>'],["combate","Combate",'<path d="M4 3l9 9M16 3l-9 9M11 14l4-4M9 14l-4-4M14 13l3 3M6 13l-3 3"/>'],["lado","En la mesa",'<circle cx="7" cy="7" r="3"/><path d="M2 17c0-3 2-5 5-5s5 2 5 5M13 4.5a3 3 0 010 5M15 12.5c2 .6 3 2.3 3 4.5"/>'],["son","Sonido",""]];
@@ -5550,10 +5562,10 @@ var iaCtxS=iaCtx;iaCtx=function(){var t=iaCtxS(),R=roster(),sp=spot();if(R.lengt
 var coachManual=false;try{coachManual=localStorage.getItem(LS+"-manual")==="1"}catch(e){}
 /* q:1 marca el estado normal de la partida: la barra de la mesa no repite ahí lo que ya tiene en sus botones. */
 function coach(){var s=story(),R=roster(),C=S.combat,eng=inArtifact?!!sample:canAsk(),phase=0;
-  if(!S.stories.length)return{ph:0,t:"Crea tu primera historia",x:"Una historia reúne los capítulos, los lugares y los PNJ de la aventura. Si es tu primera vez, carga la de ejemplo: viene preparada para jugar esta misma tarde. Si vienes como jugador, entra en tu mesa con el código que te dio el máster.",b:[["demo","Cargar la historia de ejemplo",1],["new","Crear una historia vacía"],["invitado","Me han invitado a una mesa"]]};
+  if(!S.stories.length)return{ph:0,t:"Crea tu primera historia",x:"Una historia reúne los capítulos, los lugares y los PNJ de la aventura. Para probar, «Jugar ahora» abre una aventura corta con cuatro personajes, tres mapas y sus combates. Si vienes como jugador, entra en tu mesa con el código que te dio el máster.",b:[["jugar","Jugar ahora",1],["new","Crear una historia vacía"],["invitado","Me han invitado a una mesa"]]};
   if(!s)return{ph:0,t:"Elige la historia que vais a jugar",x:"Abre una historia para ponerla en mesa. Todo lo demás (mapa, combate, máster IA) trabajará sobre ella.",b:[["choose","Ver mis historias",1]]};
   if(!R.length)return{ph:0,t:"Añade los personajes de tus jugadores",x:"Cada jugador necesita su ficha. Si la tiene en D&D Beyond, impórtala con el PDF o una captura; si no, créala aquí con lo básico. Para probar, carga el grupo de ejemplo.",b:[["import","Importar de D&D Beyond",1],["addpc","Crear un personaje"],["demoparty","Grupo de ejemplo"]]};
-  if(!eng&&!coachManual&&!inArtifact)return{ph:0,t:"Decide quién narra",x:"El máster IA narra, interpreta a los PNJ y pide tiradas. Para usarlo hay que configurar un motor (Ollama, Hermes u otro). Si prefieres narrar tú, el panel te ayuda igual con mapa, combate y dados.",b:[["motor","Configurar el máster IA",1],["manual","Narraré yo"]]};
+  if(!eng&&!narraMesa(s)&&!inArtifact)return{ph:0,t:"Decide quién narra",x:"El máster IA narra, interpreta a los PNJ y pide tiradas. Para usarlo hay que configurar un motor (Ollama, Hermes u otro). Si prefieres narrar tú, el panel te ayuda igual con mapa, combate y dados.",b:[["motor","Configurar el máster IA",1],["manual","Narraré yo"]]};
   phase=1;var live=!!s.live;
   if(!live&&!s.zeroDone&&!started(s))return{q:1,ph:1,t:"Cuenta la Sesión 0",x:"Antes de jugar, presenta el mundo: dónde están, qué pasa y por qué los personajes están juntos. Léelo en voz alta con los jugadores delante. Es buen momento para abrir la pantalla de jugadores en la tele.",b:[["zero","Abrir la Sesión 0",1],["players","Abrir la pantalla de jugadores"]]};
   if(!live)return{q:1,ph:1,t:s.sessions.length?"Empieza la sesión "+(s.sessions.length+1):"Empieza la aventura",x:(s.sessions.length?"Primero se recuerda lo que pasó la última vez y luego seguís donde lo dejasteis. ":"Se coloca al grupo en el mapa del primer lugar y el máster abre la escena. ")+"Juega desde la Mesa de juego: ahí tienes narración, combate y mapa juntos.",b:[["start","Empezar a jugar",1],["players","Abrir la pantalla de jugadores"]]};
@@ -5567,6 +5579,8 @@ function coach(){var s=story(),R=roster(),C=S.combat,eng=inArtifact?!!sample:can
   if(!L.length)return{ph:2,t:"Que el máster abra la escena",x:"Pulsa para que el máster IA describa dónde están y qué ocurre.",b:[["open","Empezar la aventura",1]]};
   if(last&&last.r==="a")return{q:1,ph:2,t:"Turno de los jugadores: ¿qué hacéis?",x:"Pregunta a "+(lo?lo.name+", que apenas ha actuado,":"cada jugador")+" qué hace su personaje. Elige quién actúa, escribe su acción con sus palabras y pulsa «Enviar». Si no saben qué hacer, pide opciones."+(late?" Lleváis más de dos horas: cerrad en un buen momento.":""),b:[["act","Escribir lo que hacen",1],["options","¿Qué podemos hacer?"],["end","Terminar la sesión"]]};
   return{ph:2,t:"Esperando al máster",x:"Si no responde, revisa el motor de IA o vuelve a enviar.",b:[["act","Escribir de nuevo",1]]}}
+/* Narra una persona: porque lo ha dicho, o porque es la partida de ejemplo, que se juega sin configurar nada. */
+function narraMesa(s){return coachManual||!!(s&&s.ej)}
 function coachAfter(){var s=story();if(!s||s.live||!s.sessions.length)return null;var up=roster().filter(canLevel);
   if(up.length)return{ph:3,t:"Sesión cerrada: hay subida de nivel",x:up.map(function(p){return p.name}).join(", ")+" "+(up.length>1?"pueden":"puede")+" subir de nivel. Hacedlo ahora o al empezar la próxima sesión.",b:[["level","Subir de nivel",1],["start","Seguir jugando"]]};
   if(!s.next||!s.next.date)return{ph:3,t:"Sesión cerrada: fija la próxima",x:"Apunta cuándo volvéis a jugar. Al empezar la próxima sesión el panel recordará lo que pasó.",b:[["next","Fijar la próxima sesión",1],["start","Seguir jugando"]]};
@@ -5581,9 +5595,9 @@ function coachHtml(compact){var c=coachNow(),ph=["Preparar","Sesión 0","Jugar",
 function invitadoEntra(){var ya="";try{for(var i=0;i<localStorage.length&&!ya;i++){var m=new RegExp("^"+LS+"-ps-([a-z0-9]{12})$").exec(localStorage.key(i)||"");if(m)ya=m[1]}}catch(e){}
   var t=prompt("Pega el enlace de la invitación o escribe el código de la mesa.",ya);if(t==null)return;var c=INV?INV.codigoMesa(t):"";
   if(!c){undoShowMsg("Eso no es el código de una mesa. Tiene 12 letras y cifras.");return}location.href=location.pathname+"?m="+c}
-function demoParty(){var ds=story();S.party=S.party.concat([["Brenna","Guerrera",16,12,10,2],["Tobías","Mago",12,8,13,2],["Sira","Pícara",14,9,14,3],["Hermano Odo","Clérigo",16,10,13,0]].map(function(x){return{id:uid(),name:x[0]+" (ejemplo)",player:"",cls:x[1],level:1,ac:x[2],hp:x[3],max:x[3],pp:x[4],init:x[5],race:"",story:ds?ds.id:"",status:"activo"}}));logAct("Grupo de ejemplo cargado");touch()}
+function demoParty(){var ds=story();S.party=S.party.concat(demoGrupo(ds?ds.id:""));logAct("Grupo de ejemplo cargado");touch()}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-coach]");if(!b)return;var k=b.dataset.coach,s=story();
-  if(k==="demo")demoStory();else if(k==="new")addStory();else if(k==="invitado")invitadoEntra();else if(k==="choose")location.hash="historias";
+  if(k==="jugar")jugarYa();else if(k==="demo")demoStory();else if(k==="new")addStory();else if(k==="invitado")invitadoEntra();else if(k==="choose")location.hash="historias";
   else if(k==="import"){$("#imp-btn").click();location.hash="personajes"}
   else if(k==="addpc"){location.hash="personajes";setTimeout(function(){$("#btn-addpc").click()},60)}
   else if(k==="demoparty")demoParty();
@@ -6335,10 +6349,10 @@ var drawStoryAH=drawStory;drawStory=function(){drawStoryAH();var s=story(),sum=$
     S.party.map(function(p){var on=p.story===s.id,o=!on&&storyById(p.story);return'<button type="button" class="fchip" data-sdcast="'+esc(p.id)+'" aria-pressed="'+on+'">'+esc(p.name)+(o?' <span class="sub">('+esc(o.title)+')</span>':"")+'</button>'}).join("")+'</div></div>')};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-sdcast]");if(!b)return;var s=story(),p=pc(b.dataset.sdcast);if(!s||!p)return;pcStory(p,p.story===s.id?"":s.id);mesaLimpia();touch();draw()});
 /* ---- borrar historias ---- */
-RMK["data-stdel"]="Historia eliminada";
+RMK["data-stdel"]=RMK["data-sd-del"]="Historia eliminada";
 function stDelete(id){var s=storyById(id);if(!s)return;
-  if(!confirm("¿Eliminar «"+s.title+"»?\n\nSe borran sus capítulos, PNJ, misiones, notas y sesiones. Sus personajes se quedan sin historia. Tendrás unos segundos para deshacerlo."))return;
-  S.stories=S.stories.filter(function(x){return x!==s});S.party.forEach(function(p){if(p.story===s.id)p.story=""});if(S.storyId===s.id)S.storyId=S.stories[0]?S.stories[0].id:null;
+  if(!confirm("¿Eliminar «"+s.title+"»?\n\nSe borran sus capítulos, PNJ, misiones, notas y sesiones. "+(s.ej?"También sus mapas y sus cuatro personajes de ejemplo.":"Sus personajes se quedan sin historia.")+" Tendrás unos segundos para deshacerlo."))return;
+  S.stories=S.stories.filter(function(x){return x!==s});sinEjemplo(s);if(S.storyId===s.id)S.storyId=S.stories[0]?S.stories[0].id:null;
   logAct("Historia eliminada: "+s.title);touch(false);if(location.hash==="#historia")location.hash="historias";draw()}
 $("#sd-del").onclick=function(){var s=story();$("#sd-mas").open=false;if(s)stDelete(s.id)};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-stdel]");if(!b)return;e.preventDefault();e.stopPropagation();stDelete(b.dataset.stdel)});
