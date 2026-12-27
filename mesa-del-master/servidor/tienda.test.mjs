@@ -345,6 +345,13 @@ test("la botica es la tienda de prueba: todo lo que vende tiene su foto", () => 
   assert.deepEqual(botica.filter((a) => !T.foto(a)).map((a) => a.n), []);
 });
 
+test("todo el catálogo tiene su foto y ninguna se repite", () => {
+  const fotos = crudo.art.map((a) => T.foto(a));
+  assert.equal(fotos.length, 234);
+  assert.deepEqual(crudo.art.filter((a) => !T.foto(a)).map((a) => a.n), []);
+  assert.equal(new Set(fotos).size, fotos.length);
+});
+
 test("la tienda se pinta en tarjetas, con la foto cuando la hay", () => {
   assert.match(pagina, /\.td-l\{[^}]*display:grid/);
   assert.match(pagina, /class="td-f"/);

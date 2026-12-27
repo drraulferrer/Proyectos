@@ -10012,7 +10012,7 @@ document.addEventListener("click",function(e){if(!window.REUNION||!e.target.clos
    personaje (recTick) y el jugador compra desde su móvil: el servidor atiende el pedido y la app del máster lo repite en su mochila (tdUso). */
 var TDA=window.TIENDA,TD={cat:null,pide:null,k:"general",t:"pueblo",pj:"",q:"",n:1,jug:false,busy:false},TD_CARGA="Cargando el catálogo…";
 function tdCarga(){if(!TDA)return Promise.reject(new Error("sin tienda.js"));if(TD.cat)return Promise.resolve(TD.cat);
-  if(!TD.pide)TD.pide=fetch("data/srd-equipo.json?v=3413445331").then(function(r){if(!r.ok)throw new Error("equipo: "+r.status);return r.json()})
+  if(!TD.pide)TD.pide=fetch("data/srd-equipo.json?v=3615979021").then(function(r){if(!r.ok)throw new Error("equipo: "+r.status);return r.json()})
     .then(function(d){var L=TDA.limpia(d);if(!L.length)throw new Error("equipo: catálogo vacío");TD.cat=L;return L}).catch(function(e){TD.pide=null;console.error("catálogo de la tienda",e);throw e});
   return TD.pide}
 function tdDe(s){return TDA&&s?TDA.estado(s.tienda):null}
