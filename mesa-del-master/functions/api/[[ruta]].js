@@ -20,6 +20,7 @@ import "../../banderas.js";
 import "../../origen.js";
 import * as AVISOS from "../../servidor/avisos.mjs";
 import { reservado } from "../../servidor/nombres.mjs";
+import { activoDe } from "../../servidor/activo.mjs";
 
 const HOJA = globalThis.HOJA;
 const NUBE = globalThis.NUBE;
@@ -258,6 +259,8 @@ function soloDm(q) {
 function miembro(q) {
   if (!q) throw new Fallo(401, "Entra en la mesa antes.");
 }
+
+const ACT = activoDe({ Fallo, bien, cuerpo, objeto, azar, deUnViaje, soloDm, soloJugador, conVentaja, ponerMensaje, conPruebas: (db, fn) => conPruebas(db, fn) });
 
 /* ---- freno por IP: quien falla muchas veces seguidas espera ---- */
 function ipDe(req) {
@@ -575,6 +578,7 @@ async function crearMesa(db, env, req) {
     await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conPausas(db, () => db.prepare("DELETE FROM pausas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conMarcha(db, () => db.prepare("DELETE FROM marcha WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await ACT.huerfanos(db);
     await deUnViaje(db, [[db.prepare("DELETE FROM chat_cuentas WHERE mesa NOT IN (SELECT id FROM mesas)"), CHAT_CUENTAS]]);
     await conReacciones(db, () => db.prepare("DELETE FROM reacciones WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conAvisos(db, () => db.prepare("DELETE FROM avisos WHERE mesa NOT IN (SELECT id FROM mesas)").run());
@@ -645,6 +649,7 @@ async function borrarMesa(db, mesa) {
   await conLimites(db, () => db.prepare("DELETE FROM limites WHERE mesa=?").bind(mesa.id).run());
   await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa=?").bind(mesa.id).run());
   await quitarPausa(db, mesa);
+  await ACT.deMesa(db, mesa);
   await conMarcha(db, () => db.prepare("DELETE FROM marcha WHERE mesa=?").bind(mesa.id).run());
   await conReacciones(db, () => db.prepare("DELETE FROM reacciones WHERE mesa=?").bind(mesa.id).run());
   await deUnViaje(db, [[db.prepare("DELETE FROM chat_cuentas WHERE mesa=?").bind(mesa.id), CHAT_CUENTAS]]);
@@ -985,8 +990,8 @@ async function leerChat(db, mesa, q, url) {
     lecturaPausa(db, mesa),
     lecturaReacciones(db, mesa),
     [db.prepare("SELECT d FROM marcha WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.marcha), MARCHA],
-    q.dm ? null : lecturaPruebas(db, mesa, q.j.id),
-  ].filter(Boolean);
+    ...(q.dm ? [] : [lecturaPruebas(db, mesa, q.j.id), ...ACT.lectura(db, mesa, q.j.id)]),
+  ];
   const deLista = L.length;
   const R = (await deUnViaje(db, [...L, ...lecturaLista(db, mesa)])).map((r) => r.results);
   const [mensajes, [cuenta], hablan, [vista], [pausa], reac, [enMarcha]] = R;
@@ -1001,7 +1006,8 @@ async function leerChat(db, mesa, q, url) {
     pausa: pausa ? pausa.t : 0,
     marcha: enMarcha ? objeto(enMarcha.d) : { on: false },
     reac,
-    pruebas: q.dm ? [] : R[deLista - 1].map(pruebaMovil),
+    pruebas: q.dm ? [] : R[deLista - 3].map(pruebaMovil),
+    ...(q.dm ? {} : { activo: ACT.movil(R[deLista - 2][0], R[deLista - 1]) }),
     t: mesa.t,
     yo: q.dm ? "dm" : q.j.id,
     primero: q.dm ? vivos.ad : vivos.a,
@@ -1675,8 +1681,10 @@ async function jugadaCombate(db, mesa, q, b, e) {
   }
   if (!yo.danio) throw new Fallo(403, "No tienes ningún daño pendiente de tirar.");
   const obj = cb.obj.find((x) => x.i === cb.pd.i);
-  const texto = tirar(TURNO.danio(yo.pc.dmg, cb.pd.c), undefined, HOJA.motivo("Daño a " + obj.n));
+  const usado = await ACT.danio(db, mesa, q.j.id);
+  const texto = tirar(TURNO.danio(yo.pc.dmg, cb.pd.c) + (usado ? "+1d4" : ""), undefined, HOJA.motivo("Daño a " + obj.n));
   await ponerMensaje(db, mesa, q, texto, false);
+  if (usado) await usado();
   return { obj: obj.i, pj: yo.pc.n, total: TURNO.lee(texto).total };
 }
 
@@ -1922,6 +1930,7 @@ export async function atender(req, env, tras) {
     if (p.length === 4 && p[2] === "votos" && p[3] === "fijar" && M === "POST") return soloDm(q), await fijarFecha(db, mesa, req);
     if (p.length === 3 && p[2] === "sonido" && M === "PUT") return soloDm(q), await publicarSonido(db, mesa, req);
     if (p.length === 3 && p[2] === "sonido" && M === "GET") return await verSonido(db, mesa, q);
+    if (p[2] === "activo") return await ACT.ruta(db, mesa, q, p, M, req);
     if (p[2] === "pruebas") {
       if (p.length === 3 && M === "POST") return soloDm(q), await pedirPruebas(db, mesa, req);
       if (p.length === 3 && M === "GET") return soloDm(q), await verPruebas(db, mesa);
@@ -1988,6 +1997,7 @@ export async function atender(req, env, tras) {
       await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conAvisos(db, () => db.prepare("DELETE FROM avisos WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conPases(db, () => db.prepare("DELETE FROM pases WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
+      await ACT.deJugador(db, mesa, String(p[3]).slice(0, 20));
       await conVotos(db, () => db.prepare("DELETE FROM votos WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await db.prepare("DELETE FROM jugadores WHERE mesa=? AND id=?").bind(mesa.id, String(p[3]).slice(0, 20)).run();
       return bien({});
