@@ -6,7 +6,7 @@
    Necesita tienda.js; con dotacion.js usa además el oro inicial de la SRD. */
 (function (g) {
   "use strict";
-  var T = g.TIENDA, LIM = { mon: 400, marcas: 4 };
+  var T = g.TIENDA, LIM = { mon: 400, marcas: 4 }, VARIAS = /\s*\/\/\s*/;
 
   /* Cómo puede llamar la IA a cada tienda, sin tildes. El orden importa: «tienda» a secas es la general. */
   var TIPOS = [["armeria", /armer|herrer|forja|arma|armadur/], ["botica", /botic|alquim|herbol|herborist|pocion|apotec/], ["templo", /templo|capilla|santuario|iglesia|monasterio/], ["libreria", /librer|escriban|pergamin|cartograf/],
@@ -35,31 +35,40 @@
   }
   /* «tipo | población | nombre | artículos propios», como lo escribe la IA o se edita en el capítulo. Un tipo desconocido es el nombre de la tienda. */
   function tienda(t) {
+    if (typeof t !== "string") return null;
+    return T.dePuestos(t.split(VARIAS).map(una).filter(Boolean));
+  }
+  function una(t) {
     if (typeof t !== "string" || NADA.test(flat(t))) return null;
     var P = t.split("|").map(function (x) { return x.trim(); }), k = tipo(P[0]), sinTam = P.length > 1 && !tamano(P[1]) && !P[2];
     return T.estado({ k: k || "general", t: poblacion(sinTam ? "" : P[1]), n: txt(P[2] || (sinTam ? P[1] : "") || (k ? "" : P[0]), 60), x: propios(P[3]) });
   }
-  function texto(v) {
-    var e = T.estado(v);
-    if (!e) return "";
+  /* Varias tiendas se escriben seguidas, separadas por « // ». */
+  function texto(v) { return T.puestos(v).map(textoDe).join(" // "); }
+  function textoDe(e) {
     var L = [T.TIENDAS.filter(function (x) { return x.k === e.k; })[0].c, e.t, e.n].concat(e.x ? [e.x.map(function (a) { return a.n + " (" + T.precio(a.p) + ")" + (a.u ? ": " + a.u : ""); }).join("; ")] : []);
     return L.join(" | ").replace(/[ |]+$/, "");
   }
 
   /* Lo mismo dicho para leerlo: «La Rueca, tienda general, en una aldea. También vende: Plano de la mina (3 po)…» */
-  function cuenta(v) { var e = T.estado(v); return e ? nombra(e) + "." + (e.x ? " También vende: " + e.x.map(function (a) { return a.n + " (" + T.precio(a.p) + ")" + (a.u ? ", " + a.u : ""); }).join("; ") + "." : "") : ""; }
+  function cuenta(v) { var P = T.puestos(v); return (P.length > 1 ? "Varias tiendas, a elegir. " : "") + P.map(cuentaDe).join(" "); }
+  function cuentaDe(e) { return nombra(e) + "." + (e.x ? " También vende: " + e.x.map(function (a) { return a.n + " (" + T.precio(a.p) + ")" + (a.u ? ", " + a.u : ""); }).join("; ") + "." : ""); }
 
   /* ---- las marcas del máster IA ---- */
   function trozos(t, k) { var re = new RegExp("\\[" + k + ":\\s*([^\\]]*)\\]", "gi"), m, L = []; t = String(t == null ? "" : t); while ((m = re.exec(t))) L.push(m[1]); return L; }
   function lee(t) {
     var L = trozos(t, "TIENDA").filter(function (x) { return x.trim(); }), A = L.filter(function (x) { return !CIERRA.test(flat(x)); });
-    return { abre: A.length ? tienda(A[A.length - 1]) : null, cierra: L.length > 0 && !A.length };
+    /* Una marca abre una tienda; varias en la misma respuesta, todas a la vez, y manda la población de la primera. */
+    return { abre: T.dePuestos(A.map(una).filter(Boolean)), cierra: L.length > 0 && !A.length };
   }
   /* La tienda que abre la IA hereda de la prevista en el capítulo el nombre, la población y los artículos propios que no haya dicho. */
   function completa(e, plan) {
-    var p = T.estado(plan);
-    if (!e || !p || p.k !== e.k || (e.n && p.n && flat(e.n) !== flat(p.n))) return e;
-    return T.estado({ k: e.k, t: e.n ? e.t : p.t, n: e.n || p.n, x: e.x || p.x });
+    var Q = T.puestos(plan), P = T.puestos(e);
+    if (!P.length || !Q.length) return e;
+    return T.dePuestos(P.map(function (a) {
+      var p = Q.filter(function (q) { return q.k === a.k && !(a.n && q.n && flat(a.n) !== flat(q.n)); })[0];
+      return p ? { k: a.k, t: a.n ? a.t : p.t, n: a.n || p.n, x: a.x || p.x } : a;
+    }));
   }
   function monedas(t) {
     return trozos(t, "MONEDAS").slice(0, LIM.marcas).map(function (x) {
@@ -115,6 +124,7 @@
   function encargo(o) {
     return "Dinero y tiendas. Los personajes llevan monedas y las gastan. En «monedas» de cada capítulo di, en una o dos frases, cómo puede ganar dinero el grupo y cuánto (un encargo pagado, una recompensa, un botín, un trabajo de una tarde, algo que se pueda vender), con cantidades modestas para su nivel y al menos una manera que no sea pelear. En «recompensa» de las misiones que pague alguien, pon también la cantidad. " +
       "En «tienda», pon una donde el capítulo tenga una pausa en un sitio habitado, y déjalo vacío en los demás: no la metas donde rompa la tensión. Se escribe en una línea con esta forma: tipo | población | nombre | artículos propios. El tipo es uno de estos: general, armería, taller, botica, templo, librería, establo, posada, astillero, gremio o mercado. La población es aldea, pueblo o ciudad. " +
+      "Donde haya varias a mano (un mercado, una plaza, una calle de comercios), pon de dos a cuatro de tipos distintos separadas por « // », para que el grupo elija dónde entra: «herrería | pueblo | La Forja // botica | pueblo | El Mortero». " +
       "El equipo corriente ya lo tiene cada tienda con su precio, así que no lo enumeres. En «artículos propios» pon entre uno y tres que solo se vendan ahí y sirvan en esta historia (un plano, una llave, una carta, ropa para pasar por otra persona), con su precio y para qué valen, separados por punto y coma: «Plano de la mina vieja (3 po): marca la galería inundada; Llave de repuesto (8 pp): abre la verja del pozo». " +
       "Ninguno es mágico ni imprescindible: quien no lo compre tiene otra manera de seguir. El tendero sabe algo o quiere algo que enlaza con la trama. " +
       (o && o.inicio ? "En el capítulo 1 pon siempre una tienda, para que el grupo se equipe antes de partir; que lo que vende dé una idea de lo que le espera. " : "");
@@ -131,7 +141,8 @@
   /* inicio: la historia acaba de empezar y todavía no se ha jugado */
   function ctxCapitulo(c, inicio) {
     var e = c ? T.estado(c.td) : null, mon = c ? txt(c.mon, LIM.mon) : "";
-    return (e ? " [tienda prevista: " + nombra(e) + "]" + (inicio ? " [está pensada para equiparse antes de partir: ofrécela en la primera escena]" : "") : "") + (mon ? " [cómo ganar monedas: " + mon + "]" : "");
+    var P = e ? T.puestos(e) : [];
+    return (e ? (P.length > 1 ? " [tiendas previstas, a elegir: " + P.map(nombra).join("; ") + "]" : " [tienda prevista: " + nombra(e) + "]") + (inicio ? " [está pensada para equiparse antes de partir: ofrécela en la primera escena]" : "") : "") + (mon ? " [cómo ganar monedas: " + mon + "]" : "");
   }
   function ctxDinero(P) {
     P = lista(P);
@@ -139,12 +150,16 @@
   }
   function marcas(n) {
     return "TIENDAS: cuando el grupo llegue a un sitio donde se pueda comprar, sobre todo en la pausa que tenga una tienda prevista, o cuando alguien quiera comprar o vender, ábrela con una línea exactamente así: [TIENDA: tipo | población | nombre]. El tipo es general, armería, taller, botica, templo, librería, establo, posada, astillero, gremio o mercado, y la población, aldea, pueblo o ciudad. " +
+      "Si en el sitio hay varias (un mercado, una plaza, una calle de comercios, o las que tenga previstas el capítulo), abre de dos a cuatro de tipos distintos poniendo en la misma respuesta una línea [TIENDA: …] por cada una: los jugadores eligen en cuál entran. " +
       "Los jugadores reciben el aviso «Tienda activa» en su móvil y cada jugador decide si entra. Preséntala como algo que está ahí, sin llevarlos dentro ni frenar a quien prefiera hacer otra cosa. Compran desde el móvil y el panel cobra: no narres compras que no te hayan llegado ni descuentes dinero. No la abras en un combate ni en plena persecución, y no repitas la marca si ya está abierta. Cuando el grupo se vaya, ciérrala con [TIENDA: cerrar].\n\n" +
       "MONEDAS: cuando los personajes ganen dinero (una paga, una recompensa, un botín), escríbelo en la narración y añade una línea exactamente así: [MONEDAS: nombre del personaje | 12 po], o [MONEDAS: grupo | 40 po] para repartir esa cantidad entre todos. Ponla una sola vez, cuando lo cobren y no cuando se lo prometan. El panel lo suma a su mochila. Como mucho, " + T.precio(tope(n || 1)) + " por personaje cada vez, y lo normal es bastante menos.";
   }
 
   /* ---- lo que se cuenta en el chat ---- */
-  function aviso(v) { var e = T.estado(v); return e ? "🛒 Tienda activa: " + T.titulo(e) + ". " + T.lugar(e) + ". Quien quiera puede entrar desde su móvil; la historia sigue para los demás." : ""; }
+  function aviso(v) {
+    var e = T.estado(v), varias = T.puestos(e).length > 1;
+    return e ? "🛒 " + (varias ? "Tiendas abiertas: " + T.nombres(e) + ". " + T.sitio(e) : "Tienda activa: " + T.titulo(e) + ". " + T.lugar(e)) + ". Quien quiera puede entrar desde su móvil; la historia sigue para los demás." : "";
+  }
   function dicho(R) { R = lista(R).filter(function (x) { return x.pc > 0; }); return R.length ? "💰 " + R.map(function (x) { return x.name + " recibe " + T.precio(x.pc) + "."; }).join(" ") : ""; }
 
   g.MERCADO = { tienda: tienda, texto: texto, cuenta: cuenta, lee: lee, completa: completa, monedas: monedas, tope: tope, paga: paga, base: base, reparto: reparto, FORMA_CAP: FORMA_CAP, encargo: encargo, leerCapitulo: leerCapitulo,

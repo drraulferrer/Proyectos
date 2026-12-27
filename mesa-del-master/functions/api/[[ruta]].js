@@ -1378,8 +1378,7 @@ function gastoDe(rec, b, cat) {
   if (b.k === "tie") {
     const h = TIE.atiende(rec.moch, cat, rec.td, b, REC.LIM.moch);
     if (!h.ok) return { no: TIE.motivo(h) };
-    const td = TIE.estado(rec.td);
-    return { rec: { ...rec, moch: h.mochila.map(REC.objeto) }, n: h.clave, texto: "🛒 {pj} " + TIE.hecho(h) + (td.n ? " en " + td.n : "") + "." };
+    return { rec: { ...rec, moch: h.mochila.map(REC.objeto) }, n: h.clave, texto: "🛒 {pj} " + TIE.hecho(h) + (h.en ? " en " + h.en : "") + "." };
   }
   const quedan = (c, uno, cero) => (c === 0 ? cero : c === 1 ? uno : "Le quedan " + c + ".");
   if (b.k === "esp") {

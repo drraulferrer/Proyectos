@@ -234,6 +234,76 @@ test("el estado de la tienda abierta se sanea al leerlo", () => {
   assert.equal(T.estado({ k: "todo", t: "ciudad", n: "x".repeat(200) }).n.length, 60);
 });
 
+const LLAVE = { n: "Llave del sótano", p: 80, u: "abre la trampilla" };
+const MERCADO3 = { k: "armeria", t: "ciudad", n: "La Forja", o: [{ k: "botica", n: "" }, { k: "posada", n: "El Ganso", x: [LLAVE] }] };
+
+test("una escena puede tener varias tiendas abiertas: la primera manda y las demás van en «o»", () => {
+  const m = T.dePuestos([{ k: "armeria", t: "ciudad", n: "La Forja" }, { k: "botica", t: "aldea", n: "" }, { k: "posada", n: "El Ganso", x: [LLAVE] }]);
+  assert.deepEqual(m, MERCADO3);
+  assert.deepEqual(T.estado(m), m, "pasa entera por el saneado");
+  assert.deepEqual(T.puestos(m), [{ k: "armeria", t: "ciudad", n: "La Forja" }, { k: "botica", t: "ciudad", n: "" }, { k: "posada", t: "ciudad", n: "El Ganso", x: [LLAVE] }], "todas comparten la población de la primera");
+  assert.deepEqual(T.puestos({ k: "botica", t: "aldea", n: "" }), [{ k: "botica", t: "aldea", n: "" }]);
+  assert.deepEqual(T.puestos(null), []);
+  assert.equal(T.dePuestos([]), null);
+  assert.deepEqual(T.estado({ k: "botica", t: "aldea", n: "", o: [] }), { k: "botica", t: "aldea", n: "" }, "sin otras, queda como una tienda sola");
+  assert.deepEqual(T.estado({ k: "armeria", t: "pueblo", n: "", o: [{ k: "armeria", n: "Otra forja" }, { k: "nada" }, null, "x", { k: "botica", n: 7 }] }).o, [{ k: "botica", n: "" }], "ni repetidas ni tipos que no existen");
+  const muchas = T.estado({ k: "general", t: "pueblo", n: "", o: T.TIENDAS.map((x) => ({ k: x.k })) });
+  assert.equal(T.puestos(muchas).length, T.PUESTOS);
+  assert.equal(T.PUESTOS, 6);
+});
+
+test("se añade y se quita una tienda de las abiertas sin tocar lo que se recibe", () => {
+  const una = { k: "armeria", t: "pueblo", n: "La Forja" }, copia = JSON.stringify(una);
+  const dos = T.conPuesto(una, { k: "botica", n: "El Mortero" });
+  assert.deepEqual(dos, { k: "armeria", t: "pueblo", n: "La Forja", o: [{ k: "botica", n: "El Mortero" }] });
+  assert.equal(JSON.stringify(una), copia);
+  assert.deepEqual(T.conPuesto(dos, { k: "botica", n: "Otro nombre" }).o, [{ k: "botica", n: "Otro nombre" }], "la que ya estaba se cambia, no se repite");
+  assert.deepEqual(T.conPuesto(dos, { k: "armeria", n: "" }), { k: "armeria", t: "pueblo", n: "", o: [{ k: "botica", n: "El Mortero" }] }, "también la primera, sin perder su sitio");
+  assert.deepEqual(T.conPuesto(null, { k: "posada", t: "aldea", n: "" }), { k: "posada", t: "aldea", n: "" });
+  assert.deepEqual(T.sinPuesto(dos, "botica"), una);
+  assert.deepEqual(T.sinPuesto(dos, "armeria"), { k: "botica", t: "pueblo", n: "El Mortero" }, "si se cierra la primera, la siguiente ocupa su sitio");
+  assert.equal(T.sinPuesto(una, "armeria"), null);
+  assert.deepEqual(T.sinPuesto(dos, "templo"), dos);
+  assert.deepEqual(T.conPoblacion(dos, "ciudad"), { k: "armeria", t: "ciudad", n: "La Forja", o: [{ k: "botica", n: "El Mortero" }] });
+  assert.equal(T.conPoblacion(null, "ciudad"), null);
+});
+
+test("cómo se nombran varias tiendas y qué vende el conjunto", () => {
+  assert.equal(T.nombres(MERCADO3), "La Forja, Botica y El Ganso");
+  assert.equal(T.nombres({ k: "botica", t: "aldea", n: "" }), "Botica");
+  assert.equal(T.nombres(null), "");
+  assert.equal(T.sitio(MERCADO3), "En una ciudad");
+  assert.equal(T.sitio(null), "");
+  const todo = T.surtidoTodo(CAT, MERCADO3).map((a) => a.n);
+  for (const n of ["Daga", "Poción de curación", "Jarra de cerveza", "Llave del sótano"]) assert.ok(todo.includes(n), n);
+  assert.ok(!todo.includes("Laúd"));
+  assert.equal(new Set(todo).size, todo.length, "lo que venden dos tiendas sale una vez");
+  assert.deepEqual(T.surtidoTodo(CAT, { k: "botica", t: "aldea", n: "" }), T.surtidoDe(CAT, { k: "botica", t: "aldea", n: "" }));
+});
+
+test("con varias abiertas se compra lo que venda cualquiera, y se dice dónde", () => {
+  const b = T.atiende([oro(60)], CAT, MERCADO3, { op: "c", n: "Poción de curación" });
+  assert.equal(b.ok, true);
+  assert.equal(b.en, "", "la botica no tiene nombre");
+  assert.equal(T.atiende([oro(60)], CAT, MERCADO3, { op: "c", n: "Daga" }).en, "La Forja");
+  const ll = T.atiende([oro(60)], CAT, MERCADO3, { op: "c", n: "Llave del sótano" });
+  assert.deepEqual([ll.ok, ll.en, ll.pc], [true, "El Ganso", 80]);
+  assert.equal(T.atiende([oro(60)], CAT, MERCADO3, { op: "c", n: "Laúd" }).por, "fuera");
+  assert.equal(T.motivo({ ok: false, por: "fuera" }), "Aquí no venden eso.");
+  assert.equal(T.atiende([oro(60)], CAT, { k: "armeria", t: "pueblo", n: "La Forja" }, { op: "c", n: "Daga" }).en, "La Forja");
+});
+
+test("el máster IA recibe todas las tiendas abiertas, cada una con lo suyo", () => {
+  const t = T.ctx(CAT, MERCADO3);
+  assert.match(t, /^TIENDAS ABIERTAS EN LA ESCENA \(3\): La Forja \(herrería y armería\); botica; El Ganso \(posada\)\. En una ciudad\./);
+  assert.match(t, /cada jugador elige en cuál entra/i);
+  assert.match(t, / El Ganso: solo aquí, Llave del sótano 8 pp \(Abre la trampilla\); Jarra de cerveza 4 pc/);
+  assert.match(t, / La Forja: Bastón 2 pp; Daga 2 po/);
+  for (const x of ["Daga 2 po", "Poción de curación 50 po", "Jarra de cerveza 4 pc"]) assert.ok(t.includes(x), x);
+  assert.ok(t.length <= 2600, "cabe en lo que se le manda: " + t.length);
+  assert.match(T.ctx(CAT, { k: "botica", t: "aldea", n: "" }), /^TIENDA ABIERTA EN LA ESCENA: /, "una sola se cuenta como antes");
+});
+
 test("el máster IA recibe la tienda abierta con sus precios, y nada si está cerrada", () => {
   assert.equal(T.ctx(CAT, null), "");
   assert.equal(T.ctx([], { k: "armeria", t: "pueblo", n: "" }), "");
@@ -298,7 +368,7 @@ test("lo que se cuenta de una compra y por qué no se pudo", () => {
   assert.equal(m([], posada, { op: "c", n: "Comida miserable" }), "Te falta 1 pc para Comida miserable.");
   assert.equal(m([oro(1)], forja, { op: "v", n: "Daga" }), "No llevas eso.");
   assert.equal(m([oro(1)], null, { op: "c", n: "Daga" }), "Ahora no hay ninguna tienda abierta.");
-  assert.equal(m([oro(1)], forja, { op: "c", n: "Laúd" }), "Esta tienda no tiene eso.");
+  assert.equal(m([oro(1)], forja, { op: "c", n: "Laúd" }), "Aquí no venden eso.");
   assert.equal(m([{ n: "Antorcha", c: 1, u: "" }], { k: "general", t: "pueblo" }, { op: "v", n: "Antorcha" }), "Por eso no dan nada.");
   assert.equal(T.motivo({ ok: false, por: "llena" }), "No te cabe nada más en la mochila. Pide al máster que haga sitio.");
   assert.equal(T.motivo({ ok: false, por: "tope" }), "No puedes llevar más de 9999 de lo mismo.");
@@ -328,6 +398,14 @@ test("el rótulo que ve el jugador: el nombre que le puso el máster o el tipo d
   assert.equal(T.titulo({ k: "todo", t: "aldea", n: "" }), "Mercado");
   assert.equal(T.titulo(null), "");
   assert.equal(T.lugar({ k: "inventada" }), "");
+});
+
+/* El fallo del 27-dic-2026: tienda.js cambió y la página siguió pidiendo ?v=5, así que el móvil que lo tenía guardado recibió hasta una hora el módulo viejo con la página nueva. */
+test("la página pide tienda.js con la marca de su contenido", () => {
+  const marca = parseInt(createHash("sha256").update(readFileSync(new URL("../tienda.js", import.meta.url))).digest("hex").slice(0, 8), 16);
+  const m = /<script src="tienda\.js\?v=(\d+)"><\/script>/.exec(pagina);
+  assert.ok(m, "la página carga tienda.js sin ?v=");
+  assert.equal(+m[1], marca, "tienda.js ha cambiado: en index.html toca tienda.js?v=" + marca);
 });
 
 test("la página carga el módulo y los datos", () => {
@@ -395,6 +473,18 @@ test("la tienda deja ordenar y quedarse con lo que se puede pagar, y su cabecera
   for (const id of ["td-q", "td-o", "td-n"]) assert.match(pagina, new RegExp("<label[^>]*>[^<]+<(?:input|select) id=\"" + id + "\""), id + " se queda sin rótulo a la vista");
 });
 
+test("la página deja abrir varias tiendas y elegir entre ellas", () => {
+  assert.match(pagina, /data-td-s="/, "el jugador no tiene botones para cambiar de tienda");
+  assert.match(pagina, /aria-label="Tiendas abiertas"/);
+  assert.match(pagina, /TDA\.puestos\(/);
+  assert.match(pagina, /TDA\.conPuesto\(/, "el máster no añade una tienda a las abiertas");
+  assert.match(pagina, /TDA\.sinPuesto\(/);
+  assert.match(pagina, /data-td-x="/, "el máster no puede cerrar una de las abiertas");
+  assert.match(pagina, /Tiendas abiertas:/);
+  assert.match(pagina, /\.td-s\{[^}]*overflow-x:auto/, "con muchas tiendas la fila de botones se desliza, no se parte");
+  assert.doesNotMatch(pagina, /if\(\$\("#td-ia"\)\.checked\)tdAbierta\(\);tdLista\(\)/, "cambiar de tipo mirando el catálogo no debe abrir otra tienda");
+});
+
 test("la tienda está a la vista en la cabecera de «Jugar»", () => {
   assert.match(pagina, /data-pt-open[^\n]*?\(window\.TIENDA\?'<button type="button" data-td-abre>Tienda<\/button>':""\)/);
 });
@@ -413,7 +503,7 @@ test("fuera de su bloque, la página solo usa la tienda por window", () => {
   const fuera = pagina.slice(0, ini) + pagina.slice(fin);
   assert.deepEqual(fuera.match(/(?<![.\w])(?:tdDe|tdCarga|tdPinta|tdPintaJug|tdLista|tdTarjeta|tdFoto|tdBolsa|tdQuien|tdMoch|tdMueve|tdMueveJug|tdAbierta|tdJug|tdDlg|TDA|TD)\b(?=[.(])/g) || [], []);
   assert.match(fuera, /window\.tdLinea\?window\.tdLinea\(hs\):""/);
-  assert.match(fuera, /window\.tdDe\(s\)\?"Ver la tienda abierta":"Abrir la tienda"/);
+  assert.match(fuera, /window\.tdDe\(s\)\?TIENDA\.puestos\(window\.tdDe\(s\)\)\.length>1\?"Ver las tiendas abiertas":"Ver la tienda abierta":"Abrir la tienda"/);
 });
 
 /* sw.js sirve de la copia guardada lo que no lleva ?v= y lo renueva por detrás: un móvil que ya había abierto la tienda
