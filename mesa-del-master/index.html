@@ -2166,9 +2166,16 @@ label{display:flex;flex-direction:column;gap:3px}
   .ps-rsvp{display:flex;gap:8px;flex-wrap:wrap}
   #ps-cal{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ps-letter .ps-reu{align-self:flex-start;background:#fbf4e0;color:#2a1d0c;border-color:#b9a678}
   #reu-dlg{border:0;padding:0;background:none;color:inherit;width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px)}#reu-dlg::backdrop{background:rgba(0,0,0,.6)}#reu-dlg textarea{width:100%}
-  #td{border:0;padding:0;background:none;color:inherit;width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 24px)}#td::backdrop{background:rgba(0,0,0,.6)}#td .dlg-in{width:100%}#td .fgrid .wide{grid-column:1/-1}#td .fgrid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
-  .td-l{list-style:none;margin:0;padding:0;max-height:46dvh;overflow:auto}.td-l li{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.td-l .t{flex:1;min-width:0}
-  .td-l small{display:block;color:var(--muted)}.td-l .td-p{color:var(--brass)}.td-l .td-g{border:0;padding:14px 0 2px;color:var(--muted);font-size:.85rem}.td-l .bar{flex-wrap:nowrap;gap:4px}.td-l details p{margin-top:4px}
+  #td{border:0;padding:0;background:none;color:inherit;width:min(960px,calc(100% - 24px));max-height:calc(100dvh - 24px)}#td::backdrop{background:rgba(0,0,0,.6)}#td .dlg-in{width:100%}#td .fgrid .wide{grid-column:1/-1}#td .fgrid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .td-l{list-style:none;margin:0;padding:0 2px 2px;max-height:54dvh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;align-content:start}
+  .td-l li{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:var(--r);background:var(--sunk)}
+  .td-l .td-g,.td-l .td-v{grid-column:1/-1;border:0;background:none;padding:8px 0 0}.td-l .td-g{color:var(--muted);font-size:.85rem}
+  .td-f{display:block;aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--surface)}.td-f img{display:block;width:100%;height:100%;object-fit:cover}
+  .td-sf{display:grid;place-items:center;font-family:var(--display);font-size:2.6rem;color:var(--muted)}
+  .td-l .t{flex:1;min-width:0;overflow-wrap:anywhere}.td-l .t b,.td-l small{display:block}.td-l small{color:var(--muted)}.td-l .td-p{color:var(--brass)}
+  .td-l .bar{gap:4px}.td-l .bar button{flex:1 1 auto}.td-l details p{margin-top:4px}
+  .td-l li:has(details[open]){grid-column:1/-1}
+@media(max-width:480px){.td-l{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.td-l li:has(details[open]) .td-f{max-width:200px}
   .ps-fe{display:flex;flex-direction:column;gap:18px}.fe-dia{display:flex;flex-direction:column;gap:6px}.fe-dia .ps-rsvp{flex-wrap:nowrap;gap:6px}.fe-dia .ps-rsvp button{flex:1 1 0;padding:6px 4px}.ps-letter .fe-dia .sub{color:#5b4526}
   .fe-fila{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--divider)}.fe-fila>div:first-child{flex:1 1 14em;min-width:0}.fe-fila span.sub{display:block}
   .ps-rsvp button{flex:1 1 6em;min-height:44px}
@@ -2639,7 +2646,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="ritmo.js?v=8"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="visor-grupo.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script><script src="metas.js?v=1"></script><script src="preguntas.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=5"></script>
-<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=1"></script><script src="tienda.js?v=2"></script>
+<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=1"></script><script src="tienda.js?v=3"></script>
 <script src="expansiones.js?v=8"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
@@ -10025,13 +10032,18 @@ function tdMoch(){if(TD.jug)return PS.rec&&Array.isArray(PS.rec.moch)?PS.rec.moc
 function tdBolsa(){var el=$("#td-bolsa");if(!el)return;var b=TDA.bolsa(tdMoch());
   if(TD.jug){el.textContent=b?"Llevas "+TDA.precio(b)+".":"No llevas monedas.";return}var p=tdQuien();
   el.textContent=!p?"No hay personajes en esta historia: se pueden mirar los precios, pero no comprar.":b?p.name+" lleva "+TDA.precio(b)+".":p.name+" no lleva monedas. Se añaden en su ficha, dentro de «Mochila», con el nombre «Monedas de oro»."}
+/* Los rótulos de grupo solo ayudan en las tiendas grandes; en una de pocas tarjetas parten la cuadrícula en filas a medio llenar. */
+var TD_GRUPOS=24;
+/* Cada artículo es una tarjeta. La foto es img/tienda/<i>.webp; si en lo que se ve hay alguna, las que no la tienen guardan el hueco con su inicial. */
+function tdFoto(a,hueco){var f=TDA.foto(a),l=esc(a.n.charAt(0).toUpperCase());return f?'<span class="td-f" data-l="'+l+'"><img src="'+esc(f)+'" alt="" width="384" height="384" loading="lazy" decoding="async"></span>':hueco?'<span class="td-f td-sf" aria-hidden="true">'+l+'</span>':""}
+function tdTarjeta(a,i,hueco,puede,M){var w=TDA.peso(a.w);
+  return'<li>'+tdFoto(a,hueco)+'<span class="t"><b>'+esc(a.n)+'</b><span class="td-p">'+esc(TDA.precio(a.p))+'</span>'+(w?' <span class="sub">'+esc(w)+'</span>':"")+(a.u?'<small>'+esc(a.u)+'</small>':"")+(a.d?'<details><summary>Descripción</summary><p>'+esc(a.d)+'</p></details>':"")+'</span>'+
+    (puede?'<span class="bar"><button type="button" data-td-c="'+i+'" aria-label="Comprar '+esc(a.n)+'">Comprar</button>'+(!TDA.servicio(a)&&TDA.lleva(M,a)?'<button type="button" class="ghost" data-td-v="'+i+'" aria-label="Vender '+esc(a.n)+'">Vender</button>':"")+'</span>':"")+'</li>'}
 function tdLista(){var el=$("#td-l");if(!el||!TD.cat)return;
-  if(TD.jug&&!tdJug()){el.innerHTML='<li class="sub">El máster ha cerrado la tienda.</li>';return}
-  var puede=TD.jug||!!tdQuien(),M=tdMoch(),L=TDA.busca(TDA.surtido(TD.cat,TD.k,TD.t),TD.q),g="";
-  el.innerHTML=L.length?L.map(function(a){var cab=a.g!==g&&!TD.q?'<li class="td-g">'+esc(TDA.GRUPOS[a.g])+'</li>':"",w=TDA.peso(a.w),i=TD.cat.indexOf(a);g=a.g;
-    return cab+'<li><span class="t"><b>'+esc(a.n)+'</b> <span class="td-p">'+esc(TDA.precio(a.p))+'</span>'+(w?' <span class="sub">'+esc(w)+'</span>':"")+(a.u?'<small>'+esc(a.u)+'</small>':"")+(a.d?'<details><summary>Descripción</summary><p>'+esc(a.d)+'</p></details>':"")+'</span>'+
-      (puede?'<span class="bar"><button type="button" data-td-c="'+i+'" aria-label="Comprar '+esc(a.n)+'">Comprar</button>'+(!TDA.servicio(a)&&TDA.lleva(M,a)?'<button type="button" class="ghost" data-td-v="'+i+'" aria-label="Vender '+esc(a.n)+'">Vender</button>':"")+'</span>':"")+'</li>'}).join("")
-    :'<li class="sub">'+(TD.q?"Nada con ese nombre en esta tienda.":"Esta tienda no tiene nada a la venta en una población de este tamaño.")+'</li>'}
+  if(TD.jug&&!tdJug()){el.innerHTML='<li class="td-v sub">El máster ha cerrado la tienda.</li>';return}
+  var puede=TD.jug||!!tdQuien(),M=tdMoch(),L=TDA.busca(TDA.surtido(TD.cat,TD.k,TD.t),TD.q),g="",hueco=L.some(function(a){return!!TDA.foto(a)}),grupos=!TD.q&&L.length>TD_GRUPOS;
+  el.innerHTML=L.length?L.map(function(a){var cab=a.g!==g&&grupos?'<li class="td-g">'+esc(TDA.GRUPOS[a.g])+'</li>':"";g=a.g;return cab+tdTarjeta(a,TD.cat.indexOf(a),hueco,puede,M)}).join("")
+    :'<li class="td-v sub">'+(TD.q?"Nada con ese nombre en esta tienda.":"Esta tienda no tiene nada a la venta en una población de este tamaño.")+'</li>'}
 function tdLlena(){tdBolsa();if(TD.cat){tdLista();return}
   $("#td-msg").textContent=TD_CARGA;tdCarga().then(function(){var m=$("#td-msg");if(m&&m.textContent===TD_CARGA)m.textContent="";tdLista()},function(){var m=$("#td-msg");if(m)m.textContent="No se ha podido cargar el catálogo. Comprueba la conexión y vuelve a abrir la tienda."})}
 var TD_CAB='<button type="button" class="ghost" data-td="cerrar" aria-label="Cerrar">✕</button></div>',TD_PIE='<ul id="td-l" class="td-l"></ul><p class="sub" id="td-msg" role="status"></p></div>';
@@ -10066,6 +10078,7 @@ function tdMueveJug(i,compra){var a=TD.cat&&TD.cat[i],el=$("#td-msg");if(!a||!el
 function tdDlg(){var d=$("#td");if(d)return d;d=document.createElement("dialog");d.id="td";d.setAttribute("aria-labelledby","td-t");(TD.jug&&$("#ps")||document.body).appendChild(d);
   d.addEventListener("click",function(ev){if(ev.target===d||ev.target.closest('[data-td="cerrar"]')){d.close();return}
     var c=ev.target.closest("[data-td-c]"),v=ev.target.closest("[data-td-v]"),mueve=TD.jug?tdMueveJug:tdMueve;if(c)mueve(+c.dataset.tdC,true);else if(v)mueve(+v.dataset.tdV,false)});
+  d.addEventListener("error",function(ev){var im=ev.target,c=im&&im.parentNode;if(!im||im.tagName!=="IMG"||!c||!c.classList.contains("td-f"))return;c.classList.add("td-sf");c.setAttribute("aria-hidden","true");c.textContent=c.dataset.l||""},true);
   d.addEventListener("input",function(ev){if(ev.target.id==="td-q"){TD.q=ev.target.value;tdLista()}else if(ev.target.id==="td-n")TD.n=Math.max(1,Math.min(99,parseInt(ev.target.value,10)||1))});
   d.addEventListener("change",function(ev){var id=ev.target.id;if(TD.jug)return;
     if(id==="td-k"||id==="td-tam"){TD.k=$("#td-k").value;TD.t=$("#td-tam").value;if($("#td-ia").checked)tdAbierta();tdLista()}

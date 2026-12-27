@@ -1,7 +1,7 @@
 /* Pruebas de tienda.js y de data/srd-equipo.json: el catálogo de equipo de la SRD 5.2.1, las monedas de la mochila y la compraventa. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import "../tienda.js";
 
 const T = globalThis.TIENDA;
@@ -312,6 +312,45 @@ test("la página carga el módulo y los datos", () => {
   assert.match(pagina, /id="td"/);
 });
 
+test("la foto de un artículo sale de su nombre y solo pasa si tiene buena pinta", () => {
+  assert.equal(T.slug("Útiles de envenenador"), "utiles-de-envenenador");
+  assert.equal(T.slug("Canalizador druídico (rama de muérdago)"), "canalizador-druidico-rama-de-muerdago");
+  assert.equal(T.slug("  Ácido  "), "acido");
+  assert.equal(T.slug("¡¿?!"), "");
+  assert.equal(T.foto({ i: "acido" }), "img/tienda/acido.webp");
+  assert.equal(T.foto({ n: "Ácido" }), "");
+  assert.equal(T.foto(null), "");
+  const art = (i) => T.limpia({ art: [{ n: "Ácido", g: "avent", p: 2500, i }] })[0];
+  assert.equal(art("acido").i, "acido");
+  for (const malo of ["../secreto", "a b", "Ácido", "x".repeat(61), 7, "a/b", "a.webp"]) assert.equal(art(malo).i, undefined, String(malo));
+});
+
+test("cada foto del catálogo existe, pesa poco y no sobra ninguna", () => {
+  const dir = new URL("../img/tienda/", import.meta.url);
+  const hay = existsSync(dir) ? readdirSync(dir).filter((f) => !f.startsWith(".")) : [];
+  const usadas = new Set();
+  for (const a of CAT.filter((x) => x.i)) {
+    assert.equal(a.i, T.slug(a.n), a.n);
+    assert.ok(hay.includes(a.i + ".webp"), "falta img/tienda/" + a.i + ".webp");
+    assert.ok(statSync(new URL(a.i + ".webp", dir)).size < 60000, a.i + " pesa demasiado");
+    usadas.add(a.i + ".webp");
+  }
+  assert.deepEqual(hay.filter((f) => !usadas.has(f)), [], "fotos que no usa ningún artículo");
+});
+
+test("la botica es la tienda de prueba: todo lo que vende tiene su foto", () => {
+  const botica = T.surtido(CAT, "botica", "ciudad");
+  assert.equal(botica.length, 17);
+  assert.deepEqual(botica.filter((a) => !T.foto(a)).map((a) => a.n), []);
+});
+
+test("la tienda se pinta en tarjetas, con la foto cuando la hay", () => {
+  assert.match(pagina, /\.td-l\{[^}]*display:grid/);
+  assert.match(pagina, /class="td-f"/);
+  assert.match(pagina, /TDA\.foto\(a\)/);
+  assert.match(pagina, /loading="lazy"/);
+});
+
 test("la tienda está a la vista en la cabecera de «Jugar»", () => {
   assert.match(pagina, /data-pt-open[^\n]*?\(window\.TIENDA\?'<button type="button" data-td-abre>Tienda<\/button>':""\)/);
 });
@@ -328,7 +367,7 @@ test("fuera de su bloque, la página solo usa la tienda por window", () => {
   const ini = pagina.indexOf("/* ---- la tienda (tienda.js)"), fin = pagina.indexOf("/* ---- la votación de fechas en la página del jugador");
   assert.ok(ini > 0 && fin > ini);
   const fuera = pagina.slice(0, ini) + pagina.slice(fin);
-  assert.deepEqual(fuera.match(/(?<![.\w])(?:tdDe|tdCarga|tdPinta|tdPintaJug|tdLista|tdBolsa|tdQuien|tdMoch|tdMueve|tdMueveJug|tdAbierta|tdJug|tdDlg|TDA|TD)\b(?=[.(])/g) || [], []);
+  assert.deepEqual(fuera.match(/(?<![.\w])(?:tdDe|tdCarga|tdPinta|tdPintaJug|tdLista|tdTarjeta|tdFoto|tdBolsa|tdQuien|tdMoch|tdMueve|tdMueveJug|tdAbierta|tdJug|tdDlg|TDA|TD)\b(?=[.(])/g) || [], []);
   assert.match(fuera, /window\.tdLinea\?window\.tdLinea\(hs\):""/);
   assert.match(fuera, /window\.tdDe\(s\)\?"Ver la tienda abierta":"Abrir la tienda"/);
 });
