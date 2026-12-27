@@ -132,6 +132,16 @@ test("la marcha suma los pasos de las dos piernas aunque se crucen", () => {
   for (let i = 0; i < 4; i++) c = corre(c, S.map((a, j) => [marcha(a, i ? B[j] : 172)]).concat(S.map((a, j) => [marcha(B[j], a)])));
   assert.equal(c.n, 8 - 1, "la última pierna aún no ha bajado");
 });
+test("con pocas imágenes por segundo la marcha pide ir más despacio, y deja de pedirlo si se recupera", () => {
+  let c = corre(arranca("marcha"), Array(12).fill([marcha(172, 172)]), 300); assert.match(c.aviso, /despacio/);
+  c = corre(c, Array(20).fill([marcha(172, 172)]), 66); assert.equal(c.aviso, "");
+  const s = corre(arranca("sentadillas"), Array(12).fill([pierna(172)]), 300); assert.doesNotMatch(s.aviso, /despacio/, "las sentadillas tienen margen");
+});
+test("la pantalla se mantiene encendida mientras graba la cámara, aunque el ajuste esté quitado", () => {
+  const h = readFileSync(new URL("../index.html", import.meta.url), "utf8"), u = readFileSync(new URL("../activo-ui.js", import.meta.url), "utf8");
+  assert.match(h, /siempre:function\(\)\{return dspMesa\(\)\|\|acGraba\(\)\},quiere:function\(\)\{return dspMesa\(\)\|\|acGraba\(\)\|\|/);
+  assert.match(u, /cam = null; x\.pantalla\(\)/); assert.match(u, /t: 0 \}; x\.pantalla\(\)/);
+});
 test("la calibración devuelve cuántas y el recorrido propio", () => {
   let c = arranca("sentadillas", { calibra: true });
   for (let i = 0; i < 4; i++) c = corre(c, [...rampa(172, 118), ...rampa(118, 172)].map((a) => [pierna(a)]));

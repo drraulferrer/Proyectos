@@ -1,5 +1,5 @@
 /* Crónicas D&D: pantalla del modo activo en el móvil de quien juega. El perfil se guarda solo en este dispositivo y el vídeo no sale de él.
-   crea(x): x = { esc, api(ruta, cuerpo), tiradas(), pruebas(), clave, cambia() }. */
+   crea(x): x = { esc, api(ruta, cuerpo), tiradas(), pruebas(), clave, cambia(), pantalla() }. pantalla: avisa de que la cámara se enciende o se apaga. */
 (function (g) {
   "use strict";
   var A = g.ACTIVO, P = g.ACTIVO_POSE;
@@ -151,13 +151,13 @@
 
     /* ---- cámara: el vídeo se mira aquí, imagen a imagen, y no se guarda ni se envía ---- */
     function para() {
-      if (!cam) return; var c = cam; cam = null; cancelAnimationFrame(c.raf);
+      if (!cam) return; var c = cam; cam = null; x.pantalla(); cancelAnimationFrame(c.raf);
       if (c.st) c.st.getTracks().forEach(function (t) { t.stop(); });
       if (c.det) c.det.close(); if (c.au) c.au.close();
     }
     function graba(k, p) {
       para();
-      var c = cam = { k: k, e: P.crear(k, p.mov, { rango: p.rango[k], calibra: !!V.mide }), t: 0 }, v = d.querySelector("#ac-v"), AC = g.AudioContext || g.webkitAudioContext;
+      var c = cam = { k: k, e: P.crear(k, p.mov, { rango: p.rango[k], calibra: !!V.mide }), t: 0 }; x.pantalla(); var v = d.querySelector("#ac-v"), AC = g.AudioContext || g.webkitAudioContext;
       try { c.au = AC ? new AC() : null; } catch (e) { c.au = null; }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { fallo(c, null); return; }
       navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }).then(function (st) {
@@ -200,6 +200,7 @@
 
     return {
       abre: abre,
+      graba: function () { return !!cam; },
       pon: function (n) { D = n && n.on ? n : { on: false }; pinta(); },
       datos: function () { return D; },
       perfil: function () { return perfil; },

@@ -10181,7 +10181,8 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
   var d=b.closest("[data-ps-pase]"),er=d.querySelector(".ps-err"),c=d.querySelector("[data-pase-c]").value.trim();er.textContent="";
   if(!c){er.textContent="Escribe el código.";b.disabled=false;return}
   psApi("PUT","mesas/"+PS.id+"/pase",{c:c}).then(function(x){if(!/^[0-9a-f]{12}$/.test(x.id)||!/^j_[0-9a-f]{48}$/.test(x.token))throw new Error("El servidor ha devuelto un acceso que no es válido.");PS.me={id:x.id,token:x.token};try{localStorage.setItem(psKey(),JSON.stringify(PS.me))}catch(z){}PS.note="";psLoad();window.scrollTo(0,0)}).catch(function(z){er.textContent=z.message;b.disabled=false})});
-window.DSP=DESPIERTA.crea({nav:navigator,doc:document,ahora:Date.now,siempre:dspMesa,quiere:function(){return dspMesa()||!!PS.me&&PS.built&&dspSi()}});
+function acGraba(){return!!ACU&&ACU.graba()} /* a mitad de una serie con cámara no se apaga, esté como esté el ajuste */
+window.DSP=DESPIERTA.crea({nav:navigator,doc:document,ahora:Date.now,siempre:function(){return dspMesa()||acGraba()},quiere:function(){return dspMesa()||acGraba()||!!PS.me&&PS.built&&dspSi()}});
 document.addEventListener("visibilitychange",function(){DSP.vive()});document.addEventListener("pointerup",function(){DSP.vive()});window.addEventListener("hashchange",function(){DSP.mira()});setInterval(function(){DSP.mira()},60000);DSP.mira();
 document.addEventListener("change",function(e){if(e.target.id!=="ps-desp-c")return;try{localStorage.setItem(LS+"-desp",e.target.checked?"1":"0")}catch(z){}DSP.mira()});
 /* ---- lo que te llevas del prólogo (origen.js): cada propuesta se acepta, se cambia o se rechaza por separado ---- */
@@ -10260,7 +10261,7 @@ document.addEventListener("submit",function(e){if(e.target.id!=="ps-bf"||!PS.me)
   psApi("PUT","mesas/"+PS.id+"/banderas",o,PS.me.token).then(function(d){if(PSB.de!==de)return;PSB.mio=BANDERAS.delJugador(d&&d.mio);PSB.x={};PSB.m="Enviado. El máster lo verá en la ficha de tu personaje."},function(er){PSB.m=er.message}).then(function(){PSB.va=false;PS.pjKey="";psPj()})});
 var PS_PV=[["ficha","Ficha"],["tirar","Tirar"],["sabe","Qué sabe"],["moch","Mochila"]];
 /* ---- modo activo en el móvil (activo.js, activo-ui.js) ---- */
-var ACU=window.ACTIVO_UI?ACTIVO_UI.crea({esc:esc,clave:LS+"-activo",api:function(r,b){return psApi("POST","mesas/"+PS.id+"/activo/"+r,b,PS.me.token).then(function(d){chYa();return d})},pruebas:function(){return PSP.L},cambia:function(){PS.pjKey="";psAct()},
+var ACU=window.ACTIVO_UI?ACTIVO_UI.crea({esc:esc,clave:LS+"-activo",api:function(r,b){return psApi("POST","mesas/"+PS.id+"/activo/"+r,b,PS.me.token).then(function(d){chYa();return d})},pruebas:function(){return PSP.L},cambia:function(){PS.pjKey="";psAct()},pantalla:function(){DSP.mira()},
   tiradas:function(){var X=psHoja(),h=X&&X.h,o={};if(!h||!HJ)return o;var ab=h.ab&&typeof h.ab==="object"?h.ab:{},y={niv:psNum(h.niv,1),bono:psNum(h.bono,2),ini:0,ab:{},sv:Array.isArray(h.sv)?h.sv.map(String):[],sk:Array.isArray(h.sk)?h.sk.map(String):[]};HJ.ABK.forEach(function(k){y.ab[k]=psNum(ab[k],10)});var T=HJ.tiradas(y,SKL);
     T.car.concat(T.hab).forEach(function(q){o[q.n]=q.m|0});T.sal.forEach(function(q){o["Salvación de "+q.n]=q.m|0});return o}}):null;
 function psAct(d){if(!ACU)return;if(d)ACU.pon(d);var D=ACU.datos(),b=$("#ps-act-b"),si=D.on&&!!(psMine()||{}).pj;if(!b)return;b.hidden=!si;

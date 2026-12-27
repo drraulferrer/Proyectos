@@ -11,6 +11,7 @@
   };
   var RITMO = { sentadillas: 700, flexiones: 700, marcha: 250 };
   var GESTOS = { izq: "Levanta la mano izquierda", der: "Levanta la mano derecha", dos: "Levanta las dos manos" };
+  var LENTO = 160, DESPACIO = "Este móvil va justo: sube las rodillas más despacio."; // ms entre imágenes a partir de los que se pierden pasos
   var VE = 0.5, SUBE = 0.7, BAJA = 0.3, GESTO_MS = 300;
   var CUERPO = "Que se vea tu cuerpo entero.";
 
@@ -57,7 +58,7 @@
     o = o || {};
     var G = Object.keys(GESTOS);
     return { ej: ej, mov: mov, calibra: o.calibra === true, rango: o.rango || (RANGO[ej] ? RANGO[ej][mov] : null), gesto: o.gesto || G[Math.floor(Math.random() * G.length)],
-      fase: "gesto", t: 0, ini: 0, desde: 0, n: 0, ult: 0, aviso: "", bien: false, P: [], L: [{ alto: 0, piso: 1 }, { alto: 0, piso: 1 }] };
+      fase: "gesto", t: 0, dt: 66, ini: 0, desde: 0, n: 0, ult: 0, aviso: "", bien: false, P: [], L: [{ alto: 0, piso: 1 }, { alto: 0, piso: 1 }] };
   }
   function con(c, x) { return Object.assign({}, c, x); }
 
@@ -76,6 +77,8 @@
     var S = senal(c.ej, c.mov, L);
     if (!S) return con(c, { t: t, aviso: CUERPO });
     if (!S.length) return con(c, { t: t, aviso: "Ponte en posición y la cuenta empieza." });
+    // media de lo que tarda cada imagen: un parón suelto no cuenta como móvil lento
+    var dt = c.dt + (Math.min(t - c.t, 1000) - c.dt) * 0.2;
     var sube = c.calibra ? 0.45 : SUBE, n = c.n, ult = c.ult, aviso = c.aviso, P = c.P;
     var Q = c.L.map(function (x, i) {
       if (S[i] === undefined) return x;
@@ -86,7 +89,8 @@
       if (alto > 0.45) aviso = c.ej === "marcha" ? "Casi, sube un poco más la rodilla." : c.mov === "silla" ? "Casi, estira un poco más." : "Casi, baja un poco más.";
       return { alto: 0, piso: Math.min(piso, p) };
     });
-    return con(c, { t: t, n: n, ult: ult, aviso: aviso, P: P, L: Q });
+    if (c.ej === "marcha" && dt > LENTO) aviso = DESPACIO; else if (aviso === DESPACIO) aviso = "";
+    return con(c, { t: t, dt: dt, n: n, ult: ult, aviso: aviso, P: P, L: Q });
   }
   /* poses: una lista de puntos por persona que se ve */
   function paso(c, poses, t) {
