@@ -57,3 +57,8 @@ test("si la tarjeta se rehace porque gasta algo o llegan los conjuros, sigue ele
   c.TB.st = { cb: { ...CB, obj: CB.obj.slice(0, 1) } }; c.f();
   assert.equal(c.sel.value, "e1", "el que ya no está no se conserva");
 });
+
+test("la tarjeta de combate ocupa todo el ancho, también cuando no le toca y tiene poco texto", () => {
+  // «Tablero» es una columna que centra: sin ancho propio, el contenedor se encoge al del contenido
+  assert.match(html, /#tb-cb\{[^}]*width:100%/);
+});
