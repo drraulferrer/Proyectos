@@ -54,3 +54,14 @@ test("el efecto en 3D conserva su forma y su color con el nombre nuevo", () => {
   assert.deepEqual(F.clase("Saeta guía"), { f: "rayo", c: "luz" });
   assert.deepEqual(F.clase("Rayo de escarcha"), { f: "rayo", c: "frio" });
 });
+
+test("los alcances son los del SRD: en metros, o 1,5 m si hay que tocar", () => {
+  const rg = Object.fromEntries([.../var SPRNG=\{([^}]*)\}/.exec(html)[1].matchAll(/"([^"]+)":([\d.]+)/g)].map((m) => [m[1], +m[2]]));
+  for (const n of nombres) {
+    const m = /^([\d,]+) m$/.exec(srd.get(n)[5]);
+    if (m) assert.equal(rg[n] || 18, parseFloat(m[1].replace(",", ".")), n);
+    if (srd.get(n)[5] === "Toque") assert.equal(rg[n], 1.5, n);
+  }
+  assert.match(srd.get("Toque helado")[8], /ataque de conjuro cuerpo a cuerpo/);
+  assert.equal(rg["Toque helado"], 1.5);
+});

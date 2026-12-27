@@ -51,6 +51,7 @@ label input,label select{text-transform:none;letter-spacing:0;font-size:1rem}
 ol.order{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
 ol.order li{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
 ol.order li.cur{background:var(--surface);box-shadow:inset 4px 0 0 var(--brass)}
+.tac ul{margin:4px 0 0;padding-left:1.1em} .tac li{margin:2px 0} body ol.order li>.tac.tac{grid-column:1/-1!important;grid-row:auto!important} ol.order li>.tac li{display:list-item!important;padding:0!important;border:0!important}
 ol.order li.down .who b{text-decoration:line-through;color:var(--muted)}
 .ini{width:3.2em!important;text-align:center;font-family:var(--display);font-weight:700;font-size:1.15rem}
 .who{min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -2624,7 +2625,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 @media (min-width:1101px){body.mesa.con-franja #board{height:calc(100dvh - 262px)}body.mesa.con-franja :is(#tab-ia,#tab-combate,#mesa-lado,#mesa-son){max-height:calc(100dvh - 238px)}}
 @media (max-width:1100px){body.mesa #tv-franja{position:sticky;top:env(safe-area-inset-top,0px);z-index:29}}
 </style>
-<script src="rondas.js?v=2"></script><script src="saneo.js?v=6"></script><script src="cuadricula.js?v=1"></script><script src="muros.js?v=1"></script><script src="marcha.js?v=2"></script>
+<script src="rondas.js?v=2"></script><script src="tactica.js?v=1"></script><script src="saneo.js?v=6"></script><script src="cuadricula.js?v=1"></script><script src="muros.js?v=1"></script><script src="marcha.js?v=2"></script>
 <script src="libro.js?v=9"></script>
 <script src="escena.js?v=6"></script>
 <script src="ritmo.js?v=8"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="visor-grupo.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script><script src="metas.js?v=1"></script><script src="preguntas.js?v=1"></script>
@@ -2769,7 +2770,7 @@ function drawOrder(){var L=S.combat.list,el=$("#order");
      duelTxt(c)+'<span class="chips">'+(c.conds||[]).map(function(k){return'<button type="button" class="chip" data-act="uncond" data-id="'+c.id+'" data-k="'+esc(k)+'" title="Quitar">'+esc((players||soloCb)&&!v.pc?k:condTxt(c,k))+' ×</button>'}).join("")+
      '<button type="button" class="chip dm" data-act="estados" data-id="'+c.id+'" id="cond-'+c.id+'" aria-label="Añadir estados a '+esc(v.name)+'">+ estado</button></span></div>'+
      '<div class="hpbox">'+hp+'</div>'+
-     '<button type="button" class="ghost dm" data-act="rm" data-id="'+c.id+'" aria-label="Quitar a '+esc(v.name)+' del combate">✕</button></li>'}).join("")+'</ol>'}
+     '<button type="button" class="ghost dm" data-act="rm" data-id="'+c.id+'" aria-label="Quitar a '+esc(v.name)+' del combate">✕</button>'+(cur&&!S.combat.auto&&!players&&!soloCb?tacTurno(c):"")+'</li>'}).join("")+'</ol>'}
 
 function find(id){for(var i=0;i<S.combat.list.length;i++)if(S.combat.list[i].id===id)return S.combat.list[i];return null}
 $("#order").addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act,c=find(b.dataset.id);
@@ -4489,7 +4490,7 @@ var KITTXT={breath:"tiene un aliento de área que recarga con 5 o 6 en 1d6",pois
 function monKit(c){var n=flat(c.base||c.name),cr=crNum(c.cr),k=null;
   if(/drag|draco|sierpe/.test(n))k="breath";else if(/trol/.test(n))k="regen";else if(/zombi/.test(n))k="undying";
   else if(/oso|mimico|cubo|tentac|constrictor|pulpo|cangrejo/.test(n))k="grab";else if(/arana|serpiente|escorpi|estirge|necrofago|ciempies|avispa/.test(n))k="poison";
-  else if(/ogro|gigante|toro|jabali|minotauro/.test(n))k="knock";else if(/goblin|bandido|picaro|ladron|espia/.test(n)&&!/capitan/.test(n))k="nimble";
+  else if(/ogro|^gigante|toro|jabali|minotauro/.test(n))k="knock";else if(/(^|[^b])goblin|bandido|picaro|ladron|espia/.test(n)&&!/capitan/.test(n))k="nimble";
   else if(/lobo|kobold|rata|hiena|chacal|hobgoblin|sectario|guardia|soldado/.test(n))k="pack";else if(/esqueleto/.test(n))k=null;
   else if(/osgo|orco|maton|capitan|berserk|gnoll/.test(n)||cr>=3)k="frenzy";
   return k?{k:k,dc:Math.min(16,11+Math.floor(cr/2)),f:Math.max(2,Math.round(cr)+2)+"d6"}:null}
@@ -4526,6 +4527,20 @@ function monsterTurn(c){var v=view(c),kit=monKit(c),n=Math.max(1,int(c.n,1)),atk
     if(!i)why("El monstruo tira 1d20 y suma su bono de ataque, "+sgn(atk)+". Si el total iguala o supera la CA del personaje, impacta y tira el daño. Un 20 natural es crítico y dobla los dados."+(R.adv?" Tira con ventaja"+(pack?" porque tiene un aliado en pie.":" por el estado del personaje."):"")+(R.dis?" Tira con desventaja por su estado.":""))}
   if(kit&&kit.k==="nimble"&&hpOf(c)>0){addCond(c,"Escondido");clog(v.name+" se escabulle y se esconde: el próximo ataque contra él tiene desventaja.")}
   endSaves(c)}
+/* ---- cómo pelea cada criatura (tactica.js): en el turno manual y antes de empezar el combate ---- */
+var tacPedido=false;
+/* sin las fichas del SRD faltan el tipo y la velocidad: se piden una vez y se vuelve a pintar */
+function tacSrd(){if(!srdFilas&&!tacPedido){tacPedido=true;srdPide().then(function(L){if(L.length){drawOrder();if(mesa)mesaDraw()}})}return srdFilas}
+function tacDe(c,juntos){var b=c.base||c.name,m=BL().filter(function(x){return x[0]===b})[0],q=TACTICA.datos(b,tacSrd(),m&&m[10]),kit=monKit(c),z=casterOf(c);
+  return{ca:acOf(c),pg:hpOf(c),max:int(c.max,1),atk:int(c.atk,4),dmg:c.dmg||"1d6+2",vd:crNum(c.cr),tipo:q.tipo,vel:q.vel,kit:kit?kit.k:"",lanza:z?z.t:"",lejos:isRanged(c),terco:fearless(c),jefe:!!c.boss,juntos:juntos}}
+function tacUl(L){return'<ul>'+L.map(function(t){return'<li>'+esc(t)+'</li>'}).join("")+'</ul>'}
+function tacTurno(c){if(isPc(c)||c.ally||hpOf(c)<=0||c.fled||anyOf(c,SKIP))return"";var a=distOn?tokOf(c):null;
+  var H=heroes(true).map(function(h){var v=view(h),b=a&&tokOf(h),o={nombre:v.name,ca:acOf(h),pg:hpOf(h),conc:h.conc?h.conc.sp:""};if(b)o.m=Math.max(1,cellDist(a,b))*1.5;return o});
+  return'<div class="tac dm"><b>Cómo pelea</b>'+tacUl(TACTICA.consejos(tacDe(c,foes().length),H))+'</div>'}
+/* L: [{n: criatura, q: cuántas}], lo que hay preparado en el lugar */
+function tacGrupo(L){if(players||PRU)return"";var B=BL(),n=L.reduce(function(t,e){return t+e.q},0),H=roster().map(function(p){return{nombre:p.name||"Sin nombre",ca:int(p.ac,10),pg:int(p.hp,0)}});
+  var K=L.map(function(e){var m=B.filter(function(x){return x[0]===e.n})[0];return m&&{n:e.n,L:TACTICA.consejos(tacDe(mkMon(m,e.n),n),H)}}).filter(Boolean);
+  return K.length?'<details class="tac"><summary>'+(n>1?"Cómo pelean":"Cómo pelea")+'</summary>'+K.map(function(k){return(K.length>1?'<b>'+esc(k.n)+'</b>':"")+tacUl(k.L)}).join("")+'</details>':""}
 function dmgTo(t,n){return has(t,"En furia")?Math.floor(n/2):n}
 function pcAct(fn){var C=S.combat,c=find(C.turnId);if(!c||!isPc(c)||C.over||C.wait)return;capt=[];
   if(has(c,"Derribado")){delCond(c,"Derribado");clog(view(c).name+" se levanta, y gasta en ello la mitad de su movimiento.")}
@@ -4822,7 +4837,7 @@ function sheetApply(p,j){var n=0,c=j.caracteristicas;sheet(p);
   if(num(j.cd_conjuros)>0)p.sdc=num(j.cd_conjuros);if(j.ataque_conjuros!=null&&sgnNum(j.ataque_conjuros))p.satk=sgnNum(j.ataque_conjuros);
   return n>=3?"Ficha completa rellenada: características, "+p.sv.length+" salvaciones, "+p.sk.length+" habilidades"+(p.cast?" y "+p.spells.length+" conjuros que el panel conoce":"")+".":"No he encontrado las características: rellena la ficha completa a mano."}
 /* ---- ataques de oportunidad y alcance de los conjuros ---- */
-var SPRNG={"Curar heridas":1.5,"Manos ardientes":4.5,"Ola atronadora":4.5,"Terror":9,"Risa horrible":9,"Bendición":9,"Bola de fuego":45,"Relámpago":30,"Dormir":27,"Orbe cromático":27,"Proyectil mágico":36,"Saeta guía":36,"Rayo abrasador":36,"Descarga de fuego":36,"Descarga sobrenatural":36,"Toque helado":36};
+var SPRNG={"Curar heridas":1.5,"Manos ardientes":4.5,"Ola atronadora":4.5,"Terror":9,"Risa horrible":9,"Bendición":9,"Bola de fuego":45,"Relámpago":30,"Orbe cromático":27,"Proyectil mágico":36,"Saeta guía":36,"Rayo abrasador":36,"Descarga de fuego":36,"Descarga sobrenatural":36,"Toque helado":1.5};
 function oppByHeroes(c,mt,L){L.forEach(function(x){var h=x.c,p=isPc(h)&&pc(h.pcId);if(!p||hpOf(c)<=0||hpOf(h)<=0||h.react||anyOf(h,SKIP)||has(h,"Cegado")||has(c,"Invisible")||cellDist(mt,x.t)<=1)return;h.react=1;
     clog("Ataque de oportunidad: "+view(c).name+" se aleja de "+view(h).name+", que gasta su reacción en un golpe.");pcStrike(h,p,c,p.atk==null?5:int(p.atk,5),p.dmg||"1d8+3",{},false,false);
     why("Cuando un enemigo sale del alcance de un personaje sin destrabarse, este puede gastar su reacción, una por ronda, en un ataque cuerpo a cuerpo.")})}
@@ -5400,7 +5415,7 @@ function lgCombateHtml(s,a,todo){if(lgOcupado())return"";var x=lgCombate(s,a),p=
     (x.faltan?'<p class="sub warn">Ya no están en tus criaturas: '+esc(x.faltan.join(", "))+'.</p>':"")+
     '<p class="sub">'+(x.L.length?x.hecho?"Ya se ha jugado.":x.de==="texto"?"Lo nombra tu texto. Revisa las cantidades antes de empezar.":"Preparado para este lugar.":x.de==="guardado"?"Aquí no hay combate previsto.":"El texto no nombra criaturas en este lugar.")+(x.L.length&&!roster().length?" Faltan personajes en la historia.":"")+'</p>'+
     '<div class="bar">'+(x.L.length&&roster().length?'<button type="button" data-lg-va>'+(x.hecho?"Volver a jugarlo":"Empezar el combate")+'</button>':"")+ed+'</div>'+
-    (c.foes?'<details><summary>Notas de enemigos del capítulo</summary><p class="lg-n">'+esc(c.foes)+'</p></details>':"")+'</div>'}
+    tacGrupo(x.L)+(c.foes?'<details><summary>Notas de enemigos del capítulo</summary><p class="lg-n">'+esc(c.foes)+'</p></details>':"")+'</div>'}
 function lgTexto(k,o){return o.read?'<p class="ra-tx">'+esc(o.read)+'</p><div class="bar"><button type="button" class="tts" data-ra-say="'+k+":"+o.id+'">Leer en voz alta</button><button type="button" data-ra-show="'+k+":"+o.id+'">Enseñar a jugadores</button><button type="button" class="ghost" data-ra-edit="'+k+":"+o.id+'">Editar</button></div>':
   '<div class="bar"><button type="button" class="ghost" data-ra-edit="'+k+":"+o.id+'">+ Texto para leer en voz alta</button></div>'}
 function lgPnj(n){return'<li><span class="t"><b>'+esc(n.name||"Sin nombre")+'</b>'+(n.role?'<span class="sub">'+esc(n.role)+'</span>':"")+'</span><button type="button" class="ghost" data-ho-npc="'+esc(n.id)+'">Enseñar</button></li>'}
