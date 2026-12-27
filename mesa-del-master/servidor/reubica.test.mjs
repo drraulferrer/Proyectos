@@ -34,3 +34,11 @@ test("el modo activo y la marca +18 van con los datos de la historia, no entre l
     assert.match(linea, /\$\("#sd-res"\)\)?\.insertAdjacentHTML\("afterend"/, id);
   }
 });
+
+test("los personajes salen plegados, con lo que hace falta para distinguirlos, y se abre el que toca", () => {
+  const i = html.indexOf("function drawChars()"), f = html.slice(i, html.indexOf('$("#ch-hist").onchange', i));
+  const resumen = f.slice(f.indexOf("<summary>"), f.indexOf("</summary>"));
+  for (const x of ["pcSub(p)", "acPj(p)", "p.hp", "canLevel(p)", "fiBadge(p,true)"]) assert.ok(resumen.includes(x), x);
+  assert.ok(!resumen.includes("<button"), "un botón dentro del resumen abriría también la ficha");
+  assert.match(html, /function pcVer\(id\)[^\n]*\n?[^\n]*f\.open=true/);
+});

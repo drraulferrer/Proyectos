@@ -1110,7 +1110,7 @@ textarea{min-height:5.5em}textarea.crece{field-sizing:content;max-height:60vh}.q
 /* personajes */
 .pcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 @media(max-width:1180px){.pcards{grid-template-columns:minmax(0,1fr)}}
-.pcard .pc-top{flex-wrap:wrap}.pcard .pc-top .t{flex:1 1 8em}
+.pc-f>summary>.chips{justify-content:flex-end;max-width:45%}.pc-f.fic>.stack{gap:16px;padding:16px 0 0}.pcard .pc-top{flex-wrap:wrap}.pcard .pc-top .t{flex:1 1 8em}
 .pc-hero{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:16px;align-items:start}
 .pc-main{display:flex;flex-direction:column;gap:14px;min-width:0}
 .pc-body{aspect-ratio:2/3;border-radius:var(--rc);overflow:hidden;background:var(--raised);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
@@ -7602,7 +7602,7 @@ $("#ch-cards").addEventListener("click",function(e){var t=e.target.closest("[dat
   if(d.bioSi&&BIA.prop[p.id]){p.bio=BIA.prop[p.id];touch(false)}delete BIA.prop[p.id];drawChars()});
 /* ---- cómo se presenta cada uno y de qué se conocen (lazos.js). Una página de la historia abierta, con sus personajes y ninguno más. Lo que
    propone la IA se queda en el borrador de esa historia, LZB[id].F, hasta que el máster guarda: al guardar, a cada jugador le llega lo suyo. ---- */
-var LZ=window.LAZOS||null,LZB={},lzVa="";
+var LZ=window.LAZOS||null,LZB={},lzVa="",PCA={};
 function lzP(s){return S.party.filter(function(p){return p.name&&p.status!=="pausa"&&p.story===s.id})}
 function lzE(id){return LZB[id]||(LZB[id]={F:{},m:""})}
 function lzV(s,k,v){var F=lzE(s.id).F;return F[k]==null?v||"":F[k]}
@@ -7636,8 +7636,10 @@ $("#lz-in").addEventListener("input",function(e){var k=e.target.getAttribute("da
   F=lzFalta(s,lzP(s));d.querySelector("[data-lz-ia]").disabled=!!lzVa||!F.pre.length&&!F.par.length});
 $("#lz-in").addEventListener("click",function(e){var b=e.target.closest("[data-lz-ok],[data-lz-ia]"),s=b&&lzDe(b);if(!s)return;if(b.hasAttribute("data-lz-ok"))lzGuarda(s);else lzIa(s)});
 var drawStoryLZ=drawStory;drawStory=function(){drawStoryLZ();lzDraw();document.dispatchEvent(new Event("historia-pagina"))};
+/* qué fichas de «Personajes» ha abierto o cerrado cada uno; si solo hay una, sale abierta. Se apunta el clic y no «toggle», que también salta al pintar */
+$("#ch-cards").addEventListener("click",function(e){var u=e.target.closest(".pc-f>summary");if(u)PCA[u.parentNode.dataset.pcF]=!u.parentNode.open});
 /* la tarjeta, justo debajo del menú fijo y del aviso */
-function pcVer(id){var a=document.querySelector('[data-pcard="'+id+'"]'),t=$("#top-personajes"),m=$("#ch-msg"),h=t?t.offsetHeight:0;if(!a)return;
+function pcVer(id){var a=document.querySelector('[data-pcard="'+id+'"]'),t=$("#top-personajes"),m=$("#ch-msg"),h=t?t.offsetHeight:0,f=a&&a.querySelector(".pc-f");if(!a)return;if(f){PCA[id]=true;f.open=true}
   document.documentElement.style.setProperty("--alto-menu",h+"px");a.style.scrollMarginTop=h+(m.textContent?m.offsetHeight:0)+12+"px";a.scrollIntoView({block:"start"})}
 function drawChars(){if(typeof lbDraw==="function"&&$("#lb")&&!$("#lb").contains(document.activeElement))lbDraw();var camps={},n=0;S.party.forEach(function(p){if(p.story&&storyById(p.story)){if(!camps[p.story])n++;camps[p.story]=1}});
   $("#ch-sub").textContent=S.party.length+(S.party.length===1?" personaje":" personajes")+(n?" en "+n+(n===1?" historia":" historias"):"");
@@ -7645,10 +7647,10 @@ function drawChars(){if(typeof lbDraw==="function"&&$("#lb")&&!$("#lb").contains
   var q=chQ.toLowerCase(),L=S.party.filter(function(p){return(!chFilter||p.story===chFilter)&&(!q||[p.name,p.race,p.cls,p.player].join(" ").toLowerCase().indexOf(q)>=0)});
   $("#ch-cards").innerHTML=L.length?'<div class="pcards">'+L.map(function(p){var r=p.max?Math.max(0,Math.min(1,p.hp/p.max)):0,s=storyById(p.story),ed=chEdit===p.id&&!players;
     if(ed)return pcForm(p);
-    return'<article class="pcard" data-pcard="'+p.id+'"><div class="pc-hero">'+pcBodyTag(p)+'<div class="pc-main"><div class="pc-top">'+pcAva(p)+'<span class="t"><b>'+esc(p.name||"Sin nombre")+'</b><span class="sub">'+esc(pcSub(p))+'</span></span>'+(p.status==="pausa"?'<span class="badge pause">En pausa</span>':'<span class="badge ok">Activo</span>')+fiBadge(p,true)+manBadge(p)+'</div>'+
+    return'<article class="pcard" data-pcard="'+p.id+'"><details class="fic pc-f"'+((PCA[p.id]==null?L.length===1:PCA[p.id])?" open":"")+' data-pc-f="'+p.id+'"><summary>'+pcAva(p).replace(/ data-full="[^"]*"/,"")+'<span class="t"><b>'+esc(p.name||"Sin nombre")+'</b><span class="sub">'+esc(pcSub(p))+'</span><span class="sub">Nivel '+esc(p.level)+', CA '+esc(acPj(p))+', '+esc(p.hp)+' de '+esc(p.max)+' PG</span></span><span class="chips">'+(canLevel(p)?'<span class="badge ok dm">Puede subir de nivel</span>':"")+(p.status==="pausa"?'<span class="badge pause">En pausa</span>':'<span class="badge ok">Activo</span>')+fiBadge(p,true)+manBadge(p)+'</span></summary><div class="stack"><div class="pc-hero">'+pcBodyTag(p)+'<div class="pc-main">'+
     '<div class="tiles"><div><span>CA</span><b>'+esc(acPj(p))+'</b></div><div><span>PG máx</span><b>'+esc(p.max)+'</b></div><div><span>Nivel</span><b>'+esc(p.level)+'</b></div><div><span>Velocidad</span><b>'+fmt(p.speed==null?9:p.speed)+' m</b></div><div><span>Iniciativa</span><b>'+sgn(int(p.init,0))+'</b></div><div><span>Percepción</span><b>'+esc(p.pp)+'</b></div></div>'+
     '<div><div class="rowb"><span>Puntos de golpe</span><b>'+esc(p.hp)+"/"+esc(p.max)+'</b></div><div class="bar2 hp"><i class="'+(r<=.25?"low":r<=.6?"half":"")+'" style="width:'+Math.round(r*100)+'%"></i></div></div>'+
-    pcEts(p)+pcAbs(p)+'</div></div>'+pcSkills(p)+featLine(p)+xpHtml(p)+mochHtml(p)+(p.bio?'<details class="pc-bio"><summary>Historia personal</summary><p>'+esc(p.bio)+'</p></details>':players||!AS?"":'<details class="pc-bio dm" open><summary>Historia personal</summary><p class="sub">Todavía no tiene. Puedes escribirla en «Editar».</p>'+bioIaHtml(p)+'</details>')+(!players&&window.BANDERAS&&BANDERAS.necesitaRevision(p)?'<p class="small muted dm">Sus banderas son de antes de su último cambio de nivel o de historia. Revísalas en «Editar».</p>':"")+'<div class="pc-foot"><span>'+esc([p.player,s?s.title:"Sin historia"].filter(Boolean).join(" | "))+'</span><button type="button" class="dm" data-ch-edit="'+p.id+'">Editar</button>'+pcBotones(p,"ghost dm")+'</div>'+'</article>'}).join("")+'</div>'
+    pcEts(p)+pcAbs(p)+'</div></div>'+pcSkills(p)+featLine(p)+xpHtml(p)+mochHtml(p)+(p.bio?'<details class="pc-bio"><summary>Historia personal</summary><p>'+esc(p.bio)+'</p></details>':players||!AS?"":'<details class="pc-bio dm" open><summary>Historia personal</summary><p class="sub">Todavía no tiene. Puedes escribirla en «Editar».</p>'+bioIaHtml(p)+'</details>')+(!players&&window.BANDERAS&&BANDERAS.necesitaRevision(p)?'<p class="small muted dm">Sus banderas son de antes de su último cambio de nivel o de historia. Revísalas en «Editar».</p>':"")+'<div class="pc-foot"><span>'+esc([p.player,s?s.title:"Sin historia"].filter(Boolean).join(" | "))+'</span><button type="button" class="dm" data-ch-edit="'+p.id+'">Editar</button>'+pcBotones(p,"ghost dm")+'</div></div></details></article>'}).join("")+'</div>'
     :'<div class="empty"><p><b>'+(S.party.length?"Ningún personaje coincide.":"Todavía no hay personajes.")+'</b></p><p>Cada personaje tendrá aquí su tarjeta con CA, puntos de golpe y nivel, para no preguntarlo en mitad de la escena.</p></div>'}
 $("#ch-hist").onchange=function(){chFilter=this.value;drawChars()};
 $("#ch-q").addEventListener("input",function(){chQ=this.value.trim();drawChars()});
