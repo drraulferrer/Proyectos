@@ -57,3 +57,7 @@ test("cómo jugar el primer turno va con lo que sabe hacer, no con la ficha", ()
 test("un aviso con un título largo no ensancha la página en el móvil", () => {
   assert.match(html, /#sd-falta button\{white-space:normal;overflow-wrap:anywhere;max-width:100%/);
 });
+
+test("en el móvil las etiquetas de la ficha plegada van debajo, para que se lean la especie, la clase y el nivel", () => {
+  assert.match(html, /@media\(max-width:640px\)\{\.pc-f>summary\{flex-wrap:wrap\}\.pc-f>summary>\.chips\{order:1;flex:1 0 100%;max-width:none/);
+});

@@ -7,7 +7,7 @@ const X = globalThis.SECCIONES;
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
 test("Personajes se reparte en cuatro páginas y crear con ayuda cuelga de la primera", () => {
-  assert.deepEqual(X.menu("personajes").map((x) => x[1]), ["Personajes", "Descansos", "Repartir entre historias", "Figuras 3D"]);
+  assert.deepEqual(X.menu("personajes").map((x) => x[1]), ["Personajes", "Descansos", "Repartir", "Figuras 3D"]);
   assert.equal(X.entrada("personajes", "ayuda"), "lista");
   assert.equal(X.entrada("personajes", "desc"), "desc");
 });

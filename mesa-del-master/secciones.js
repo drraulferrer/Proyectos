@@ -8,7 +8,7 @@
       bloques: { lista: ["st-filters", "st-cards"], mundo: ["mu"], gen: ["gen"] },
     },
     personajes: {
-      menu: [["lista", "Personajes"], ["desc", "Descansos"], ["rep", "Repartir entre historias"], ["fig", "Figuras 3D"]],
+      menu: [["lista", "Personajes"], ["desc", "Descansos"], ["rep", "Repartir"], ["fig", "Figuras 3D"]],
       dentro: { ayuda: ["lista", "Crear con ayuda"] },
       bloques: { lista: ["ch-filters", "ch-cards"], desc: ["rest-box"], rep: ["cast"], fig: ["fg-box"], ayuda: ["cc"] },
     },
