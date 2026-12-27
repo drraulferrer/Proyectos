@@ -187,7 +187,7 @@
     return u > 0 && ahora > u ? m + Math.min(ahora - u, t) : m;
   }
   /* Una respuesta hace avanzar la sesión si cambia de mapa, abre combate, pide una tirada o cumple un objetivo. */
-  function avanza(texto) { return /\[(MAPA|COMBATE|TIRADA|OBJETIVO)\b/i.test(String(texto || "")); }
+  function avanza(texto) { return /\[(MAPA|COMBATE|TIRADA|OBJETIVO|TIENDA|MONEDAS)\b/i.test(String(texto || "")); }
   /* voz = { personaje: último turno en que actuó }. Callado es quien lleva «umbral» turnos o más sin hacerlo. */
   function callados(nombres, voz, turnoActual, umbral) {
     var u = umbral > 0 ? umbral : 5, t = parseInt(turnoActual, 10) || 0, v = voz && typeof voz === "object" ? voz : {};

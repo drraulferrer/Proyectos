@@ -54,7 +54,9 @@
   /* La tienda que el máster tiene abierta en la escena (tienda.js): viaja con los recursos para que el jugador compre desde el móvil. */
   function tienda(x) {
     if (!esObj(x) || typeof x.k !== "string" || !/^[a-z]{2,12}$/.test(x.k)) return null;
-    return { k: x.k, t: x.t === "aldea" || x.t === "ciudad" ? x.t : "pueblo", n: txt(x.n, LIM.nombre) };
+    var o = { k: x.k, t: x.t === "aldea" || x.t === "ciudad" ? x.t : "pueblo", n: txt(x.n, LIM.nombre) };
+    var L = (Array.isArray(x.x) ? x.x : []).slice(0, 4).map(function (a) { a = esObj(a) ? a : {}; return { n: txt(a.n, LIM.nombre), p: ent(a.p, 0, 1000000, 0), u: txt(a.u, 200) }; }).filter(function (a) { return a.n && a.p > 0; });
+    return L.length ? { k: o.k, t: o.t, n: o.n, x: L } : o;
   }
 
   function limpia(r) {

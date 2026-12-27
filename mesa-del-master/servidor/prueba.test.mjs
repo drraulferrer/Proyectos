@@ -101,6 +101,6 @@ test("lee el apunte guardado sin fiarse de su forma", () => {
 });
 
 test("en la prueba nada se guarda con las claves de la partida", () => {
-  assert.match(html, /LS=PRU\?PRUEBA\.CLAVE:"mesa-master-v1"/);
+  assert.match(html, /PRU\?PRUEBA\.CLAVE:"mesa-master-v1"/);
   for (const f of ["idbPut", "idbDel"]) assert.match(html, new RegExp("function " + f + "\\([^)]*\\)\\{if\\(PRU\\)"), f + " escribiría en las imágenes de verdad");
 });
