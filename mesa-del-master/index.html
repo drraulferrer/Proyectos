@@ -290,6 +290,10 @@ canvas.tiempo{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 /* objetos para jugadores */
 .dlg{position:fixed;inset:0;z-index:92;background:rgba(5,4,9,.72);display:grid;place-items:center;padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
 .dlg[hidden]{display:none}
+body.prueba .side,body.prueba #btn-dice-fab,body.prueba .more-btn,body.prueba #tab-mapa .map-bar,body.prueba .map-row,body.prueba .anda-bar,body.prueba .fog-bar,body.prueba .tok-pon,body.prueba #mesa-tabs [hidden],body.prueba #cb-foes{display:none!important}
+body.prueba .app{display:block}
+body.prueba .pr-tx{white-space:pre-wrap;font-family:var(--read);font-size:1.12rem;line-height:1.6;max-width:62ch}
+#pr-dlg textarea{min-height:12em}#pr-nota{min-height:4.5em}
 .dlg-in{width:min(640px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--rc);padding:20px;display:flex;flex-direction:column;gap:12px}
 .dlg-in h2{margin:0;font-family:var(--display)} .dlg-in h3{margin:6px 0 0}
 .ho-cur{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:var(--r);background:rgba(240,168,28,.1);border:1px solid rgba(240,168,28,.35)}
@@ -2531,7 +2535,7 @@ body.mesa .mb-coach .coach-ph,body.mesa .mb-coach .coach-x{display:none}
 body.mesa .mb-coach .coach-b{flex:1 1 14em}
 /* jugar: el mapa delante. Una línea arriba, la barra del mapa por grupos y el panel con sus pestañas encima */
 #mj-bar,#mj-vista{display:none}body:not(.mesa) :is(#mesa-tabs,#mesa-lee){display:none!important}body:not(.mesa) .mesa-entera{display:none}
-body.mesa.players :is(#mesa-tabs,#mesa-lado,#mesa-lee,#mesa-son,#tab-ia,#tab-combate){display:none!important}
+body.mesa.players:not(.prueba) :is(#mesa-tabs,#mesa-lado,#mesa-lee,#mesa-son,#tab-ia,#tab-combate){display:none!important}
 #mesa-tabs{display:flex}#mesa-tabs button{flex:1 1 auto;min-height:42px;padding:0 10px;white-space:nowrap}
 #mesa-tabs button.avisa::after{content:"";display:inline-block;width:8px;height:8px;margin-left:6px;border-radius:50%;background:var(--warn)}
 #mesa-lee:empty{display:none}
@@ -2578,24 +2582,24 @@ body.mesa #mj-vista{display:flex}
 /* la mesa del máster en el móvil: una cosa cada vez, con la barra de abajo para lo de jugar */
 #mesa-tabs svg,#mesa-tabs [data-mesa-left="mapa"],body:not(.mesa) #mesa-mas{display:none}
 @media (max-width:820px){
-  body.mesa:not(.players) .side{display:none}
+  body.mesa:is(.prueba,:not(.players)) .side{display:none}
   body.mesa #mesa-mas{display:contents}#mesa-mas>*{min-height:44px;width:100%;margin:0}#mesa-mas>[hidden]{display:none}
   body.mesa #mesa-tabs{position:fixed;z-index:40;left:0;right:0;bottom:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));border:0;border-top:1px solid var(--divider);border-radius:0;background:var(--surface)}
   body.mesa #mesa-tabs[hidden],body.mesa #mesa-tabs [data-mesa-left="son"]{display:none}
   body.mesa #mesa-tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:0;border:0;border-radius:var(--r);background:none;color:var(--muted);font-size:.72rem;font-weight:500}
   body.mesa #mesa-tabs button svg{display:block}body.mesa #mesa-tabs button:is([aria-pressed="true"],.on){background:var(--raised);color:var(--brass)}
   #mesa-tabs button.avisa::after{position:absolute;top:8px;left:calc(50% + 10px);margin:0}
-  body.mesa[data-mov="mapa"] :is(#tab-ia,#tab-combate,#mesa-lado,#mesa-son,#mesa-lee),body.mesa:not(.players)[data-mov="panel"] #tab-mapa{display:none!important}
-  body.mesa:not(.players) .content{padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+  body.mesa[data-mov="mapa"] :is(#tab-ia,#tab-combate,#mesa-lado,#mesa-son,#mesa-lee),body.mesa:is(.prueba,:not(.players))[data-mov="panel"] #tab-mapa{display:none!important}
+  body.mesa:is(.prueba,:not(.players)) .content{padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
   body.mesa #tv-franja{margin-top:0}
   body.mesa main{gap:12px}
   body.mesa .mesa-bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px}
   body.mesa .mb-t{flex:1 1 100%;min-width:0}body.mesa .mb-t :is(b,.sub){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.mesa .mb-t b{font-size:1.1rem;line-height:1.3}body.mesa .mb-t .sub{font-size:.85rem}
   body.mesa .mb-acts{display:contents}body.mesa .mb-acts>*{position:relative;z-index:1}body.mesa #mesa-bar .mb-a,body.mesa .mb-l{display:none}.mb-u::first-letter{text-transform:uppercase}.mb-u{display:inline-block}
   body.mesa #mesa-bar button{flex:none;padding:0 14px;min-height:44px}body.mesa .mb-scene{flex:1 1 9em;min-width:0;margin:0}body.mesa .mb-scene select{width:100%;min-height:44px}body.mesa .mb-coach{flex:1 1 100%}
-  body.mesa:not(.players)[data-mov="mapa"] .content{display:flex;flex-direction:column;height:100dvh;box-sizing:border-box}
-  body.mesa:not(.players)[data-mov="mapa"] .content>main{flex:1;min-height:0;width:100%}body.mesa:not(.players)[data-mov="mapa"] #tab-mapa:not([hidden]){flex:1;min-height:0}
-  body.mesa:not(.players)[data-mov="mapa"] #board{flex:1 1 0;height:auto!important;min-height:240px}body.mesa:not(.players) :is(#map-dice,#zoom [data-z="libre"]){display:none}
+  body.mesa:is(.prueba,:not(.players))[data-mov="mapa"] .content{display:flex;flex-direction:column;height:100dvh;box-sizing:border-box}
+  body.mesa:is(.prueba,:not(.players))[data-mov="mapa"] .content>main{flex:1;min-height:0;width:100%}body.mesa:is(.prueba,:not(.players))[data-mov="mapa"] #tab-mapa:not([hidden]){flex:1;min-height:0}
+  body.mesa:is(.prueba,:not(.players))[data-mov="mapa"] #board{flex:1 1 0;height:auto!important;min-height:240px}body.mesa:is(.prueba,:not(.players)) :is(#map-dice,#zoom [data-z="libre"]){display:none}
   body.mesa #dice-fab{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   body.mesa #order li{grid-template-columns:44px minmax(0,1fr) 40px!important;gap:8px 10px;padding:12px}body.mesa #order .who{grid-column:2;grid-row:1}body.mesa #order .ini{width:44px}body.mesa #order .tag{display:inline-block;white-space:nowrap}body.mesa #order .who{display:flex;flex-flow:row wrap;align-items:center;gap:4px 10px;min-width:0}body.mesa #order .who>span:first-child{flex:1 1 100%}
   body.mesa #order .hpbox{grid-column:1/-1!important;grid-row:2;display:flex;align-items:center;gap:10px;min-width:0}body.mesa #order .hpbox .hp{flex:1;min-width:0}body.mesa #order .hpbox .bar{flex:none;flex-wrap:nowrap;margin:0;gap:6px}body.mesa #order .hpbox input{width:52px}body.mesa #order .hpbox :is(input,button){min-height:44px}body.mesa #order [data-act="rm"]{grid-column:3!important;grid-row:1;align-self:start;min-height:40px;padding:0}
@@ -2633,7 +2637,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=5"></script><script src="voz.js?v=2"></script><script src="icono.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=5"></script><script src="area.js?v=1"></script><script src="objetivo.js?v=1"></script><script src="ejemplo.js?v=1"></script>
+<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=1"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=5"></script><script src="area.js?v=1"></script><script src="objetivo.js?v=1"></script><script src="ejemplo.js?v=1"></script><script src="prueba.js?v=1"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=5"></script><script src="aspecto.js?v=1"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=7"></script><script src="oficial.js?v=1"></script><script src="pdfbase.js?v=1"></script><script src="fichapdf.js?v=2"></script>
 <script>
 (function(){
@@ -2676,8 +2680,13 @@ function norm(o){var b=blank(),SN=window.SANEO;if(!o||typeof o!=="object")return
     if(b.notes)st.notes.push({id:uid(),title:"Notas de la partida",text:b.notes,t:Date.now()});
     b.party.forEach(function(p){if(!p.story)p.story=st.id});b.stories=[st];b.storyId=st.id}
   b.notes="";return b}
-var S=blank(), LS="mesa-master-v1", players=false, tv=false, mode="norm";
+/* «Probar como jugador» (prueba.js): en esa pestaña todo se guarda con otra clave, así que no hay cuenta, ni mesa conectada, ni partida que tocar. */
+var PRU=(function(){try{return!/[?&]m=/.test(location.search)&&!(window.claude&&window.claude.use)&&sessionStorage.getItem(PRUEBA.CLAVE+"-on")==="1"&&!!localStorage.getItem(PRUEBA.CLAVE)}catch(e){return false}})();
+var pruImg={}; /* imágenes que la prueba escribe o borra: solo en memoria */
+var S=blank(), LSP="mesa-master-v1", LS=PRU?PRUEBA.CLAVE:"mesa-master-v1", players=false, tv=false, mode="norm";
 try{var raw=localStorage.getItem(LS);if(raw)S=norm(JSON.parse(raw));players=localStorage.getItem(LS+"-players")==="1"&&!!(window.claude&&window.claude.use);try{if(location.hash==="#jugadores"){sessionStorage.setItem(LS+"-jug","1");location.hash="mapa-completo"}if(sessionStorage.getItem(LS+"-jug")==="1"){players=true;tv=window.MESATV?MESATV.esMesa({marca:"1",artefacto:!!(window.claude&&window.claude.use)}):false}}catch(e){}}catch(e){}
+
+if(PRU){players=true;tv=false}
 
 /* ---- guardado ---- */
 var ref=null, dirty=false, saving=false, timer=null, readOnly=false, pendingDraw=false;
@@ -2859,7 +2868,7 @@ function drawStories(){var act=S.stories.filter(function(x){return x.status==="a
 $("#st-ver").onchange=function(){stFilter=this.value;drawStories()};
 
 function drawStory(){var s=story();$("#sd-none").hidden=!!s;$("#sd").hidden=!s;if(!s)return;
-  $("#sd-banner").innerHTML='<img src="'+coverOf(s,1)+'" alt=""><div>'+badge(s.status)+'</div><h1>'+esc(s.title)+'</h1><p class="sub" style="color:var(--ink)">'+meta(s)+(roster().length?" | Nivel medio "+Math.round(roster().reduce(function(a,p){return a+int(p.level,1)},0)/roster().length):"")+'</p><div class="bar">'+startBtn(s)+'<button type="button" class="dm" data-port="sube">Subir portada</button><button type="button" class="dm" data-port="genera">Generar portada</button></div>';portDraw();
+  $("#sd-banner").innerHTML='<img src="'+coverOf(s,1)+'" alt=""><div>'+badge(s.status)+'</div><h1>'+esc(s.title)+'</h1><p class="sub" style="color:var(--ink)">'+meta(s)+(roster().length?" | Nivel medio "+Math.round(roster().reduce(function(a,p){return a+int(p.level,1)},0)/roster().length):"")+'</p><div class="bar">'+startBtn(s)+(inArtifact?"":'<button type="button" class="dm" data-pr-abre>Probar como jugador</button>')+'<button type="button" class="dm" data-port="sube">Subir portada</button><button type="button" class="dm" data-port="genera">Generar portada</button></div>';portDraw();
   drawZero();bfIdeasDraw();
   msDraw("sd");
   var ab=capAbierto(s);
@@ -3047,7 +3056,7 @@ function autoEncounter(){var R=roster(),k=int($("#au-diff").value,1),bud=0,C=S.c
 function mkMon(m,name){return{id:uid(),base:m[0],name:name,ac:m[1],hp:m[2],max:m[2],mod:m[3],cr:m[4],atk:m[5],dmg:m[6],n:m[7],an:m[8],init:null,conds:[]}}
 function drawAuto(){var C=S.combat,el=$("#cb-auto"),lg=$("#cb-log"),c=find(C.turnId),h=[];
   [].forEach.call($("#cb-mode").children,function(b){b.setAttribute("aria-pressed",(b.dataset.cb==="auto")===!!C.auto)});
-  el.hidden=!C.auto||players;lg.hidden=!C.auto||!(C.log||[]).length;$("#btn-next").hidden=!!C.auto;$("#btn-rollmon").hidden=!!C.auto;
+  el.hidden=!C.auto||players&&!PRU;lg.hidden=!C.auto||!(C.log||[]).length;$("#btn-next").hidden=!!C.auto;$("#btn-rollmon").hidden=!!C.auto;
   if(C.auto){
     if(!C.list.length){h.push('<h2>Combate automático</h2>');
       if(!roster().length)h.push('<p class="sub">Hacen falta personajes. Añádelos en «Personajes» o carga el grupo de ejemplo de abajo.</p>');
@@ -3083,7 +3092,7 @@ try{helpOn=localStorage.getItem(LS+"-ayuda")!=="0";autoRead=localStorage.getItem
 function clean(t){return String(t||"").replace(/\[(MAPA|COMBATE|COLOCAR|MOVER|AMBIENTE|M[UÚ]SICA|TIRADA|OBJETIVO)[^\]]*\]/gi,"").replace(/[ \t]+\n/g,"\n").trim()}
 var onAjustes=null; /* lo pone el cofre de la cuenta: se llama al cambiar una clave o un ajuste del motor, de Kie.ai o de la voz */
 var vc={eng:"nav",key:"",voice:"",name:"",model:"eleven_flash_v2_5"},vAudio=null,vAbort=null;
-try{var vz0=JSON.parse(localStorage.getItem(LS+"-voz")||"{}");["eng","key","voice","name","model","rate"].forEach(function(k){if(typeof vz0[k]==="string"&&vz0[k])vc[k]=vz0[k]})}catch(e){}
+try{var vz0=JSON.parse(localStorage.getItem(LSP+"-voz")||"{}");["eng","key","voice","name","model","rate"].forEach(function(k){if(typeof vz0[k]==="string"&&vz0[k])vc[k]=vz0[k]})}catch(e){}
 function eleven(){return!(window.claude&&window.claude.use)&&vc.eng==="eleven"&&vc.key&&vc.voice}
 function vzSave(){vc.eng=$("#vz-eng").value;vc.key=$("#vz-key").value.trim();vc.model=$("#vz-model").value;var o=$("#vz-voice").selectedOptions[0];if(o&&o.value){vc.voice=o.value;vc.name=o.textContent}
   try{localStorage.setItem(LS+"-voz",JSON.stringify(vc))}catch(e){}vzDraw();if(onAjustes)onAjustes()}
@@ -5272,7 +5281,7 @@ function suggest(c,p){var F=foes();if(!F.length)return null;sheet(p);var t=find(
   return{tab:"atk",t:"Ataca a "+view(t).name+"."}}
 function auTab(c,p,sg){var k=c.id+":"+S.combat.round;if(auState.k!==k){auState={k:k,t:sg?sg.tab:"atk"}}if(auState.t==="spell"&&p.full&&!p.cast)auState.t="atk";return auState.t}
 var simUser=null;
-function simPill(){var C=S.combat;if(!C.sim)return"";var open=simUser===null?false:simUser;
+function simPill(){var C=S.combat;if(!C.sim||PRU)return"";var open=simUser===null?false:simUser;
   return'<details class="simd"'+(open?" open":"")+'><summary><span class="simp k'+C.sim.k+'">Pronóstico: '+esc(C.sim.lab)+' · '+C.sim.w+' % de victoria</span></summary>'+simHtml()+'</details>'}
 document.addEventListener("toggle",function(e){var d=e.target;if(d.classList&&d.classList.contains("simd"))simUser=d.open},true);
 function turnHtml(c){var C=S.combat,v=view(c),p=pc(c.pcId),F=foes(),A=heroes(false),sg=suggest(c,p),tab=auTab(c,p,sg),h=[];sheet(p);
@@ -5314,7 +5323,7 @@ function mesaSide(){return DIRIGIR.panel(mesaLeft,{combate:mesaCombat(),narroYo:
 /* En el móvil son la barra de abajo, con «Mapa» delante y «Más» al final, y solo se ve una cosa cada vez (body[data-mov]). */
 var MESA_TABS=[["mapa","Mapa",'<path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2z"/><path d="M7 3v12M13 5v12"/>'],["ia","Narración",'<path d="M3 4h14v9H9l-4 4v-4H3z"/>'],["combate","Combate",'<path d="M4 3l9 9M16 3l-9 9M11 14l4-4M9 14l-4-4M14 13l3 3M6 13l-3 3"/>'],["lado","En la mesa",'<circle cx="7" cy="7" r="3"/><path d="M2 17c0-3 2-5 5-5s5 2 5 5M13 4.5a3 3 0 010 5M15 12.5c2 .6 3 2.3 3 4.5"/>'],["son","Sonido",""]];
 var mesaMov="panel",MOVIL=window.matchMedia("(max-width:820px)");
-function mesaEnMovil(){return mesa&&MOVIL.matches&&!players&&!tv}
+function mesaEnMovil(){return mesa&&MOVIL.matches&&(!players||PRU)&&!tv}
 MOVIL.addEventListener("change",function(){if(!mesa)return;V.libre=mesaEnMovil();V.fit=false;mesaDraw();drawMapUI()});
 function mesaTabs(side){var n=$("#mesa-tabs");if(!n){n=document.createElement("div");n.id="mesa-tabs";n.className="seg";n.setAttribute("role","group");n.setAttribute("aria-label","Panel lateral");
     n.innerHTML=MESA_TABS.map(function(x){return'<button type="button" data-mesa-left="'+x[0]+'">'+(x[2]?'<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+x[2]+'</svg>':"")+x[1]+'</button>'}).join("")+'<button type="button" class="more-btn"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg>Más</button>';
@@ -7550,7 +7559,7 @@ MSG.auth="El motor ha rechazado la clave. Revísala en «Motor de IA».";
 MSG.model="El motor no encuentra ese modelo o esa dirección. Pulsa «Probar y ver modelos».";
 MSG.network="No se puede conectar con el motor. Comprueba que está encendido, la dirección, y que admite peticiones desde esta página (CORS).";
 var inArtifact=!!(window.claude&&window.claude.use), cfg={base:"",model:"",key:""};
-try{var mc=JSON.parse(localStorage.getItem(LS+"-motor")||"{}");["base","model","key"].forEach(function(k){if(typeof mc[k]==="string")cfg[k]=mc[k]})}catch(e){}
+try{var mc=JSON.parse(localStorage.getItem(LSP+"-motor")||"{}");["base","model","key"].forEach(function(k){if(typeof mc[k]==="string")cfg[k]=mc[k]})}catch(e){}
 function canAsk(){return useSample()?!!sample:!!(cfg.base&&cfg.model)}
 function ready(){if(busy)return false;if(canAsk())return true;if(!inArtifact){note("Configura primero el motor de IA en «Ajustes».");motorGo()}return false}
 function url(p){return cfg.base.replace(/\/+$/,"")+p}
@@ -7853,9 +7862,9 @@ function newMap(name){return{id:uid(),name:name||"Mapa en blanco",desc:"",src:nu
 function curMap(){if(!S.maps.length)S.maps.push(newMap());for(var i=0;i<S.maps.length;i++)if(S.maps[i].id===S.mapId)return S.maps[i];S.mapId=S.maps[0].id;return S.maps[0]}
 function fmt(n){return String(Math.round(n*10)/10).replace(".",",")}
 function idb(){if(!idbP)idbP=new Promise(function(res,rej){try{var r=indexedDB.open("mesa-master",1);r.onupgradeneeded=function(){r.result.createObjectStore("maps")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}});return idbP}
-function idbPut(k,v){return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction("maps","readwrite");t.objectStore("maps").put(v,k);t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})}
-function idbGet(k){return idb().then(function(d){return new Promise(function(res,rej){var q=d.transaction("maps").objectStore("maps").get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
-function idbDel(k){idb().then(function(d){d.transaction("maps","readwrite").objectStore("maps").delete(k)}).catch(function(){})}
+function idbPut(k,v){if(PRU){pruImg[k]=v;return Promise.resolve()}return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction("maps","readwrite");t.objectStore("maps").put(v,k);t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)}})})}
+function idbGet(k){if(PRU&&k in pruImg)return Promise.resolve(pruImg[k]===null?undefined:pruImg[k]);return idb().then(function(d){return new Promise(function(res,rej){var q=d.transaction("maps").objectStore("maps").get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
+function idbDel(k){if(PRU){pruImg[k]=null;return}idb().then(function(d){d.transaction("maps","readwrite").objectStore("maps").delete(k)}).catch(function(){})}
 function idbKeys(){return idb().then(function(d){return new Promise(function(res,rej){var q=d.transaction("maps").objectStore("maps").getAllKeys();q.onsuccess=function(){res(q.result.map(String))};q.onerror=function(){rej(q.error)}})})}
 function mapSrc(m,cb){if(m.src.t==="url"){cb(m.src.v);return}if(imgCache[m.id]){cb(imgCache[m.id]);return}
   idbGet(m.id).then(function(b){if(b){imgCache[m.id]=URL.createObjectURL(b);cb(imgCache[m.id])}else cb(null)},function(){cb(null)})}
@@ -10746,6 +10755,72 @@ document.addEventListener("click",function(e){if(e.target.closest("#cri-rev")){c
     r.capOk=true;stEdit(function(s){s.chapters=s.chapters.map(function(c){return c.id===cc.id?Object.assign({},c,{foes:nf}):c})})}
   else if(P[0]==="lug")stEdit(function(s){addPlaces(s,[r.lugar])})});
 
+/* ---- probar la historia como jugador (prueba.js) ---- */
+var PRR=PRU?PRUEBA.lee((function(){try{return localStorage.getItem(LS+"-reg")}catch(e){return null}})()):null;
+function prGuarda(r){if(!r||r===PRR)return;PRR=r;try{localStorage.setItem(LS+"-reg",JSON.stringify(r))}catch(e){}}
+function prBorra(){try{Object.keys(localStorage).filter(function(k){return k.indexOf(PRUEBA.CLAVE)===0}).forEach(function(k){localStorage.removeItem(k)});sessionStorage.removeItem(PRUEBA.CLAVE+"-on")}catch(e){}}
+/* Los gustos del dispositivo van a la copia; las claves y las cuentas, no. */
+function prEmpieza(sid,cap){var s=storyById(sid);if(!s)return"";var ids=roster().map(function(p){return p.id}),o=PRUEBA.copia(S,sid,{cap:cap,grupo:ids,prestado:ids.length?[]:demoGrupo(sid)});
+  try{prBorra();localStorage.setItem(PRUEBA.CLAVE,JSON.stringify(o));localStorage.setItem(PRUEBA.CLAVE+"-reg",JSON.stringify(PRUEBA.nuevo(sid,s.title,Date.now())));
+    ["-ayuda","-dist","-moral","-mayor","-guarro","-sfx","-dsnd"].forEach(function(k){var v=localStorage.getItem(LSP+k);if(v!=null)localStorage.setItem(PRUEBA.CLAVE+k,v)})}
+  catch(e){prBorra();return"No cabe la copia en este navegador. Borra algún mapa o alguna historia que no uses y vuelve a intentarlo."}
+  prEntra();return""}
+function prEntra(){stopSpeak();sessionStorage.setItem(PRUEBA.CLAVE+"-on","1");location.hash="mesa";location.reload()}
+function prSale(){stopSpeak();try{sessionStorage.setItem("mesa-master-fin-prueba",JSON.stringify(Object.assign({},PRR,{no:(story()||{}).places})))}catch(e){}prBorra();location.hash="historia";location.reload()}
+
+/* antes de empezar y al volver: el mismo cuadro */
+(function(){var d=document.createElement("div");d.id="pr-dlg";d.className="dlg";d.hidden=true;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","pr-h");document.body.appendChild(d);
+  var foco=null;function cierra(){d.hidden=true;if(foco&&document.contains(foco))foco.focus();foco=null}
+  function abre(h){d.innerHTML='<div class="dlg-in">'+h+'</div>';d.hidden=false;var b=d.querySelector(".pri");if(b)b.focus()}
+  d.addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();cierra()}});
+  document.addEventListener("click",function(e){var b=e.target.closest("[data-pr-abre]");if(b){var s=story();if(!s)return;foco=b;var i=Math.max(0,curChap(s)),ant=null;try{ant=PRUEBA.lee(localStorage.getItem(PRUEBA.CLAVE+"-reg"))}catch(x){}
+      abre('<h2 id="pr-h">Probar «'+esc(s.title)+'» como jugador</h2><p>Recorres una copia de la historia con lo que ve un jugador: el texto de cada lugar, su mapa y sus combates. Tu partida no cambia.</p>'+
+        (s.chapters.length>1?'<label>Empezar en<select id="pr-cap">'+s.chapters.map(function(c,k){return'<option value="'+k+'"'+(k===i?" selected":"")+'>'+(k+1)+". "+esc(c.title)+'</option>'}).join("")+'</select></label>':"")+
+        (roster().length?"":'<p class="sub">La historia no tiene personajes. Se usa el grupo de ejemplo, de nivel 1.</p>')+
+        '<p id="pr-m" class="sub warn" role="status"></p><div class="bar"><button type="button" class="pri" data-pr="va">Empezar la prueba</button>'+(ant&&ant.sid===s.id?'<button type="button" data-pr="sigue">Seguir la que dejaste a medias</button>':"")+'<button type="button" class="ghost" data-pr="x">Cancelar</button></div>');return}
+    b=e.target.closest("#pr-dlg [data-pr]");if(!b)return;var k=b.dataset.pr;
+    if(k==="x")cierra();else if(k==="sigue")prEntra();
+    else if(k==="va"){var c=$("#pr-cap");$("#pr-m").textContent=prEmpieza(S.storyId,c?int(c.value,0):0)}
+    else if(k==="nota"){var sid=b.dataset.sid,t=$("#pr-res").value.trim();if(t)stEdit(function(){var h=storyById(sid);if(h)h.notes.push({id:uid(),title:"Prueba como jugador",text:t,t:Date.now()})});cierra();undoShowMsg("Guardado en «Mis notas» de la historia.")}});
+  var raw=null;try{raw=PRU?null:sessionStorage.getItem("mesa-master-fin-prueba");if(raw)sessionStorage.removeItem("mesa-master-fin-prueba")}catch(e){}
+  var r=raw&&PRUEBA.lee(raw),h=r&&storyById(r.sid);if(!h)return;
+  setTimeout(function(){abre('<h2 id="pr-h">Lo que ha dado la prueba</h2><label>Resumen de «'+esc(h.title)+'»<textarea id="pr-res" rows="12"></textarea></label><div class="bar"><button type="button" class="pri" data-pr="nota" data-sid="'+esc(h.id)+'">Guardar en mis notas</button><button type="button" class="ghost" data-pr="x">Cerrar sin guardar</button></div>');$("#pr-res").value=PRUEBA.resumen(r,h.places)},0)})();
+
+if(PRU){(function(){
+  document.body.classList.add("prueba");
+  mesaHtml=function(){var s=story(),i=s?curChap(s):-1;return'<div class="mb-t"><b>'+esc(s?s.title:"")+'</b><span class="sub">'+(i>=0?"Capítulo "+(i+1)+": "+esc(s.chapters[i].title)+". ":"")+'Es una prueba: tu partida no cambia.</span></div><div class="mb-acts"><button type="button" data-prv="fin">Terminar la prueba</button></div>'};
+  function escena(){var s=story(),a=lgAhora();return s&&a?{s:s,a:a,x:lgCombate(s,a)}:null}
+  function mira(){var e=escena();if(e)prGuarda(PRUEBA.escena(PRR,e.a,S.maps,e.x.faltan))}
+  function pendiente(e){return!!(e.x.L.length&&!e.x.hecho&&!lgOcupado()&&roster().length)}
+  /* Un capítulo sin lugar no guarda que su combate ya se jugó: se mira en los apuntes. */
+  function jugado(e){var u=PRR&&PRR.esc.filter(function(y){return y.id===e.a.o.id})[0];return!!(u&&u.cb)}
+  function sitios(e){var L=(e.s.places||[]).filter(function(p){return p.id!==e.a.o.id}),V=PRR?PRR.esc.map(function(y){return y.id}):[],i=curChap(e.s),sig=e.s.chapters[i+1];
+    return'<div class="ml-sec"><h2>¿Adónde vais?</h2>'+(L.length?'<div class="bar">'+L.map(function(p){return'<button type="button" data-prv="ir" data-id="'+esc(p.id)+'">'+esc(p.title)+(V.indexOf(p.id)>=0?' <span class="sub">visitado</span>':"")+'</button>'}).join("")+'</div>':'<p class="sub">La historia no tiene más lugares.</p>')+
+      (sig?'<div class="bar"><button type="button" class="ghost" data-prv="cap">Pasar al capítulo '+(i+2)+'</button></div>':"")+'</div>'}
+  ladoDraw=window.ladoDraw=function(){var el=$("#mesa-lado"),e=escena();if(!el)return;if(!e){pinta(el,'<p class="sub">Esta historia no tiene capítulos ni lugares que recorrer.</p>');return}
+    if(el.contains(document.activeElement)&&document.activeElement.id==="pr-nota")return;
+    var ob=objDe(e.s),o=e.a.o,G=DIR.grupo(roster(),S.combat.list),hay=pendiente(e)&&!jugado(e);
+    pinta(el,'<h2>'+esc(o.title)+'</h2>'+(o.read?'<p class="pr-tx">'+esc(o.read)+'</p><div class="bar">'+(hay?'<button type="button" class="pri" data-prv="lucha">Seguir</button>':"")+'<button type="button" class="tts" data-ra-say="'+e.a.k+":"+esc(o.id)+'">Escuchar</button></div>':'<p class="sub">Aquí el máster no tiene ningún texto que leer. Queda apuntado en el resumen.</p>'+(hay?'<div class="bar"><button type="button" class="pri" data-prv="lucha">Seguir</button></div>':""))+
+      (ob?'<p><b>Objetivo:</b> '+esc(ob)+'</p>':"")+(mesaCombat()?"":sitios(e))+
+      '<div class="ml-sec"><h2>Grupo</h2><ul class="ml-list">'+G.map(function(p){return'<li><span class="t"><b>'+esc(p.n)+'</b><span class="sub">'+p.hp+' / '+p.max+' PG</span></span></li>'}).join("")+'</ul><div class="bar"><button type="button" data-lado-rest="corto">Descanso corto</button><button type="button" data-lado-rest="largo">Descanso largo</button></div></div>'+
+      (canAsk()&&S.ia.mode!=="auto"?'<div class="ml-sec"><h2>Hablar con el máster IA</h2><p class="sub">Usa tu motor, con su gasto.</p><div class="bar"><button type="button" data-prv="ia">Abrir la narración</button></div></div>':"")+
+      '<div class="ml-sec"><h2><label for="pr-nota">Apuntar algo de esta escena</label></h2><textarea id="pr-nota" rows="3" maxlength="'+PRUEBA.MAX_NOTA+'"></textarea><div class="bar"><button type="button" data-prv="nota">Guardar apunte</button><span class="sub" id="pr-nm" role="status">'+(PRR&&PRR.notas.length?PRR.notas.length+(PRR.notas.length===1?" apunte guardado":" apuntes guardados"):"")+'</span></div></div>')};
+  document.addEventListener("click",function(ev){var b=ev.target.closest("[data-prv]");if(!b)return;var k=b.dataset.prv,s=story();
+    if(k==="fin"){if(confirm("¿Terminar la prueba? La copia se borra y verás el resumen."))prSale()}
+    else if(k==="lucha")lgEmpieza();
+    else if(k==="ir")sceneGo(b.dataset.id);
+    else if(k==="ia"){S.ia.mode="auto";touch(false);mesaIr("ia");draw()}
+    else if(k==="nota"){var t=$("#pr-nota"),v=t.value;t.value="";t.blur();prGuarda(PRUEBA.nota(PRR,v));ladoDraw()}
+    else if(k==="cap"&&s){var i=curChap(s);s.chapters=s.chapters.map(function(c,j){return Object.assign({},c,{st:j<=i?"hecho":j===i+1?"curso":"pend"})});
+      var c=s.chapters[i+1],p=(s.places||[]).filter(function(x){return x.map&&x.map===c.map})[0];if(p)sceneGo(p.id);else{chapterMap(s);placeParty();placeNpcs(s,true);mesaLeft="lado";touch();route()}}});
+  var draw0=drawAuto;drawAuto=function(){var C=S.combat;if(C.over)prGuarda(PRUEBA.combate(PRR,C,roster()));draw0()};
+  var mesa0=mesaDraw;mesaDraw=function(){mira();mesa0()};
+  var tabs0=mesaTabs;mesaTabs=function(x){tabs0(x);var n=$("#mesa-tabs");[].forEach.call(n.querySelectorAll("[data-mesa-left]"),function(b){var k=b.dataset.mesaLeft;b.hidden=k==="son"||k==="ia"&&S.ia.mode!=="auto"});var l=n.querySelector('[data-mesa-left="lado"]');l.lastChild.textContent="Escena"};
+  var route1=route;route=function(){if(location.hash!=="#mesa"){location.hash="mesa";return}route1()};
+  if(!mesaCombat())mesaLeft="lado";
+  if(location.hash!=="#mesa")location.hash="mesa";
+  if(!story().live){liveStart(story());placeParty();placeNpcs(story(),true);touch(false)}
+})()}
 })()}catch(e){if(window.console)console.error("Crónicas · ampliación",e)}
 route();draw();
 })();
