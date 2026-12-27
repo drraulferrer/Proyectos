@@ -1485,7 +1485,7 @@ label{display:flex;flex-direction:column;gap:3px}
   <section class="tab" id="tab-personajes" hidden>
     <div class="head"><div class="ttl"><h1>Personajes</h1><p class="sub" id="ch-sub"></p></div>
       <div class="acts"><button type="button" class="ghost" data-doc="chars" title="Fichas listas para imprimir o guardar en PDF">Documentación</button>
-        <details class="mf-mas mf-add dm"><summary>Añadir personaje</summary><div><button type="button" class="ghost" id="btn-addpc">Crear a mano</button><button type="button" class="ghost" id="cc-open">Crear con ayuda</button><button type="button" class="ghost" id="imp-btn" title="Desde el PDF o una captura de la hoja de D&amp;D Beyond">Importar de D&amp;D Beyond</button></div></details><input id="imp-file" type="file" accept="application/pdf,image/*" hidden></div></div>
+        <details class="mf-mas mf-add dm"><summary>Añadir personaje</summary><div><button type="button" class="ghost" id="btn-addpc">Crear a mano</button><button type="button" class="ghost" id="cc-open">Crear con ayuda</button><button type="button" class="ghost" id="imp-btn" title="El .zip del kit, un PDF o una captura de la hoja">Importar personaje</button></div></details><input id="imp-file" type="file" accept="application/pdf,image/*,.zip,application/zip" hidden></div></div>
     <p id="ch-msg" class="sub" role="status"></p><input id="pc-pic-file" type="file" accept="image/*" hidden><input id="pc-body-file" type="file" accept="image/*" hidden><input id="pc-ref-file" type="file" accept="image/*" hidden><input id="pc-glb-file" type="file" accept=".glb,model/gltf-binary" hidden>
     <details class="card dm" id="rest-box"><summary>Descansos, dados de golpe y Cansancio</summary><div class="bar"><button type="button" id="btn-srest" title="Una hora de respiro">Descanso corto</button><button type="button" id="btn-rest" title="Todos recuperan sus PG máximos y sus espacios de conjuro">Descanso largo</button></div><div id="rest-in"></div></details>
     <details class="card dm" id="fg-box" hidden><summary id="fg-n">Figuras 3D guardadas</summary><div id="fg-in"></div></details>
@@ -2693,10 +2693,10 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="escena.js?v=6"></script>
 <script src="ritmo.js?v=9"></script><script src="avance.js?v=2"></script><script src="partes.js?v=3"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="visor-grupo.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script><script src="metas.js?v=1"></script><script src="preguntas.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
-<script src="ficha.js?v=5"></script>
+<script src="ficha.js?v=6"></script>
 <script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=2"></script><script src="tienda.js?v=1730774094"></script><script src="mercado.js?v=2"></script><script src="mochila.js?v=1"></script>
 <script src="expansiones.js?v=8"></script>
-<script src="grupo.js?v=1"></script><script src="figpc.js?v=3"></script><script src="beyond.js?v=2"></script>
+<script src="grupo.js?v=1"></script><script src="figpc.js?v=3"></script><script src="beyond.js?v=2"></script><script src="kit.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
 <script src="asesor.js?v=2"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=3"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="mazmorra.js?v=1"></script><script src="mazmorra-dibujo.js?v=1"></script><script src="mapa-pdf.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=4"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=10"></script><script src="secciones.js?v=8"></script><script src="banderas.js?v=2"></script><script src="activo.js?v=1"></script><script src="activo-pose.js?v=3"></script><script src="activo-red.js?v=1"></script><script src="activo-ui.js?v=3"></script>
@@ -7510,9 +7510,13 @@ function addImported(j,how){var el=$("#ch-msg"),s=story(),mx=num(j.pg_max),hp=j.
   var p={id:uid(),name:str(j.nombre,60),race:BEY.especie(str(j.especie,60)),cls:BEY.clase(str(j.clase,60)),bg:BEY.trasfondo(str(j.trasfondo,60)),look:str(j.aspecto,400),bio:str(j.historia,3000),player:str(j.jugador,40),level:Math.max(1,num(j.nivel)||1),ac:num(j.ca)||10,max:mx||10,hp:mx?Math.min(mx,hp||mx):10,pp:num(j.percepcion_pasiva)||10,init:num(j.iniciativa),story:chFilter||(s?s.id:""),status:"activo",isNew:true};
   /* si ya está en el grupo, se puede completar su ficha sin tocar nivel, vida ni lo que lleva escrito */
   var ya=j.oficial&&S.party.filter(function(q){return flat(q.name)===flat(p.name)&&(!p.story||!q.story||q.story===p.story)})[0];
+  if(ya&&j.kit){if(!confirm("Ya tienes a «"+ya.name+"».\n\nAceptar: poner en su ficha los datos del kit, también el nivel, las características y la vida. Conserva su historia, su experiencia, sus imágenes y su mochila si no está vacía.\n\nCancelar: no importar nada.")){el.textContent="No se ha importado nada.";return}
+    ["race","cls","bg","look","bio","level","ac","max","hp","pp","init"].forEach(function(k){if(p[k]!=="")ya[k]=p[k]});if(p.player&&/^(nadie)?$/i.test(ya.player||""))ya.player=p.player;ya.spells=[];ya.feats=[];ya.sub=j.subclase||"";delete ya.ofi;delete ya.cast;
+    var shk=sheetApply(ya,j);chEdit=ya.id;shOpen=ya.id;touch();el.textContent="Ficha de «"+ya.name+"» actualizada "+how+". "+shk+kitAvisos(j);pcVer(ya.id);return ya}
   if(ya&&confirm("Ya tienes a «"+ya.name+"».\n\nAceptar: completar su ficha con las dotes, los conjuros, los idiomas, el aspecto y las páginas del manual de este PDF. No cambia su nivel ni su vida, y su mochila solo se llena si está vacía.\n\nCancelar: añadirlo como un personaje nuevo.")){sheetOficial(ya,j.oficial);touch();el.textContent="Ficha de «"+ya.name+"» completada con el PDF.";return}
-  var shm=sheetApply(p,j);S.party.push(p);chEdit=p.id;shOpen=p.id;chQ="";$("#ch-q").value="";touch();el.textContent="«"+p.name+"» importado "+how+". "+shm+" Revisa los datos y pulsa «Listo».";
-  pcVer(p.id)}
+  if(j.subclase)p.sub=str(j.subclase,60);var shm=sheetApply(p,j);S.party.push(p);chEdit=p.id;shOpen=p.id;chQ="";$("#ch-q").value="";touch();el.textContent="«"+p.name+"» importado "+how+". "+shm+kitAvisos(j)+" Revisa los datos y pulsa «Listo».";
+  pcVer(p.id);return p}
+function kitAvisos(j){return j.avisos&&j.avisos.length?" "+j.avisos.join(" "):""}
 /* los importados antes de que se tradujeran los nombres: clase, especie y trasfondo en español, y con la clase, sus conjuros */
 function beyRepasa(){var n=0;S.party.forEach(function(p){var r=BEY.repasar(p);if(!r)return;var ok=FI&&FI.aprobada(p);Object.keys(r).forEach(function(k){p[k]=r[k]});
   if(r.cls&&!p.cast&&(p.cast=castGuess(p.cls))&&p.full){p.slots=slotTable(p);["satk","sdc"].forEach(function(k){if(p[k]==null)p[k]=k==="satk"?prof(p)+abMod(p,p.cast):8+prof(p)+abMod(p,p.cast)})}
@@ -7520,21 +7524,31 @@ function beyRepasa(){var n=0;S.party.forEach(function(p){var r=BEY.repasar(p);if
 var drawBey=draw;draw=function(){if(!SIM)beyRepasa();drawBey()};
 var IMPQ="Extrae los datos de esta hoja de personaje de Dungeons & Dragons y responde solo con JSON, sin más texto, con esta forma: {\"nombre\":\"\",\"especie\":\"\",\"clase\":\"\",\"trasfondo\":\"\",\"aspecto\":\"\",\"historia\":\"\",\"nivel\":0,\"ca\":0,\"pg_max\":0,\"pg_actuales\":0,\"percepcion_pasiva\":0,\"iniciativa\":0,\"jugador\":\"\",\"caracteristicas\":{\"fue\":10,\"des\":10,\"con\":10,\"int\":10,\"sab\":10,\"car\":10},\"salvaciones\":[\"fue\"],\"habilidades\":[\"Atletismo\"],\"velocidad_m\":9,\"ataque\":0,\"dano\":\"1d8+3\",\"caracteristica_conjuros\":\"\",\"cd_conjuros\":0,\"ataque_conjuros\":0,\"conjuros\":[]}. En caracteristicas van las puntuaciones, no los modificadores. En salvaciones y habilidades van solo aquellas en las que es competente, con los nombres en español. La velocidad va en metros: 30 pies son 9 metros. En conjuros van los nombres en español. La CA es la clase de armadura: si hay varias, la que lleva puesta. En especie va también el linaje, por ejemplo Elfo oscuro (drow). En aspecto van sus rasgos físicos, y en historia, su pasado, resumido en 900 caracteres como mucho. La iniciativa es el modificador, con su signo. Usa 0 o cadena vacía en lo que no aparezca.";
 /* Los campos de formulario y el texto de un PDF de personaje. Lo usan el panel del máster y la invitación del jugador. */
-function pdfCampos(f){return f.arrayBuffer().then(function(buf){return loadPdf().then(function(lib){return lib.getDocument({data:buf,isEvalSupported:false}).promise})}).then(function(doc){var F={},T=[],ps=[];
-    for(var i=1;i<=Math.min(doc.numPages,5);i++)ps.push(doc.getPage(i).then(function(pg){return Promise.all([pg.getAnnotations().then(function(A){A.forEach(function(a){if(a.fieldName&&a.fieldValue!=null&&String(a.fieldValue).trim()!==""){F[nk(a.fieldName)]=a.fieldValue;T.push(a.fieldName+": "+a.fieldValue)}})}),
-      pg.getTextContent().then(function(tc){T.push(tc.items.map(function(x){return x.str}).join(" "))})])}));
-    return Promise.all(ps).then(function(){return{F:F,T:T}})})}
+function pdfCampos(f){return f.arrayBuffer().then(function(buf){return loadPdf().then(function(lib){return lib.getDocument({data:buf,isEvalSupported:false}).promise})}).then(function(doc){var F={},T=[],P=[],ps=[],pag=function(i){return doc.getPage(i).then(function(pg){return Promise.all([pg.getAnnotations().then(function(A){A.forEach(function(a){if(a.fieldName&&a.fieldValue!=null&&String(a.fieldValue).trim()!==""){F[nk(a.fieldName)]=a.fieldValue;T.push(a.fieldName+": "+a.fieldValue)}})}),
+      pg.getTextContent().then(function(tc){P[i-1]=KIT.lineas(tc.items);T.push(tc.items.map(function(x){return x.str}).join(" "))})])})};
+    for(var i=1;i<=Math.min(doc.numPages,5);i++)ps.push(pag(i));
+    return Promise.all(ps).then(function(){return{F:F,T:T,P:P}})})}
+function kitConjuros(){return Object.keys(OFICIAL.CONJ).map(function(k){return OFICIAL.CONJ[k]}).concat(SPELLS.map(function(x){return x[0]}))}
 /* La ficha del sitio de jugadores a partir de un PDF de D&D Beyond; null si el PDF no trae campos de personaje. */
-function pdfFicha(f){return pdfCampos(f).then(function(d){var j=fromFields(d.F);if(!j||!HJ)return null;var ex=sheetFromFields(d.F,d.T.join("\n")),q={};Object.keys(ex).forEach(function(k){j[k]=ex[k]});sheetApply(q,j);
+function pdfFicha(f){return pdfCampos(f).then(function(d){var j=fromFields(d.F),suya=j?null:KIT.leer(d.P,kitConjuros());if(!j&&!suya||!HJ)return null;j=j||suya;var ex=suya||sheetFromFields(d.F,d.T.join("\n")),q={};Object.keys(ex).forEach(function(k){j[k]=ex[k]});sheetApply(q,j);
     return HJ.limpia({nombre:j.nombre,especie:j.especie,clase:j.clase,trasfondo:j.trasfondo,nivel:j.nivel||1,ca:j.ca||10,pg:j.pg_max||10,ab:q.ab,sv:q.sv,sk:q.sk,vel:typeof q.speed==="number"?q.speed:9})})}
 function importPdf(f){var el=$("#ch-msg");el.textContent="Leyendo el PDF…";
-  f.arrayBuffer().then(function(buf){return loadPdf().then(function(lib){return lib.getDocument({data:buf,isEvalSupported:false}).promise})}).then(function(doc){var F={},T=[],ps=[];
-    for(var i=1;i<=Math.min(doc.numPages,5);i++)ps.push(doc.getPage(i).then(function(pg){return Promise.all([pg.getAnnotations().then(function(A){A.forEach(function(a){if(a.fieldName&&a.fieldValue!=null&&String(a.fieldValue).trim()!==""){F[nk(a.fieldName)]=a.fieldValue;T.push(a.fieldName+": "+a.fieldValue)}})}),
-      pg.getTextContent().then(function(tc){T.push(tc.items.map(function(x){return x.str}).join(" "))})])}));
-    return Promise.all(ps).then(function(){var j=fromFields(F);if(j){var ex=sheetFromFields(F,T.join("\n"));Object.keys(ex).forEach(function(k){j[k]=ex[k]});addImported(j,"desde el PDF");return}
-      var txt=T.join("\n").replace(/\s+\n/g,"\n").slice(0,7000);if(txt.length<40){el.textContent="Este PDF no tiene datos legibles. Si es una imagen escaneada, importa una captura.";return}
-      return askJSON(IMPQ+"\n\nCONTENIDO DEL PDF:\n"+txt,el).then(function(r){if(r)addImported(r,"con ayuda de la IA")})})
+  pdfCampos(f).then(function(d){var j=fromFields(d.F);if(j){var ex=sheetFromFields(d.F,d.T.join("\n"));Object.keys(ex).forEach(function(k){j[k]=ex[k]});addImported(j,"desde el PDF");return}
+      j=KIT.leer(d.P,kitConjuros());if(j){addImported(j,"desde la hoja del kit");return}
+      var txt=d.T.join("\n").replace(/\s+\n/g,"\n").slice(0,7000);if(txt.length<40){el.textContent="Este PDF no tiene datos legibles. Si es una imagen escaneada, importa una captura.";return}
+      return askJSON(IMPQ+"\n\nCONTENIDO DEL PDF:\n"+txt,el).then(function(r){if(r)addImported(r,"con ayuda de la IA")})
   }).catch(function(){el.textContent="No se ha podido leer ese PDF."})}
+/* El .zip del bot (kit.js): la hoja rellena la ficha, la primera imagen es el retrato y el dossier va a las notas del máster. */
+function importKit(f){var el=$("#ch-msg");el.textContent="Abriendo el kit…";
+  f.arrayBuffer().then(KIT.abrir).then(function(L){var imgs=L.filter(function(x){return/^image/.test(x.tipo)}),pdfs=L.filter(function(x){return x.tipo==="application/pdf"}),j=null,dos="",blob=function(x){return new Blob([x.data],{type:x.tipo})};
+    return pdfs.reduce(function(c,x){return c.then(function(){return pdfCampos(blob(x))}).then(function(d){var h=j?null:KIT.leer(d.P,kitConjuros());if(h)j=h;else if(!dos&&KIT.esDossier([].concat.apply([],d.P)))dos=KIT.dossier(d.P)})},Promise.resolve()).then(function(){
+      if(!j){el.textContent="En ese .zip no hay una hoja de personaje que se pueda leer. Prueba a importar solo el PDF de la hoja.";return}
+      var p=addImported(j,"desde el kit");if(!p)return;var extra=[],s=S.stories.filter(function(q){return q.id===p.story})[0];
+      if(dos&&s){var ti="Dossier de "+p.name,ya=(s.notes||[]).filter(function(n){return n.title===ti})[0];if(ya){ya.text=dos;ya.t=Date.now()}else s.notes=(s.notes||[]).concat({id:uid(),title:ti,text:dos,t:Date.now()});touch();extra.push("El dossier está en las notas de «"+s.title+"», que solo ves tú.")}
+      else if(dos)extra.push("El dossier no se ha guardado porque el personaje no está en ninguna historia.");
+      var fin=function(){if(extra.length)el.textContent+=" "+extra.join(" ")};if(!imgs.length||p.pic){fin();return}
+      var b=blob(imgs[0]);return pcHead(b).then(function(h){return setPcPic(p,h)}).then(function(){return setPcRef(p,b)}).then(function(){extra.unshift("Retrato puesto.");fin()},function(){extra.unshift("La imagen no se ha podido guardar.");fin()})})
+  }).catch(function(e){console.error("Kit de personaje:",e);el.textContent=e&&/^No se ha podido abrir el kit/.test(e.message)?e.message:"No se ha podido leer ese kit."})}
 function importImage(f){var el=$("#ch-msg"),u=URL.createObjectURL(f),im=new Image();el.textContent="Preparando la imagen…";
   im.onload=function(){var k=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
     c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
@@ -7542,7 +7556,7 @@ function importImage(f){var el=$("#ch-msg"),u=URL.createObjectURL(f),im=new Imag
       askJSON(IMPQ,el,{blob:b,url:c.toDataURL("image/jpeg",.85)}).then(function(r){if(r)addImported(r,"desde la captura");else el.textContent+=" Leer una captura necesita un modelo de IA con visión; con el PDF de D&D Beyond no hace falta IA."})},"image/jpeg",.85)};
   im.onerror=function(){el.textContent="Ese archivo no es una imagen que se pueda leer."};im.src=u}
 $("#imp-btn").onclick=function(){secIr("personajes","lista");$("#imp-file").click()};
-$("#imp-file").onchange=function(){var f=this.files&&this.files[0];this.value="";if(!f)return;if(f.type==="application/pdf"||/\.pdf$/i.test(f.name))importPdf(f);else importImage(f)};
+$("#imp-file").onchange=function(){var f=this.files&&this.files[0];this.value="";if(!f)return;if(/\.zip$/i.test(f.name)||/zip/.test(f.type))importKit(f);else if(f.type==="application/pdf"||/\.pdf$/i.test(f.name))importPdf(f);else importImage(f)};
 
 /* personajes */
 var PF=[["name","Nombre","t"],["race","Especie","t"],["cls","Clase","t"],["bg","Trasfondo","t"],["player","Jugador","t"],["level","Nivel","n"],["ac","CA","n"],["hp","PG actuales","n"],["max","PG máx.","n"],["pp","Percepción pasiva","n"],["init","Mod. iniciativa","n"],["xp","Experiencia (PX)","n"]];
@@ -10072,8 +10086,8 @@ function psExtraDe(f){return{sv:f.sv,sk:f.sk,vel:f.vel,sub:f.sub,conj:f.conj,equ
 function psExtraA(x,o){if(!x)return{};if(!(x.conj||x.equipo)||!window.DOTACION||x.de===[o.clase.trim(),int(o.nivel,1),o.trasfondo.trim()].join("|"))return x;var d=DOTACION.dota(o);return{sv:x.sv,sk:x.sk,vel:x.vel,sub:d.sub,conj:d.conj,equipo:d.equipo,dmg:d.dmg}}
 function psFichaForm(pre,f){f=f||{};var ab=f.ab||{};function i(k,l,v,x){return'<label>'+l+'<input id="'+pre+k+'" value="'+esc(v==null?"":v)+'" '+(x||'maxlength="60"')+'></label>'}
   psExtra[pre]=psExtraDe(f);
-  return'<div class="bar"><button type="button" data-ps-imp="'+pre+'">Importar de D&amp;D Beyond</button><input type="file" id="'+pre+'pdf" accept="application/pdf" hidden></div>'+
-    '<p class="dj-m" id="'+pre+'imp" role="status">En D&amp;D Beyond, abre tu personaje y usa «Export to PDF». Elige aquí ese archivo y la ficha se rellena sola; el PDF no sale de tu navegador.</p><div class="ps-fg">'+i("nombre","Nombre del personaje",f.nombre)+i("especie","Especie",f.especie)+i("clase","Clase",f.clase)+i("trasfondo","Trasfondo",f.trasfondo)+
+  return'<div class="bar"><button type="button" data-ps-imp="'+pre+'">Importar mi hoja en PDF</button><input type="file" id="'+pre+'pdf" accept="application/pdf" hidden></div>'+
+    '<p class="dj-m" id="'+pre+'imp" role="status">Vale el PDF de D&amp;D Beyond («Export to PDF») y la hoja del kit de personaje. La ficha se rellena sola; el PDF no sale de tu navegador.</p><div class="ps-fg">'+i("nombre","Nombre del personaje",f.nombre)+i("especie","Especie",f.especie)+i("clase","Clase",f.clase)+i("trasfondo","Trasfondo",f.trasfondo)+
     i("nivel","Nivel",f.nivel||1,'type="number" min="1" max="20" inputmode="numeric"')+i("ca","Clase de armadura",f.ca||10,'type="number" min="1" max="40" inputmode="numeric"')+i("pg","Puntos de golpe",f.pg||10,'type="number" min="1" max="999" inputmode="numeric"')+'</div>'+
     '<div class="ps-fg ab">'+(HJ?HJ.ABK:[]).map(function(k){return i("ab-"+k,HJ.ABL[k],ab[k]||10,'type="number" min="1" max="30" inputmode="numeric"')}).join("")+'</div>'+
     '<label>Su historia, en unas líneas<textarea id="'+pre+'historia" maxlength="1200" rows="4">'+esc(f.historia||"")+'</textarea></label>'}
@@ -10085,7 +10099,7 @@ function psFichaFill(pre,f){function w(k,v){var e=document.getElementById(pre+k)
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-ps-imp]");if(!b)return;var i=document.getElementById(b.getAttribute("data-ps-imp")+"pdf");if(i)i.click()});
 document.addEventListener("change",function(e){var i=e.target;if(!i||!i.id||!/^ps[mf]-pdf$/.test(i.id))return;var pre=i.id.slice(0,4),f=i.files&&i.files[0],el=document.getElementById(pre+"imp");i.value="";if(!f||!el)return;
   if(f.size>20*1024*1024){el.textContent="Ese archivo pesa demasiado para ser una hoja de personaje.";return}el.textContent="Leyendo el PDF…";
-  pdfFicha(f).then(function(x){if(!document.getElementById(pre+"imp"))return;if(!x){el.textContent="Ese PDF no trae los campos de una hoja de D&D Beyond. Rellena la ficha a mano.";return}
+  pdfFicha(f).then(function(x){if(!document.getElementById(pre+"imp"))return;if(!x){el.textContent="No reconozco la hoja de ese PDF. Rellena la ficha a mano.";return}
     psFichaFill(pre,x);el.textContent="Importado: "+HJ.resumen(x)+"."+(x.sk?" Competente en "+x.sk.join(", ")+".":"")+" Repasa los números antes de enviar; la historia se escribe aparte."},
   function(){if(document.getElementById(pre+"imp"))el.textContent="No se ha podido leer ese PDF. Hace falta conexión la primera vez, para cargar el lector."})});
 function psFichaSend(f){return psApi("PUT","mesas/"+PS.id+"/ficha",{ficha:f},PS.me.token).then(function(d){PS.ficha=HJ.limpia(d.ficha)||f;PS.pjKey="";return PS.ficha})}
