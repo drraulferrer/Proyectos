@@ -503,7 +503,7 @@ test("fuera de su bloque, la página solo usa la tienda por window", () => {
   const fuera = pagina.slice(0, ini) + pagina.slice(fin);
   assert.deepEqual(fuera.match(/(?<![.\w])(?:tdDe|tdCarga|tdPinta|tdPintaJug|tdLista|tdTarjeta|tdFoto|tdBolsa|tdQuien|tdMoch|tdMueve|tdMueveJug|tdAbierta|tdJug|tdDlg|TDA|TD)\b(?=[.(])/g) || [], []);
   assert.match(fuera, /window\.tdLinea\?window\.tdLinea\(hs\):""/);
-  assert.match(fuera, /window\.tdDe\(s\)\?TIENDA\.puestos\(window\.tdDe\(s\)\)\.length>1\?"Ver las tiendas abiertas":"Ver la tienda abierta":"Abrir la tienda"/);
+  assert.match(fuera, /window\.tdDe\(s\)\?'<button type="button" data-td-abre>'\+\(TIENDA\.puestos\(window\.tdDe\(s\)\)\.length>1\?"Ver las tiendas abiertas":"Ver la tienda abierta"\)/, "sin tienda abierta, el botón del grupo repetía el de la cabecera");
 });
 
 /* sw.js sirve de la copia guardada lo que no lleva ?v= y lo renueva por detrás: un móvil que ya había abierto la tienda

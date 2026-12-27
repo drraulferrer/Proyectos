@@ -8,9 +8,9 @@
       bloques: { lista: ["st-filters", "st-cards"], mundo: ["mu"], gen: ["gen"] },
     },
     personajes: {
-      menu: [["lista", "Personajes"], ["desc", "Descansos"], ["rep", "Repartir entre historias"]],
+      menu: [["lista", "Personajes"], ["desc", "Descansos"], ["rep", "Repartir entre historias"], ["fig", "Figuras 3D"]],
       dentro: { ayuda: ["lista", "Crear con ayuda"] },
-      bloques: { lista: ["ch-filters", "ch-cards"], desc: ["rest-box"], rep: ["cast"], ayuda: ["cc"] },
+      bloques: { lista: ["ch-filters", "ch-cards"], desc: ["rest-box"], rep: ["cast"], fig: ["fg-box"], ayuda: ["cc"] },
     },
     sitio: {
       menu: [["enlaces", "Enlaces"], ["inv", "Invitación"], ["jug", "Jugadores"], ["tab", "Tablero"], ["chat", "Chat"], ["notas", "Notas"], ["clave", "Clave y cierre"]],
