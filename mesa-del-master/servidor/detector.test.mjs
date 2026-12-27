@@ -22,5 +22,35 @@ test("nuestra copia no manda métricas a Google", () => {
 });
 test("la pantalla usa la cámara y carga el detector de nuestra carpeta", () => {
   const u = readFileSync(new URL("../activo-ui.js", import.meta.url), "utf8");
-  assert.match(u, /CAMARA = true, DET = "\.\/terceros\/mediapipe\/"/); assert.match(u, /forVisionTasks\(DET \+ "wasm"\)/);
+  assert.match(u, /CAMARA = true, DET = "\.\/terceros\/mediapipe\/"/); assert.match(u, /N\.trae\(wasm, x\)/); assert.match(u, /N\.trae\(modelo, x\)/);
+});
+
+/* ---- descarga de los dos ficheros grandes ---- */
+await import("../activo-red.js"); const R = globalThis.ACTIVO_RED;
+const da = (n) => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(n) }), corta = { ok: true, arrayBuffer: async () => { throw new TypeError("cortada"); } };
+function banco(respuestas, guardado) {
+  const pedidas = [], puestas = [];
+  return { pedidas, puestas, x: { base: "https://app.ejemplo/", pide: async (u) => { pedidas.push(u); const r = respuestas.shift(); if (r instanceof Error) throw r; return r; }, copia: { saca: async () => guardado || null, mete: async (u, b) => { puestas.push([u, b.byteLength]); } } } };
+}
+const M = "pose_landmarker_lite.task", N = 5777746;
+test("los tamaños que se comprueban al bajar son los de los ficheros", () => {
+  for (const f of Object.keys(R.TAM)) assert.equal(statSync(new URL(f, D)).size, R.TAM[f], f);
+});
+test("si la web propia responde entera, no se pide nada más", async () => {
+  const b = banco([da(N)]); assert.equal((await R.trae(M, b.x)).byteLength, N);
+  assert.equal(b.pedidas.length, 1); assert.match(b.pedidas[0], /^https:\/\/app\.ejemplo\/terceros\/mediapipe\/pose_landmarker_lite\.task\?v=/); assert.equal(b.puestas.length, 1);
+});
+test("si se corta, llega a medias o da error, se pide a la copia de GitHub y se guarda con la dirección propia", async () => {
+  for (const mala of [corta, da(N - 1), { ok: false }, new TypeError("sin red")]) {
+    const b = banco([mala, da(N)]); assert.equal((await R.trae(M, b.x)).byteLength, N);
+    assert.match(b.pedidas[1], /^https:\/\/drraulferrer\.github\.io\/Proyectos\/mesa-del-master\/terceros\/mediapipe\//); assert.deepEqual(b.puestas, [[b.pedidas[0], N]]);
+  }
+});
+test("lo guardado se usa sin tocar la red, y si está mal se vuelve a bajar", async () => {
+  const b = banco([], new ArrayBuffer(N)); await R.trae(M, b.x); assert.equal(b.pedidas.length, 0);
+  const c = banco([da(N)], new ArrayBuffer(9)); await R.trae(M, c.x); assert.equal(c.pedidas.length, 1);
+});
+test("si fallan las dos, el error dice que es de descarga; y no poder guardar no estropea nada", async () => {
+  const b = banco([corta, corta]); await assert.rejects(R.trae(M, b.x), (e) => e.name === "DescargaError");
+  const c = banco([da(N)]); c.x.copia.mete = async () => { throw new Error("lleno"); }; c.x.copia.saca = async () => { throw new Error("no hay"); }; assert.equal((await R.trae(M, c.x)).byteLength, N);
 });
