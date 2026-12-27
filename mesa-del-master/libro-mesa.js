@@ -2,7 +2,8 @@
    IA, así que valen también para los libros de la biblioteca:
    - la hoja de combate, con cada enemigo de las marcas [COMBATE:] de la escena, sus cifras del apéndice de criaturas,
      una casilla por punto de golpe para tachar y los asaltos;
-   - las fichas para recortar, de 25 mm (la casilla del mapa impreso a escala real), con la misma letra y número que
+   - las fichas para recortar, de 25 mm (la casilla del mapa impreso a escala real) y de 38 mm las de las criaturas
+     grandes, cuyo tamaño apunta conTamano() con el bestiario; llevan la misma letra y número que
      lleva cada enemigo en la hoja de combate;
    - la hoja de seguimiento, para escribir a lápiz: escenas con su objetivo, ayudas entregadas, personajes, objetos,
      pistas y botín;
@@ -12,6 +13,7 @@
   "use strict";
 
   var TOPE_Q = 12, TOPE_POR = 8, TOPE_FICHAS = 48, TOPE_PG = 100, ASALTOS = 8, LINEAS_PISTAS = 8, LINEAS_NOTAS = 6;
+  var MM = 25, MM_GRANDE = 38, GRANDE = /^(?:grande|enorme|gargantuesc[oa]|large|huge|gargantuan)$/, COL_NOMBRE = 0, COL_TAMANO = 3;
 
   function arr(x) { return Array.isArray(x) ? x : []; }
   function txt(x) { return typeof x === "string" ? x : ""; }
@@ -89,15 +91,32 @@
   }
   function clave(K, n, i, q) { return (K[llano(n)] || "?") + (q > 1 ? i + 1 : ""); }
 
+  /* Una criatura grande, enorme o gargantuesca no cabe en una casilla: su ficha es la de 38 mm. */
+  function grande(tam) { return GRANDE.test(llano(tam)); }
+
+  /* El libro no guarda el tamaño de sus criaturas. Esta copia se lo apunta a las que no lo traen con el de la fila del
+     bestiario que se llame igual (filas con el formato de data/srd-monstruos.json: nombre en la columna 0 y tamaño en
+     la 3). Lo que no está en el bestiario se queda sin tamaño y su ficha mide una casilla. */
+  function conTamano(b, filas) {
+    var F = arr(filas).filter(Array.isArray);
+    b = b || {};
+    if (!Array.isArray(b.mons) || !F.length) return b;
+    return Object.assign({}, b, { mons: b.mons.map(function (m) {
+      if (!m || txt(m.tam)) return m;
+      var k = llano(m.n), r = F.filter(function (x) { return llano(x[COL_NOMBRE]) === k; })[0], tam = r && txt(r[COL_TAMANO]);
+      return tam ? Object.assign({}, m, { tam: tam }) : m;
+    }) });
+  }
+
   /* Las fichas del libro: una por ejemplar de cada enemigo y una por personaje con retrato. */
   function fichas(b) {
     var K = claves(b), usadas = {}, F = [];
     Object.keys(K).forEach(function (n) { usadas[K[n]] = 1; });
     tipos(b).forEach(function (t) {
       var q = Math.min(TOPE_POR, t.q), src = t.m && txt(t.m.src);
-      for (var i = 0; i < q; i++) F.push({ k: clave(K, t.n, i, t.q), n: t.n, src: src || "", de: "criatura" });
+      for (var i = 0; i < q; i++) F.push({ k: clave(K, t.n, i, t.q), n: t.n, src: src || "", de: "criatura", mm: grande(t.m && t.m.tam) ? MM_GRANDE : MM });
     });
-    arr(b && b.pnj).forEach(function (p) { if (p && txt(p.src) && txt(p.name).trim()) F.push({ k: reparte(p.name, usadas), n: p.name, src: p.src, de: "personaje" }); });
+    arr(b && b.pnj).forEach(function (p) { if (p && txt(p.src) && txt(p.name).trim()) F.push({ k: reparte(p.name, usadas), n: p.name, src: p.src, de: "personaje", mm: MM }); });
     return F.slice(0, TOPE_FICHAS);
   }
 
@@ -137,9 +156,11 @@
     var F = fichas(b), vistos = {}, L = [];
     if (!F.length) return "";
     F.forEach(function (f) { var k = f.k.replace(/\d+$/, "") || f.k; if (!vistos[k + "|" + f.n]) { vistos[k + "|" + f.n] = 1; L.push("<b>" + esc(f.de === "criatura" ? k : f.k) + "</b> " + esc(f.n)); } });
-    return '<section class="lb-atlas lb-mesa"><h2>Fichas para recortar</h2><p class="lb-rol">Cada ficha mide 25 mm, lo que una casilla del mapa impreso a escala real. Recorta por la línea de puntos y pégalas sobre cartón o sobre una moneda. Las de borde dorado son personajes.</p>' +
+    return '<section class="lb-atlas lb-mesa"><h2>Fichas para recortar</h2><p class="lb-rol">Cada ficha mide ' + MM + " mm, lo que una casilla del mapa impreso a escala real." +
+      (F.some(function (f) { return f.mm > MM; }) ? " Las de " + MM_GRANDE + " mm son criaturas grandes, que ocupan cuatro casillas o más." : "") +
+      " Recorta por la línea de puntos y pégalas sobre cartón o sobre una moneda. Las de borde dorado son personajes.</p>" +
       '<div class="lb-recorte">' + F.map(function (f) {
-        return '<span class="lb-ficha lb-de-' + f.de + (f.src ? "" : " lb-sin") + '">' + (f.src ? '<img src="' + esc(f.src) + '" alt="">' : "") + "<b>" + esc(f.k) + "</b></span>";
+        return '<span class="lb-ficha lb-de-' + f.de + (f.mm > MM ? " lb-f38" : "") + (f.src ? "" : " lb-sin") + '">' + (f.src ? '<img src="' + esc(f.src) + '" alt="">' : "") + "<b>" + esc(f.k) + "</b></span>";
       }).join("") + '</div><p class="lb-leyenda">' + L.join(" · ") + "</p></section>";
   }
 
@@ -196,13 +217,13 @@
     if (P.planos) L.push("<b>Plano.</b> Cada lugar trae su plano dividido en cuadrantes de letra y número. El pie dice cuánto mide cada cuadrante, para dibujarlo en tu tablero.");
     if (P.mons) L.push("<b>Cifras de los enemigos.</b> El apéndice da la clase de armadura, los puntos de golpe, el desafío y el ataque principal de cada uno; lo demás está en tu manual.");
     if (P.ayudas) A.push(P.ayudas === 1 ? "Recorta la ayuda de juego del final." : "Recorta las " + P.ayudas + " ayudas de juego del final y ordénalas por escena.");
-    if (P.fichas) A.push("Recorta " + (P.fichas === 1 ? "la ficha" : "las " + P.fichas + " fichas") + ' de 25 mm de "Fichas para recortar".');
+    if (P.fichas) A.push("Recorta " + (P.fichas === 1 ? "la ficha" : "las " + P.fichas + " fichas") + ' de "Fichas para recortar".');
     if (P.combates) A.push('Ten a la vista la "Hoja de combate" y un lápiz: trae los puntos de golpe de cada enemigo en casillas.');
     A.push('Ve marcando las escenas en la "Hoja de seguimiento" y apunta en ella las pistas y lo que el grupo decida.');
     return "<h3>Cómo usar esta aventura</h3><p>Está escrita para que la dirijas sin haberla jugado. Necesitas dados, lápiz y las reglas de " + esc(txt(b.system) || "D&D") + ".</p>" +
       (L.length ? '<ul class="lb-lista">' + L.map(function (l) { return "<li>" + l + "</li>"; }).join("") + "</ul>" : "") + "<h3>Antes de la sesión</h3>" + marcar(A) + legal(b.system);
   }
 
-  g.LIBROMESA = { enemigos: enemigos, criatura: criatura, combates: combates, claves: claves, fichas: fichas, casillas: casillas, hojaCombate: hojaCombate, hojaFichas: hojaFichas,
+  g.LIBROMESA = { enemigos: enemigos, criatura: criatura, combates: combates, claves: claves, fichas: fichas, grande: grande, conTamano: conTamano, casillas: casillas, hojaCombate: hojaCombate, hojaFichas: hojaFichas,
     objetivos: objetivos, seguimiento: seguimiento, legal: legal, piezas: piezas, comoUsar: comoUsar };
 })(typeof window !== "undefined" ? window : globalThis);
