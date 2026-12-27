@@ -44,7 +44,7 @@
     c.pcs.slice(0, 12).forEach(function (p) {
       if (!p || typeof p !== "object" || !txt(p.n, 40)) return;
       o.pcs.push({ n: txt(p.n, 40), hp: num(p.hp, -999, 9999, 0), max: num(p.max, 1, 9999, 1), ac: num(p.ac, 0, 40, 10), atk: bono(p.atk), dmg: danio(p.dmg) || "1d4",
-        st: (Array.isArray(p.st) ? p.st : []).filter(function (s) { return typeof s === "string"; }).slice(0, 8).map(function (s) { return txt(s, 30); }) });
+        st: (Array.isArray(p.st) ? p.st : []).filter(function (s) { return typeof s === "string"; }).slice(0, 8).map(function (s) { return txt(s, 48); }) });
     });
     (Array.isArray(c.obj) ? c.obj : []).slice(0, 30).forEach(function (x) {
       if (x && ID.test(x.i) && txt(x.n, 40)) o.obj.push({ i: x.i, n: txt(x.n, 40), b: txt(x.b, 20) });
