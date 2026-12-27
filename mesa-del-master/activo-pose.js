@@ -85,7 +85,7 @@
       var p = (S[i] - c.rango[0]) / (c.rango[1] - c.rango[0]), alto = Math.max(x.alto, p), piso = x.alto ? x.piso : Math.min(x.piso, p);
       if (p > BAJA) return { alto: alto, piso: piso };
       if (alto >= sube && t - ult >= RITMO[c.ej]) { n++; ult = t; aviso = ""; P = P.concat([[piso, alto]]); return { alto: 0, piso: p }; }
-      if (alto >= sube) { aviso = "Más despacio, sin prisa."; return { alto: 0, piso: p }; }
+      if (alto >= sube) { if (c.ej !== "marcha") aviso = "Más despacio, sin prisa."; /* en la marcha suele ser la otra pierna, que el detector arrastra */ return { alto: 0, piso: p }; }
       if (alto > 0.45) aviso = c.ej === "marcha" ? "Casi, sube un poco más la rodilla." : c.mov === "silla" ? "Casi, estira un poco más." : "Casi, baja un poco más.";
       return { alto: 0, piso: Math.min(piso, p) };
     });

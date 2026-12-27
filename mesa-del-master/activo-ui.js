@@ -4,7 +4,7 @@
   "use strict";
   var A = g.ACTIVO, P = g.ACTIVO_POSE;
   /* El detector de posturas es de terceros y pesa: se carga al abrir la cámara. Mientras sus ficheros no estén en la carpeta, CAMARA es false y solo sale la vía sin cámara. */
-  var CAMARA = false, DET = "./terceros/mediapipe/";
+  var CAMARA = true, DET = "./terceros/mediapipe/";
   var HUESOS = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
 
   function detector() {
@@ -68,7 +68,7 @@
       hacer: function () {
         var s = V.s;
         return cabeza(esc(nombre(s.k)), true) + '<p class="ac-num">' + s.n + '</p><p class="ac-u">' + A.EJ[s.k].u + "</p>" +
-          (CAMARA ? '<div class="bar">' + boton("cam", "Contar con la cámara", "pri") + "</div>" : "") + '<p class="sub">' + (CAMARA ? "Si prefieres no usarla, hazla" : "Hazla") + " a tu ritmo y avisa al terminar. El máster te da los puntos.</p>" + '<div class="bar">' + boton("hecha", "Serie hecha", CAMARA ? "" : "pri", va) + "</div>";
+          (CAMARA ? '<div class="bar">' + boton("cam", "Contar con la cámara", "pri") + "</div>" : "") + '<p class="sub">' + (CAMARA ? "Ponte de frente o algo de lado, con el cuerpo entero a la vista. La primera vez se descargan unos 10 MB. Si prefieres no usar la cámara, haz la serie" : "Hazla") + " a tu ritmo y avisa al terminar. El máster te da los puntos.</p>" + '<div class="bar">' + boton("hecha", "Serie hecha", CAMARA ? "" : "pri", va) + "</div>";
       },
       cam: function () {
         return '<div class="ac-cam"><video id="ac-v" playsinline muted></video><canvas id="ac-c" aria-hidden="true"></canvas><p class="ac-num" id="ac-n" aria-live="off"></p><p class="ac-av" id="ac-av" role="status">Abriendo la cámara…</p></div>' +
