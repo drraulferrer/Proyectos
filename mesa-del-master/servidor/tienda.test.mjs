@@ -221,17 +221,110 @@ test("el máster IA recibe la tienda abierta con sus precios, y nada si está ce
   assert.ok(T.ctx(CAT, { k: "todo", t: "ciudad", n: "" }).length <= 2600, "el catálogo entero se recorta");
 });
 
+test("un pedido del móvil se sanea y viaja como una clave corta", () => {
+  assert.deepEqual(T.pedido({ op: "c", n: " Daga ", q: "2" }), { op: "c", n: "Daga", q: 2 });
+  assert.deepEqual(T.pedido({ op: "v", n: "Daga" }), { op: "v", n: "Daga", q: 1 });
+  assert.equal(T.pedido({ op: "regala", n: "Daga" }), null);
+  assert.equal(T.pedido({ op: "c", n: "" }), null);
+  assert.equal(T.pedido("Daga"), null);
+  assert.equal(T.pedido({ op: "c", n: "Daga", q: 5000 }).q, 99);
+  assert.equal(T.clave({ op: "c", n: "Daga", q: 2 }), "tie:c:2:Daga");
+  assert.deepEqual(T.deClave("tie:v:12:Canalizador arcano (orbe)"), { op: "v", n: "Canalizador arcano (orbe)", q: 12 });
+  assert.equal(T.deClave("Daga"), null);
+  assert.equal(T.deClave("tie:x:1:Daga"), null);
+  assert.equal(T.deClave("ras:Furia"), null);
+});
+
+test("la tienda abierta atiende el pedido de un jugador", () => {
+  const forja = { k: "armeria", t: "pueblo", n: "La Forja" };
+  const r = T.atiende([oro(10)], CAT, forja, { op: "c", n: "Daga", q: 2 }, 40);
+  assert.equal(r.ok, true);
+  assert.deepEqual([r.op, r.q, r.pc, r.queda, r.clave, r.a.n], ["c", 2, 400, 600, "tie:c:2:Daga", "Daga"]);
+  assert.equal(r.mochila.find((o) => o.n === "Daga").c, 2);
+  const v = T.atiende(r.mochila, CAT, forja, { op: "v", n: "Daga", q: 1 }, 40);
+  assert.deepEqual([v.ok, v.pc, v.queda, v.clave], [true, 100, 700, "tie:v:1:Daga"]);
+});
+
+test("y rechaza lo que no toca, diciendo por qué", () => {
+  const forja = { k: "armeria", t: "pueblo", n: "" };
+  const por = (m, td, b, tope) => T.atiende(m, CAT, td, b, tope).por;
+  assert.equal(por([oro(10)], null, { op: "c", n: "Daga" }), "cerrada");
+  assert.equal(por([oro(10)], { k: "inventada" }, { op: "c", n: "Daga" }), "cerrada");
+  assert.equal(por([oro(10)], forja, { n: "Daga" }), "no");
+  assert.equal(por([oro(10)], forja, { op: "c", n: "Laúd" }), "fuera", "la herrería no vende laúdes");
+  assert.equal(por([oro(10)], forja, { op: "c", n: "Objeto inventado" }), "fuera");
+  assert.equal(por([oro(1)], forja, { op: "c", n: "Cota de malla" }), "falta");
+  assert.equal(T.atiende([oro(1)], CAT, forja, { op: "c", n: "Cota de malla" }).falta, 7400);
+  assert.equal(por([oro(10)], forja, { op: "v", n: "Daga" }), "no");
+  assert.equal(por([oro(10)], { k: "templo", t: "aldea", n: "" }, { op: "c", n: "Lanzamiento de un conjuro de nivel 3" }), "fuera", "en una aldea no hay quien lo lance");
+  const llena = Array.from({ length: 39 }, (x, i) => ({ n: "Cosa " + i, c: 1, u: "" })).concat([oro(10)]);
+  assert.equal(por(llena, forja, { op: "c", n: "Daga" }, 40), "llena");
+  assert.equal(T.atiende(llena, CAT, forja, { op: "c", n: "Daga" }, 41).ok, true);
+  assert.equal(T.atiende(llena.slice(1).concat([{ n: "Daga", c: 1, u: "" }]), CAT, forja, { op: "c", n: "Daga" }, 40).ok, true, "lo que ya lleva no ocupa línea nueva");
+});
+
+test("lo que se cuenta de una compra y por qué no se pudo", () => {
+  const forja = { k: "armeria", t: "pueblo", n: "La Forja" }, posada = { k: "posada", t: "aldea", n: "" };
+  assert.equal(T.hecho(T.atiende([oro(10)], CAT, forja, { op: "c", n: "Daga", q: 2 })), "compra 2 × Daga por 4 po");
+  assert.equal(T.hecho(T.atiende([oro(10), { n: "Daga", c: 1, u: "" }], CAT, forja, { op: "v", n: "Daga" })), "vende Daga por 1 po");
+  assert.equal(T.hecho(T.atiende([oro(10)], CAT, posada, { op: "c", n: "Jarra de cerveza" })), "paga Jarra de cerveza por 4 pc");
+  assert.equal(T.hecho({ ok: false }), "");
+  const m = (mo, td, b, tope) => T.motivo(T.atiende(mo, CAT, td, b, tope));
+  assert.equal(m([oro(1)], forja, { op: "c", n: "Cota de malla" }), "Te faltan 74 po para Cota de malla.");
+  assert.equal(m([], posada, { op: "c", n: "Comida miserable" }), "Te falta 1 pc para Comida miserable.");
+  assert.equal(m([oro(1)], forja, { op: "v", n: "Daga" }), "No llevas eso.");
+  assert.equal(m([oro(1)], null, { op: "c", n: "Daga" }), "Ahora no hay ninguna tienda abierta.");
+  assert.equal(m([oro(1)], forja, { op: "c", n: "Laúd" }), "Esta tienda no tiene eso.");
+  assert.equal(m([{ n: "Antorcha", c: 1, u: "" }], { k: "general", t: "pueblo" }, { op: "v", n: "Antorcha" }), "Por eso no dan nada.");
+  assert.equal(T.motivo({ ok: false, por: "llena" }), "No te cabe nada más en la mochila. Pide al máster que haga sitio.");
+  assert.equal(T.motivo({ ok: false, por: "tope" }), "No puedes llevar más de 9999 de lo mismo.");
+  assert.equal(T.motivo({ ok: true }), "");
+});
+
+test("lo que se puede llevar en la mochila pasa entero por el filtro de los recursos", async () => {
+  await import("../recursos.js");
+  const R = globalThis.RECURSOS;
+  for (const a of CAT.filter((x) => !T.servicio(x))) {
+    const o = R.objeto({ n: a.n, c: 1, u: T.uso(a) });
+    assert.equal(o.n, a.n, a.n);
+    assert.ok(o.u.length > 0 || !T.uso(a), a.n);
+  }
+  assert.deepEqual(R.limpia({ td: { k: "armeria", t: "ciudad", n: "La <b>Forja</b>" } }).td, { k: "armeria", t: "ciudad", n: "La bForja/b" });
+  assert.deepEqual(R.limpia({ td: { k: "posada" } }).td, { k: "posada", t: "pueblo", n: "" });
+  assert.equal(R.limpia({ td: { k: "Posada 1" } }).td, undefined);
+  assert.equal(R.limpia({ td: "posada" }).td, undefined);
+  assert.equal(R.limpia({}).td, undefined);
+});
+
+test("el rótulo que ve el jugador: el nombre que le puso el máster o el tipo de tienda", () => {
+  assert.equal(T.titulo({ k: "armeria", t: "pueblo", n: "La Forja" }), "La Forja");
+  assert.equal(T.lugar({ k: "armeria", t: "pueblo", n: "La Forja" }), "Herrería y armería, en un pueblo");
+  assert.equal(T.titulo({ k: "armeria", t: "ciudad", n: "" }), "Herrería y armería");
+  assert.equal(T.lugar({ k: "armeria", t: "ciudad", n: "" }), "En una ciudad");
+  assert.equal(T.titulo({ k: "todo", t: "aldea", n: "" }), "Mercado");
+  assert.equal(T.titulo(null), "");
+  assert.equal(T.lugar({ k: "inventada" }), "");
+});
+
 test("la página carga el módulo y los datos", () => {
   assert.match(pagina, /<script src="tienda\.js\?v=\d+"><\/script>/);
   assert.match(pagina, /data\/srd-equipo\.json/);
   assert.match(pagina, /id="td"/);
 });
 
+test("la página publica la tienda abierta, recoge las compras del móvil y deja comprar al jugador", () => {
+  assert.match(pagina, /window\.tdDe\?window\.tdDe\(s\):null/, "la tienda viaja con los recursos de cada personaje");
+  assert.match(pagina, /window\.tdUso\?window\.tdUso\(p,raw\):null/, "la app del máster repite la compra en su mochila");
+  assert.match(pagina, /window\.tdCat\(\)\.then\(sigue\)/, "y espera al catálogo antes de apuntarla");
+  assert.match(pagina, /data-td-jug/);
+  assert.match(pagina, /\{k:"tie",op:compra\?"c":"v",n:a\.n,q:TD\.n\}/);
+});
+
 test("fuera de su bloque, la página solo usa la tienda por window", () => {
   const ini = pagina.indexOf("/* ---- la tienda (tienda.js)"), fin = pagina.indexOf("/* ---- la votación de fechas en la página del jugador");
   assert.ok(ini > 0 && fin > ini);
   const fuera = pagina.slice(0, ini) + pagina.slice(fin);
-  assert.deepEqual(fuera.match(/(?<![.\w])(?:tdDe|tdCarga|tdPinta|tdLista|tdBolsa|tdQuien|tdMueve|tdAbierta|TDA|TD)\b(?=[.(])/g) || [], []);
+  assert.deepEqual(fuera.match(/(?<![.\w])(?:tdDe|tdCarga|tdPinta|tdPintaJug|tdLista|tdBolsa|tdQuien|tdMoch|tdMueve|tdMueveJug|tdAbierta|tdJug|tdDlg|TDA|TD)\b(?=[.(])/g) || [], []);
   assert.match(fuera, /window\.tdLinea\?window\.tdLinea\(hs\):""/);
   assert.match(fuera, /window\.tdDe\(s\)\?"Ver la tienda abierta":"Abrir la tienda"/);
 });

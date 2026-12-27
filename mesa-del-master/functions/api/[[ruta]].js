@@ -11,6 +11,7 @@ import "../../hoja.js";
 import "../../nube.js";
 import "../../turno.js";
 import "../../recursos.js";
+import "../../tienda.js";
 import "../../guia.js";
 import "../../sonido.js";
 import "../../fechas.js";
@@ -26,6 +27,7 @@ const HOJA = globalThis.HOJA;
 const NUBE = globalThis.NUBE;
 const TURNO = globalThis.TURNO;
 const REC = globalThis.RECURSOS;
+const TIE = globalThis.TIENDA;
 const GUIA = globalThis.GUIA;
 const SON = globalThis.SONIDO;
 const FE = globalThis.FECHAS;
@@ -1339,9 +1341,32 @@ async function verRecursos(db, mesa, q) {
   const k = String((q.j && q.j.pj) || "").toLowerCase();
   return bien({ r: (k && r[k]) || null });
 }
+/* El catálogo de la tienda (data/srd-equipo.json) se sirve como fichero de la página: se lee de ahí una vez y se guarda
+   mientras dure el proceso. Si no se puede leer, no se guarda el fallo: la siguiente compra lo vuelve a intentar. */
+let CATALOGO = null;
+async function catalogo(env, req) {
+  if (CATALOGO) return CATALOGO;
+  let L = [];
+  try {
+    const r = env.ASSETS ? await env.ASSETS.fetch(new Request(new URL("/data/srd-equipo.json", req.url))) : null;
+    if (r && r.ok) L = TIE.limpia(await r.json());
+  } catch (e) {
+    console.error("catálogo de la tienda", e && e.message);
+  }
+  if (!L.length) throw new Fallo(503, "La tienda no responde ahora. Prueba dentro de un momento.");
+  CATALOGO = L;
+  return L;
+}
 /* Lo que el jugador gasta desde el móvil: un objeto de la mochila, un espacio de conjuro o un uso de un rasgo.
-   Baja al momento, lo cuenta en el chat y queda en «usos» como «esp:N», «ras:Nombre» o el nombre del objeto. */
-function gastoDe(rec, b) {
+   Baja al momento, lo cuenta en el chat y queda en «usos» como «esp:N», «ras:Nombre» o el nombre del objeto.
+   Con una tienda abierta en la escena también compra y vende: queda como «tie:c:2:Daga» (tienda.js). */
+function gastoDe(rec, b, cat) {
+  if (b.k === "tie") {
+    const h = TIE.atiende(rec.moch, cat, rec.td, b, REC.LIM.moch);
+    if (!h.ok) return { no: TIE.motivo(h) };
+    const td = TIE.estado(rec.td);
+    return { rec: { ...rec, moch: h.mochila.map(REC.objeto) }, n: h.clave, texto: "🛒 {pj} " + TIE.hecho(h) + (td.n ? " en " + td.n : "") + "." };
+  }
   const quedan = (c, uno, cero) => (c === 0 ? cero : c === 1 ? uno : "Le quedan " + c + ".");
   if (b.k === "esp") {
     const h = REC.lanza(rec, b.nivel);
@@ -1358,13 +1383,14 @@ function gastoDe(rec, b) {
   if (!h) return { no: "No te queda de eso en la mochila." };
   return { rec: h.rec, n: h.obj.n, texto: "🎒 {pj} gasta 1 " + h.obj.n + ". " + quedan(h.obj.c, "Le queda 1.", "Ya no le quedan."), obj: h.obj };
 }
-async function gastarObjeto(db, mesa, q, req) {
+async function gastarObjeto(db, mesa, q, req, env) {
   if (!q || !q.j) throw new Fallo(403, "Esto es para los jugadores de la mesa.");
   if (!q.j.pj) throw new Fallo(403, "Todavía no llevas ningún personaje.");
   const b = await cuerpo(req, 2000);
   const r = await leerRecursos(db, mesa);
   const k = String(q.j.pj).toLowerCase();
-  const g = r && r[k] ? gastoDe(r[k], b) : { no: "El máster todavía no ha publicado tus recursos." };
+  const cat = b.k === "tie" && r && r[k] && r[k].td ? await catalogo(env, req) : [];
+  const g = r && r[k] ? gastoDe(r[k], b, cat) : { no: "El máster todavía no ha publicado tus recursos." };
   if (g.no) throw new Fallo(409, g.no);
   const n = await conRecursos(db, () => db.prepare("SELECT COUNT(*) AS n FROM usos WHERE mesa=?").bind(mesa.id).first());
   if (n && n.n >= 100) throw new Fallo(429, "Hay demasiados gastos sin apuntar. Espera a que el máster abra su app.");
@@ -1908,7 +1934,7 @@ export async function atender(req, env, tras) {
     if (p[2] === "recursos") {
       if (p.length === 3 && M === "PUT") return soloDm(q), await publicarRecursos(db, mesa, req);
       if (p.length === 3 && M === "GET") return await verRecursos(db, mesa, q);
-      if (p.length === 4 && p[3] === "usos" && M === "POST") return await gastarObjeto(db, mesa, q, req);
+      if (p.length === 4 && p[3] === "usos" && M === "POST") return await gastarObjeto(db, mesa, q, req, env);
       if (p.length === 4 && p[3] === "usos" && M === "GET") return soloDm(q), await verUsos(db, mesa);
       if (p.length === 4 && p[3] === "usos" && M === "DELETE") {
         soloDm(q);
