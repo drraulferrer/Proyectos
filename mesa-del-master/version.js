@@ -33,5 +33,18 @@
     return { mira: mira, luego: function () { dejada = vista; } };
   }
 
-  g.VERSION = { MIN: MIN, CADA: CADA, vigila: vigila };
+  /* Una ventana abierta con showModal() tapa lo que cuelga de la página y no deja pulsarlo, así que el aviso se cuelga de ella.
+     Se llama cada poco mientras el aviso está puesto, porque las ventanas se abren, se cierran y se redibujan.
+     Mientras la cámara del modo activo cuenta (#ac-v) se queda detrás, para no tapar la cuenta. */
+  function cuelga(b, doc) {
+    var L = [];
+    if (!doc.getElementById("ac-v")) {
+      try { L = doc.querySelectorAll("dialog:modal"); } catch (e) { L = doc.querySelectorAll("dialog[open]"); } // Safari anterior a 15.6
+    }
+    L = Array.prototype.slice.call(L);
+    var usa = L.filter(function (d) { return d.contains(doc.activeElement); }), sitio = usa[usa.length - 1] || L[L.length - 1] || doc.body;
+    if (b.parentNode !== sitio) sitio.appendChild(b);
+  }
+
+  g.VERSION = { MIN: MIN, CADA: CADA, vigila: vigila, cuelga: cuelga };
 })(typeof window !== "undefined" ? window : globalThis);
