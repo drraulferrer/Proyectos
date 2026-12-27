@@ -280,7 +280,7 @@ canvas.tiempo{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 .tb-mapd>summary{cursor:pointer;font-weight:700;padding:2px 0 8px}.ps-tabs .ps-toca{color:var(--brass);font-weight:800}.ps-tabs .ps-toca::after{content:" ●"}
 .ps-ret{margin:-4px 0 12px;text-align:center}.ps-ret img{max-width:100%;max-height:62vh;border-radius:10px;object-fit:contain}.ps-cambia{margin:0 0 10px}.ps-cambia>summary{cursor:pointer;color:var(--muted,#aaa);font-size:.92rem}.ps-cambia .ps-rsvp{margin-top:8px}
 .pc-moch .moch{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.pc-moch .moch li{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.pc-moch .moch small{display:block;color:var(--muted)}.pc-moch .moch-c{color:var(--brass)}.pc-moch .bar{gap:4px;flex-wrap:nowrap}.moch-add{margin-top:8px}.moch-pon{margin:10px 0}.pc-moch .bar.moch-pon{flex-wrap:wrap;gap:8px}.moch-din{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0 10px}.moch-hay,.moch-msg{flex:1 0 100%}.moch-hay b{color:var(--brass)}.moch-msg:empty{display:none}.moch-din input{width:6em}.moch-din select{width:auto}.moch-mano summary{cursor:pointer}
-.ps-bar{margin:8px 0}.ps-bar .sub{margin:2px 0 0}.ps-lst{list-style:none;padding:0;margin:4px 0;display:grid;gap:4px}.ps-bolas{color:var(--brass);letter-spacing:1px;font-weight:400}#lz-in label{display:block;margin-top:14px}#lz-in textarea{min-height:0;margin-top:4px}#lz-in .bar{margin-top:14px}#lz-in details{border-top:1px solid var(--line);padding:12px 0}#lz-in summary{cursor:pointer;min-height:44px;align-content:center;font-weight:600}#lz-in h3{margin:14px 0 0}.tb-ops{display:flex;flex-direction:column;border-top:1px solid var(--line)}.tb-op{border-bottom:1px solid var(--line);padding:10px 0}.tb-op>b,.tb-op>summary>b{display:inline}.tb-op small{display:block;color:var(--muted);font-size:.85rem}.tb-op summary{cursor:pointer;min-height:44px;align-content:center}.tb-op:last-child{border-bottom:0;padding-bottom:0}.tb-op details{padding-left:14px}.tb-op details p{margin:0 0 8px}.tb-op details button{margin:0 0 10px;min-height:44px}.ps-1t{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
+.ps-bar{margin:8px 0}.ps-bar .sub{margin:2px 0 0}.ps-lst{list-style:none;padding:0;margin:4px 0;display:grid;gap:4px}.ps-bolas{color:var(--brass);letter-spacing:1px;font-weight:400}.fg-l{list-style:none;margin:0;padding:0}.fg-l li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.fg-l li>span{min-width:0;overflow-wrap:anywhere}.fg-l small{display:block;color:var(--muted)}.fg-l button{min-height:44px;flex:none}#lz-in label{display:block;margin-top:14px}#lz-in textarea{min-height:0;margin-top:4px}#lz-in .bar{margin-top:14px}#lz-in details{border-top:1px solid var(--line);padding:12px 0}#lz-in summary{cursor:pointer;min-height:44px;align-content:center;font-weight:600}#lz-in h3{margin:14px 0 0}.tb-ops{display:flex;flex-direction:column;border-top:1px solid var(--line)}.tb-op{border-bottom:1px solid var(--line);padding:10px 0}.tb-op>b,.tb-op>summary>b{display:inline}.tb-op small{display:block;color:var(--muted);font-size:.85rem}.tb-op summary{cursor:pointer;min-height:44px;align-content:center}.tb-op:last-child{border-bottom:0;padding-bottom:0}.tb-op details{padding-left:14px}.tb-op details p{margin:0 0 8px}.tb-op details button{margin:0 0 10px;min-height:44px}.ps-1t{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
     .ps-sabe details{border-top:1px solid var(--divider,#333);padding:6px 0}.ps-sabe summary{cursor:pointer;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.ps-sabe summary small,.ps-sin small{color:var(--muted,#aaa)}.ps-sin{margin:0;padding:6px 0;border-top:1px solid var(--divider,#333)}.ps-txt{white-space:pre-line;margin:6px 0 0;font-size:.95rem}.ps-srd{margin-top:12px;font-size:.8rem}.ps-moch{list-style:none;padding:0;margin:0;display:grid;gap:8px}.ps-moch li{display:flex;justify-content:space-between;gap:10px;align-items:center}.ps-moch small{display:block;color:var(--muted,#aaa)}.ps-moch .moch-c{color:var(--brass)}
 /* protagonismo */
 .spot{display:flex;flex-direction:column;gap:6px}
@@ -1450,6 +1450,7 @@ label{display:flex;flex-direction:column;gap:3px}
     <p id="ch-msg" class="sub" role="status"></p><input id="pc-pic-file" type="file" accept="image/*" hidden><input id="pc-body-file" type="file" accept="image/*" hidden><input id="pc-ref-file" type="file" accept="image/*" hidden><input id="pc-glb-file" type="file" accept=".glb,model/gltf-binary" hidden>
     <details class="card dm" id="rest-box"><summary>Descansos, dados de golpe y Cansancio</summary><div class="bar"><button type="button" id="btn-srest" title="Una hora de respiro">Descanso corto</button><button type="button" id="btn-rest" title="Todos recuperan sus PG máximos y sus espacios de conjuro">Descanso largo</button></div><div id="rest-in"></div></details>
     <details class="card dm" id="lz-box" hidden><summary>Cómo se presentan y de qué se conocen</summary><div id="lz-in"></div></details>
+    <details class="card dm" id="fg-box" hidden><summary id="fg-n">Figuras 3D guardadas</summary><div id="fg-in"></div></details>
     <div class="filtros" id="ch-filters"><input id="ch-q" class="search" type="search" placeholder="Buscar personajes…" aria-label="Buscar personajes"><select id="ch-hist" aria-label="Historia"></select></div>
     <div id="ch-cards"></div>
   </section>
@@ -2674,7 +2675,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="ficha.js?v=5"></script>
 <script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=2"></script><script src="tienda.js?v=1730774094"></script><script src="mercado.js?v=2"></script><script src="mochila.js?v=1"></script>
 <script src="expansiones.js?v=8"></script>
-<script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
+<script src="grupo.js?v=1"></script><script src="figpc.js?v=3"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
 <script src="asesor.js?v=2"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=3"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="mazmorra.js?v=1"></script><script src="mazmorra-dibujo.js?v=1"></script><script src="mapa-pdf.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=4"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script><script src="activo.js?v=1"></script><script src="activo-pose.js?v=3"></script><script src="activo-red.js?v=1"></script><script src="activo-ui.js?v=3"></script>
@@ -2717,7 +2718,7 @@ function norm(o){var b=blank(),SN=window.SANEO;if(!o||typeof o!=="object")return
   b.stories=arr(o.stories).filter(function(x){return x&&x.id}).map(function(x){if(x.expOn!=null)x.expOn=arr(x.expOn).filter(function(y){return typeof y==="string"}).map(function(y){return y.slice(0,90)}).slice(0,300);x.chapters=SN?arr(x.chapters).map(SN.capitulo).filter(Boolean):arr(x.chapters);x.sessions=arr(x.sessions);x.notes=arr(x.notes);x.npcs=arr(x.npcs);x.loot=arr(x.loot);x.places=arr(x.places).filter(function(p){return p&&p.id&&p.title});x.mons=arr(x.mons).filter(function(m){return Array.isArray(m)&&m.length>=9});x.items=window.OBJETOS?arr(x.items).map(OBJETOS.limpia).filter(Boolean).slice(0,200):arr(x.items);x.quests=arr(x.quests);if("metas" in x)x.metas=window.METAS?METAS.limpia(x.metas):arr(x.metas);if("preg" in x){x.preg=window.PREGUNTAS?PREGUNTAS.limpia(x.preg):[];if(!x.preg.length)delete x.preg}x.next=x.next||{date:"",time:""};return x});
   b.libros=window.PROGRESION?arr(o.libros).map(window.PROGRESION.limpiaLibro).filter(Boolean).slice(0,600):arr(o.libros);
   b.manuales=window.EXPANSIONES?arr(o.manuales).map(window.EXPANSIONES.limpiaManual).filter(Boolean).slice(0,300):[];b.expOn=Array.isArray(o.expOn)?o.expOn.filter(function(x){return typeof x==="string"}).map(function(x){return x.slice(0,90)}).slice(0,300):null;
-  b.models=arr(o.models).filter(function(m){return m&&/^[A-Za-z0-9_-]{4,40}$/.test(m.id)}).slice(0,16).map(function(m){return{id:m.id,n:typeof m.n==="string"&&m.n?m.n.slice(0,60):"Figura",e:Math.abs(int(m.e,0))%3,tr:int(m.tr,0),tx:m.tx?1:0}});
+  b.models=arr(o.models).filter(function(m){return m&&/^[A-Za-z0-9_-]{4,40}$/.test(m.id)}).slice(0,17).map(function(m){return{id:m.id,n:typeof m.n==="string"&&m.n?m.n.slice(0,60):"Figura",e:Math.abs(int(m.e,0))%3,tr:int(m.tr,0),tx:m.tx?1:0}});
   if(o.fig3&&typeof o.fig3==="object")Object.keys(o.fig3).slice(0,400).forEach(function(k){var f=o.fig3[k];if(f&&typeof f.m==="string")b.fig3[k.slice(0,70)]={m:f.m,g:Math.abs(int(f.g,0))%4}});
   b.storyId=o.storyId||null;b.thumbs=o.thumbs&&typeof o.thumbs==="object"?o.thumbs:{};b.g18=o.g18&&typeof o.g18==="object"?{pos:arr(o.g18.pos).filter(function(x){return Array.isArray(x)&&x.length>=6}),pox:arr(o.g18.pox).filter(function(x){return Array.isArray(x)&&x.length>=3})}:{pos:[],pox:[]};b.show=o.show&&typeof o.show==="object"?o.show:null;b.spot=o.spot&&typeof o.spot==="object"&&o.spot.c?o.spot:{k:"",c:{}};b.activity=arr(o.activity);if(window.TIEMPO){b.cl=TIEMPO.modo(o.cl);b.clA=typeof o.clA==="string"?o.clA.slice(0,20):""}
   b.party.forEach(function(p){if(!p.status)p.status="activo";if("banderas" in p){var bq=window.BANDERAS?BANDERAS.limpiar(p.banderas):null;if(bq)p.banderas=bq;else delete p.banderas}if("corr" in p){var cq=window.ORIGEN?ORIGEN.corriente(p.corr):p.corr;if(cq)p.corr=cq;else delete p.corr}});b.stories.forEach(function(x){if("origen" in x){var oq=window.ORIGEN?ORIGEN.limpia(x.origen):x.origen;if(oq)x.origen=oq;else delete x.origen}if("arte" in x)x.arte=window.PELEA?PELEA.limpia(x.arte):[];if(typeof x.quick==="string")x.quick=x.quick.slice(0,4000);else delete x.quick;if(typeof x.limites==="string")x.limites=x.limites.slice(0,1500);else delete x.limites;if("conocen" in x&&window.LAZOS){x.conocen=LAZOS.limpia(x.conocen);if(!x.conocen.length)delete x.conocen}if(typeof x.bfIdeas==="string")x.bfIdeas=x.bfIdeas.slice(0,8000);else delete x.bfIdeas;if("trama" in x){var tq=window.TRAMA?TRAMA.limpiar(x.trama):x.trama;if(tq)x.trama=window.ELENCO?ELENCO.enlaza(tq,b.party.filter(function(p){return p.story===x.id})):tq;else delete x.trama}x.chapters.forEach(function(c){["vias","pistas"].forEach(function(k){if(k in c)c[k]=Array.isArray(c[k])?c[k].filter(function(y){return typeof y==="string"}).slice(0,5):[]})})});if(!o.grupoV){if(b.stories.length)b.party.forEach(function(p){if(!p.story)p.libre=true});}b.grupoV=1;
@@ -9731,9 +9732,22 @@ function fgMount(){if(!FG.io&&window.IntersectionObserver)FG.io=new Intersection
   [].forEach.call(document.querySelectorAll("#ch-cards canvas[data-fg]"),function(cv){var o={cv:cv,id:cv.dataset.fg,i:-1};
     if(FG.on.some(function(x){return x.cv===cv}))return;
     FG.on.push(o);fgMide(cv);fgFrame(o,0);fgImg(o.id).catch(function(){fgKo(cv)});if(FG.io)FG.io.observe(cv);else fgTrae(o.id)});fgGira()}
+/* ---- figuras guardadas: el cupo es de todo el panel, no de una mesa (figpc.js) ---- */
+var FGLL="Ya hay 16 figuras 3D guardadas entre todas tus historias, y no caben más. Borra alguna en «Personajes», en «Figuras 3D guardadas».";
+/* borra una figura de aquí, de la cuenta y de las mesas que la tengan; quien la llevaba vuelve a la ficha normal */
+function fgBorra(id){S.models=S.models.filter(function(x){return x.id!==id});Object.keys(S.fig3).forEach(function(k){if(S.fig3[k].m===id)delete S.fig3[k]});idbDel("m3:"+id);idbDel("m3s:"+id);delete FG.img[id];delete V3.cache[id];
+  S.stories.forEach(function(s){var cfg=sjMesa(s);if(cfg)v3Have(cfg).then(function(h){delete TBD.up[cfg.id+"|"+id];if(!h||!h[id])return;delete h[id];return psApi("DELETE","mesas/"+cfg.id+"/modelos/"+id,undefined,cfg.clave)}).catch(function(){})})}
+function fgLleno(clave){var si=FP?FP.lleno(S.models,S.fig3,S.party,clave):S.models.length>15,b=si&&$("#fg-box");if(b)b.open=true;return si}
+/* hace sitio con las figuras de personajes borrados; no antes, porque borrar un personaje se puede deshacer */
+function fgSitio(){var L=FP?FP.sobrantes(S.models,S.fig3,S.party):[];while(S.models.length>15&&L.length)fgBorra(L.shift())}
+function fgLista(){var b=$("#fg-box"),n;if(!b)return;b.hidden=players||!FP||!S.models.length;if(b.hidden)return;n=S.models.length-FP.sobrantes(S.models,S.fig3,S.party).length;
+  $("#fg-n").textContent="Figuras 3D guardadas: "+n+" de "+FP.CUPO;
+  $("#fg-in").innerHTML='<p class="sub">Cuentan las de todas tus historias. Al borrar un personaje, la suya deja de contar.</p><ul class="fg-l">'+S.models.map(function(m){var u=FP.usos(m.id,S.fig3,S.party),
+    q=u.pj.map(function(i){var p=pc(i),s=storyById(p.story);return(p.name||"Sin nombre")+(s?", de «"+s.title+"»":"")}).concat(u.otros.map(function(x){return"PNJ o criatura: "+x}));
+    return'<li><span><b>'+esc(m.n)+'</b><small>'+esc(q.length?q.join("; "):u.ido?"Su personaje ya no está. No cuenta.":"No la lleva nadie")+'</small></span><button type="button" class="ghost hurt" data-fg-del="'+esc(m.id)+'" aria-label="Borrar la figura '+esc(m.n)+'">Borrar</button></li>'}).join("")+'</ul>'}
 /* quita una figura con textura que ya no usa ninguna ficha */
 function fgDrop(id,todas){var mo=v3Model(id);if(!mo||!mo.tx&&!todas)return;for(var k in S.fig3)if(S.fig3[k].m===id)return;
-  S.models=S.models.filter(function(x){return x.id!==id});idbDel("m3:"+id);idbDel("m3s:"+id);delete FG.img[id];delete V3.cache[id];touch(false)}
+  fgBorra(id);touch(false)}
 /* del .glb con textura se guarda solo su vuelta en fotogramas, para la tarjeta; al tablero y a los jugadores va la versión reducida, de un solo tono */
 function fgKeep(buf,name,p){if(!FP||!FP.esGlb(buf))return Promise.reject(new Error("Ese archivo no es un .glb."));var tx=FP.conTextura(buf),old=S.fig3["p:"+p.id],oid=old&&old.m;
   return v3Load().then(function(M){return M.leerFigura(new File([buf],"figura.glb"))}).then(function(r){return v3Keep(r,name,"p:"+p.id)}).then(function(r){var mo=S.models[S.models.length-1];
@@ -9744,14 +9758,16 @@ window.FGB={sj:function(su,b){fgSj(su,b)},renombra:function(a,b){var x=fgMonKey(
 /* PNJ y criaturas: la figura va solo al tablero 3D, de un solo tono, así que se pide sin textura */
 function fgSj(su,btn){var el=$(su.msg),cfg=sjMesa(story())||fgMesa(),key=fgMonKey(su.n),otra=function(){var x=sjDe(su.c);if(x)fgSj(x,btn)};
   if(!cfg){el.textContent="Crea antes la mesa en «Sitio de jugadores»: la figura se pide a Meshy a través de ella.";return}
-  if(S.models.length>=16){el.textContent="Ya hay 16 figuras, el máximo por mesa. Borra alguna desde la barra de la ficha en el tablero.";return}
+  if(fgLleno(key)){el.textContent=FGLL;return}
   (su.body?idbGet(su.body):Promise.resolve(null)).then(function(b){
     if(b){var old=S.fig3[key];v3Meshy(new File([b],su.n+".jpg",{type:b.type||"image/jpeg"}),key,el,{name:su.n,cfg:cfg,fin:function(){if(old&&old.m)fgDrop(old.m,true);draw()}});return}
     if(!kieOn()){el.textContent="La figura sale de una imagen de cuerpo entero y "+su.n+" no la tiene. Elige una, o pon tu clave de Kie.ai en «Ajustes» para generarla.";SJF={su:su,q:"body",fin:otra};$("#sj-file").click();return}
     if(!confirm("La figura sale de una imagen de cuerpo entero y "+su.n+" no la tiene."+(su.ref?" Kie.ai la hará a partir de su imagen de referencia.":" Kie.ai la hará a partir de su descripción.")+" Gasta créditos de Kie.ai; antes de pasar a Meshy te preguntaré otra vez. ¿Generarla?"))return;
     sjKie(btn,su,true,otra)},function(){el.textContent="No se ha podido leer la imagen de cuerpo entero."})}
-var drawCharsF=drawChars;drawChars=function(){drawCharsF();fgMount()};
+var drawCharsF=drawChars;drawChars=function(){drawCharsF();fgMount();fgLista()};
 if(V3OK&&V3.meshy===undefined){V3.meshy=false;psApi("GET","ping").then(function(d){V3.meshy=!!(d&&d.meshy);if(V3.meshy)draw()},function(){})}
+$("#fg-in").addEventListener("click",function(e){var b=e.target.closest("[data-fg-del]"),mo=b&&v3Model(b.dataset.fgDel);
+  if(!mo||!confirm("¿Borrar la figura «"+mo.n+"»? No se puede deshacer. Quien la lleva vuelve a la ficha normal."))return;fgBorra(mo.id);touch(false);v3Bar();$("#ch-msg").textContent="";drawChars()});
 $("#ch-cards").addEventListener("click",function(e){var u=e.target.closest("[data-fg-up]"),m=e.target.closest("[data-fg-meshy]"),w=e.target.closest("[data-fg-sw]"),el=$("#ch-msg"),p;
   if(w){p=pc(w.dataset.fgSw);if(p){FG.vista[p.id]=FG.vista[p.id]===0?1:0;drawChars()}return}
   if(u){if(!V3OK){el.textContent="Este navegador no puede mostrar figuras 3D.";return}FG.tgt=u.dataset.fgUp;$("#pc-glb-file").click();return}
@@ -9759,7 +9775,7 @@ $("#ch-cards").addEventListener("click",function(e){var u=e.target.closest("[dat
 /* la figura sale de la imagen de cuerpo entero; si no la hay, se genera o se elige antes y después sigue sola */
 function fgPide(p,btn){var el=$("#ch-msg"),n=p.name||"este personaje";
   if(!fgMesa(p)){el.textContent="Crea antes la mesa en «Sitio de jugadores»: la figura se pide a Meshy a través de ella.";return}
-  if(S.models.length>=16){el.textContent="Ya hay 16 figuras, el máximo por mesa. Borra alguna desde la barra de la ficha en el tablero.";return}
+  if(fgLleno("p:"+p.id)){el.textContent=FGLL;return}
   (p.body?idbGet("pcf-"+p.id):Promise.resolve(null)).then(function(b){
     if(b){v3Meshy(new File([b],(p.name||"personaje")+".jpg",{type:b.type||"image/jpeg"}),"p:"+p.id,el,{tex:true,pc:p,name:p.name||"Figura",cfg:fgMesa(p)});return}
     if(!kieOn()){FG.tras=p.id;pcPicTarget=p.id;el.textContent="La figura sale de una imagen de cuerpo entero y "+n+" no la tiene. Elige una, o pon tu clave de Kie.ai en «Ajustes» para generarla.";$("#pc-body-file").click();return}
@@ -9767,14 +9783,14 @@ function fgPide(p,btn){var el=$("#ch-msg"),n=p.name||"este personaje";
     pcKie(btn,p,true,CU.encargo(p),function(){fgPide(p,btn)})},function(){el.textContent="No se ha podido leer la imagen de cuerpo entero."})}
 $("#pc-glb-file").onchange=function(){var f=this.files&&this.files[0],p=pc(FG.tgt),el=$("#ch-msg");this.value="";if(!f||!p)return;
   if(!/\.glb$/i.test(f.name)){el.textContent="Súbela en .glb para que conserve el color. El .stl solo guarda la forma.";return}
-  if(S.models.length>=16&&!fgId(p)){el.textContent="Ya hay 16 figuras, el máximo por mesa. Borra alguna desde la barra de la ficha en el tablero.";return}
+  if(fgLleno("p:"+p.id)){el.textContent=FGLL;return}
   if(f.size>120*1048576){el.textContent="Ese .glb pesa más de 120 MB. Descárgalo de Meshy con menos triángulos.";return}
   var mb=Math.round(f.size/1048576);el.textContent="Preparando la figura"+(mb>30?" ("+mb+" MB, tarda unos segundos)":"")+".";
   f.arrayBuffer().then(function(b){return fgKeep(b,f.name.replace(/\.[^.]+$/,"").replace(/^Meshy_AI_/,"").replace(/_\d{8}.*$/,"").replace(/_/g," ").slice(0,60)||"Figura",p)}).then(function(x){
     el.textContent=x.tx?"Figura de "+(p.name||"tu personaje")+" lista. Gira en su tarjeta y la usa también en el tablero 3D.":"Figura importada, pero ese .glb no trae textura. En el tablero sale de un solo tono y en la tarjeta se sigue viendo la imagen.";drawChars()},
     function(e){el.textContent=e&&e.message&&e.message!=="vista3d"?e.message:"No se ha podido importar la figura."})};
 /* guarda una figura ya reducida y se la pone a la ficha */
-function v3Keep(r,name,key){var id="f"+uid();return idbPut("m3:"+id,r.datos).then(function(){S.models.push({id:id,n:name.slice(0,60)||"Figura",e:0,tr:r.tris});S.fig3[key]={m:id,g:0};V3.cache[id]=Promise.resolve(r.datos);touch(false);v3Bar();return r})}
+function v3Keep(r,name,key){var id="f"+uid();return idbPut("m3:"+id,r.datos).then(function(){fgSitio();S.models.push({id:id,n:name.slice(0,60)||"Figura",e:0,tr:r.tris});S.fig3[key]={m:id,g:0};V3.cache[id]=Promise.resolve(r.datos);touch(false);v3Bar();return r})}
 /* la imagen se reduce y se pone sobre fondo blanco antes de enviarla */
 function v3Shrink(f){return new Promise(function(ok,ko){var u=URL.createObjectURL(f),im=new Image();
   im.onload=function(){try{var q=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement("canvas");cv.width=Math.max(32,Math.round(im.naturalWidth*q));cv.height=Math.max(32,Math.round(im.naturalHeight*q));
@@ -9782,7 +9798,7 @@ function v3Shrink(f){return new Promise(function(ok,ko){var u=URL.createObjectUR
   im.onerror=function(){URL.revokeObjectURL(u);ko(new Error("No se ha podido leer la imagen."))};im.src=u})}
 function v3Meshy(f,key,out,o){o=o||{};var cfg=o.cfg||sjMesa(story())||fgMesa();
   if(!cfg){out.textContent="Crea antes la mesa en «Sitio de jugadores»: la figura se pide a Meshy a través de ella.";return}
-  if(S.models.length>=16){out.textContent="Ya hay 16 figuras, el máximo por mesa. Borra alguna antes de crear otra.";return}
+  if(fgLleno(o.fin||o.tex?key:"")){out.textContent=FGLL;return}
   if(V3.busy){out.textContent="Ya hay una figura en camino. Espera a que termine.";return}
   if(!confirm("Meshy va a crear una figura 3D"+(o.tex?" con textura":"")+" a partir de «"+f.name+"». Gasta créditos de tu cuenta de Meshy"+(o.tex?", más que una figura sin textura,":"")+" y la imagen sale de este dispositivo hacia su servicio. ¿Seguir?"))return;
   V3.busy=true;out.textContent="Enviando la imagen a Meshy.";var base="mesas/"+cfg.id+"/meshy",t0=Date.now();
@@ -9854,7 +9870,7 @@ function v3Meshy(f,key,out,o){o=o||{};var cfg=o.cfg||sjMesa(story())||fgMesa();
   $("#tk-m3-ai").onclick=function(){$("#tk-m3-img").click()};
   $("#tk-m3-img").onchange=function(){var f=this.files&&this.files[0],t=cur();this.value="";if(f&&t)v3Meshy(f,v3Key(t),$("#tk-m3-msg"))};
   $("#tk-m3-file").onchange=function(){var f=this.files&&this.files[0],t=cur(),out=$("#tk-m3-msg");this.value="";if(!f||!t)return;
-    if(S.models.length>=16){out.textContent="Ya hay 16 figuras, el máximo por mesa. Borra alguna antes de importar otra.";return}
+    if(fgLleno()){out.textContent=FGLL;return}
     if(!/\.(stl|glb)$/i.test(f.name)){out.textContent="Solo se admiten archivos .stl y .glb.";return}
     var key=v3Key(t);out.textContent="Procesando la figura. Con archivos grandes tarda unos segundos.";
     setTimeout(function(){v3Load().then(function(M){return M.leerFigura(f)}).then(function(r){return v3Keep(r,f.name.replace(/\.[^.]+$/,""),key)})
@@ -9862,8 +9878,7 @@ function v3Meshy(f,key,out,o){o=o||{};var cfg=o.cfg||sjMesa(story())||fgMesa();
       .catch(function(e){out.textContent=e&&e.message&&e.message!=="vista3d"?e.message:"No se ha podido importar la figura."})},30)};
   $("#tk-m3-del").onclick=function(){var id=$("#tk-m3-sel").value,mo=v3Model(id);
     if(!mo||!confirm("¿Borrar la figura «"+mo.n+"» de este dispositivo y de la mesa? Las fichas que la usan vuelven a la ficha normal."))return;
-    S.models=S.models.filter(function(x){return x.id!==id});Object.keys(S.fig3).forEach(function(k){if(S.fig3[k].m===id)delete S.fig3[k]});idbDel("m3:"+id);idbDel("m3s:"+id);delete FG.img[id];delete V3.cache[id];
-    var cfg=sjMesa(story());if(cfg){psApi("DELETE","mesas/"+cfg.id+"/modelos/"+id,undefined,cfg.clave).catch(function(){});if(TBD.have[cfg.id])TBD.have[cfg.id].then(function(h){if(h)delete h[id]});delete TBD.up[cfg.id+"|"+id]}
+    fgBorra(id);
     touch(false);v3Bar()};
 })();
 

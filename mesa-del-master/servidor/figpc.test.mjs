@@ -50,3 +50,32 @@ test("las escalas para que la vuelta quepa en la cuenta dejan fotogramas de píx
   k.forEach((x) => { assert.ok(x > 0 && x < 1); assert.ok(Number.isInteger(300 * x) && Number.isInteger(450 * x)); });
   assert.deepEqual(k, [...k].sort((a, b) => b - a));
 });
+
+const M = [{ id: "f1", n: "Lobo", tx: 1 }, { id: "f2", n: "Gris" }, { id: "f3", n: "Ogro" }, { id: "f4", n: "Suelta" }];
+const G = { "p:a": { m: "f1" }, "p:ido": { m: "f2" }, "n:ogro": { m: "f3" } };
+const PJ = [{ id: "a", name: "Lía" }];
+
+test("la figura de un personaje borrado deja de contar; las demás, no", () => {
+  assert.deepEqual(F.sobrantes(M, G, PJ), ["f2"]);
+  // si también la lleva alguien que sigue, o una criatura, no sobra
+  assert.deepEqual(F.sobrantes(M, { ...G, "p:a": { m: "f2" } }, PJ), []);
+  assert.deepEqual(F.sobrantes(M, { ...G, "n:ogro": { m: "f2" } }, PJ), []);
+  assert.deepEqual(F.sobrantes(M, {}, PJ), [], "una figura importada sin asignar no se toca sola");
+});
+
+test("quién usa cada figura guardada", () => {
+  assert.deepEqual(F.usos("f1", G, PJ), { pj: ["a"], otros: [], ido: false });
+  assert.deepEqual(F.usos("f2", G, PJ), { pj: [], otros: [], ido: true });
+  assert.deepEqual(F.usos("f3", G, PJ), { pj: [], otros: ["ogro"], ido: false });
+  assert.deepEqual(F.usos("f4", G, PJ), { pj: [], otros: [], ido: false });
+});
+
+test("con el cupo lleno se puede rehacer la figura propia, porque la anterior se borra", () => {
+  const L = Array.from({ length: 16 }, (_, i) => ({ id: "f" + i, n: "x", tx: 1 })), f = { "p:a": { m: "f0" }, "n:ogro": { m: "f1" } };
+  assert.equal(F.lleno(L, f, PJ), true);
+  assert.equal(F.lleno(L, f, PJ, "p:a"), false);
+  assert.equal(F.lleno(L, f, PJ, "p:nuevo"), true);
+  assert.equal(F.lleno(L, { ...f, "p:b": { m: "f0" } }, [...PJ, { id: "b" }], "p:a"), true, "compartida: la anterior no se borraría");
+  assert.equal(F.lleno(L, { ...f, "p:ido": { m: "f2" } }, PJ), false, "sobra una");
+  assert.equal(F.lleno(L.slice(1), f, PJ), false);
+});
