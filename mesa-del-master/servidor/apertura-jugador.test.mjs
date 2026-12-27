@@ -17,7 +17,7 @@ function navegador({ search = "?m=" + MESA, yo = YO, responde = (u) => Promise.r
   const localStorage = { getItem: (k) => (k === "mesa-master-v1-ps-" + MESA ? yo : null) };
   new Function("window", "location", "localStorage", "fetch", "AbortController", cabeza())(win, { search }, localStorage, fetch, AbortController);
   const psApi = new Function("window", "fetch", "AbortController", "psRoot", "chPoll", "tbPoll", "recPoll", "TB",
-    trozo("var PS_TOPE=", "function psCopy(") + ";return psApi")(win, fetch, AbortController, () => "", () => rep.push("chat"), () => rep.push("tablero"), () => rep.push("recursos"), TB);
+    "var PRAC=null;" + trozo("var PS_TOPE=", "function psCopy(") + ";return psApi")(win, fetch, AbortController, () => "", () => rep.push("chat"), () => rep.push("tablero"), () => rep.push("recursos"), TB);
   return { L, psApi, rep, win, TB };
 }
 
