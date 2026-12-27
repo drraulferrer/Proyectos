@@ -2168,11 +2168,15 @@ label{display:flex;flex-direction:column;gap:3px}
   .ps-rsvp{display:flex;gap:8px;flex-wrap:wrap}
   #ps-cal{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ps-letter .ps-reu{align-self:flex-start;background:#fbf4e0;color:#2a1d0c;border-color:#b9a678}
   #reu-dlg{border:0;padding:0;background:none;color:inherit;width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px)}#reu-dlg::backdrop{background:rgba(0,0,0,.6)}#reu-dlg textarea{width:100%}
-  #td{border:0;padding:0;background:none;color:inherit;width:min(960px,calc(100% - 24px));max-height:calc(100dvh - 24px)}#td::backdrop{background:rgba(0,0,0,.6)}#td .dlg-in{width:100%}#td .fgrid .wide{grid-column:1/-1}#td .fgrid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  #td{border:0;padding:0;background:none;color:inherit;width:min(960px,calc(100% - 24px));max-height:calc(100dvh - 24px)}#td::backdrop{background:rgba(0,0,0,.6)}#td .dlg-in{width:100%}#td .dlg-in>*{flex:none}#td .fgrid .wide{grid-column:1/-1}#td .fgrid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .td-c{display:grid;grid-template-columns:minmax(0,1fr) 8.5em 5em;gap:8px;align-items:end}.td-c input,.td-c select{width:100%;min-width:0}
+  .td-m{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.td-m>.fgrid{flex:3 1 420px}.td-m>.td-c{flex:2 1 300px}
+  .td-b{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px}.td-b p{margin:0}.td-b .ck{font-size:.88rem}
+  .td-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;min-width:0}.td-h h2{margin:0}
   #mch{border:0;padding:0;background:none;color:inherit;width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 24px)}#mch::backdrop{background:rgba(0,0,0,.6)}#mch .dlg-in{width:100%}#mch .fgrid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}#mch .fgrid .wide{grid-column:1/-1}
   .mch-l{list-style:none;margin:0;padding:0 2px;max-height:50dvh;overflow:auto}.mch-l li{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.mch-l .t{flex:1;min-width:0;overflow-wrap:anywhere}.mch-l small{display:block;color:var(--muted)}.mch-l details p{margin-top:4px}
   .mch-l .mch-g{color:var(--muted);font-size:.85rem;border:0}.mch-a{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;width:9.5em}.mch-a select{width:100%}@media(max-width:480px){.mch-a{width:auto}.mch-l .mch-b{flex-wrap:wrap}.mch-b .t{flex-basis:100%}.mch-b .mch-a{width:100%;flex-direction:row}.mch-a button{flex:1}.mch-a select{flex:1;min-width:0}.mch-l .mch-g{display:block}}
-  .td-l{list-style:none;margin:0;padding:0 2px 2px;max-height:54dvh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;align-content:start}
+  #td .td-l{flex:1 1 auto}.td-l{list-style:none;margin:0;padding:0 2px 2px;min-height:40dvh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;align-content:start}
   .td-l li{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:var(--r);background:var(--sunk)}
   .td-l .td-g,.td-l .td-v{grid-column:1/-1;border:0;background:none;padding:8px 0 0}.td-l .td-g{color:var(--muted);font-size:.85rem}
   .td-f{display:block;aspect-ratio:1;border-radius:6px;overflow:hidden;background:var(--surface)}.td-f img{display:block;width:100%;height:100%;object-fit:cover}
@@ -2180,7 +2184,7 @@ label{display:flex;flex-direction:column;gap:3px}
   .td-l .t{flex:1;min-width:0;overflow-wrap:anywhere}.td-l .t b,.td-l small{display:block}.td-l small{color:var(--muted)}.td-l .td-p{color:var(--brass)}
   .td-l .bar{gap:4px}.td-l .bar button{flex:1 1 auto}.td-l details p{margin-top:4px}
   .td-l li:has(details[open]){grid-column:1/-1}
-@media(max-width:480px){.td-l{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}.td-l li:has(details[open]) .td-f{max-width:200px}
+@media(max-width:480px){.td-l{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#td{width:calc(100% - 12px);max-height:calc(100dvh - 12px)}#td .dlg-in{padding:10px 12px 12px;gap:8px;max-height:calc(100dvh - 12px)}.td-c{grid-template-columns:minmax(0,1fr) 7.2em 4.2em;gap:6px}}.td-l li:has(details[open]) .td-f{max-width:200px}
   .ps-fe{display:flex;flex-direction:column;gap:18px}.fe-dia{display:flex;flex-direction:column;gap:6px}.fe-dia .ps-rsvp{flex-wrap:nowrap;gap:6px}.fe-dia .ps-rsvp button{flex:1 1 0;padding:6px 4px}.ps-letter .fe-dia .sub{color:#5b4526}
   .fe-fila{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--divider)}.fe-fila>div:first-child{flex:1 1 14em;min-width:0}.fe-fila span.sub{display:block}
   .ps-rsvp button{flex:1 1 6em;min-height:44px}
@@ -10095,7 +10099,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 /* ---- la tienda (tienda.js): comprar y vender equipo de la SRD con las monedas de la mochila de cada personaje ----
    El máster la abre en su panel y compra por el personaje que elija. Con «Abierta en la escena» la tienda viaja con los recursos de cada
    personaje (recTick) y el jugador compra desde su móvil: el servidor atiende el pedido y la app del máster lo repite en su mochila (tdUso). */
-var TDA=window.TIENDA,TD={cat:null,pide:null,k:"general",t:"pueblo",pj:"",q:"",n:1,jug:false,busy:false},TD_CARGA="Cargando el catálogo…";
+var TDA=window.TIENDA,TD={cat:null,pide:null,k:"general",t:"pueblo",pj:"",q:"",n:1,o:"tipo",pg:false,jug:false,busy:false},TD_CARGA="Cargando el catálogo…";
 function tdCarga(){if(!TDA)return Promise.reject(new Error("sin tienda.js"));if(TD.cat)return Promise.resolve(TD.cat);
   if(!TD.pide)TD.pide=fetch("data/srd-equipo.json?v=3615979021").then(function(r){if(!r.ok)throw new Error("equipo: "+r.status);return r.json()})
     .then(function(d){var L=TDA.limpia(d);if(!L.length)throw new Error("equipo: catálogo vacío");TD.cat=L;return L}).catch(function(e){TD.pide=null;console.error("catálogo de la tienda",e);throw e});
@@ -10156,24 +10160,26 @@ function tdTarjeta(a,i,hueco,puede,M){var w=TDA.peso(a.w);
     (puede?'<span class="bar"><button type="button" data-td-c="'+i+'" aria-label="Comprar '+esc(a.n)+'">Comprar</button>'+(!TDA.servicio(a)&&TDA.lleva(M,a)?'<button type="button" class="ghost" data-td-v="'+i+'" aria-label="Vender '+esc(a.n)+'">Vender</button>':"")+'</span>':"")+'</li>'}
 function tdLista(){var el=$("#td-l");if(!el||!TD.cat)return;
   if(TD.jug&&!tdJug()){el.innerHTML='<li class="td-v sub">El máster ha cerrado la tienda.</li>';return}
-  TD.L=tdSurtido();var puede=TD.jug||!!tdQuien(),M=tdMoch(),L=TDA.busca(TD.L,TD.q),g="",hueco=L.some(function(a){return!!TDA.foto(a)}),grupos=!TD.q&&L.length>TD_GRUPOS;
+  TD.L=tdSurtido();var puede=TD.jug||!!tdQuien(),M=tdMoch(),B=TDA.busca(TD.L,TD.q),L=TDA.ordena(TD.pg&&puede?TDA.alAlcance(B,TDA.bolsa(M),TD.n):B,TD.o),g="",hueco=L.some(function(a){return!!TDA.foto(a)}),grupos=!TD.q&&TD.o==="tipo"&&L.length>TD_GRUPOS;
   el.innerHTML=L.length?L.map(function(a){var cab=a.g!==g&&grupos?'<li class="td-g">'+esc(TDA.GRUPOS[a.g])+'</li>':"";g=a.g;return cab+tdTarjeta(a,TD.L.indexOf(a),hueco,puede,M)}).join("")
-    :'<li class="td-v sub">'+(TD.q?"Nada con ese nombre en esta tienda.":"Esta tienda no tiene nada a la venta en una población de este tamaño.")+'</li>'}
+    :'<li class="td-v sub">'+(B.length?(TD.jug?"Con las monedas que llevas no puedes":"Con las monedas que lleva no puede")+" pagar nada de esta lista.":TD.q?"Nada con ese nombre en esta tienda.":"Esta tienda no tiene nada a la venta en una población de este tamaño.")+'</li>'}
 function tdLlena(){tdBolsa();if(TD.cat){tdLista();return}
   $("#td-msg").textContent=TD_CARGA;tdCarga().then(function(){var m=$("#td-msg");if(m&&m.textContent===TD_CARGA)m.textContent="";tdLista()},function(){var m=$("#td-msg");if(m)m.textContent="No se ha podido cargar el catálogo. Comprueba la conexión y vuelve a abrir la tienda."})}
 var TD_CAB='<button type="button" class="ghost" data-td="cerrar" aria-label="Cerrar">✕</button></div>',TD_PIE='<ul id="td-l" class="td-l"></ul><p class="sub" id="td-msg" role="status"></p></div>';
-function tdCampos(){return'<label>Cantidad<input id="td-n" type="number" min="1" max="99" value="'+TD.n+'"></label><label class="wide">Buscar<input id="td-q" type="search" maxlength="40" autocomplete="off" value="'+esc(TD.q)+'"></label>'}
+/* Buscar, ordenar y cantidad van en una fila; debajo, el dinero y la casilla que deja solo lo que se puede pagar. Así la lista se queda con casi toda la pantalla. */
+function tdCampos(){return'<div class="td-c"><label>Buscar<input id="td-q" type="search" maxlength="40" autocomplete="off" value="'+esc(TD.q)+'"></label><label>Ordenar<select id="td-o">'+TDA.ORDEN.map(function(x){return'<option value="'+x[0]+'"'+(x[0]===TD.o?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select></label><label>Cantidad<input id="td-n" type="number" min="1" max="99" inputmode="numeric" value="'+TD.n+'"></label></div>'}
+function tdDinero(casilla){return'<div class="td-b"><p id="td-bolsa"></p>'+(casilla?'<label class="ck"><input type="checkbox" id="td-pg"'+(TD.pg?" checked":"")+'> '+casilla+'</label>':"")+'</div>'}
 function tdPinta(){var d=$("#td"),s=story();if(!d||!s)return;var R=roster(),ab=tdDe(s),p=tdQuien();
   function op(L,v){return L.map(function(x){return'<option value="'+esc(x[0])+'"'+(x[0]===v?" selected":"")+'>'+esc(x[1])+'</option>'}).join("")}
   d.innerHTML='<div class="dlg-in"><div class="rowb"><h2 id="td-t">Tienda</h2>'+TD_CAB+
-    '<div class="fgrid"><label>Tipo<select id="td-k">'+op(TDA.TIENDAS.map(function(x){return[x.k,x.n]}),TD.k)+'</select></label><label>Población<select id="td-tam">'+op(TDA.TAM,TD.t)+'</select></label>'+
-    (R.length?'<label>Quién compra<select id="td-pj">'+op(R.map(function(x){return[x.id,x.name]}),p.id)+'</select></label>':"")+tdCampos()+'</div>'+
-    '<p id="td-bolsa"></p><label class="ck"><input type="checkbox" id="td-ia"'+(ab?" checked":"")+'> Abierta en la escena: los jugadores compran desde su móvil y el máster IA usa estos precios</label>'+
+    '<div class="td-m"><div class="fgrid"><label>Tipo<select id="td-k">'+op(TDA.TIENDAS.map(function(x){return[x.k,x.n]}),TD.k)+'</select></label><label>Población<select id="td-tam">'+op(TDA.TAM,TD.t)+'</select></label>'+
+    (R.length?'<label>Quién compra<select id="td-pj">'+op(R.map(function(x){return[x.id,x.name]}),p.id)+'</select></label>':"")+'</div>'+tdCampos()+'</div>'+
+    tdDinero(R.length?"Solo lo que puede pagar":"")+'<label class="ck"><input type="checkbox" id="td-ia"'+(ab?" checked":"")+'> Abierta en la escena: los jugadores compran desde su móvil y el máster IA usa estos precios</label>'+
     '<label class="wide" id="td-nom-l"'+(ab?"":" hidden")+'>Nombre de la tienda<input id="td-nom" maxlength="60" autocomplete="off" placeholder="La Forja de Durn" value="'+esc(ab?ab.n:"")+'"></label>'+TD_PIE;
   tdLlena()}
 /* La del jugador: sin elegir tienda ni personaje, que eso lo pone el máster. */
 function tdPintaJug(){var d=$("#td"),ab=tdJug();if(!d)return;if(ab){TD.k=ab.k;TD.t=ab.t}TD.rot=ab?JSON.stringify(ab):"";
-  d.innerHTML='<div class="dlg-in"><div class="rowb"><h2 id="td-t">'+esc(ab?TDA.titulo(ab):"Tienda")+'</h2>'+TD_CAB+(ab?'<p class="sub">'+esc(TDA.lugar(ab))+'</p><div class="fgrid">'+tdCampos()+'</div>':"")+'<p id="td-bolsa"></p>'+TD_PIE;
+  d.innerHTML='<div class="dlg-in"><div class="rowb"><div class="td-h"><h2 id="td-t">'+esc(ab?TDA.titulo(ab):"Tienda")+'</h2>'+(ab?'<span>'+esc(TDA.lugar(ab))+'</span>':"")+'</div>'+TD_CAB+(ab?tdDinero("Solo lo que puedo pagar")+tdCampos():tdDinero(""))+TD_PIE;
   tdLlena()}
 /* Cuando llegan recursos nuevos con la tienda del jugador a la vista: si es otra o la han cerrado se pinta entera; si no, solo el dinero y la lista. */
 window.tdJugVe=function(){var d=$("#td");if(!d||!d.open||!TD.jug||TD.busy)return;var ab=tdJug();if((ab?JSON.stringify(ab):"")!==TD.rot)tdPintaJug();else{tdBolsa();tdLista()}};
@@ -10194,8 +10200,9 @@ function tdDlg(){var d=$("#td");if(d)return d;d=document.createElement("dialog")
   d.addEventListener("click",function(ev){if(ev.target===d||ev.target.closest('[data-td="cerrar"]')){d.close();return}
     var c=ev.target.closest("[data-td-c]"),v=ev.target.closest("[data-td-v]"),mueve=TD.jug?tdMueveJug:tdMueve;if(c)mueve(+c.dataset.tdC,true);else if(v)mueve(+v.dataset.tdV,false);else if(ev.target.closest("[data-td-din]"))tdDa(tdQuien())});
   d.addEventListener("error",function(ev){var im=ev.target,c=im&&im.parentNode;if(!im||im.tagName!=="IMG"||!c||!c.classList.contains("td-f"))return;c.classList.add("td-sf");c.setAttribute("aria-hidden","true");c.textContent=c.dataset.l||""},true);
-  d.addEventListener("input",function(ev){if(ev.target.id==="td-q"){TD.q=ev.target.value;tdLista()}else if(ev.target.id==="td-n")TD.n=Math.max(1,Math.min(99,parseInt(ev.target.value,10)||1))});
-  d.addEventListener("change",function(ev){var id=ev.target.id;if(TD.jug)return;
+  d.addEventListener("input",function(ev){if(ev.target.id==="td-q"){TD.q=ev.target.value;tdLista()}else if(ev.target.id==="td-n"){TD.n=Math.max(1,Math.min(99,parseInt(ev.target.value,10)||1));if(TD.pg)tdLista()}});
+  d.addEventListener("change",function(ev){var id=ev.target.id;
+    if(id==="td-o"||id==="td-pg"){TD.o=$("#td-o").value;TD.pg=!!($("#td-pg")||{}).checked;tdLista();$("#td-l").scrollTop=0;return}if(TD.jug)return;
     if(id==="td-k"||id==="td-tam"){TD.k=$("#td-k").value;TD.t=$("#td-tam").value;if($("#td-ia").checked)tdAbierta();tdLista()}
     else if(id==="td-pj"){TD.pj=ev.target.value;tdBolsa();tdLista()}
     else if(id==="td-ia"){$("#td-nom-l").hidden=!ev.target.checked;tdAbierta()}

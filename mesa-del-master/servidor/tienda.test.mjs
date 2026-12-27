@@ -202,6 +202,29 @@ test("buscar no distingue tildes ni mayúsculas", () => {
   assert.deepEqual(T.busca(CAT, "zzz"), []);
 });
 
+test("el surtido se ordena por nombre o por precio sin tocar la lista que recibe", () => {
+  const L = ["Daga", "Bastón", "Ácido", "Espada larga", "Antorcha", "Escalera", "Aceite"].map(de);
+  const antes = L.map((a) => a.n);
+  assert.deepEqual(T.ORDEN.map((o) => o[0]), ["tipo", "nombre", "barato", "caro"]);
+  assert.deepEqual(T.ordena(L, "nombre").map((a) => a.n), ["Aceite", "Ácido", "Antorcha", "Bastón", "Daga", "Escalera", "Espada larga"], "la tilde no manda «Ácido» al final");
+  assert.deepEqual(T.ordena(L, "barato").map((a) => a.n), ["Antorcha", "Aceite", "Escalera", "Bastón", "Daga", "Espada larga", "Ácido"], "a igual precio, por nombre");
+  assert.deepEqual(T.ordena(L, "caro").map((a) => a.n), ["Ácido", "Espada larga", "Daga", "Bastón", "Aceite", "Escalera", "Antorcha"]);
+  assert.deepEqual(T.ordena(L, "tipo").map((a) => a.n), antes);
+  assert.deepEqual(T.ordena(L, "loquesea").map((a) => a.n), antes);
+  assert.deepEqual(L.map((a) => a.n), antes);
+  assert.equal(T.ordena(L, "caro")[1], de("Espada larga"), "devuelve los mismos artículos, no copias");
+  assert.deepEqual(T.ordena(null, "nombre"), []);
+});
+
+test("lo que se puede pagar: el precio por la cantidad no pasa de lo que hay en la bolsa", () => {
+  const L = ["Daga", "Bastón", "Espada larga", "Antorcha"].map(de);
+  assert.deepEqual(T.alAlcance(L, 200, 1).map((a) => a.n), ["Daga", "Bastón", "Antorcha"]);
+  assert.deepEqual(T.alAlcance(L, 200, 2).map((a) => a.n), ["Bastón", "Antorcha"], "dos dagas son 4 po");
+  assert.deepEqual(T.alAlcance(L, 0, 1), []);
+  assert.deepEqual(T.alAlcance(L, 1500, "x").map((a) => a.n), ["Daga", "Bastón", "Espada larga", "Antorcha"], "una cantidad rara cuenta como una");
+  assert.equal(T.alAlcance(L, 200, 1)[0], de("Daga"));
+});
+
 test("el estado de la tienda abierta se sanea al leerlo", () => {
   assert.deepEqual(T.estado({ k: "armeria", t: "pueblo", n: "  La Forja de <b>Durn</b>  " }), { k: "armeria", t: "pueblo", n: "La Forja de bDurn/b" });
   assert.deepEqual(T.estado({ k: "armeria" }), { k: "armeria", t: "pueblo", n: "" });
@@ -357,6 +380,19 @@ test("la tienda se pinta en tarjetas, con la foto cuando la hay", () => {
   assert.match(pagina, /class="td-f"/);
   assert.match(pagina, /TDA\.foto\(a\)/);
   assert.match(pagina, /loading="lazy"/);
+});
+
+test("la tienda deja ordenar y quedarse con lo que se puede pagar, y su cabecera cabe en poco", () => {
+  assert.match(pagina, /id="td-o"/, "falta el desplegable de orden");
+  assert.match(pagina, /TDA\.ORDEN/);
+  assert.match(pagina, /TDA\.ordena\(/);
+  assert.match(pagina, /id="td-pg"/, "falta la casilla de lo que se puede pagar");
+  assert.match(pagina, /TDA\.alAlcance\(/);
+  assert.match(pagina, /\.td-c\{[^}]*display:grid/, "buscar, ordenar y cantidad van en una sola fila");
+  assert.doesNotMatch(pagina, /class="wide">Buscar<input id="td-q"/, "el buscador ya no ocupa una fila entera");
+  assert.doesNotMatch(pagina, /\.td-l\{[^}]*max-height:54dvh/, "la lista ya no se queda en media pantalla");
+  assert.match(pagina, /\.td-l\{[^}]*flex:1/);
+  for (const id of ["td-q", "td-o", "td-n"]) assert.match(pagina, new RegExp("<label[^>]*>[^<]+<(?:input|select) id=\"" + id + "\""), id + " se queda sin rótulo a la vista");
 });
 
 test("la tienda está a la vista en la cabecera de «Jugar»", () => {
