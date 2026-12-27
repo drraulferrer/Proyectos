@@ -118,6 +118,7 @@
     var tr = 0, cj = 0, ajenos = [], altos = [], raros = [], tope = nivelMaxConjuro(nombre, lv);
     // los que la clase o la subclase dan siempre preparados no cuentan para el total (dotacion.js)
     var fijos = g.DOTACION ? g.DOTACION.admite(nombre, lv, typeof p.sub === "string" ? p.sub : "").map(plano) : [];
+    if (k === "brujo") fijos = fijos.concat("armadura de mago"); // la da la invocación Armadura de sombras, desde el nivel 1
     S.filter(function (x) { return fijos.indexOf(plano(x)) < 0; }).forEach(function (x) {
       var s = F[plano(x)]; if (!s) { raros.push(x); return; }
       if (s[1] === 0) tr += 1; else cj += 1;
