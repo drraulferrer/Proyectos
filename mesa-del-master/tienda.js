@@ -120,6 +120,8 @@
 
   /* La mochila con esas piezas de cobre de más, en oro, plata y cobre. */
   function ingresa(mochila, pc) { pc = ent(pc); return pc > 0 ? conMonedas(mochila, cobra(cuentas(mochila), pc)) : lista(mochila); }
+  /* La mochila después de soltar pc piezas de cobre, con el cambio hecho; null si no llega. */
+  function gasta(mochila, pc) { var C = cuentas(mochila); return total(C) < pc ? null : conMonedas(mochila, paga(C, pc)); }
 
   function servicio(a) {
     return !!a && (a.g === "posada" || a.g === "asal" || a.g === "conj" || /^Comida /.test(a.n) || a.n === "Estabulado por día" || a.n === "Jarra de cerveza");
@@ -259,7 +261,7 @@
     return r.a ? "No llevas eso." : "Ese pedido no se entiende.";
   }
 
-  g.TIENDA = { MONEDAS: MONEDAS, TAM: TAM, GRUPOS: GRUPOS, TIENDAS: TIENDAS, limpia: limpia, precio: precio, peso: peso, bolsa: bolsa, ingresa: ingresa, monedas: monedas, servicio: servicio, uso: uso, lleva: lleva,
+  g.TIENDA = { MONEDAS: MONEDAS, TAM: TAM, GRUPOS: GRUPOS, TIENDAS: TIENDAS, limpia: limpia, precio: precio, peso: peso, bolsa: bolsa, ingresa: ingresa, monedas: monedas, conMonedas: conMonedas, gasta: gasta, servicio: servicio, uso: uso, lleva: lleva,
     compra: compra, vende: vende, surtido: surtido, surtidoDe: surtidoDe, conPropios: conPropios, busca: busca, estado: estado, ctx: ctx,
     titulo: titulo, lugar: lugar, slug: slug, foto: foto, pedido: pedido, clave: clave, deClave: deClave, articulo: articulo, atiende: atiende, hecho: hecho, motivo: motivo };
 })(typeof window !== "undefined" ? window : globalThis);

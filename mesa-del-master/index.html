@@ -279,7 +279,7 @@ canvas.tiempo{position:absolute;inset:0;width:100%;height:100%;pointer-events:no
 .tb-hp{height:8px;border-radius:4px;background:#0006;overflow:hidden;margin:8px 0 6px}.tb-hp i{display:block;height:100%;background:#4fa36b}.tb-st{margin:0 0 6px}
 .tb-mapd>summary{cursor:pointer;font-weight:700;padding:2px 0 8px}.ps-tabs .ps-toca{color:var(--brass);font-weight:800}.ps-tabs .ps-toca::after{content:" ●"}
 .ps-ret{margin:-4px 0 12px;text-align:center}.ps-ret img{max-width:100%;max-height:62vh;border-radius:10px;object-fit:contain}.ps-cambia{margin:0 0 10px}.ps-cambia>summary{cursor:pointer;color:var(--muted,#aaa);font-size:.92rem}.ps-cambia .ps-rsvp{margin-top:8px}
-.pc-moch .moch{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.pc-moch .moch li{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.pc-moch .moch small{display:block;color:var(--muted)}.pc-moch .moch-c{color:var(--brass)}.pc-moch .bar{gap:4px;flex-wrap:nowrap}.moch-add{margin-top:8px}
+.pc-moch .moch{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.pc-moch .moch li{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.pc-moch .moch small{display:block;color:var(--muted)}.pc-moch .moch-c{color:var(--brass)}.pc-moch .bar{gap:4px;flex-wrap:nowrap}.moch-add{margin-top:8px}.moch-pon{margin:10px 0}.pc-moch .bar.moch-pon{flex-wrap:wrap;gap:8px}.moch-din{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0 10px}.moch-hay,.moch-msg{flex:1 0 100%}.moch-hay b{color:var(--brass)}.moch-msg:empty{display:none}.moch-din input{width:6em}.moch-din select{width:auto}.moch-mano summary{cursor:pointer}
 .ps-bar{margin:8px 0}.ps-bar .sub{margin:2px 0 0}.ps-lst{list-style:none;padding:0;margin:4px 0;display:grid;gap:4px}.ps-bolas{color:var(--brass);letter-spacing:1px;font-weight:400}.ps-sabe details{border-top:1px solid var(--divider,#333);padding:6px 0}.ps-sabe summary{cursor:pointer;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.ps-sabe summary small,.ps-sin small{color:var(--muted,#aaa)}.ps-sin{margin:0;padding:6px 0;border-top:1px solid var(--divider,#333)}.ps-txt{white-space:pre-line;margin:6px 0 0;font-size:.95rem}.ps-srd{margin-top:12px;font-size:.8rem}.ps-moch{list-style:none;padding:0;margin:0;display:grid;gap:8px}.ps-moch li{display:flex;justify-content:space-between;gap:10px;align-items:center}.ps-moch small{display:block;color:var(--muted,#aaa)}.ps-moch .moch-c{color:var(--brass)}
 /* protagonismo */
 .spot{display:flex;flex-direction:column;gap:6px}
@@ -2169,6 +2169,9 @@ label{display:flex;flex-direction:column;gap:3px}
   #ps-cal{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ps-letter .ps-reu{align-self:flex-start;background:#fbf4e0;color:#2a1d0c;border-color:#b9a678}
   #reu-dlg{border:0;padding:0;background:none;color:inherit;width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px)}#reu-dlg::backdrop{background:rgba(0,0,0,.6)}#reu-dlg textarea{width:100%}
   #td{border:0;padding:0;background:none;color:inherit;width:min(960px,calc(100% - 24px));max-height:calc(100dvh - 24px)}#td::backdrop{background:rgba(0,0,0,.6)}#td .dlg-in{width:100%}#td .fgrid .wide{grid-column:1/-1}#td .fgrid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  #mch{border:0;padding:0;background:none;color:inherit;width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 24px)}#mch::backdrop{background:rgba(0,0,0,.6)}#mch .dlg-in{width:100%}#mch .fgrid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}#mch .fgrid .wide{grid-column:1/-1}
+  .mch-l{list-style:none;margin:0;padding:0 2px;max-height:50dvh;overflow:auto}.mch-l li{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.mch-l .t{flex:1;min-width:0;overflow-wrap:anywhere}.mch-l small{display:block;color:var(--muted)}.mch-l details p{margin-top:4px}
+  .mch-l .mch-g{color:var(--muted);font-size:.85rem;border:0}.mch-a{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;width:9.5em}.mch-a select{width:100%}@media(max-width:480px){.mch-a{width:auto}.mch-l .mch-b{flex-wrap:wrap}.mch-b .t{flex-basis:100%}.mch-b .mch-a{width:100%;flex-direction:row}.mch-a button{flex:1}.mch-a select{flex:1;min-width:0}.mch-l .mch-g{display:block}}
   .td-l{list-style:none;margin:0;padding:0 2px 2px;max-height:54dvh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;align-content:start}
   .td-l li{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:var(--r);background:var(--sunk)}
   .td-l .td-g,.td-l .td-v{grid-column:1/-1;border:0;background:none;padding:8px 0 0}.td-l .td-g{color:var(--muted);font-size:.85rem}
@@ -2655,7 +2658,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="ritmo.js?v=9"></script><script src="avance.js?v=2"></script><script src="partes.js?v=3"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="visor-grupo.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script><script src="metas.js?v=1"></script><script src="preguntas.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=5"></script>
-<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=1"></script><script src="tienda.js?v=4"></script><script src="mercado.js?v=1"></script>
+<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=1"></script><script src="tienda.js?v=5"></script><script src="mercado.js?v=1"></script><script src="mochila.js?v=1"></script>
 <script src="expansiones.js?v=8"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
@@ -4695,21 +4698,31 @@ function featList(p){var c=clsOf(p),l=int(p.level,1),F=[];
   if(/monje/.test(c)&&l>=2)F.push({k:"flurry",n:"Ráfaga de golpes",max:l,t:"acción adicional; dos golpes sin arma contra el objetivo",rest:"s"});
   return F}
 /* La mochila de cada personaje: lo que lleva, cuántos le quedan de lo que se gasta y cuándo se usa. */
-var MOCH={};
+var MOCH={},MOCHM={id:"",t:"",m:"po"};
 function mochOf(p){return Array.isArray(p.mochila)?p.mochila:[]}
-function mochHtml(p){var L=mochOf(p),id=p.id;
-  return'<details class="pc-bio pc-moch"'+(MOCH[id]?" open":"")+' data-moch-box="'+id+'"><summary>Mochila'+(L.length?" ("+L.length+")":"")+'</summary>'+
-    (L.length?'<ul class="moch">'+L.map(function(o,i){var c=o.c!=null;return'<li><span><b>'+esc(o.n)+'</b>'+(c?' <span class="moch-c">×'+(o.c|0)+'</span>':"")+(o.u?'<small>'+esc(o.u)+'</small>':"")+'</span><span class="bar">'+
+function mochHtml(p){var L=mochOf(p),id=p.id,MC=window.MOCHILA&&window.TIENDA?MOCHILA:null,din=MC?MC.dinero(L):"",n=MC?L.filter(function(o){return!MC.esMoneda(o)}).length:L.length;
+  return'<details class="pc-bio pc-moch"'+(MOCH[id]?" open":"")+' data-moch-box="'+id+'"><summary>Mochila'+(n||din?" ("+[n||"",din].filter(Boolean).join(" · ")+")":"")+'</summary>'+
+    (MC?'<form class="moch-din" data-moch-din="'+id+'" autocomplete="off"><span class="moch-hay">Dinero: <b>'+(din||"nada")+'</b></span><label>Cantidad<input name="q" type="number" inputmode="numeric" min="1" max="9999" required></label><label>Moneda<select name="m">'+
+      [["po","Oro"],["pp","Plata"],["pc","Cobre"],["pe","Electro"],["ppt","Platino"]].map(function(m){return'<option value="'+m[0]+'"'+(m[0]===MOCHM.m?" selected":"")+'>'+m[1]+'</option>'}).join("")+
+      '</select></label><span class="bar"><button type="submit" value="1">Sumar</button><button type="submit" value="-1" class="ghost">Restar</button></span><span class="sub moch-msg" role="status">'+(MOCHM.id===id?esc(MOCHM.t):"")+'</span></form>':"")+
+    (n?'<ul class="moch">'+L.map(function(o,i){if(MC&&MC.esMoneda(o))return"";var c=o.c!=null;return'<li><span><b>'+esc(o.n)+'</b>'+(c?' <span class="moch-c">×'+(o.c|0)+'</span>':"")+(o.u?'<small>'+esc(o.u)+'</small>':"")+'</span><span class="bar">'+
       (c?'<button type="button" class="ghost" data-moch="'+id+'" data-moch-i="'+i+'" data-moch-d="-1" aria-label="Gastar uno de '+esc(o.n)+'">−</button><button type="button" class="ghost" data-moch="'+id+'" data-moch-i="'+i+'" data-moch-d="1" aria-label="Uno más de '+esc(o.n)+'">+</button>':"")+
-      '<button type="button" class="ghost" data-moch="'+id+'" data-moch-i="'+i+'" data-moch-d="x" aria-label="Quitar '+esc(o.n)+' de la mochila">✕</button></span></li>'}).join("")+'</ul>':'<p class="sub">Vacía.</p>')+
-    '<form class="moch-add fgrid" data-moch-add="'+id+'" autocomplete="off"><label>Objeto<input name="n" maxlength="60" required placeholder="Poción de curación"></label><label>Cantidad<input name="c" type="number" min="0" max="9999" placeholder="Sin contar"></label>'+
-    '<label class="wide">Cuándo y cómo se usa<input name="u" maxlength="300" placeholder="Acción: recupera 2d4+2 PG"></label><div class="bar"><button type="submit">Añadir a la mochila</button></div></form>'+(window.TIENDA&&story()&&roster().indexOf(p)>=0?'<div class="bar"><button type="button" class="ghost" data-td-abre data-td-pc="'+id+'">Comprar o vender</button></div>':"")+'</details>'}
+      '<button type="button" class="ghost" data-moch="'+id+'" data-moch-i="'+i+'" data-moch-d="x" aria-label="Quitar '+esc(o.n)+' de la mochila">✕</button></span></li>'}).join("")+'</ul>':'<p class="sub">No lleva objetos.</p>')+
+    '<div class="bar moch-pon">'+(MC?'<button type="button" data-mo-abre="equipo" data-mo-pc="'+id+'">Añadir equipo</button><button type="button" data-mo-abre="magia" data-mo-pc="'+id+'">Añadir objeto mágico</button>':"")+
+    (window.TIENDA&&story()&&roster().indexOf(p)>=0?'<button type="button" class="ghost" data-td-abre data-td-pc="'+id+'">Comprar o vender</button>':"")+'</div>'+
+    '<details class="moch-mano"'+(MC?"":" open")+'><summary>Escribir otro objeto</summary><form class="moch-add fgrid" data-moch-add="'+id+'" autocomplete="off"><label>Objeto<input name="n" maxlength="60" required placeholder="Carta sellada"></label><label>Cantidad<input name="c" type="number" min="0" max="9999" placeholder="Sin contar"></label>'+
+    '<label class="wide">Cuándo y cómo se usa<input name="u" maxlength="300"></label><div class="bar"><button type="submit">Añadir a la mochila</button></div></form></details></details>'}
 function mochCambia(p,fn){p.mochila=fn(mochOf(p).slice());touch()}
 $("#ch-cards").addEventListener("click",function(e){var b=e.target.closest("[data-moch]");if(!b)return;var p=pc(b.getAttribute("data-moch")),i=+b.getAttribute("data-moch-i"),d=b.getAttribute("data-moch-d");if(!p)return;
   mochCambia(p,function(L){if(!L[i])return L;if(d==="x")return L.filter(function(x,j){return j!==i});return L.map(function(o,j){return j===i?{n:o.n,c:Math.max(0,Math.min(9999,(o.c|0)+(+d))),u:o.u||""}:o})})});
 $("#ch-cards").addEventListener("submit",function(e){var f=e.target.closest("[data-moch-add]");if(!f)return;e.preventDefault();var p=pc(f.getAttribute("data-moch-add"));if(!p||!window.RECURSOS)return;
   var c=f.elements.c.value.trim(),o=RECURSOS.objeto({n:f.elements.n.value,c:c===""?null:c,u:f.elements.u.value});if(!o.n)return;MOCH[p.id]=true;
   mochCambia(p,function(L){var k=o.n.toLowerCase(),ya=false;L=L.map(function(x){if(String(x.n).toLowerCase()!==k)return x;ya=true;return{n:x.n,c:x.c==null||o.c==null?(x.c==null?o.c:x.c):x.c+o.c,u:o.u||x.u||""}});return ya?L:L.concat([o])})});
+/* Sumar o restar monedas sin escribir su nombre (mochila.js) */
+$("#ch-cards").addEventListener("submit",function(e){var f=e.target.closest("[data-moch-din]");if(!f)return;e.preventDefault();var p=pc(f.getAttribute("data-moch-din")),q=parseInt(f.elements.q.value,10),m=f.elements.m.value,menos=!!e.submitter&&e.submitter.value==="-1";if(!p||!(q>0)||!window.MOCHILA)return;
+  var r=MOCHILA.monedas(mochOf(p),m,menos?-q:q);MOCH[p.id]=true;MOCHM={id:p.id,m:m,t:r.ok?(menos?"Restado: ":"Sumado: ")+q+" "+m+".":r.por==="falta"?"No lleva tanto dinero.":r.por==="tope"?"De cada moneda caben 9999 como mucho.":"No se ha podido apuntar."};
+  if(!r.ok){f.querySelector(".moch-msg").textContent=MOCHM.t;return}
+  mochCambia(p,function(){return r.mochila});var n=$('#ch-cards [data-moch-din="'+p.id+'"]');if(n)n.elements.q.focus({preventScroll:true})});
 document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.getAttribute&&d.getAttribute("data-moch-box"))MOCH[d.getAttribute("data-moch-box")]=d.open},true);
 function featUsed(p,k){return(p.feat&&p.feat[k])||0}
 function extraAtk(p){return int(p.level,1)>=5&&/guerrer|luchador|barbar|palad|explorador|monje/.test(clsOf(p))}
@@ -10026,6 +10039,55 @@ document.addEventListener("click",function(e){if(!window.REUNION||!e.target.clos
       else if(k==="otra")navigator.share({text:t}).catch(function(er){if(er&&er.name!=="AbortError")$("#reu-msg").textContent="No se ha podido compartir. Copia el mensaje."});
       else if(k==="copia"){x.select();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){$("#reu-msg").textContent="Mensaje copiado."},function(){$("#reu-msg").textContent="Selecciona el mensaje y cópialo a mano."});else $("#reu-msg").textContent="Selecciona el mensaje y cópialo a mano."}})}
   reuPinta();d.showModal()});
+/* ---- añadir a la mochila (mochila.js): el equipo corriente y los objetos mágicos de la SRD, elegidos de una lista ----
+   Se abre desde «Mochila», en la tarjeta de cada personaje. No cobra nada: para eso está la tienda. */
+var MCH={pj:"",v:"equipo",q:"",k:"",r:"",n:1,mag:null,pide:null,B:{},L:[]},MCH_TOPE=60;
+function mcMagia(){if(MCH.mag)return Promise.resolve(MCH.mag);
+  if(!MCH.pide)MCH.pide=fetch("data/srd-magicos.json").then(function(r){if(!r.ok)throw new Error("objetos mágicos: "+r.status);return r.json()})
+    .then(function(d){var L=MOCHILA.limpia(d);if(!L.length)throw new Error("objetos mágicos: catálogo vacío");MCH.mag=L;return L}).catch(function(e){MCH.pide=null;console.error("catálogo de objetos mágicos",e);throw e});
+  return MCH.pide}
+/* El equipo hace falta en las dos vistas: de ahí salen las armas y armaduras que puede ser un objeto mágico. */
+function mcCarga(){var E=window.tdCat().then(function(L){MCH.cat=L});return MCH.v==="magia"?Promise.all([E,mcMagia()]):E}
+function mcFila(o,i){var B=o.mag?MOCHILA.bases(o.mag,MCH.cat):[],b=MCH.B[o.n]||(B.length?MOCHILA.baseDe(o.mag,MCH.q,MCH.cat):""),x=o.mag||o.eq,sub=o.mag?[MOCHILA.TIPOS[x.k],MOCHILA.RAREZAS[x.r],x.s?"requiere sintonización":""].filter(Boolean).join(", "):"";
+  return'<li'+(B.length?' class="mch-b"':"")+'><span class="t"><b>'+esc(o.n)+'</b>'+(sub?' <span class="sub">'+esc(sub)+'</span>':"")+(x.u?'<small>'+esc(x.u)+'</small>':"")+(x.d?'<details><summary>Descripción</summary><p>'+esc(x.d)+'</p></details>':"")+'</span><span class="mch-a">'+
+    (B.length?'<select data-mo-b="'+i+'" aria-label="Qué es: '+esc(o.n)+'"><option value="">Elige cuál</option>'+B.map(function(y){return'<option'+(y===b?" selected":"")+'>'+esc(y)+'</option>'}).join("")+'</select>':"")+
+    '<button type="button" data-mo-i="'+i+'" aria-label="Añadir '+esc(o.n)+'">Añadir</button></span></li>'}
+/* Los grupos que se ven: [título, filas]. En «Objetos mágicos», primero los de la historia abierta. */
+function mcGrupos(){var s=story(),E=function(a){return{n:a.n,eq:a}},G=function(o){return{n:o.n,mag:o}};
+  if(MCH.v==="equipo"){var S=(MCH.cat||[]).filter(function(a){return!TIENDA.servicio(a)&&a.g!=="vehic"&&a.g!=="mont"});
+    if(MCH.q||MCH.k)return[["",TIENDA.busca(S.filter(function(a){return!MCH.k||a.g===MCH.k}),MCH.q).map(E)]];
+    return[["Lo habitual",MOCHILA.HABITUAL.map(function(n){return TIENDA.articulo(S,n)}).filter(Boolean).map(E)]]}
+  var f={q:MCH.q,k:MCH.k,r:MCH.r},H=MOCHILA.busca(MOCHILA.deHistoria(s&&s.items),f,MCH.cat),M=MOCHILA.busca(MCH.mag,f,MCH.cat);
+  return[["De esta historia",H.map(G)],[H.length?"De las reglas (SRD 5.2.1)":"",M.map(G)]]}
+function mcLista(){var el=$("#mch-l");if(!el||!MCH.cat||MCH.v==="magia"&&!MCH.mag)return;MCH.L=[];var fuera=0;
+  var h=mcGrupos().filter(function(g){return g[1].length}).map(function(g){var F=g[1].slice(0,MCH_TOPE);fuera+=g[1].length-F.length;
+    return(g[0]?'<li class="mch-g">'+esc(g[0])+'</li>':"")+F.map(function(o){MCH.L.push(o);return mcFila(o,MCH.L.length-1)}).join("")}).join("");
+  el.innerHTML=(h||'<li class="mch-g">Nada coincide.</li>')+(fuera?'<li class="mch-g">Hay '+fuera+' más. Busca por nombre o elige un tipo.</li>':"");el.scrollTop=0}
+function mcPinta(){var d=$("#mch"),p=pc(MCH.pj);if(!d||!p)return;var m=MCH.v==="magia";
+  function op(L,v){return L.map(function(x){return'<option value="'+x[0]+'"'+(String(x[0])===v?" selected":"")+'>'+esc(x[1])+'</option>'}).join("")}
+  var T=m?Object.keys(MOCHILA.TIPOS).filter(function(k){return k!=="llave"&&k!=="reliquia"&&k!=="otro"}).map(function(k){return[k,MOCHILA.TIPOS[k]]}):Object.keys(TIENDA.GRUPOS).filter(function(k){return!/^(mont|vehic|posada|asal|conj|hist)$/.test(k)}).map(function(k){return[k,TIENDA.GRUPOS[k]]});
+  d.innerHTML='<div class="dlg-in"><div class="rowb"><h2 id="mch-t">Mochila de '+esc(p.name)+'</h2><button type="button" class="ghost" data-mo="cerrar" aria-label="Cerrar">✕</button></div>'+
+    '<div class="seg" role="group" aria-label="Qué añadir"><button type="button" data-mo-v="equipo" aria-pressed="'+!m+'">Equipo</button><button type="button" data-mo-v="magia" aria-pressed="'+m+'">Objetos mágicos</button></div>'+
+    '<div class="fgrid"><label class="wide">Buscar<input id="mch-q" type="search" maxlength="40" autocomplete="off" value="'+esc(MCH.q)+'"></label><label>Tipo<select id="mch-k"><option value="">Todos</option>'+op(T,MCH.k)+'</select></label>'+
+    (m?'<label>Rareza<select id="mch-r"><option value="">Todas</option>'+op(MOCHILA.RAREZAS.map(function(x,i){return[i,x]}),MCH.r)+'</select></label>':"")+'<label>Cantidad<input id="mch-n" type="number" min="1" max="99" value="'+MCH.n+'"></label></div>'+
+    '<ul id="mch-l" class="mch-l"></ul><p class="sub" id="mch-msg" role="status">Cargando el catálogo…</p>'+(m?'<p class="sub">Lo que un objeto sume a la CA, a los ataques o a las características se cambia aparte, en «Editar».</p>':"")+'</div>';
+  var v=MCH.v,msg=$("#mch-msg");mcCarga().then(function(){if(MCH.v!==v||!msg.isConnected)return;msg.textContent="";mcLista()},function(){if(msg.isConnected)msg.textContent="No se ha podido cargar el catálogo. Comprueba la conexión y vuelve a abrir esta ventana."})}
+function mcPon(i){var o=MCH.L[i],p=pc(MCH.pj),msg=$("#mch-msg");if(!o||!p)return;var b=$('#mch [data-mo-b="'+i+'"]');
+  if(b&&!b.value){msg.textContent="Elige primero cuál es: "+o.n+".";b.focus();return}
+  var x=o.mag?MOCHILA.magico(o.mag,b?b.value:"",MCH.cat,MCH.n):MOCHILA.comun(o.eq,MCH.n);MOCH[p.id]=true;
+  mochCambia(p,function(L){return MOCHILA.mete(L,x,x.c==null?1:x.c)});var n=mochOf(p).length;
+  msg.textContent="Añadido: "+(x.c>1?x.c+" × ":"")+x.n+"."+(window.RECURSOS&&n>RECURSOS.LIM.moch?" Lleva "+n+" cosas y en el móvil del jugador se ven "+RECURSOS.LIM.moch+".":"")}
+function mcDlg(){var d=$("#mch");if(d)return d;d=document.createElement("dialog");d.id="mch";d.setAttribute("aria-labelledby","mch-t");document.body.appendChild(d);
+  /* La tarjeta se ha repintado al añadir: el foco vuelve al botón nuevo, no al que abrió. */
+  d.addEventListener("close",function(){var b=$('[data-mo-abre="'+MCH.v+'"][data-mo-pc="'+MCH.pj+'"]');if(b)b.focus({preventScroll:true})});
+  d.addEventListener("click",function(ev){if(ev.target===d||ev.target.closest('[data-mo="cerrar"]')){d.close();return}
+    var v=ev.target.closest("[data-mo-v]"),i=ev.target.closest("[data-mo-i]");
+    if(v&&v.dataset.moV!==MCH.v){MCH.v=v.dataset.moV;MCH.q="";MCH.k="";MCH.r="";MCH.B={};mcPinta();$('#mch [data-mo-v="'+MCH.v+'"]').focus()}else if(i)mcPon(+i.dataset.moI)});
+  d.addEventListener("input",function(ev){if(ev.target.id==="mch-q"){MCH.q=ev.target.value;MCH.B={};mcLista()}else if(ev.target.id==="mch-n")MCH.n=Math.max(1,Math.min(99,parseInt(ev.target.value,10)||1))});
+  d.addEventListener("change",function(ev){var t=ev.target;if(t.id==="mch-k"){MCH.k=t.value;mcLista()}else if(t.id==="mch-r"){MCH.r=t.value;mcLista()}else if(t.dataset.moB)MCH.B[MCH.L[+t.dataset.moB].n]=t.value});
+  return d}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mo-abre]");if(!b||!window.MOCHILA||!window.TIENDA||!pc(b.dataset.moPc))return;
+  Object.assign(MCH,{pj:b.dataset.moPc,v:b.dataset.moAbre==="magia"?"magia":"equipo",q:"",k:"",r:"",n:1,B:{}});var d=mcDlg();mcPinta();d.showModal();$("#mch-q").focus()});
 /* ---- la tienda (tienda.js): comprar y vender equipo de la SRD con las monedas de la mochila de cada personaje ----
    El máster la abre en su panel y compra por el personaje que elija. Con «Abierta en la escena» la tienda viaja con los recursos de cada
    personaje (recTick) y el jugador compra desde su móvil: el servidor atiende el pedido y la app del máster lo repite en su mochila (tdUso). */
@@ -10077,7 +10139,7 @@ function tdJug(){return TD.jug&&PS.rec?TDA.estado(PS.rec.td):null}
 function tdMoch(){if(TD.jug)return PS.rec&&Array.isArray(PS.rec.moch)?PS.rec.moch:[];var p=tdQuien();return p?mochOf(p):[]}
 function tdBolsa(){var el=$("#td-bolsa");if(!el)return;var b=TDA.bolsa(tdMoch());
   if(TD.jug){el.textContent=b?"Llevas "+TDA.precio(b)+".":"No llevas monedas.";return}var p=tdQuien();
-  el.textContent=!p?"No hay personajes en esta historia: se pueden mirar los precios, pero no comprar.":b?p.name+" lleva "+TDA.precio(b)+".":p.name+" no lleva monedas. Se añaden en su ficha, dentro de «Mochila», con el nombre «Monedas de oro».";
+  el.textContent=!p?"No hay personajes en esta historia: se pueden mirar los precios, pero no comprar.":b?p.name+" lleva "+TDA.precio(b)+".":p.name+" no lleva monedas. Se suman en su ficha, dentro de «Mochila».";
   if(p&&!b&&!p.din&&window.MERCADO)el.insertAdjacentHTML("beforeend",' <button type="button" class="ghost" data-td-din>Darle su dinero de partida</button>')}
 /* Los rótulos de grupo solo ayudan en las tiendas grandes; en una de pocas tarjetas parten la cuadrícula en filas a medio llenar. */
 var TD_GRUPOS=24;
