@@ -312,6 +312,10 @@ test("la página carga el módulo y los datos", () => {
   assert.match(pagina, /id="td"/);
 });
 
+test("la tienda está a la vista en la cabecera de «Jugar»", () => {
+  assert.match(pagina, /data-pt-open[^\n]*?\(window\.TIENDA\?'<button type="button" data-td-abre>Tienda<\/button>':""\)/);
+});
+
 test("la página publica la tienda abierta, recoge las compras del móvil y deja comprar al jugador", () => {
   assert.match(pagina, /window\.tdDe\?window\.tdDe\(s\):null/, "la tienda viaja con los recursos de cada personaje");
   assert.match(pagina, /window\.tdUso\?window\.tdUso\(p,raw\):null/, "la app del máster repite la compra en su mochila");
