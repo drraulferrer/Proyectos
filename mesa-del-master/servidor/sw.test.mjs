@@ -307,6 +307,17 @@ test("lo que no lleva versión en la dirección se sigue refrescando en cada uso
   assert.deepEqual(w.pedidas, ["/img/a.webp"]);
 });
 
+/* El fallo de las fotos de la tienda (27-dic-2026): el catálogo se pedía sin ?v= y el móvil que ya lo tenía guardado pintaba el de antes. */
+test("tras publicar, un fichero de datos sin versión sale la primera vez de la copia vieja; con su marca en la dirección llega el nuevo", async () => {
+  const w = mundo(); await w.instala(); await w.visita();
+  await w.pide("/data/srd-equipo.json");
+  w.publica("B"); await w.visita();
+  assert.equal(await w.pide("/data/srd-equipo.json"), "/data/srd-equipo.json de A");
+  assert.equal(await w.pide("/data/srd-equipo.json?v=3413445331"), "/data/srd-equipo.json de B");
+  w.pedidas.length = 0;
+  assert.equal(await w.pide("/data/srd-equipo.json?v=3413445331"), "/data/srd-equipo.json de B");
+});
+
 test("al instalarse se queda con los módulos que acaba de bajar la página abierta, sin pedirlos a la red", async () => {
   const w = mundo(); w.ventanas.push("https://app.test/?m=abcd1234efgh");
   w.http.set("https://app.test/?m=abcd1234efgh", w.html("A", "abcd1234efgh")); w.http.set("https://app.test/uno.js?v=1", "/uno.js de A");

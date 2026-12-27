@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
 import "../tienda.js";
 
 const T = globalThis.TIENDA;
@@ -371,3 +372,18 @@ test("fuera de su bloque, la página solo usa la tienda por window", () => {
   assert.match(fuera, /window\.tdLinea\?window\.tdLinea\(hs\):""/);
   assert.match(fuera, /window\.tdDe\(s\)\?"Ver la tienda abierta":"Abrir la tienda"/);
 });
+
+/* sw.js sirve de la copia guardada lo que no lleva ?v= y lo renueva por detrás: un móvil que ya había abierto la tienda
+   recibía el catálogo viejo, sin fotos, la primera vez. Con la marca del contenido en la dirección, un catálogo nuevo es
+   otra dirección y se pide a la red. Si esta prueba falla, pon en index.html el número que dice. */
+test("la página pide el catálogo con la marca de su contenido, para que un cambio no salga de la copia vieja", () => {
+  const bytes = readFileSync(new URL("../data/srd-equipo.json", import.meta.url));
+  const marca = parseInt(createHash("sha256").update(bytes).digest("hex").slice(0, 8), 16);
+  const m = /fetch\("(data\/srd-equipo\.json\?v=(\d+))"\)/.exec(pagina);
+  assert.ok(m, "la página pide data/srd-equipo.json sin ?v=");
+  assert.equal(+m[2], marca, "el catálogo ha cambiado: en index.html toca data/srd-equipo.json?v=" + marca);
+  const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  const fijo = new RegExp(/var FIJO = \/(.+)\/;/.exec(sw)[1]);
+  assert.ok(fijo.test("/" + m[1]), "sw.js no trata esa dirección como versionada");
+});
+
