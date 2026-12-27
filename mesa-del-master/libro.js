@@ -1,7 +1,9 @@
 /* Crónicas D&D: el libro de una historia. Reúne lo narrado (archivo y registro vivo), el hilo de capítulos y los mapas,
    y lo convierte en un documento para imprimir con la forma de una aventura publicada: portada con resumen y ganchos,
    escenas escritas para quien la dirija (texto para leer, cajas, guía de tiradas), cada mapa en plano y dividido en
-   cuadrantes (A1, B2…) dentro de la escena en la que aparece, y apéndices de personajes, criaturas y objetos.
+   cuadrantes (A1, B2…) dentro de la escena en la que aparece, y apéndices de personajes, criaturas y objetos. Con
+   libro-mesa.js cargado, lleva además la página «Cómo usar esta aventura» y las hojas de mesa (seguimiento, combate y
+   fichas para recortar).
    Las escenas las escribe el motor de IA tramo a tramo (prompt/leer) o se montan con lo que narró el máster (sinIA).
    Un libro: { id, sid, title, system, nivel, d, ia, resumen, ganchos:[texto], hilo:[{t,st}], secs:[{t,x,maps:[id]}],
                maps:[{id,name,src,w,h,cell,ox,oy,read}], pnj:[{name,role,where,wants,secret,src}],
@@ -53,6 +55,7 @@
     "- Lo primero de la escena, una línea «OBJETIVO: » y, en una frase, qué tiene que haber pasado o qué debe saber el grupo al terminarla.",
     "- Un documento que los personajes leen o reciben (una carta, un cartel, una página de diario, una inscripción) empieza con una línea «AYUDA: Título» y sigue, en el mismo párrafo, con su texto tal como lo leerían los jugadores, sin comentarios ni secretos del máster. Solo si el tramo dice qué pone en él.",
     "- Un consejo para quien dirige (qué hacer si se atascan, cómo llevar a un PNJ) empieza con una línea «CONSEJO: Título» y sigue con su texto en el mismo párrafo. Como mucho uno por escena.",
+    "- Cada combate lleva su recuadro: una línea «COMBATE: Nombre del encuentro» y, en el mismo párrafo, una línea por dato que el tramo deje claro, cada una con su etiqueta: «Enemigos: » (cuáles y cuántos), «Al empezar: » (dónde está cada uno), «Táctica: » (qué hacen, por orden: 1., 2., 3.), «Moral: » (cuándo huyen o se rinden), «Si vencen: », «Si huyen: » y «Si caen: ». Sin cifras de juego: van en el apéndice de criaturas.",
     "- Las listas, una línea por elemento y empezando por «- ». La guía de tiradas es una lista: «- **Qué se intenta**: Característica (Habilidad) CD n».",
     "- Los nombres de PNJ y de criaturas, en **negrita** la primera vez que aparecen en la escena."
   ].join("\n");
@@ -68,7 +71,7 @@
       arr(o.pnj).length ? "PNJ DE LA HISTORIA: " + arr(o.pnj).join("; ") + "." : "",
       o.previo ? "ASÍ TERMINABA LA ESCENA ANTERIOR, para que enlaces sin repetirla: " + txt(o.previo).slice(-600) : "Es la primera escena: abre situando el lugar y la situación que encuentran los personajes.",
       arr(T.tir).length ? "TIRADAS QUE SE PIDIERON EN ESTE TRAMO (úsalas en la guía de tiradas, con su CD, sin nombrar al personaje): " + T.tir.join("; ") + "." : "",
-      arr(T.cmb).length ? "COMBATES DE ESTE TRAMO: " + T.cmb.join("; ") + ". Cuenta en «## Tácticas de combate» cómo se desarrollan, con los momentos que traiga su crónica." : "",
+      arr(T.cmb).length ? "COMBATES DE ESTE TRAMO: " + T.cmb.join("; ") + ". Dale a cada uno su recuadro «COMBATE:», con los momentos que traiga su crónica." : "",
       "NORMAS: escribe en español de España y en presente, dirigiéndote al máster. Cuenta solo lo que hay en el tramo: no inventes personajes, lugares, objetos ni desenlaces. Lo que hicieron los jugadores se convierte en el camino previsto de la escena; puedes añadir qué pasa si el grupo hace lo contrario solo cuando el tramo lo deja claro. Recoge el botín, las pistas y las decisiones abiertas. Nada de puntos de golpe de los personajes ni menciones a la partida original. Entre 350 y 700 palabras.",
       FORMATO,
       "TRAMO DE LA PARTIDA:\n" + guion
@@ -219,7 +222,7 @@
   }
 
   function fecha(d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(txt(d)); return m ? +m[3] + " de " + ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][+m[2] - 1] + " de " + m[1] : ""; }
-  function linea(x) { return esc(x).replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<i>$2</i>"); }
+  function linea(x) { return esc(x).replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<i>$2</i>").replace(/\bCD\s?(\d{1,2})(?!\d)/g, '<span class="lb-cd">CD $1</span>'); }
   function parrafos(x) { return txt(x).split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean).map(function (p) { return "<p>" + linea(p).replace(/\n/g, "<br>") + "</p>"; }).join(""); }
 
   /* Qué es una caja por su título. Los libros guardados antes de «AYUDA:» y «CONSEJO:» solo tienen «CAJA:», así que una
@@ -231,9 +234,11 @@
     if (/^consejo(?![a-z])/.test(s) || /^notas? (?:para|del?) (?:el |la )?(?:master|dm|director|directora)(?![a-z])/.test(s)) return "consejo";
     return DOCUMENTO.test(s) ? "ayuda" : "caja";
   }
-  var CAJA = /^(CAJA|AYUDA|CONSEJO)\s*:\s*/i;
+  var CAJA = /^(CAJA|AYUDA|CONSEJO|COMBATE)\s*:\s*/i, ETIQUETA = /^([A-ZÁÉÍÓÚÑ][^:*<>]{1,28}):\s+(\S.*)$/;
   function tipoCaja(l) { var k = CAJA.exec(l)[1].toLowerCase(); return k === "caja" ? claseCaja(l.replace(CAJA, "")) : k; }
-  function caja(k, t, L) { return '<aside class="lb-caja' + (k === "caja" ? "" : " lb-" + k) + '"><h4>' + linea(t) + "</h4>" + L.map(function (l) { return "<p>" + linea(l) + "</p>"; }).join("") + "</aside>"; }
+  /* En el recuadro de combate cada línea empieza por su etiqueta («Táctica:», «Moral:»…), que va en negrita. */
+  function dato(l) { var q = ETIQUETA.exec(l); return q ? "<b>" + esc(q[1]) + ":</b> " + linea(q[2]) : linea(l); }
+  function caja(k, t, L) { return '<aside class="lb-caja' + (k === "caja" ? "" : " lb-" + k) + '"><h4>' + linea(t) + "</h4>" + L.map(function (l) { return "<p>" + (k === "combate" ? dato(l) : linea(l)) + "</p>"; }).join("") + "</aside>"; }
   function sinMarca(l) { return l.replace(/^(?:[-*•]\s+|>\s?)/, ""); }
 
   /* Una guía de tiradas en la que todas las líneas dicen qué se intenta, la prueba y una sola CD sale en tabla; si no, "". */
@@ -272,7 +277,7 @@
   function enEscenas(E) { return !E.length ? "" : E.length === 1 ? "Escena " + E[0] : "Escenas " + E.slice(0, -1).join(", ") + " y " + E[E.length - 1]; }
 
   /* El texto de una escena, del marcado que escribe el motor a HTML: subapartados (##), texto para leer (>),
-     cajas (CAJA:, AYUDA:, CONSEJO:), objetivo (OBJETIVO:) y listas (-). Todo lo demás son párrafos. Nada del texto llega sin escapar. */
+     cajas (CAJA:, AYUDA:, CONSEJO:, COMBATE:), objetivo (OBJETIVO:) y listas (-). Todo lo demás son párrafos. Nada del texto llega sin escapar. */
   function cuerpo(x) {
     var o = [], B = txt(x).replace(/\r/g, "").split("\n"), buf = [];
     function tipo(l) { return /^#{2,4}\s+/.test(l) ? "h" : /^>\s?/.test(l) ? "q" : /^[-*•]\s+/.test(l) ? "l" : CAJA.test(l) ? "c" : "p"; }
@@ -324,7 +329,8 @@
     }).join("");
   }
   function conArte(h, L) {
-    var f = figArte(L), q = /<h3>[^<]*(?:combate|pelea|batalla|lucha)[^<]*<\/h3>/i.exec(h); if (!f) return h;
+    var f = figArte(L), q = /<h3>[^<]*(?:combate|pelea|batalla|lucha)[^<]*<\/h3>/i.exec(h), c = '<aside class="lb-caja lb-combate">', i; if (!f) return h;
+    if (!q && (i = h.indexOf(c)) >= 0) { i = h.indexOf("</aside>", i) + 8; return h.slice(0, i) + f + h.slice(i); }
     if (!q) return h + f;
     var d = q.index + q[0].length, j = h.indexOf("<h3>", d); if (j < 0) j = h.length;
     return h.slice(0, j) + f + h.slice(j);
@@ -336,7 +342,7 @@
      en plano y cuadrantes la primera vez que aparece, y apéndices de personajes, protagonistas y criaturas. */
   function html(b) {
     b = b || {};
-    var AY = ayudas(b.secs);
+    var AY = ayudas(b.secs), MESA = g.LIBROMESA || null, NF = MESA ? MESA.fichas(b).length : 0;
     function donde(n, persona, rot) { var e = enEscenas(apareceEn(n, b.secs, persona)); return e ? "<p><b>" + rot + "</b> " + e + "</p>" : ""; }
     var M = {}, vistos = {}, o = [], maps = arr(b.maps).filter(function (m) { return m && m.id; });
     maps.forEach(function (m) { M[m.id] = m; });
@@ -347,6 +353,7 @@
       '<p class="lb-pie">' + esc(["Crónicas D&D", fecha(b.d)].filter(Boolean).join(" · ")) + "</p></header>");
     var ini = (b.resumen ? "<h3>Resumen</h3>" + parrafos(b.resumen) : "") + (arr(b.ganchos).length ? "<h3>Ganchos de aventura</h3>" + arr(b.ganchos).map(function (g) { return "<p>" + linea(g) + "</p>"; }).join("") : "") +
       (arr(b.hilo).length ? "<h3>Estructura</h3><ol>" + arr(b.hilo).map(function (c) { return "<li>" + esc(c && c.t) + (c && c.st === "curso" ? ' <span class="dst">en curso</span>' : "") + "</li>"; }).join("") + "</ol>" : "");
+    if (MESA) ini += MESA.comoUsar(b, AY);
     if (ini) o.push('<section class="lb-ini"><div class="lb-txt">' + ini + "</div></section>");
     arr(b.secs).forEach(function (s, i) {
       var N = arr(s.maps).map(function (id) { return M[id]; }).filter(function (m) { return m && !vistos[m.id]; });
@@ -375,8 +382,9 @@
     if (AY.length) o.push('<section class="lb-atlas lb-ayudas"><h2>Ayudas de juego</h2><p class="lb-rol">Copias para recortar y entregar a los jugadores. Léelas antes por si alguna cuenta de más.</p>' + AY.map(function (a) {
       return '<div class="lb-hoja"><p class="lb-cuando"><b>Cuándo.</b> Escena ' + a.e + "</p>" + caja("ayuda", a.t, a.x) + "</div>";
     }).join("") + "</section>");
+    if (MESA) o.push(MESA.seguimiento(b, AY) + MESA.hojaCombate(b) + MESA.hojaFichas(b));
     var S = sinopsis(b.resumen, 90), hay = [arr(b.secs).length ? cuantos(arr(b.secs).length, "escena", "escenas") : "", maps.length ? cuantos(maps.length, "mapa con su plano", "mapas con su plano") : "",
-      arr(b.pnj).length ? cuantos(arr(b.pnj).length, "personaje", "personajes") : "", arr(b.mons).length ? cuantos(arr(b.mons).length, "criatura", "criaturas") : "", arr(b.objs).length ? cuantos(arr(b.objs).length, "objeto", "objetos") : "", AY.length ? cuantos(AY.length, "ayuda de juego", "ayudas de juego") : ""].filter(Boolean);
+      arr(b.pnj).length ? cuantos(arr(b.pnj).length, "personaje", "personajes") : "", arr(b.mons).length ? cuantos(arr(b.mons).length, "criatura", "criaturas") : "", arr(b.objs).length ? cuantos(arr(b.objs).length, "objeto", "objetos") : "", AY.length ? cuantos(AY.length, "ayuda de juego", "ayudas de juego") : "", NF ? cuantos(NF, "ficha para recortar", "fichas para recortar") : ""].filter(Boolean);
     o.push('<footer class="lb-contra' + (portada ? " lb-foto" : "") + '">' + (portada ? '<img class="lb-portada" src="' + esc(portada) + '" alt="">' : "") + '<div class="lb-tit"><h2>' + esc(b.title) + "</h2>" +
       (S ? '<p class="lb-sin">' + esc(S) + "</p>" : "") + (hay.length ? '<p class="lb-trae">' + hay.join(" · ") + "</p>" : "") + '<p class="lb-sub">' + sub + '</p></div><p class="lb-pie">Crónicas D&amp;D</p></footer>');
     o.push("</div>");

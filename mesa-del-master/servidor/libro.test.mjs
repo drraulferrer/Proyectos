@@ -63,7 +63,9 @@ test("cuerpo convierte el marcado en subapartados, texto para leer, cajas y list
   assert.ok(h.includes("<p>Llega <b>Nela</b> &lt;b&gt;.</p>"));
   assert.ok(h.includes('<blockquote class="lb-leer"><p>Veis la plaza.</p><p>Huele a pescado.</p></blockquote>'));
   assert.ok(h.includes("<h3>Guía de tiradas</h3>"));
-  assert.ok(h.includes('<ul class="lb-lista"><li><b>Rastrear</b>: Sabiduría CD 12</li><li>Otra</li></ul>'));
+  /* la dificultad va resaltada para encontrarla de un vistazo en mitad de la partida */
+  assert.ok(h.includes('<ul class="lb-lista"><li><b>Rastrear</b>: Sabiduría <span class="lb-cd">CD 12</span></li><li>Otra</li></ul>'));
+  assert.ok(!L.cuerpo("El CD 1200 de música y la CDA.").includes("lb-cd"));
   assert.ok(h.includes('<aside class="lb-caja"><h4>Rumores</h4><p>«Dicen que arde.»</p></aside>'));
   assert.equal(L.cuerpo(null), "");
 });

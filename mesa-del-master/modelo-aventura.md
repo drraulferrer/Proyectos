@@ -22,12 +22,14 @@ En este orden:
 2. **Resumen.** Dos o tres párrafos para el máster: de qué va, quién está detrás, qué quiere y qué ocurre si el grupo no hace nada.
 3. **Ganchos de aventura.** Dos formas distintas de meter al grupo: un encargo con su recompensa, un encuentro en el camino, un aliado que pide ayuda.
 4. **Estructura.** La lista de capítulos, en orden.
-5. **Escenas.** Una por capítulo o por tramo de la partida, numeradas: "Escena 1: título". Sus piezas están en el apartado 3.
-6. **Personajes.** Un apartado por PNJ con nombre, con su retrato si lo tiene: su papel, dónde se le encuentra, qué quiere y su secreto.
-7. **Criaturas.** Un bloque por criatura que no esté en el manual: clase de armadura, puntos de golpe, desafío y acciones.
-8. **Ayudas de juego.** Los documentos de las escenas, repetidos en hojas para recortar, con la escena en la que se entrega cada uno.
-9. **Mapas.** Cada lugar lleva dos imágenes dentro de la escena en la que se usa por primera vez. La primera es la ilustración, pintada y sin rejilla, que abre la escena a lo ancho de la página, fundida con el papel y con el título encima. La segunda es el plano para dibujar, que ocupa una columna y comparte página con el texto: vista cenital estricta, sin perspectiva, en tinta sobre fondo claro, dividido en cuadrantes de letra y número (A1, B2…), con una línea que dice cuánto mide cada cuadrante y una leyenda numerada de los puntos de interés con su cuadrante ("1. Cofre (C4)").
-10. **Contraportada.** La misma imagen oscurecida, el título, el arranque del resumen (unas 90 palabras, cortado en un final de frase) y lo que trae la aventura: número de escenas, de mapas con su plano, de personajes y de criaturas.
+5. **Cómo usar esta aventura.** Qué significa cada pieza de las que trae ese libro, una lista de lo que hay que preparar antes de la sesión y la atribución de la SRD 5.2.1. La escribe la aplicación.
+6. **Escenas.** Una por capítulo o por tramo de la partida, numeradas: "Escena 1: título". Sus piezas están en el apartado 3.
+7. **Personajes.** Un apartado por PNJ con nombre, con su retrato si lo tiene: su papel, dónde se le encuentra, qué quiere y su secreto.
+8. **Criaturas.** Un bloque por criatura que no esté en el manual: clase de armadura, puntos de golpe, desafío y acciones.
+9. **Ayudas de juego.** Los documentos de las escenas, repetidos en hojas para recortar, con la escena en la que se entrega cada uno.
+10. **Hojas de mesa.** Tres hojas que pone la aplicación, cada una en página aparte para imprimirla suelta. La hoja de seguimiento se escribe a lápiz: escenas con su objetivo para marcar, ayudas entregadas, personajes, objetos y renglones para pistas y botín. La hoja de combate trae, por escena, cada enemigo con su clase de armadura y su ataque, una casilla por punto de golpe para tachar y los asaltos. Las fichas para recortar son redondas, de 25 mm (una casilla del mapa impreso a escala real), una por enemigo y por personaje con retrato; cada enemigo lleva la misma letra y número en su ficha y en la hoja de combate.
+11. **Mapas.** Cada lugar lleva dos imágenes dentro de la escena en la que se usa por primera vez. La primera es la ilustración, pintada y sin rejilla, que abre la escena a lo ancho de la página, fundida con el papel y con el título encima. La segunda es el plano para dibujar, que ocupa una columna y comparte página con el texto: vista cenital estricta, sin perspectiva, en tinta sobre fondo claro, dividido en cuadrantes de letra y número (A1, B2…), con una línea que dice cuánto mide cada cuadrante y una leyenda numerada de los puntos de interés con su cuadrante ("1. Cofre (C4)").
+12. **Contraportada.** La misma imagen oscurecida, el título, el arranque del resumen (unas 90 palabras, cortado en un final de frase) y lo que trae la aventura: número de escenas, de mapas con su plano, de personajes, de criaturas y de fichas para recortar.
 
 La aventura no dice quién la jugó: está escrita para que otro máster la dirija con su grupo. Las páginas van sobre fondo de pergamino, a dos columnas y con margen de 16 a 18 mm al imprimir.
 
@@ -39,7 +41,7 @@ Cada escena tiene entre 350 y 700 palabras y usa estas piezas, no todas en todas
 - **Texto para leer en voz alta.** Entre 40 y 70 palabras, en segunda persona del plural y en presente, con lo que los personajes ven, oyen y huelen. No decide por ellos. Como mucho dos por escena.
 - **Subapartados.** Para lo que el máster consulta a mitad de partida: "Tácticas de combate", "Guía de tiradas", "Si los personajes negocian", el nombre de una sala o de una reunión.
 - **Guía de tiradas.** Una lista. Cada línea dice qué se intenta, con qué característica y habilidad y contra qué CD: "Seguir el rastro: Sabiduría (Supervivencia) CD 12". La CD va de 10 a 18 según la tensión del capítulo.
-- **Tácticas de combate.** Qué quieren los enemigos, cómo pelean, cuándo huyen o se rinden. Ningún combate es obligatorio si hay con quien hablar.
+- **Recuadro de combate.** Uno por combate, con un nombre y una línea por dato: qué enemigos hay y cuántos, dónde empieza cada uno, su táctica como lista de prioridades en orden, cuándo huyen o se rinden y qué pasa si el grupo vence, huye o cae. Sin cifras de juego, que van en el apéndice. Ningún combate es obligatorio si hay con quien hablar.
 - **Caja lateral.** Rumores, lo que cuenta un PNJ con sus palabras, una pista o un tesoro. Cada rumor lleva una parte de la verdad.
 - **Objetivo de la escena.** Una frase al principio: qué tiene que haber pasado o qué debe saber el grupo al terminarla.
 - **Ayuda de juego.** Un documento que los personajes leen o reciben (carta, cartel, página de diario, inscripción), con su texto tal como lo leerían los jugadores y sin secretos del máster. Sale en la escena y otra vez al final, en una hoja para recortar.
@@ -110,6 +112,14 @@ CAJA: Rumores de la posada
 "Lo que dice un PNJ, con sus palabras."
 "Otro rumor."
 
+COMBATE: Emboscada en el vado
+Enemigos: tres goblins y un lobo.
+Al empezar: los goblins, tras las rocas (B2); el lobo, en el camino.
+Táctica: 1. Disparan desde las rocas. 2. El lobo derriba al que se acerque. 3. Huyen si cae el lobo.
+Moral: se rinden cuando solo queda uno.
+Si vencen: el camino al vado queda libre.
+Si huyen: los goblins avisan a la torre.
+
 AYUDA: Carta del farero
 El texto de la carta, tal como lo leerían los jugadores.
 
@@ -120,6 +130,7 @@ Qué puede hacer quien dirige.
 - Un subapartado empieza con una línea `## Nombre`.
 - Una caja lateral empieza con una línea `CAJA: Título` y sigue en el mismo párrafo.
 - Un documento para los jugadores empieza con `AYUDA: Título`, y un consejo para quien dirige, con `CONSEJO: Título`. Siguen en el mismo párrafo, como las cajas.
+- Un combate empieza con `COMBATE: Nombre del encuentro` y sigue, en el mismo párrafo, con una línea por dato. Cada línea empieza por su etiqueta: `Enemigos:`, `Al empezar:`, `Táctica:`, `Moral:`, `Si vencen:`, `Si huyen:` y `Si caen:`. Solo las que el encargo deje claras.
 - Si todas las líneas de la guía de tiradas dicen qué se intenta, la prueba y una sola CD, salen en una tabla.
 - Las listas, una línea por elemento y empezando por `- `.
 - Negrita con `**dos asteriscos**`. Nada más: sin tablas, sin HTML y sin encabezados de otro nivel.
@@ -194,7 +205,7 @@ Solo JSON, sin texto antes ni después:
 
 ## 8. Cómo lo hace la aplicación
 
-Para una aventura a partir de una partida, la aplicación parte la transcripción en tramos de unos 9.000 caracteres y pide una escena por tramo, pasándole el final de la escena anterior para enlazar. Cuando están todas, pide el resumen y los ganchos con los títulos y el arranque de cada escena. Los mapas, los retratos y los bloques de criatura los pone la aplicación, no el modelo de lenguaje. El plano sale del tablero del máster (casillas, muros, terreno difícil, cobertura y los cofres y PNJ colocados); si se ha generado un plano de tinta para ese mapa, va de fondo. El encargo para el generador de imágenes, probado el 8 de diciembre de 2026 en Kie.ai con el modelo Seedream 5 Lite (`seedream/5-lite-text-to-image`), es este, seguido de la descripción del lugar en inglés:
+Para una aventura a partir de una partida, la aplicación parte la transcripción en tramos de unos 9.000 caracteres y pide una escena por tramo, pasándole el final de la escena anterior para enlazar. Cuando están todas, pide el resumen y los ganchos con los títulos y el arranque de cada escena. Los mapas, los retratos, los bloques de criatura, la página de uso y las hojas de mesa los pone la aplicación, no el modelo de lenguaje. La hoja de combate sale de las marcas `[COMBATE: criatura x cantidad]` que el máster dejó al narrar. El plano sale del tablero del máster (casillas, muros, terreno difícil, cobertura y los cofres y PNJ colocados); si se ha generado un plano de tinta para ese mapa, va de fondo. El encargo para el generador de imágenes, probado el 8 de diciembre de 2026 en Kie.ai con el modelo Seedream 5 Lite (`seedream/5-lite-text-to-image`), es este, seguido de la descripción del lugar en inglés:
 
 ```
 Top-down 2D floor plan map for a tabletop roleplaying game, drawn like an architect's blueprint seen from exactly 90 degrees overhead. Pure plan view: walls are thick solid black lines in cross-section, rooms are empty white floor, doors are gaps in the wall with a thin arc, stairs are parallel lines, furniture, boats and other objects are simple flat footprint outlines, water is thin wavy lines, vegetation is small tufts. Black ink on plain cream paper, old-school hand-drawn adventure module map. The drawing has no words, letters, numbers, labels, compass or legend anywhere. Landscape 16:9, the plan fills the sheet. Location:

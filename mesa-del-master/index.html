@@ -508,6 +508,26 @@ body.solo-cb #cb-stage .lfx,body.solo-cb #cb-stage .hang{width:min(100%,900px);m
 .lb-map{margin:6px 0 14px;break-inside:avoid}#doc-body .lb-map h3{color:#6e1410;font-size:1.25rem;border:0;margin:0 0 4px}.lb-map svg{display:block;width:100%;height:auto;border:2px solid #6e1410}.lb-map figcaption{font-size:.82rem;color:#4a3a22;margin-top:6px;background:#e4e2d4;padding:6px 10px}
 .lb-pnj,.lb-stat{break-inside:avoid;overflow:hidden;margin:0 0 14px}.lb-pic{float:right;width:104px;height:130px;object-fit:cover;border-radius:3px;border:2px solid #7a1f12;box-shadow:0 1px 4px rgba(0,0,0,.3);margin:2px 0 8px 12px}.lb-rol{font-style:italic}.lb-pic.lb-obj{height:104px}.lb-pic.lb-cuerpo{width:38%;height:auto;aspect-ratio:2/3;object-fit:cover}
 .lb-stat{background:#e9e1cc;border-top:3px solid #7a1f12;border-bottom:3px solid #7a1f12;padding:10px 12px}#doc-body .lb-stat h3{font-size:1.6rem;color:#221a10;margin-top:0}#doc-body .lb .lb-stat h4{border-bottom:1px solid #7a1f12}.lb-stat p{color:#6e1410}
+.lb-cd{white-space:nowrap;font-weight:700;color:#6e1410}
+.lb-combate{background:#ecdcd0;border-color:#7a1f12}.lb-combate p{margin:0 0 .35em}.lb-combate h4::before{content:"Combate";display:block;font:700 .68rem Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#7a1f12;margin:0 0 2px}
+.lb-legal{font-size:.72rem!important;line-height:1.35!important;color:#4a3a22;border-top:1px solid #b8923f;padding-top:.6em;margin-top:1em!important;overflow-wrap:anywhere}
+/* hojas de mesa del libro (libro-mesa.js): medidas en milímetros, porque se escriben y se recortan sobre el papel */
+.lb-cas{display:inline-block;width:3.4mm;height:3.4mm;border:.35mm solid #3a2a14;border-radius:.4mm;background:#fbf5e3;margin:0 .7mm .6mm 0;vertical-align:-.6mm}.lb-g5{display:inline-block;white-space:nowrap;margin-right:1.7mm;text-indent:0}.lb-asaltos b{margin-right:2mm}
+.lb-red{display:inline-block;width:4mm;height:4mm;border:.35mm solid #3a2a14;border-radius:50%;background:#fbf5e3;margin:0 1.4mm 0 0;vertical-align:-.8mm}
+.lb-raya{display:inline-block;width:16mm;border-bottom:.3mm solid #3a2a14}.lb-larga{width:70mm}.lb-pg{display:inline-block;min-width:13mm;text-indent:0}.lb-bloque{break-inside:avoid}
+.lb-marcar{list-style:none;padding-left:0!important}.lb-marcar li{margin:0 0 .45em;padding-left:5.4mm;text-indent:-5.4mm}.lb-marcar .lb-cas{margin-right:2mm}
+.lb-mesa>.lb-rol{margin:0 0 12px}.lb-mesa p,.lb-mesa li,.lb-mesa td,.lb-mesa th{font-size:.95rem;line-height:1.5}
+.lb-cmb{break-inside:avoid;margin:0 0 18px;padding:10px 12px;background:#e9e1cc;border-top:3px solid #7a1f12;border-bottom:3px solid #7a1f12}#doc-body .lb .lb-cmb h3{margin-top:0}
+.lb-foe{margin:0 0 8px;break-inside:avoid}.lb-foe p{margin:0 0 3px}.lb-foe-u{padding-left:26mm;text-indent:-26mm;line-height:1.9!important}.lb-foe-u>b{display:inline-block;min-width:13mm;text-indent:0;color:#7a1f12}.lb-asaltos{margin:6px 0 0!important;border-top:1px solid #b8923f;padding-top:6px}
+.lb-seg{width:100%;border-collapse:collapse;margin:0 0 12px}.lb-seg th{background:#6e1410;color:#f6ecd2;text-align:left;padding:4px 7px;font-weight:700;border:0}.lb-seg td{border:0;border-bottom:.3mm solid #a8946a;padding:7px;height:9mm;background:none;color:#221a10}.lb-seg td:first-child{width:32%;font-weight:700}
+.lb-lineas{columns:2;column-gap:2em}.lb-lin{height:9mm;margin:0!important;border-bottom:.3mm solid #a8946a;break-inside:avoid}.lb-lin b{color:#7a1f12}
+.lb-recorte{display:flex;flex-wrap:wrap;gap:4mm;margin:0 0 12px}
+.lb-ficha{position:relative;box-sizing:border-box;width:25mm;height:25mm;border-radius:50%;border:.3mm dashed #3a2a14;padding:.9mm;break-inside:avoid;display:flex;align-items:center;justify-content:center;background:#f3ead4}
+.lb-ficha img{display:block;box-sizing:border-box;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 18%;border:1.3mm solid #7a1f12;margin:0}
+.lb-ficha b{position:absolute;right:1.1mm;bottom:1.1mm;box-sizing:border-box;min-width:6.2mm;height:6.2mm;padding:0 1mm;border-radius:3.1mm;background:#7a1f12;color:#f6ecd2;font-weight:700;font-size:7.5pt;line-height:6.2mm;text-align:center}
+.lb-de-personaje img{border-color:#a07c2a}.lb-de-personaje b{background:#8a6a1e}
+.lb-sin{background:#e9e1cc}.lb-sin::before{content:"";position:absolute;inset:.9mm;border-radius:50%;border:1.3mm solid #7a1f12}.lb-sin b{position:static;min-width:0;height:auto;padding:0;background:none;color:#7a1f12;font-size:15pt;line-height:1}
+.lb-leyenda{font-size:.85rem!important;color:#4a3a22}
 @media (min-width:760px),print{.lb-txt{columns:2;column-gap:2em}}
 @page libro{margin:17mm 16mm 18mm;background:#f3ead4;@bottom-center{content:counter(page);font:700 10pt Georgia,serif;color:#6e1410}}@page lbfull{margin:0}
 @media print{html:has(#doc-body .lb){color-scheme:light}html:has(#doc-body .lb),body:has(#doc-body .lb){background:#f3ead4!important}body.doc-on #doc-view:has(.lb),#doc-body:has(.lb){background:transparent!important}
@@ -2670,7 +2690,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 @media (max-width:1100px){body.mesa #tv-franja{position:sticky;top:env(safe-area-inset-top,0px);z-index:29}}
 </style>
 <script src="rondas.js?v=2"></script><script src="tactica.js?v=1"></script><script src="saneo.js?v=7"></script><script src="cuadricula.js?v=1"></script><script src="muros.js?v=2"></script><script src="marcha.js?v=2"></script>
-<script src="libro.js?v=10"></script>
+<script src="libro-mesa.js?v=1"></script><script src="libro.js?v=11"></script>
 <script src="escena.js?v=6"></script>
 <script src="ritmo.js?v=9"></script><script src="avance.js?v=2"></script><script src="partes.js?v=3"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="visor-grupo.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script><script src="metas.js?v=1"></script><script src="preguntas.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
@@ -8561,7 +8581,7 @@ $("#lb-pbox").addEventListener("toggle",function(){if(this.open)lbPlist()});
 $("#lb-plist").addEventListener("click",function(e){var b=e.target.closest("[data-lb-redo]"),s=story(),m=b&&mapById(b.getAttribute("data-lb-redo"));if(!m||!s)return;
   kieRun(b,$("#lb-lote"),lbPlanPrompt(s,m),"16:9",function(bl){return lbPlanPut(m.id,bl).then(lbPlist)},LB.MODELO_PLANO,"Plano de «"+m.name+"» rehecho.")});
 function lbDraw(){arteDraw();var s=story(),c=$("#lb-card");if(!c||!LB)return;if(s)lbCheck(s);var J=lbJob,run=!!J&&!J.err,L=lbIdx();
-  if(s){var E=lbEnt(s),T=LB.trozos(E);$("#lb-info").textContent=E.length?"Convierte lo jugado en «"+s.title+"» en una aventura escrita para que otro máster la dirija: portada y contraportada con la imagen de la historia, resumen y ganchos, escenas con texto para leer y guía de tiradas, cada mapa como ilustración y, aparte, su plano para dibujar dividido en cuadrantes, personajes y criaturas. Con la IA son "+(T.length+1)+" llamadas al motor; sin ella, se monta con lo que narró el máster.":"Cuando la historia tenga algo narrado, aquí podrás convertirla en una aventura para imprimir."}
+  if(s){var E=lbEnt(s),T=LB.trozos(E);$("#lb-info").textContent=E.length?"Convierte lo jugado en «"+s.title+"» en una aventura escrita para que otro máster la dirija: portada y contraportada con la imagen de la historia, resumen y ganchos, escenas con texto para leer y guía de tiradas, cada mapa como ilustración y, aparte, su plano para dibujar dividido en cuadrantes, personajes y criaturas y, al final, las hojas de mesa: seguimiento, combate con casillas para tachar y fichas de 25 mm para recortar. Con la IA son "+(T.length+1)+" llamadas al motor; sin ella, se monta con lo que narró el máster.":"Cuando la historia tenga algo narrado, aquí podrás convertirla en una aventura para imprimir."}
   $("#lb-ia").disabled=run;$("#lb-raw").disabled=!!J;$("#lb-ia").textContent=J&&J.err?"Seguir escribiendo":"Escribir con la IA";$("#lb-stop").hidden=!(J&&!J.raw);
   $("#lb-list").innerHTML=L.length?L.map(function(b){return'<div class="lb-row"><span><b style="overflow-wrap:anywhere">'+esc(b.title)+'</b><br><span class="sub">'+esc([b.d,b.partes+(b.partes===1?" escena":" escenas"),b.mapas+(b.mapas===1?" mapa":" mapas"),b.ia?"escrita con la IA":"sin IA"].join(" · "))+'</span></span><span class="bar"><button type="button" data-lb-open="'+esc(b.id)+'">Abrir</button><button type="button" class="ghost" data-lb-rm="'+esc(b.id)+'">Borrar</button></span></div>'}).join(""):'<p class="sub">Todavía no hay ninguna aventura. Las que hagas se guardan en este navegador.</p>'}
 $("#lb-ia").onclick=function(){lbRun(true)};$("#lb-raw").onclick=function(){lbRun(false)};
