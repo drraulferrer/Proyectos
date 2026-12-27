@@ -180,6 +180,16 @@
     });
   }
   function busca(L, q) { q = flat(q); return q ? lista(L).filter(function (a) { return flat(a.n).indexOf(q) >= 0; }) : lista(L); }
+  /* Cómo se ordena lo que se ve: «tipo» es el orden del catálogo, con sus rótulos de grupo. A igual precio manda el nombre. */
+  var ORDEN = [["tipo", "Tipo"], ["nombre", "Nombre"], ["barato", "Más barato"], ["caro", "Más caro"]];
+  function porNombre(a, b) { var x = flat(a.n), y = flat(b.n); return x < y ? -1 : x > y ? 1 : 0; }
+  function ordena(L, modo) {
+    var s = modo === "barato" ? 1 : modo === "caro" ? -1 : 0;
+    if (!s && modo !== "nombre") return lista(L).slice();
+    return lista(L).slice().sort(function (a, b) { return s * ((a.p || 0) - (b.p || 0)) || porNombre(a, b); });
+  }
+  /* Lo que se puede pagar con pc piezas de cobre, comprando n de una vez. */
+  function alAlcance(L, pc, n) { var q = cuantos(n), hay = ent(pc) || 0; return lista(L).filter(function (a) { return a.p > 0 && a.p * q <= hay; }); }
 
   /* Artículos que solo vende esa tienda y salen de la historia (un mapa, una llave): { n, p (pc), u (para qué sirve) }. Viajan con la
      tienda abierta, así que el servidor los cobra igual que los del catálogo. Sin los caracteres que recursos.js quita de la mochila. */
@@ -262,6 +272,6 @@
   }
 
   g.TIENDA = { MONEDAS: MONEDAS, TAM: TAM, GRUPOS: GRUPOS, TIENDAS: TIENDAS, limpia: limpia, precio: precio, peso: peso, bolsa: bolsa, ingresa: ingresa, monedas: monedas, conMonedas: conMonedas, gasta: gasta, servicio: servicio, uso: uso, lleva: lleva,
-    compra: compra, vende: vende, surtido: surtido, surtidoDe: surtidoDe, conPropios: conPropios, busca: busca, estado: estado, ctx: ctx,
+    compra: compra, vende: vende, surtido: surtido, surtidoDe: surtidoDe, conPropios: conPropios, busca: busca, ORDEN: ORDEN, ordena: ordena, alAlcance: alAlcance, estado: estado, ctx: ctx,
     titulo: titulo, lugar: lugar, slug: slug, foto: foto, pedido: pedido, clave: clave, deClave: deClave, articulo: articulo, atiende: atiende, hecho: hecho, motivo: motivo };
 })(typeof window !== "undefined" ? window : globalThis);
