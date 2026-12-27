@@ -56,7 +56,8 @@ test("fichas da una por ejemplar, con la mayor cantidad que sale en un mismo com
   assert.deepEqual(F.filter((f) => f.de === "criatura").length, 6);
   assert.equal(F[0].src, "data:goblin");
   assert.equal(F[3].src, ""); /* sin imagen, la ficha lleva solo su letra */
-  assert.deepEqual(F[6], { k: "NB", n: "Nela Brisa", src: "data:nela", de: "personaje" }); /* Tomé no tiene retrato */
+  assert.deepEqual(F[6], { k: "NB", n: "Nela Brisa", src: "data:nela", de: "personaje", mm: 25 }); /* Tomé no tiene retrato */
+  assert.ok(F.every((f) => f.mm === 25)); /* sin tamaño conocido, todas miden una casilla */
   assert.deepEqual(M.fichas({ secs: [] }), []);
 });
 
@@ -155,4 +156,52 @@ test("el recuadro de combate de una escena resalta sus etiquetas y recibe la ilu
   const h = L.html({ title: "T", secs: [{ t: "Uno", x, arte: [{ src: "data:a", t: "El vado" }] }] });
   assert.ok(h.indexOf("Si vencen") < h.indexOf("data:a") && h.indexOf("data:a") < h.indexOf("Siguen."));
   assert.ok(L.FORMATO.includes("COMBATE:"));
+});
+
+/* ---- fichas de 38 mm para las criaturas grandes ---- */
+const FILAS = [
+  ["Gólem de hierro", "Iron Golem", "Autómata", "grande", 20, 252, -1, "16", 10, "3d8+7", 2, "un golpe", "9 m", 15000, 0, 5, 0, ""],
+  ["Lobo huargo", "Dire Wolf", "Bestia", "grande", 14, 22, 2, "1", 5, "1d10+3", 1, "un mordisco", "15 m", 200, 1, 2, 0, ""],
+  ["Goblin", "Goblin", "Feérico", "pequeño", 15, 10, 2, "1/4", 4, "1d6+2", 1, "una cimitarra", "9 m", 50, -1, 0, 0, ""],
+  ["Plebeyo", "Commoner", "Humanoide", "Medium or small", 10, 4, 0, "0", 2, "1d4", 1, "un garrote", "9 m", 10, 0, 0, 0, ""]
+];
+
+test("grande reconoce los tamaños que ocupan más de una casilla, en castellano o en inglés", () => {
+  ["grande", "Grande", "enorme", "gargantuesco", "Large", "huge", "Gargantuan"].forEach((t) => assert.equal(M.grande(t), true, t));
+  ["mediano", "pequeño", "diminuto", "Medium or small", "", null, undefined, 7].forEach((t) => assert.equal(M.grande(t), false, String(t)));
+});
+
+test("conTamano apunta el tamaño de cada criatura con el del bestiario, sin tocar el libro que recibe", () => {
+  const antes = JSON.stringify(LIBRO), b = M.conTamano(LIBRO, FILAS);
+  assert.equal(JSON.stringify(LIBRO), antes);
+  assert.notEqual(b, LIBRO);
+  assert.deepEqual(b.mons.map((m) => m.tam || ""), ["pequeño", "grande", "grande"]);
+  assert.equal(b.title, LIBRO.title);
+  /* el nombre casa sin tildes ni mayúsculas, y el tamaño que ya traía el libro manda */
+  const c = M.conTamano({ mons: [{ n: "GOLEM DE HIERRO" }, { n: "Lobo huargo", tam: "mediano" }, { n: "Bicho raro" }] }, FILAS);
+  assert.deepEqual(c.mons.map((m) => m.tam), ["grande", "mediano", undefined]);
+  /* sin bestiario o sin criaturas no hay nada que apuntar */
+  assert.deepEqual(M.conTamano(LIBRO, null).mons, LIBRO.mons);
+  assert.deepEqual(M.conTamano({ secs: [] }, FILAS), { secs: [] });
+  assert.deepEqual(M.conTamano(null, FILAS), {});
+});
+
+test("las fichas de las criaturas grandes miden 38 mm y las demás 25", () => {
+  const F = M.fichas(M.conTamano(LIBRO, FILAS));
+  assert.deepEqual(F.map((f) => f.k + ":" + f.mm), ["G1:25", "G2:25", "G3:25", "LH:38", "GH:38", "OR:25", "NB:25"]);
+});
+
+test("la hoja de fichas pinta las grandes a 38 mm y solo las nombra si las hay", () => {
+  const h = M.hojaFichas(M.conTamano(LIBRO, FILAS));
+  assert.ok(h.includes("38 mm") && h.includes("25 mm"));
+  assert.equal(cuenta(h, "lb-f38"), 2);
+  assert.equal(cuenta(h, 'class="lb-ficha'), 7);
+  const sin = M.hojaFichas(LIBRO);
+  assert.ok(!sin.includes("38 mm") && !sin.includes("lb-f38"));
+});
+
+test("el libro entero saca la ficha grande cuando la criatura trae su tamaño", () => {
+  const h = L.html(M.conTamano(LIBRO, FILAS));
+  assert.equal(cuenta(h, "lb-f38"), 2);
+  assert.ok(!L.html(LIBRO).includes("lb-f38"));
 });
