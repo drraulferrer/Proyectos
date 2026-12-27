@@ -189,3 +189,27 @@ test("el panel admite el .zip y lee la hoja del kit antes de pedir IA", () => {
   const f = html.slice(html.indexOf("function importPdf("), html.indexOf("function importKit("));
   assert.ok(f.indexOf("KIT.leer(") > 0 && f.indexOf("KIT.leer(") < f.indexOf("askJSON("));
 });
+
+test("el personaje del kit se busca en todo el grupo: antes en la historia abierta y, si no, en cualquiera", () => {
+  const G = [{ id: "a", name: "Bruna del Roble", story: "s1" }, { id: "b", name: "Otra", story: "s2" }, { id: "c", name: "BRUNA DEL ROBLE", story: "s3" }];
+  assert.equal(K.cual(G, "Bruna del Roble", "s2").id, "a");
+  assert.equal(K.cual(G, "Bruna del Roble", "s3").id, "c");
+  assert.equal(K.cual(G, "Nadie Más", "s1"), null);
+});
+
+test("el dossier va a la historia del personaje y se quita la copia igual que quedó en otra", () => {
+  const G = [{ id: "a", name: "Bruna", story: "s1" }], nota = (x, t = "Dossier de Bruna") => ({ id: "n", title: t, text: x, t: 1 });
+  const H = [{ id: "s1", notes: [nota("hola", "Escena")] }, { id: "s2", notes: [nota("secreto"), nota("mía", "Otra nota")] }, { id: "s3" }];
+  const R = K.conDossier(H, G, G[0], "secreto", { id: "z", t: 9 });
+  assert.deepEqual(R[0], [H[0].notes[0], { id: "z", title: "Dossier de Bruna", text: "secreto", t: 9 }]);
+  assert.deepEqual(R[1], [H[1].notes[1]]);
+  assert.equal(R[2], null);
+  assert.equal(H[1].notes.length, 2);
+});
+
+test("una nota de dossier cambiada a mano o de un tocayo en otra historia no se toca", () => {
+  const G = [{ id: "a", name: "Bruna", story: "s1" }, { id: "b", name: "Bruna", story: "s3" }], n = (x) => [{ id: "n", title: "Dossier de Bruna", text: x, t: 1 }];
+  const R = K.conDossier([{ id: "s1", notes: n("viejo") }, { id: "s2", notes: n("retocado") }, { id: "s3", notes: n("nuevo") }], G, G[0], "nuevo", { id: "z", t: 9 });
+  assert.deepEqual(R[0], [{ id: "n", title: "Dossier de Bruna", text: "nuevo", t: 9 }]);
+  assert.deepEqual([R[1], R[2]], [null, null]);
+});
