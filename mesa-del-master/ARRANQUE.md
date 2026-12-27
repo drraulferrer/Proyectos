@@ -460,3 +460,7 @@ Las claves quedaron guardadas en el entorno de la sesión, no en el repositorio:
   - `tablaTiradas` pasa a tabla la guía de tiradas solo si todas sus líneas traen una única CD; si no, sigue en lista.
   - `apareceEn` dice en qué escenas se nombra a cada personaje y criatura. De una persona vale el nombre de pila, salvo que la primera palabra sea un cargo.
   - Al imprimir hay número de página (cajas de margen de `@page`; un navegador que no las admita lo deja sin número) y ninguna sombra: Vista Previa las pintaba como rectángulos.
+- **Qué puede hacer cada uno en su turno** (27-dic-2026; `acciones.js` → `window.ACCIONES`, pruebas en `servidor/acciones.test.mjs`; sin IA, tabla ni ruta nueva). Acciones del SRD 5.2.1, no de la 5.1: beber una poción es acción adicional y esconderse pide CD 15.
+  - `opciones(d)` reparte movimiento, acción, adicional y reacción. Lo propio sale de `psSabeL`, la misma lista de «Qué sabe», y dice si no quedan usos o espacios. `tbOpciones` lo pinta en `#tb-cb`; fuera de su turno solo enseña la reacción.
+  - Nada se gasta desde ahí: lo que tiene usos lleva a «Qué sabe» o a la mochila, y lo demás va al chat con `aviso()`. El motor de combate no lo resuelve; lo hace el máster.
+  - `primero(d)` escribe «Tu primer turno» en la ficha del jugador. Empieza por un truco de ataque si no pega mejor con el arma, y desde el nivel 5 no dice el daño del truco porque sube.

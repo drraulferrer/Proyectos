@@ -14,12 +14,13 @@ test("el repaso periódico no obliga a rehacer la tarjeta de combate; solo al mo
 
 function tarjeta(pj, cb) {
   let escrituras = 0, h = "";
-  const caja = { get innerHTML() { return h; }, set innerHTML(x) { h = x; escrituras++; } }, amb = { hidden: true, querySelector: () => ({ getAttribute: () => "" }) };
+  const PS = { rec: null, srd: null }, sel = { value: "", get options() { return [...h.matchAll(/<option value="([^"]+)"/g)].map((m) => ({ value: m[1] })); } };
+  const caja = { get innerHTML() { return h; }, set innerHTML(x) { h = x; escrituras++; sel.value = "e1"; }, querySelectorAll: () => [] }, amb = { hidden: true, querySelector: () => ({ getAttribute: () => "" }) };
   const TB = { st: { cb }, cbKey: "", cbMsg: "", amb: "" }, yo = { pj };
   const TURNO = { mio: (c, p) => (c && p === "Ana" ? { pc: { ac: 14, dmg: "1d8", atk: 5, st: [] }, toca: true, danio: false } : null), danio: (d) => d };
-  const f = new Function("$", "TB", "TURNO", "window", "psMine", "psYo", "tbTiempo", "esc", "sgn", trozo("function tbArriba(){", "\nfunction ") + ";return tbArriba")(
-    (s) => (s === "#tb-cb" ? caja : s === "#tb-amb" ? amb : null), TB, TURNO, { TURNO }, () => yo, () => {}, () => {}, String, (n) => "+" + n);
-  return { f, TB, yo, caja, n: () => escrituras };
+  const f = new Function("$", "TB", "TURNO", "window", "psMine", "psYo", "tbTiempo", "esc", "sgn", "PS", "tbOpciones", trozo("function tbArriba(){", "\nfunction ") + ";return tbArriba")(
+    (s) => (s === "#tb-cb" ? caja : s === "#tb-amb" ? amb : s === "#tb-obj" && /tb-obj/.test(h) ? sel : null), TB, TURNO, { TURNO }, () => yo, () => {}, () => {}, String, (n) => "+" + n, PS, () => "");
+  return { PS, sel, f, TB, yo, caja, n: () => escrituras };
 }
 const CB = { r: 1, t: "Ana", obj: [{ i: "e1", n: "Bandido 1", b: "" }, { i: "e2", n: "Bandido 2", b: "" }], pd: null };
 
@@ -46,4 +47,13 @@ test("al pasar el turno de uno a otro en la misma ronda, la tarjeta dice a quié
   c.TB.st = { cb: { ...CB, t: "Berta" } }; c.f(); assert.equal(c.n(), 2);
   c.TB.st = { cb: { ...CB, t: "Carlos" } }; c.f(); assert.equal(c.n(), 3);
   c.TB.st = { cb: { ...CB, t: "Carlos", pd: { j: "Ana", o: "e2", c: 1 } } }; c.f(); assert.equal(c.n(), 4);
+});
+
+test("si la tarjeta se rehace porque gasta algo o llegan los conjuros, sigue elegido el mismo objetivo", () => {
+  const c = tarjeta("Ana", CB);
+  c.f(); c.sel.value = "e2";
+  c.PS.rec = { esp: [[1, 2]] }; c.f();
+  assert.equal(c.n(), 2); assert.equal(c.sel.value, "e2");
+  c.TB.st = { cb: { ...CB, obj: CB.obj.slice(0, 1) } }; c.f();
+  assert.equal(c.sel.value, "e1", "el que ya no está no se conserva");
 });
