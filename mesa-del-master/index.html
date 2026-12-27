@@ -1296,6 +1296,7 @@ label{display:flex;flex-direction:column;gap:3px}
             <div id="sd-union" hidden><h3 id="sd-union-t">Qué une a los personajes</h3><div id="sd-grupo"></div>
               <div class="bar"><button type="button" id="gr-ia">Poner al día con la IA</button></div><p id="gr-msg" class="sub" role="status"></p><div id="gr-out"></div></div>
             <div id="sd-trama-ed"></div></div>
+          <div class="card dm" id="lz-box"><h2>Cómo se presentan y de qué se conocen</h2><div id="lz-in"></div></div>
           <div class="card"><h2>Capítulos</h2><div id="sd-chaps"></div>
             <div id="bf-box" class="stack dm" style="gap:8px;border-top:1px solid var(--divider);padding-top:12px" hidden><div class="bar"><button type="button" id="bf-go">Ideas con las banderas</button></div><p id="bf-msg" class="sub" role="status"></p><div id="bf-out" class="out" style="white-space:pre-line" hidden></div><div class="bar" id="bf-acts" hidden><button type="button" id="bf-copy">Copiar</button><button type="button" class="ghost" id="bf-del">Descartar</button></div></div>
             <div id="map-gen" class="stack dm" style="gap:8px;border-top:1px solid var(--divider);padding-top:12px" hidden>
@@ -1451,7 +1452,6 @@ label{display:flex;flex-direction:column;gap:3px}
         <details class="mf-mas mf-add dm"><summary>Añadir personaje</summary><div><button type="button" class="ghost" id="btn-addpc">Crear a mano</button><button type="button" class="ghost" id="cc-open">Crear con ayuda</button><button type="button" class="ghost" id="imp-btn" title="Desde el PDF o una captura de la hoja de D&amp;D Beyond">Importar de D&amp;D Beyond</button></div></details><input id="imp-file" type="file" accept="application/pdf,image/*" hidden></div></div>
     <p id="ch-msg" class="sub" role="status"></p><input id="pc-pic-file" type="file" accept="image/*" hidden><input id="pc-body-file" type="file" accept="image/*" hidden><input id="pc-ref-file" type="file" accept="image/*" hidden><input id="pc-glb-file" type="file" accept=".glb,model/gltf-binary" hidden>
     <details class="card dm" id="rest-box"><summary>Descansos, dados de golpe y Cansancio</summary><div class="bar"><button type="button" id="btn-srest" title="Una hora de respiro">Descanso corto</button><button type="button" id="btn-rest" title="Todos recuperan sus PG máximos y sus espacios de conjuro">Descanso largo</button></div><div id="rest-in"></div></details>
-    <details class="card dm" id="lz-box" hidden><summary>Cómo se presentan y de qué se conocen</summary><div id="lz-in"></div></details>
     <details class="card dm" id="fg-box" hidden><summary id="fg-n">Figuras 3D guardadas</summary><div id="fg-in"></div></details>
     <div class="filtros" id="ch-filters"><input id="ch-q" class="search" type="search" placeholder="Buscar personajes…" aria-label="Buscar personajes"><select id="ch-hist" aria-label="Historia"></select></div>
     <div id="ch-cards"></div>
@@ -2680,7 +2680,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=3"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=2"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=3"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="mazmorra.js?v=1"></script><script src="mazmorra-dibujo.js?v=1"></script><script src="mapa-pdf.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=4"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script><script src="activo.js?v=1"></script><script src="activo-pose.js?v=3"></script><script src="activo-red.js?v=1"></script><script src="activo-ui.js?v=3"></script>
+<script src="asesor.js?v=2"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=3"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="mazmorra.js?v=1"></script><script src="mazmorra-dibujo.js?v=1"></script><script src="mapa-pdf.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=4"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=9"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script><script src="activo.js?v=1"></script><script src="activo-pose.js?v=3"></script><script src="activo-red.js?v=1"></script><script src="activo-ui.js?v=3"></script>
 <script src="mundo.js?v=6"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=5"></script><script src="voz.js?v=2"></script><script src="icono.js?v=1"></script>
@@ -6473,7 +6473,7 @@ var drawCharsAH=drawChars;drawChars=function(){drawCharsAH();castDraw()};
 // en la ficha de la historia: quién juega en ella
 var drawStoryAH=drawStory;drawStory=function(){drawStoryAH();var s=story(),sum=$("#sd-sum");if(!s||!sum)return;var old=$("#sd-cast");if(old)old.remove();if(!S.party.length)return;
   var host=sum.closest(".card")||sum;host.insertAdjacentHTML("afterend",'<div class="card dm'+(sdTab==="res"?"":" sdt-off")+'" id="sd-cast" data-sdt="res"><h2>Personajes en esta historia</h2><p class="sub">Pulsa para meter o sacar a un personaje. Si estaba en otra historia, se mueve a esta.</p><div class="chips">'+
-    S.party.map(function(p){var on=p.story===s.id,o=!on&&storyById(p.story);return'<button type="button" class="fchip" data-sdcast="'+esc(p.id)+'" aria-pressed="'+on+'">'+esc(p.name)+(o?' <span class="sub">('+esc(o.title)+')</span>':"")+'</button>'}).join("")+'</div></div>')};
+    S.party.map(function(p){var on=p.story===s.id,o=!on&&storyById(p.story);return'<button type="button" class="fchip" data-sdcast="'+esc(p.id)+'" aria-pressed="'+on+'">'+esc(p.name)+(o?' <span class="sub">('+esc(o.title)+')</span>':"")+'</button>'}).join("")+'</div>'+(LZ&&lzP(s).length?'<div class="bar"><button type="button" data-sdir="laz">Presentaciones y lazos</button></div>':"")+'</div>')};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-sdcast]");if(!b)return;var s=story(),p=pc(b.dataset.sdcast);if(!s||!p)return;pcStory(p,p.story===s.id?"":s.id);mesaLimpia();touch();draw()});
 /* ---- borrar historias ---- */
 RMK["data-stdel"]=RMK["data-sd-del"]="Historia eliminada";
@@ -7600,22 +7600,22 @@ function bioIa(p){var id=p.id,s=storyById(p.story),box=document.createElement("p
 $("#ch-cards").addEventListener("click",function(e){var t=e.target.closest("[data-bio-ia],[data-bio-si],[data-bio-no]");if(!t)return;var d=t.dataset,p=pc(d.bioIa||d.bioSi||d.bioNo);if(!p)return;
   if(d.bioIa){bioIa(p);return}
   if(d.bioSi&&BIA.prop[p.id]){p.bio=BIA.prop[p.id];touch(false)}delete BIA.prop[p.id];drawChars()});
-/* ---- cómo se presenta cada uno y de qué se conocen (lazos.js). Un apartado por historia, con sus personajes y ninguno más. Lo que
+/* ---- cómo se presenta cada uno y de qué se conocen (lazos.js). Una página de la historia abierta, con sus personajes y ninguno más. Lo que
    propone la IA se queda en el borrador de esa historia, LZB[id].F, hasta que el máster guarda: al guardar, a cada jugador le llega lo suyo. ---- */
-var LZ=window.LAZOS||null,LZB={},lzVa="",lzAb={};
+var LZ=window.LAZOS||null,LZB={},lzVa="";
 function lzP(s){return S.party.filter(function(p){return p.name&&p.status!=="pausa"&&p.story===s.id})}
-function lzL(){return S.stories.filter(function(s){return(!chFilter||s.id===chFilter)&&lzP(s).length}).sort(function(a,b){return(b.id===S.storyId)-(a.id===S.storyId)})}
 function lzE(id){return LZB[id]||(LZB[id]={F:{},m:""})}
 function lzV(s,k,v){var F=lzE(s.id).F;return F[k]==null?v||"":F[k]}
 function lzPar(s,P){return LZ.parejas(P.map(function(p){return p.id})).map(function(x){return{x:x,k:"l:"+x[0]+"|"+x[1],t:LZ.busca(s.conocen,x[0],x[1])}})}
 function lzFalta(s,P){return{pre:P.filter(function(p){return!lzV(s,"p:"+p.id,p.pre).trim()}).map(function(p){return p.id}),par:lzPar(s,P).filter(function(y){return!lzV(s,y.k,y.t).trim()}).map(function(y){return y.x})}}
-function lzDraw(ya){var b=$("#lz-box"),L=LZ&&!players?lzL():[];if(!b)return;b.hidden=!L.length;if(b.hidden||!ya&&$("#lz-in").contains(document.activeElement))return;
+function lzDraw(ya){var s=story(),caja=$("#lz-in"),de=caja&&caja.querySelector("[data-lz-s]");if(!caja||!LZ||!s||players)return;if(!ya&&de&&de.dataset.lzS===s.id&&caja.contains(document.activeElement))return;
+  if(!lzP(s).length){caja.innerHTML='<p class="sub">Esta historia no tiene personajes. Añádelos en «Resumen».</p>';return}
   var campo=function(s,k,l,v){return'<label class="wide">'+esc(l)+'<textarea rows="2" maxlength="'+LZ.LIM.t+'" data-lz="'+esc(k)+'">'+esc(lzV(s,k,v))+'</textarea></label>'};
-  $("#lz-in").innerHTML='<p class="sub">Cada jugador lee en su móvil su presentación y los lazos de su personaje. No escribas aquí nada que no deba saber.</p>'+L.map(function(s){
-    var P=lzP(s),E=lzE(s.id),N={},f=lzFalta(s,P),Q=lzPar(s,P),ab=lzAb[s.id]==null?L.length===1||s.id===S.storyId:lzAb[s.id];P.forEach(function(p){N[p.id]=p.name});
-    return'<details data-lz-s="'+esc(s.id)+'"'+(ab?" open":"")+'><summary>'+esc(s.title)+'</summary><h3>Cómo se presentan</h3>'+P.map(function(p){return campo(s,"p:"+p.id,p.name,p.pre)}).join("")+
+  caja.innerHTML='<p class="sub">Cada jugador lee en su móvil su presentación y los lazos de su personaje. No escribas aquí nada que no deba saber.</p>'+(function(){
+    var P=lzP(s),E=lzE(s.id),N={},f=lzFalta(s,P),Q=lzPar(s,P);P.forEach(function(p){N[p.id]=p.name});
+    return'<div class="stack" data-lz-s="'+esc(s.id)+'"><h3>Cómo se presentan</h3>'+P.map(function(p){return campo(s,"p:"+p.id,p.name,p.pre)}).join("")+
       (Q.length?'<h3>De qué se conocen</h3>'+Q.map(function(y){return campo(s,y.k,N[y.x[0]]+" y "+N[y.x[1]],y.t)}).join(""):"")+
-      '<div class="bar"><button type="button" class="pri" data-lz-ok'+(Object.keys(E.F).length&&lzVa!==s.id?"":" disabled")+'>Guardar</button><button type="button" data-lz-ia'+(lzVa||!f.pre.length&&!f.par.length?" disabled":"")+'>'+(lzVa===s.id?"Escribiendo…":"Rellenar lo que falta con la IA")+'</button></div><p class="sub" role="status">'+esc(E.m)+'</p></details>'}).join("")}
+      '<div class="bar"><button type="button" class="pri" data-lz-ok'+(Object.keys(E.F).length&&lzVa!==s.id?"":" disabled")+'>Guardar</button><button type="button" data-lz-ia'+(lzVa||!f.pre.length&&!f.par.length?" disabled":"")+'>'+(lzVa===s.id?"Escribiendo…":"Rellenar lo que falta con la IA")+'</button></div><p class="sub" role="status">'+esc(E.m)+'</p></div>'})()}
 /* Lo que los jugadores saben al empezar: la introducción de la historia, la escena inicial y lo que se lee en voz alta en el primer capítulo. */
 function lzInicio(s){var c=(s.chapters||[])[0],n=(s.notes||[]).filter(function(x){return x&&x.title==="Escena inicial"})[0];return[s.zero,n&&n.text,c&&c.leer].filter(function(x){return typeof x==="string"&&x.trim()}).join("\n\n")}
 function lzIa(s){var P=lzP(s),F=lzFalta(s,P),E=lzE(s.id),box=document.createElement("p"),N={},H=[],mas=F.par.length>LZ.LIM.tanda;if(lzVa)return;P.forEach(function(p){N[p.id]=p.name});
@@ -7635,12 +7635,11 @@ function lzDe(el){var d=el.closest("[data-lz-s]");return d?storyById(d.dataset.l
 $("#lz-in").addEventListener("input",function(e){var k=e.target.getAttribute("data-lz"),s=k&&lzDe(e.target),d,F;if(!s)return;lzE(s.id).F[k]=e.target.value;lzE(s.id).m="";d=e.target.closest("[data-lz-s]");d.querySelector("[data-lz-ok]").disabled=lzVa===s.id;
   F=lzFalta(s,lzP(s));d.querySelector("[data-lz-ia]").disabled=!!lzVa||!F.pre.length&&!F.par.length});
 $("#lz-in").addEventListener("click",function(e){var b=e.target.closest("[data-lz-ok],[data-lz-ia]"),s=b&&lzDe(b);if(!s)return;if(b.hasAttribute("data-lz-ok"))lzGuarda(s);else lzIa(s)});
-/* solo lo que abre o cierra el máster: «toggle» también salta al pintar un apartado ya abierto */
-$("#lz-in").addEventListener("click",function(e){var u=e.target.closest("summary");if(u)lzAb[u.parentNode.dataset.lzS]=!u.parentNode.open});
+var drawStoryLZ=drawStory;drawStory=function(){drawStoryLZ();lzDraw()};
 /* la tarjeta, justo debajo del menú fijo y del aviso */
 function pcVer(id){var a=document.querySelector('[data-pcard="'+id+'"]'),t=$("#top-personajes"),m=$("#ch-msg"),h=t?t.offsetHeight:0;if(!a)return;
   document.documentElement.style.setProperty("--alto-menu",h+"px");a.style.scrollMarginTop=h+(m.textContent?m.offsetHeight:0)+12+"px";a.scrollIntoView({block:"start"})}
-function drawChars(){if(typeof lbDraw==="function"&&$("#lb")&&!$("#lb").contains(document.activeElement))lbDraw();lzDraw();var camps={},n=0;S.party.forEach(function(p){if(p.story&&storyById(p.story)){if(!camps[p.story])n++;camps[p.story]=1}});
+function drawChars(){if(typeof lbDraw==="function"&&$("#lb")&&!$("#lb").contains(document.activeElement))lbDraw();var camps={},n=0;S.party.forEach(function(p){if(p.story&&storyById(p.story)){if(!camps[p.story])n++;camps[p.story]=1}});
   $("#ch-sub").textContent=S.party.length+(S.party.length===1?" personaje":" personajes")+(n?" en "+n+(n===1?" historia":" historias"):"");
   $("#ch-hist").hidden=!S.stories.length;$("#ch-hist").innerHTML='<option value="">Todas las historias</option>'+S.stories.map(function(x){return'<option value="'+esc(x.id)+'"'+(chFilter===x.id?" selected":"")+'>'+esc(x.title)+'</option>'}).join("");
   var q=chQ.toLowerCase(),L=S.party.filter(function(p){return(!chFilter||p.story===chFilter)&&(!q||[p.name,p.race,p.cls,p.player].join(" ").toLowerCase().indexOf(q)>=0)});

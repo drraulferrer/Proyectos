@@ -3,13 +3,14 @@
   "use strict";
   var MENU = [["res", "Resumen"], ["esc", "Capítulos"], ["lug", "Lugares"], ["npc", "PNJ"], ["mon", "Criaturas"], ["obj", "Objetos"], ["mis", "Misiones"], ["dia", "Diario"]];
   var LISTAS = { esc: "chapters", lug: "places", npc: "npcs", mon: "mons", obj: "items", mis: "quests" };
-  var PADRE = { res: "res", s0: "res", edit: "res", rev: "res", esc: "esc", lug: "lug", npc: "npc", mon: "mon", obj: "obj", mis: "mis", dia: "dia" };
-  var TITULO = { s0: "Sesión 0", edit: "Datos de la historia", rev: "Revisión" };
+  var PADRE = { res: "res", s0: "res", edit: "res", rev: "res", laz: "res", esc: "esc", lug: "lug", npc: "npc", mon: "mon", obj: "obj", mis: "mis", dia: "dia" };
+  var TITULO = { s0: "Sesión 0", edit: "Datos de la historia", rev: "Revisión", laz: "Presentaciones y lazos" };
   var BLOQUES = {
     res: ["sd-prep", "sd-falta", "sd-res", "sd-ori", "sd-trama", "sd-sum"],
     s0: ["sd-zero"],
     edit: ["sd-edit", "sd-imp"],
     rev: ["sd-coh"],
+    laz: ["lz-box"],
     esc: ["sd-chaps"],
     lug: ["sd-places"],
     npc: ["sd-npcs"],
