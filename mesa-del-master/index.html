@@ -2662,7 +2662,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="ritmo.js?v=9"></script><script src="avance.js?v=2"></script><script src="partes.js?v=3"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="visor-grupo.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script><script src="metas.js?v=1"></script><script src="preguntas.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=5"></script>
-<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=1"></script><script src="tienda.js?v=5"></script><script src="mercado.js?v=1"></script><script src="mochila.js?v=1"></script>
+<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=2"></script><script src="tienda.js?v=5"></script><script src="mercado.js?v=1"></script><script src="mochila.js?v=1"></script>
 <script src="expansiones.js?v=8"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
@@ -4704,7 +4704,7 @@ function featList(p){var c=clsOf(p),l=int(p.level,1),F=[];
 /* La mochila de cada personaje: lo que lleva, cuántos le quedan de lo que se gasta y cuándo se usa. */
 var MOCH={},MOCHM={id:"",t:"",m:"po"};
 function mochOf(p){return Array.isArray(p.mochila)?p.mochila:[]}
-function mochHtml(p){var L=mochOf(p),id=p.id,MC=window.MOCHILA&&window.TIENDA?MOCHILA:null,din=MC?MC.dinero(L):"",n=MC?L.filter(function(o){return!MC.esMoneda(o)}).length:L.length;
+function mochHtml(p){var L=mochOf(p),id=p.id,MC=window.MOCHILA&&window.TIENDA?MOCHILA:null,din=MC?MC.dinero(L):"",n=MC?L.filter(function(o){return!MC.esMoneda(o)}).length:L.length,ini=window.DOTACION?DOTACION.inicial(p):null;
   return'<details class="pc-bio pc-moch"'+(MOCH[id]?" open":"")+' data-moch-box="'+id+'"><summary>Mochila'+(n||din?" ("+[n||"",din].filter(Boolean).join(" · ")+")":"")+'</summary>'+
     (MC?'<form class="moch-din" data-moch-din="'+id+'" autocomplete="off"><span class="moch-hay">Dinero: <b>'+(din||"nada")+'</b></span><label>Cantidad<input name="q" type="number" inputmode="numeric" min="1" max="9999" required></label><label>Moneda<select name="m">'+
       [["po","Oro"],["pp","Plata"],["pc","Cobre"],["pe","Electro"],["ppt","Platino"]].map(function(m){return'<option value="'+m[0]+'"'+(m[0]===MOCHM.m?" selected":"")+'>'+m[1]+'</option>'}).join("")+
@@ -4712,11 +4712,15 @@ function mochHtml(p){var L=mochOf(p),id=p.id,MC=window.MOCHILA&&window.TIENDA?MO
     (n?'<ul class="moch">'+L.map(function(o,i){if(MC&&MC.esMoneda(o))return"";var c=o.c!=null;return'<li><span><b>'+esc(o.n)+'</b>'+(c?' <span class="moch-c">×'+(o.c|0)+'</span>':"")+(o.u?'<small>'+esc(o.u)+'</small>':"")+'</span><span class="bar">'+
       (c?'<button type="button" class="ghost" data-moch="'+id+'" data-moch-i="'+i+'" data-moch-d="-1" aria-label="Gastar uno de '+esc(o.n)+'">−</button><button type="button" class="ghost" data-moch="'+id+'" data-moch-i="'+i+'" data-moch-d="1" aria-label="Uno más de '+esc(o.n)+'">+</button>':"")+
       '<button type="button" class="ghost" data-moch="'+id+'" data-moch-i="'+i+'" data-moch-d="x" aria-label="Quitar '+esc(o.n)+' de la mochila">✕</button></span></li>'}).join("")+'</ul>':'<p class="sub">No lleva objetos.</p>')+
-    '<div class="bar moch-pon">'+(MC?'<button type="button" data-mo-abre="equipo" data-mo-pc="'+id+'">Añadir equipo</button><button type="button" data-mo-abre="magia" data-mo-pc="'+id+'">Añadir objeto mágico</button>':"")+
+    '<div class="bar moch-pon">'+(ini?'<button type="button" data-moch-ini="'+id+'">Poner el equipo inicial</button>':"")+(MC?'<button type="button" data-mo-abre="equipo" data-mo-pc="'+id+'">Añadir equipo</button><button type="button" data-mo-abre="magia" data-mo-pc="'+id+'">Añadir objeto mágico</button>':"")+
     (window.TIENDA&&story()&&roster().indexOf(p)>=0?'<button type="button" class="ghost" data-td-abre data-td-pc="'+id+'">Comprar o vender</button>':"")+'</div>'+
     '<details class="moch-mano"'+(MC?"":" open")+'><summary>Escribir otro objeto</summary><form class="moch-add fgrid" data-moch-add="'+id+'" autocomplete="off"><label>Objeto<input name="n" maxlength="60" required placeholder="Carta sellada"></label><label>Cantidad<input name="c" type="number" min="0" max="9999" placeholder="Sin contar"></label>'+
     '<label class="wide">Cuándo y cómo se usa<input name="u" maxlength="300"></label><div class="bar"><button type="submit">Añadir a la mochila</button></div></form></details></details>'}
 function mochCambia(p,fn){p.mochila=fn(mochOf(p).slice());touch()}
+/* El equipo con el que empieza su clase y su trasfondo (dotacion.js), para quien entró en el grupo sin nada */
+$("#ch-cards").addEventListener("click",function(e){var b=e.target.closest("[data-moch-ini]"),p=b&&pc(b.getAttribute("data-moch-ini")),r=p&&DOTACION.inicial(p);if(!r)return;MOCH[p.id]=true;
+  var t="Puesto el equipo inicial de "+[r.clase,r.trasfondo].filter(Boolean).join(" y ").toLowerCase()+"."+(r.trasfondo?"":" El de su trasfondo añádelo tú: la app no lo tiene.");
+  MOCHM=Object.assign({},MOCHM,{id:p.id,t:t});logAct(p.name+": equipo inicial en la mochila");mochCambia(p,function(){return r.mochila});var d=$('#ch-cards [data-moch-box="'+p.id+'"]>summary');if(d)d.focus({preventScroll:true})});
 $("#ch-cards").addEventListener("click",function(e){var b=e.target.closest("[data-moch]");if(!b)return;var p=pc(b.getAttribute("data-moch")),i=+b.getAttribute("data-moch-i"),d=b.getAttribute("data-moch-d");if(!p)return;
   mochCambia(p,function(L){if(!L[i])return L;if(d==="x")return L.filter(function(x,j){return j!==i});return L.map(function(o,j){return j===i?{n:o.n,c:Math.max(0,Math.min(9999,(o.c|0)+(+d))),u:o.u||""}:o})})});
 $("#ch-cards").addEventListener("submit",function(e){var f=e.target.closest("[data-moch-add]");if(!f)return;e.preventDefault();var p=pc(f.getAttribute("data-moch-add"));if(!p||!window.RECURSOS)return;
