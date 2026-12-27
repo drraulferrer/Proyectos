@@ -2680,7 +2680,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=3"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=2"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=3"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="mazmorra.js?v=1"></script><script src="mazmorra-dibujo.js?v=1"></script><script src="mapa-pdf.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=4"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=9"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script><script src="activo.js?v=1"></script><script src="activo-pose.js?v=3"></script><script src="activo-red.js?v=1"></script><script src="activo-ui.js?v=3"></script>
+<script src="asesor.js?v=2"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=3"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="mazmorra.js?v=1"></script><script src="mazmorra-dibujo.js?v=1"></script><script src="mapa-pdf.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=4"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=9"></script><script src="secciones.js?v=7"></script><script src="banderas.js?v=2"></script><script src="activo.js?v=1"></script><script src="activo-pose.js?v=3"></script><script src="activo-red.js?v=1"></script><script src="activo-ui.js?v=3"></script>
 <script src="mundo.js?v=6"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=5"></script><script src="voz.js?v=2"></script><script src="icono.js?v=1"></script>
@@ -9739,11 +9739,11 @@ function fgMount(){if(!FG.io&&window.IntersectionObserver)FG.io=new Intersection
     if(FG.on.some(function(x){return x.cv===cv}))return;
     FG.on.push(o);fgMide(cv);fgFrame(o,0);fgImg(o.id).catch(function(){fgKo(cv)});if(FG.io)FG.io.observe(cv);else fgTrae(o.id)});fgGira()}
 /* ---- figuras guardadas: el cupo es de todo el panel, no de una mesa (figpc.js) ---- */
-var FGLL="Ya hay 16 figuras 3D guardadas entre todas tus historias, y no caben más. Borra alguna en «Personajes», en «Figuras 3D guardadas».";
+var FGLL="Ya hay 16 figuras 3D guardadas entre todas tus historias, y no caben más. Borra alguna en «Personajes», en «Figuras 3D».";
 /* borra una figura de aquí, de la cuenta y de las mesas que la tengan; quien la llevaba vuelve a la ficha normal */
 function fgBorra(id){S.models=S.models.filter(function(x){return x.id!==id});Object.keys(S.fig3).forEach(function(k){if(S.fig3[k].m===id)delete S.fig3[k]});idbDel("m3:"+id);idbDel("m3s:"+id);delete FG.img[id];delete V3.cache[id];
   S.stories.forEach(function(s){var cfg=sjMesa(s);if(cfg)v3Have(cfg).then(function(h){delete TBD.up[cfg.id+"|"+id];if(!h||!h[id])return;delete h[id];return psApi("DELETE","mesas/"+cfg.id+"/modelos/"+id,undefined,cfg.clave)}).catch(function(){})})}
-function fgLleno(clave){var si=FP?FP.lleno(S.models,S.fig3,S.party,clave):S.models.length>15,b=si&&$("#fg-box");if(b)b.open=true;return si}
+function fgLleno(clave){var si=FP?FP.lleno(S.models,S.fig3,S.party,clave):S.models.length>15;return si}
 /* hace sitio con las figuras de personajes borrados; no antes, porque borrar un personaje se puede deshacer */
 function fgSitio(){var L=FP?FP.sobrantes(S.models,S.fig3,S.party):[];while(S.models.length>15&&L.length)fgBorra(L.shift())}
 function fgLista(){var b=$("#fg-box"),n;if(!b)return;b.hidden=players||!FP||!S.models.length;if(b.hidden)return;n=S.models.length-FP.sobrantes(S.models,S.fig3,S.party).length;

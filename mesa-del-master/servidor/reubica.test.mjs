@@ -42,3 +42,9 @@ test("los personajes salen plegados, con lo que hace falta para distinguirlos, y
   assert.ok(!resumen.includes("<button"), "un botón dentro del resumen abriría también la ficha");
   assert.match(html, /function pcVer\(id\)[^\n]*\n?[^\n]*f\.open=true/);
 });
+
+test("ninguna tarjeta de Personajes se queda sin página: saldría también en Descansos y en Repartir", () => {
+  const T = [...zona("tab-personajes").matchAll(/<(?:div|details) class="card[^"]*" id="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(T.includes("fg-box") && T.includes("rest-box"));
+  for (const id of T) assert.equal(X.donde(id)?.seccion, "personajes", id);
+});
