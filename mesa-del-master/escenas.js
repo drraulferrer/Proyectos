@@ -89,6 +89,31 @@
     return { m: map, c: cap, v: v.filter(function (x) { return x !== map; }).concat([map]).slice(-40) };
   }
 
+  /* ---------- volver a la escena anterior ----------
+     s.escAtras es la lista de cambios de escena. Cada foto: { m: mapa que se deja, n: su nombre, c: capítulo, e: s.esc de antes,
+     d: mapa al que se va, t y r: figuras y rumbo que tenía ese mapa al llegar, h: huella de las figuras ya colocadas }. */
+  var TOPE_ATRAS = 12;
+  function apunta(pila, foto) { var L = arr(pila); return foto && foto.m && foto.m !== foto.d ? L.concat([foto]).slice(-TOPE_ATRAS) : L; }
+
+  /* El último cambio cuyo mapa todavía existe, y la lista que queda después de volver a él. */
+  function anterior(pila, existe) {
+    var L = arr(pila);
+    for (var i = L.length - 1; i >= 0; i--) if (L[i] && L[i].m && existe(L[i].m)) return { foto: L[i], resto: L.slice(0, i) };
+    return null;
+  }
+
+  /* Lo que queda apuntado en s.esc al volver: lo mismo que antes o, si ha cambiado el capítulo, el mapa dentro del actual. */
+  function regreso(foto, esc, cap) { return txt(foto.c) === txt(cap) ? foto.e || null : visitar(esc, foto.m, cap); }
+
+  function huella(fichas) {
+    var t = JSON.stringify(arr(fichas)), h = 5381;
+    for (var i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0;
+    return t.length + "-" + h;
+  }
+
+  /* Las figuras que tenía el mapa cargado por error, o null si allí ya se ha jugado y hay que dejarlo como está. */
+  function repone(foto, fichas) { return foto && Array.isArray(foto.t) && foto.h === huella(fichas) ? foto.t : null; }
+
   /* El lugar de la historia al que llega la narración cuando el máster no ha puesto la marca [MAPA]. El nombre tiene que ir
      detrás de un verbo de llegada en la misma frase; las preguntas, las condiciones y lo negado no cuentan. */
   var LLEGA = /\b(llegais|entrais|alcanzais|os encontrais en|estais en|volveis|regresais|bajais|subis|os adentrais|desembocais|el grupo (?:llega|entra|alcanza|vuelve|regresa))\b/g;
@@ -107,5 +132,5 @@
     return hit;
   }
 
-  g.ESCENAS = { deCapitulo: deCapitulo, mapas: mapas, visitar: visitar, narrado: narrado };
+  g.ESCENAS = { deCapitulo: deCapitulo, mapas: mapas, visitar: visitar, narrado: narrado, apunta: apunta, anterior: anterior, regreso: regreso, huella: huella, repone: repone };
 })(typeof window !== "undefined" ? window : globalThis);

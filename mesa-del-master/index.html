@@ -2624,7 +2624,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=3"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=3"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script><script src="activo.js?v=1"></script><script src="activo-pose.js?v=2"></script><script src="activo-red.js?v=1"></script><script src="activo-ui.js?v=2"></script>
+<script src="asesor.js?v=1"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=3"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=4"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=8"></script><script src="secciones.js?v=6"></script><script src="banderas.js?v=2"></script><script src="activo.js?v=1"></script><script src="activo-pose.js?v=2"></script><script src="activo-red.js?v=1"></script><script src="activo-ui.js?v=2"></script>
 <script src="mundo.js?v=6"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=5"></script><script src="voz.js?v=2"></script><script src="icono.js?v=1"></script>
@@ -3730,16 +3730,27 @@ function needMap(name){var s=story();if(!s)return false;var pl=placeFind(s,name)
   var ya=S.mapId===pl.map;S.mapId=pl.map;selTok=null;V.fit=false;if(!ya)mapClear();placeParty();placeNpcs(s,true);
   if(!mapHasImg(pl.map)){mgOpen("img",pl.id);$("#img-why").textContent="El máster os lleva a «"+pl.title+"». Todavía no hay imagen de ese lugar, así que he puesto un tablero en blanco con vuestras figuras para que podáis seguir jugando. Crea aquí su mapa cuando quieras."}
   else note("El máster ha cargado el mapa «"+pl.title+"». Está en la pestaña «Mapa».");return true}
-function mapFromText(t){mapaAntes=S.mapId;var g=/\[MAPA:\s*([^\]]+)\]/i.exec(t||""),s=story();
+function mapFromText(t){mapaAntes=S.mapId;var g=/\[MAPA:\s*([^\]]+)\]/i.exec(t||""),s=story(),foto=escFoto(s);if(s)delete s.escV;
   if(!g){var ln=s&&window.ESCENAS?ESCENAS.narrado(clean(t),s.places):null;if(ln&&ln.map)escVisita(ln.map);return}var name=g[1].trim(),pl=s?placeFind(s,name):null,hit=pl&&pl.map&&mapName(pl.map)?{id:pl.map,name:mapName(pl.map)}:mapByName(name);
   if(hit&&!(pl&&!pl.map)){if(hit.id!==S.mapId){S.mapId=hit.id;selTok=null;V.fit=false;mapClear();placeParty();if(s)placeNpcs(s,true)}
     if(s&&!mapHasImg(hit.id)){if(!pl){pl={id:uid(),title:hit.name,note:"",mapHint:"",map:hit.id};s.places=(s.places||[]).concat([pl])}mgOpen("img",pl.id);$("#img-why").textContent="El máster os lleva a «"+hit.name+"», que todavía no tiene imagen. Podéis jugar sobre el tablero en blanco y crear aquí su mapa."}
     else note("El máster ha cargado el mapa «"+hit.name+"». Está en la pestaña «Mapa».")}
   else needMap(name);
   if(s&&mapaAntes!==S.mapId)sonEntra(sonLugar(),ambCur==="silencio"||!!SON.pedido(t).a);
+  escGuarda(s,foto,true);
   if(s)escVisita(S.mapId)}
 /* ---- el mapa que corresponde a lo que se narra y el siguiente previsto (escenas.js, mapas), en la pestaña del Máster IA ----
-   s.esc lo apunta la marca [MAPA], la llegada a un lugar que cuenta la narración o el botón «Cargar»; mirar otro mapa a mano no lo cambia. */
+   s.esc lo apunta la marca [MAPA], la llegada a un lugar que cuenta la narración o el botón «Cargar»; mirar otro mapa a mano no lo cambia.
+   s.escAtras guarda de dónde se viene en cada cambio, para «Volver»; s.escV, el mapa al que se ha vuelto, hasta que el narrador contesta. */
+function escFoto(s){if(!s||!window.ESCENAS)return null;var M=escMapas().ahora,i=curChap(s);mapDest=null;return{m:S.mapId,n:M&&M.map===S.mapId?M.n:mapName(S.mapId),c:i>=0?s.chapters[i].id:"",e:s.esc||null}}
+function escGuarda(s,f,narrado){if(!s||!f||!f.m||f.m===S.mapId)return;var D=mapDest&&mapDest.d===S.mapId?mapDest:{};
+  s.escAtras=ESCENAS.apunta(s.escAtras,Object.assign({},f,{d:S.mapId,t:D.t,r:D.r||null,h:ESCENAS.huella(curMap().tokens),son:narrado?1:0}))}
+function escAnterior(s){return s&&window.ESCENAS?ESCENAS.anterior(s.escAtras,function(id){return!!mapName(id)}):null}
+function escVuelve(){var s=story(),A=escAnterior(s);if(!A)return;var f=A.foto,i=curChap(s),m=mapById(f.d),T=m&&ESCENAS.repone(f,m.tokens),e=ESCENAS.regreso(f,s.esc,i>=0?s.chapters[i].id:"");
+  if(T){m.tokens=T;m.rum=f.r}
+  s.escAtras=A.resto;if(e)s.esc=e;else delete s.esc;s.escV=f.m;S.mapId=f.m;selTok=null;V.fit=false;
+  if(f.son)sonEntra(sonLugar(),ambCur==="silencio");
+  touch(false);note("Has vuelto a «"+f.n+"».");draw()}
 function escVisita(id){var s=story(),E=window.ESCENAS,i=s?curChap(s):-1;if(!s||!E||!mapName(id))return;s.esc=E.visitar(s.esc,id,i>=0?s.chapters[i].id:"");touch(false);escDraw()}
 function escMapas(){var s=story(),E=window.ESCENAS;return s&&E?E.mapas(s,{maps:S.maps,cap:curChap(s)}):{ahora:null,sig:null}}
 function escFila(t,x,s,sig){var ya=x.map&&x.map===S.mapId,img=x.map&&mapHasImg(x.map),k=s.chapters.map(function(c){return c.id}).indexOf(x.cap),c=s.chapters[k],
@@ -3748,19 +3759,21 @@ function escFila(t,x,s,sig){var ya=x.map&&x.map===S.mapId,img=x.map&&mapHasImg(x
     (ya?'<span class="badge ok" style="flex:none">En pantalla</span>':"")+
     (img?"":'<button type="button" data-em-crea="'+(sig?"sig":"ahora")+'">Crear su mapa</button>')+
     (x.map&&!ya?'<button type="button" data-em-carga="'+(sig?"sig":"ahora")+'"'+(sig?"":' class="pri"')+' aria-label="Cargar el mapa '+esc(x.n)+'">Cargar</button>':"")+'</div>'}
-function escDraw(){var el=$("#ia-mapas"),s=story(),M=escMapas();if(!el)return;el.hidden=!s||!M.ahora;if(el.hidden){el.innerHTML="";return}
-  el.innerHTML=escFila("Mapa de la escena",M.ahora,s,false)+(M.sig?escFila("Siguiente previsto",M.sig,s,true):'<div class="em-f"><span class="muted">No queda ningún mapa previsto después de este.</span></div>')}
-function escCarga(x){var s=story();if(!s||!x||!x.map||!mapName(x.map))return;if(x.map!==S.mapId){S.mapId=x.map;selTok=null;V.fit=false;mapClear();var m=curMap();if(m.rum&&!m.rum.f)m.rum=null;placeParty();placeNpcs(s,true)}
-  escVisita(x.map);note("Mapa «"+x.n+"» cargado. Está en la pestaña «Mapa».");draw()}
+function escDraw(){var el=$("#ia-mapas"),s=story(),M=escMapas();if(!el)return;var A=escAnterior(s);el.hidden=!s||!(M.ahora||A);if(el.hidden){el.innerHTML="";return}
+  el.innerHTML=(A?'<div class="em-f"><span>Escena anterior: <b>'+esc(A.foto.n||mapName(A.foto.m))+'</b></span><button type="button" data-em-vuelve="1" aria-label="Volver a '+esc(A.foto.n||mapName(A.foto.m))+'">Volver</button></div>':"")+
+    (M.ahora?escFila("Mapa de la escena",M.ahora,s,false):"")+(M.sig?escFila("Siguiente previsto",M.sig,s,true):'<div class="em-f"><span class="muted">No queda ningún mapa previsto después de este.</span></div>')}
+function escCarga(x){var s=story();if(!s||!x||!x.map||!mapName(x.map))return;var foto=escFoto(s);delete s.escV;if(x.map!==S.mapId){S.mapId=x.map;selTok=null;V.fit=false;mapClear();var m=curMap();if(m.rum&&!m.rum.f)m.rum=null;placeParty();placeNpcs(s,true)}
+  escGuarda(s,foto,false);escVisita(x.map);note("Mapa «"+x.n+"» cargado. Está en la pestaña «Mapa».");draw()}
 /* Crear el mapa de una parada: si no tiene lugar propio se usa su capítulo. El del siguiente no salta a la pantalla al terminar. */
 function escCrea(x,sig){var s=story(),pl=null;if(!s||!x)return;
   if(x.id)pl=s.chapters.concat(s.places||[]).filter(function(p){return p.id===x.id})[0];
   if(!pl){pl={id:uid(),title:x.n,note:"",mapHint:"",map:x.map};s.places=(s.places||[]).concat([pl]);touch(false)}
   mgOpen("img",pl.id);mgSig=sig;$("#img-why").textContent=sig?"Es el siguiente mapa previsto. Puedes dejarlo hecho ahora: la escena seguirá en el mapa actual hasta que lo cargues.":"Es el mapa de la escena que se está narrando."}
-$("#ia-mapas").addEventListener("click",function(e){var b=e.target.closest("[data-em-carga],[data-em-crea]"),M=escMapas();if(!b)return;
+$("#ia-mapas").addEventListener("click",function(e){var b=e.target.closest("[data-em-carga],[data-em-crea],[data-em-vuelve]"),M=escMapas();if(!b)return;if(b.dataset.emVuelve){escVuelve();return}
   if(b.dataset.emCarga)escCarga(M[b.dataset.emCarga]);else escCrea(M[b.dataset.emCrea],b.dataset.emCrea==="sig")});
 /* La historia lleva la escena a otro mapa: fuera las figuras que dejó allí una escena anterior (piloto.js, despejar). */
-function mapClear(){if(!PL||!PL.despejar)return;var m=curMap();m.tokens=PL.despejar(m.tokens,{auto:S.ia.mode==="auto",cofre:isChest,vivo:function(r){return!!(pc(r)||find(r))}})}
+var mapDest=null; /* las figuras y el rumbo del mapa al que se llega, antes de despejarlo (escGuarda) */
+function mapClear(){var m=curMap();mapDest={d:m.id,t:JSON.parse(JSON.stringify(m.tokens)),r:m.rum?Object.assign({},m.rum):null};if(!PL||!PL.despejar)return;m.tokens=PL.despejar(m.tokens,{auto:S.ia.mode==="auto",cofre:isChest,vivo:function(r){return!!(pc(r)||find(r))}})}
 function placesCtx(s){var L=s.places||[];return L.length?"LUGARES DE LA HISTORIA: "+L.map(function(p){return p.title+(p.map&&mapHasImg(p.map)?" (con mapa)":" (sin imagen todavía)")}).join("; ")+".":""}
 /* ---- miniaturas de ambientación en capítulos y lugares, y visor con todas las de la historia ---- */
 var AMBG={L:[],i:0,busy:""};
@@ -7553,6 +7566,7 @@ function lead(m){var t=BASE+"\n\n"+MODES[m].rules;
   if(m==="auto"){var p=[];for(var i=0;i<8;i++)p.push(d(20));t+="\n\nPara las tiradas de d20 de monstruos y PNJ usa, en este orden, estos resultados que ya se han tirado con dados reales: "+p.join(", ")+"."}
   if(m!=="copiloto"){if(!oriOn())t+="\n\nCuando estalle un combate no lo resuelvas tú: termina tu respuesta con una línea exactamente así: [COMBATE: nombre de la criatura x cantidad], o con varios tipos separados por comas, [COMBATE: criatura x cantidad, otra criatura x cantidad], usando solo criaturas de esta lista: "+BL().map(function(x){return x[0]}).join(", ")+". El panel tirará los dados y después te contará cómo acabó. Si el combate no va de matar a todos, añade antes otra línea con el objetivo, exactamente con una de estas formas: [OBJETIVO: aguantar 4 rondas], [OBJETIVO: proteger a nombre], [OBJETIVO: jefe] o [OBJETIVO: tarea que hay que completar].";
     t+="\n\nCuando la escena cambie de lugar, carga el mapa que encaje con una línea exactamente así: [MAPA: nombre del mapa], usando el nombre de uno de los lugares de la historia o de los mapas disponibles. Hazlo en tu primera respuesta y cada vez que la escena cambie de sitio. Prefiere los lugares que ya tienen mapa; si la escena exige un lugar nuevo, usa igualmente la marca con su nombre y el panel preparará un tablero en blanco y pedirá su imagen."+(story()&&placesCtx(story())?" "+placesCtx(story()):"")+" Al empezar una escena nueva o un combate añade una línea que empiece por «Colocación:» explicando a quien dirige en qué zona del mapa poner a los personajes, a las criaturas y los objetos importantes, y después una marca exactamente así: [COLOCAR: Nombre=columna,fila; Nombre=columna,fila], con casillas dentro del tamaño del mapa.";
+    var hv=story();if(hv&&hv.escV&&hv.escV===S.mapId)t+="\n\nQuien dirige ha devuelto la escena a «"+mapName(S.mapId)+"». Sigue desde ese lugar, aunque la última narración hablara de otro, y no cargues otro mapa hasta que los personajes vayan allí.";
     var em=escMapas();if(em.sig)t+="\n\nMAPA SIGUIENTE, si la historia sigue lo previsto: "+em.sig.n+". Cuando la narración llegue allí, y no antes, cárgalo con [MAPA: "+em.sig.n+"]. No fuerces a los jugadores a ir ni les adelantes que es el siguiente.";
     t+="\n\nTIRADAS DE LOS PERSONAJES: conoces la ficha de cada uno, más abajo. Cuando una acción sea incierta, decide qué personaje concreto la hace según lo que haya dicho y no la resuelvas ni pidas cifras: termina con una línea exactamente así por cada personaje implicado: [TIRADA: nombre del personaje | habilidad, característica o salvación | CD]. El panel tira el d20, suma el modificador exacto de su ficha y te escribe el resultado; entonces narra la consecuencia sin cambiarlo. Si actúa todo el grupo, pide una tirada por personaje. Ten en cuenta su velocidad, sus conjuros y los espacios que le quedan: no le dejes lanzar un conjuro que no tiene o para el que no le quedan espacios.";
     if(TR)t+=" "+TR.encargo(hideLv());

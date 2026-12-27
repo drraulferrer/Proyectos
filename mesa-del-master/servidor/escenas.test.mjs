@@ -151,3 +151,47 @@ test("visitar apunta el mapa y empieza de cero al cambiar de capítulo", () => {
   assert.deepEqual(E.visitar({ m: "mp", c: "c1", v: ["mp"] }, "mm", "c1"), { m: "mm", c: "c1", v: ["mp", "mm"] });
   assert.deepEqual(E.visitar({ m: "mm", c: "c1", v: ["mp", "mm"] }, "mx", "c2"), { m: "mx", c: "c2", v: ["mx"] });
 });
+
+/* ---------- volver a la escena anterior ---------- */
+const hay = (...ids) => (id) => ids.includes(id);
+
+test("apuntar guarda de dónde se viene sin tocar la lista original y con tope", () => {
+  const P = Object.freeze([]), a = E.apunta(P, { m: "mp", d: "mm" });
+  assert.deepEqual([P.length, a.length, a[0].m], [0, 1, "mp"]);
+  let L = null; for (let i = 0; i < 30; i++) L = E.apunta(L, { m: "m" + i, d: "x" });
+  assert.deepEqual([L.length, L[L.length - 1].m], [12, "m29"]);
+  assert.deepEqual(E.apunta(a, { m: "mm", d: "mm" }), a, "quedarse en el mismo mapa no es un cambio de escena");
+  assert.deepEqual(E.apunta(a, null), a);
+});
+
+test("anterior da el último mapa que sigue existiendo y lo que queda detrás", () => {
+  const L = [{ m: "mp", d: "mm" }, { m: "mm", d: "roto" }, { m: "roto", d: "mx" }];
+  const r = E.anterior(L, hay("mp", "mm", "mx"));
+  assert.equal(r.foto.m, "mm");
+  assert.deepEqual(r.resto.map((x) => x.m), ["mp"]);
+  assert.equal(E.anterior(L, hay()), null);
+  assert.equal(E.anterior(undefined, hay("mp")), null);
+});
+
+test("al volver, el lugar cargado por error sigue siendo el siguiente", () => {
+  const s = { ...aventura(), esc: { m: "mp", c: "c1", v: ["mp"] } }, antes = s.esc;
+  const foto = { m: "mp", c: "c1", e: antes, d: "mm" };
+  s.esc = E.visitar(s.esc, "mm", "c1");
+  assert.notEqual(toca(s).sig.map, "mm");
+  s.esc = E.regreso(foto, s.esc, "c1");
+  assert.deepEqual(s.esc, antes);
+  assert.deepEqual([toca(s).ahora.map, toca(s).sig.map], ["mp", "mm"]);
+});
+
+test("volver a una escena sin nada apuntado, o de otro capítulo", () => {
+  assert.equal(E.regreso({ m: "mp", c: "c1", e: null }, { m: "mm", c: "c1", v: ["mm"] }, "c1"), null);
+  assert.deepEqual(E.regreso({ m: "mm", c: "c1", e: { m: "mm", c: "c1", v: ["mm"] } }, { m: "mx", c: "c2", v: ["mx"] }, "c2"), { m: "mm", c: "c2", v: ["mx", "mm"] });
+});
+
+test("las figuras del mapa cargado por error se reponen solo si nadie las ha movido", () => {
+  const antes = [{ id: "t1", x: 1, y: 1 }], puestas = [{ id: "t2", x: 3, y: 3 }];
+  const foto = { m: "mp", d: "mm", t: antes, h: E.huella(puestas) };
+  assert.deepEqual(E.repone(foto, puestas), antes);
+  assert.equal(E.repone(foto, [{ id: "t2", x: 4, y: 3 }]), null);
+  assert.equal(E.repone({ m: "mp", d: "mm" }, puestas), null);
+});
