@@ -1379,7 +1379,7 @@ label{display:flex;flex-direction:column;gap:3px}
         <div class="stack">
           <div class="card"><h2>Progreso</h2><div id="sd-sum" class="stack" style="gap:10px"></div></div>
           <div class="card"><h2>Botín del grupo</h2><div id="sd-loot"></div>
-            <form id="loot-form" class="bar dm" autocomplete="off"><label style="flex:1 1 12em">Añadir al botín<input id="loot-x" placeholder="Llave de plata, 30 po…" style="width:100%"></label><button type="submit">Añadir</button></form><div class="bar dm"><button type="button" id="loot-ai" class="ghost">Proponer botín con IA</button></div><p id="loot-msg" class="sub dm" role="status"></p></div>
+            <form id="loot-form" class="bar dm" autocomplete="off"><label style="flex:1 1 12em">Añadir al botín<input id="loot-x" placeholder="Llave de plata, 30 po…" style="width:100%"></label><button type="submit">Añadir</button></form><div class="bar dm"><button type="button" id="loot-ai" class="ghost">Proponer botín con IA</button><button type="button" data-td-abre>Abrir la tienda</button></div><p id="loot-msg" class="sub dm" role="status"></p></div>
           <div class="card"><h2>Objetos de la historia</h2><div id="sd-items"></div>
             <div class="bar dm"><button type="button" class="pri" id="it-find">Crear los objetos de esta historia</button><button type="button" id="it-all" class="kie-only">Generar las imágenes que faltan</button><button type="button" id="it-stop" class="ghost" hidden>Parar</button></div>
             <p id="it-lote" class="sub dm" role="status"></p>
@@ -2151,6 +2151,9 @@ label{display:flex;flex-direction:column;gap:3px}
   .ps-rsvp{display:flex;gap:8px;flex-wrap:wrap}
   #ps-cal{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ps-letter .ps-reu{align-self:flex-start;background:#fbf4e0;color:#2a1d0c;border-color:#b9a678}
   #reu-dlg{border:0;padding:0;background:none;color:inherit;width:min(640px,calc(100% - 24px));max-height:calc(100dvh - 24px)}#reu-dlg::backdrop{background:rgba(0,0,0,.6)}#reu-dlg textarea{width:100%}
+  #td{border:0;padding:0;background:none;color:inherit;width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 24px)}#td::backdrop{background:rgba(0,0,0,.6)}#td .dlg-in{width:100%}#td .fgrid .wide{grid-column:1/-1}#td .fgrid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .td-l{list-style:none;margin:0;padding:0;max-height:46dvh;overflow:auto}.td-l li{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.td-l .t{flex:1;min-width:0}
+  .td-l small{display:block;color:var(--muted)}.td-l .td-p{color:var(--brass)}.td-l .td-g{border:0;padding:14px 0 2px;color:var(--muted);font-size:.85rem}.td-l .bar{flex-wrap:nowrap;gap:4px}.td-l details p{margin-top:4px}
   .ps-fe{display:flex;flex-direction:column;gap:18px}.fe-dia{display:flex;flex-direction:column;gap:6px}.fe-dia .ps-rsvp{flex-wrap:nowrap;gap:6px}.fe-dia .ps-rsvp button{flex:1 1 0;padding:6px 4px}.ps-letter .fe-dia .sub{color:#5b4526}
   .fe-fila{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--divider)}.fe-fila>div:first-child{flex:1 1 14em;min-width:0}.fe-fila span.sub{display:block}
   .ps-rsvp button{flex:1 1 6em;min-height:44px}
@@ -2620,7 +2623,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="ritmo.js?v=8"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="visor-grupo.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script><script src="metas.js?v=1"></script><script src="preguntas.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=5"></script>
-<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=1"></script>
+<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=1"></script><script src="tienda.js?v=1"></script>
 <script src="expansiones.js?v=8"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
@@ -4609,7 +4612,7 @@ function mochHtml(p){var L=mochOf(p),id=p.id;
       (c?'<button type="button" class="ghost" data-moch="'+id+'" data-moch-i="'+i+'" data-moch-d="-1" aria-label="Gastar uno de '+esc(o.n)+'">−</button><button type="button" class="ghost" data-moch="'+id+'" data-moch-i="'+i+'" data-moch-d="1" aria-label="Uno más de '+esc(o.n)+'">+</button>':"")+
       '<button type="button" class="ghost" data-moch="'+id+'" data-moch-i="'+i+'" data-moch-d="x" aria-label="Quitar '+esc(o.n)+' de la mochila">✕</button></span></li>'}).join("")+'</ul>':'<p class="sub">Vacía.</p>')+
     '<form class="moch-add fgrid" data-moch-add="'+id+'" autocomplete="off"><label>Objeto<input name="n" maxlength="60" required placeholder="Poción de curación"></label><label>Cantidad<input name="c" type="number" min="0" max="9999" placeholder="Sin contar"></label>'+
-    '<label class="wide">Cuándo y cómo se usa<input name="u" maxlength="300" placeholder="Acción: recupera 2d4+2 PG"></label><div class="bar"><button type="submit">Añadir a la mochila</button></div></form></details>'}
+    '<label class="wide">Cuándo y cómo se usa<input name="u" maxlength="300" placeholder="Acción: recupera 2d4+2 PG"></label><div class="bar"><button type="submit">Añadir a la mochila</button></div></form>'+(window.TIENDA&&story()&&roster().indexOf(p)>=0?'<div class="bar"><button type="button" class="ghost" data-td-abre data-td-pc="'+id+'">Comprar o vender</button></div>':"")+'</details>'}
 function mochCambia(p,fn){p.mochila=fn(mochOf(p).slice());touch()}
 $("#ch-cards").addEventListener("click",function(e){var b=e.target.closest("[data-moch]");if(!b)return;var p=pc(b.getAttribute("data-moch")),i=+b.getAttribute("data-moch-i"),d=b.getAttribute("data-moch-d");if(!p)return;
   mochCambia(p,function(L){if(!L[i])return L;if(d==="x")return L.filter(function(x,j){return j!==i});return L.map(function(o,j){return j===i?{n:o.n,c:Math.max(0,Math.min(9999,(o.c|0)+(+d))),u:o.u||""}:o})})});
@@ -7587,6 +7590,7 @@ function iaCtx(){var L=[],mw=muCtx(3000);if(mw)L.push(mw);
     if(hs.npcs.length)L.push("PNJ DE LA HISTORIA:\n"+hs.npcs.slice(0,25).map(function(n){return"- "+n.name+" ("+[n.role,n.where,(NST[n.st]||NST.neutral)[0].toLowerCase()].filter(Boolean).join(", ")+")"+(n.wants?". Quiere: "+n.wants:"")+(n.secret?". Secreto que los jugadores no conocen: "+n.secret:"")}).join("\n"));
     var oq=hs.quests.filter(function(q){return q.st==="abierta"});if(oq.length)L.push("MISIONES ABIERTAS:\n"+oq.map(function(q){return"- "+q.title+(q.giver?", encargo de "+q.giver:"")+(q.reward?", recompensa: "+q.reward:"")}).join("\n"));
     if((hs.loot||[]).length)L.push("BOTÍN DEL GRUPO: "+hs.loot.slice(-12).map(function(o){return o.x}).join("; "));
+    var tdx=window.tdLinea?window.tdLinea(hs):"";if(tdx)L.push(tdx);
     if(hs.chapters.length)L.push("CAPÍTULOS:\n"+hs.chapters.map(function(c,i){return"- "+(i+1)+". "+c.title+" ("+(c.st==="hecho"?"completado":c.st==="curso"?"en curso":"pendiente")+")"+(c.note?": "+c.note:"")+(mapName(c.map)?" [mapa: "+mapName(c.map)+"]":c.mapHint?" [mapa que conviene: "+c.mapHint+"]":"")+(RT?RT.ctxCapitulo(c,c.st==="curso"):"")+(TRM&&c.st==="curso"?TRM.ctxCapitulo(c):"")+(picOn(hs)&&c.st==="curso"?PIC.ctxCapitulo(CODICE,c):"")}).join("\n"));var trx=TRM?TRM.ctx(ELN?ELN.alDia(hs.trama,grpR(hs)):hs.trama):"";if(trx)L.push(trx);var mcc=curChap(hs),mtx=MT?MT.ctx(hs,mcc>=0?hs.chapters[mcc].id:"",roster()):"";if(mtx)L.push(mtx);
     var rtx=RT?RT.ctxNarrador(hs.chapters,curChap(hs)):"";if(rtx)L.push(rtx);var orx=ORI?ORI.ctx(hs.origen,roster()):"";if(orx)L.push(orx);
     var ls=hs.sessions[hs.sessions.length-1];if(ls&&ls.x)L.push("ÚLTIMA SESIÓN JUGADA:\n"+ls.x.slice(0,800))}
@@ -9923,6 +9927,53 @@ document.addEventListener("click",function(e){if(!window.REUNION||!e.target.clos
       else if(k==="otra")navigator.share({text:t}).catch(function(er){if(er&&er.name!=="AbortError")$("#reu-msg").textContent="No se ha podido compartir. Copia el mensaje."});
       else if(k==="copia"){x.select();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){$("#reu-msg").textContent="Mensaje copiado."},function(){$("#reu-msg").textContent="Selecciona el mensaje y cópialo a mano."});else $("#reu-msg").textContent="Selecciona el mensaje y cópialo a mano."}})}
   reuPinta();d.showModal()});
+/* ---- la tienda (tienda.js): comprar y vender equipo de la SRD con las monedas de la mochila de cada personaje ---- */
+var TDA=window.TIENDA,TD={cat:null,pide:null,k:"general",t:"pueblo",pj:"",q:"",n:1},TD_CARGA="Cargando el catálogo…";
+function tdCarga(){if(!TDA)return Promise.reject(new Error("sin tienda.js"));if(TD.cat)return Promise.resolve(TD.cat);
+  if(!TD.pide)TD.pide=fetch("data/srd-equipo.json").then(function(r){if(!r.ok)throw new Error("equipo: "+r.status);return r.json()})
+    .then(function(d){var L=TDA.limpia(d);if(!L.length)throw new Error("equipo: catálogo vacío");TD.cat=L;return L}).catch(function(e){TD.pide=null;console.error("catálogo de la tienda",e);throw e});
+  return TD.pide}
+function tdDe(s){return TDA&&s?TDA.estado(s.tienda):null}
+/* Lo que se usa desde fuera de este bloque: el botón de «La mesa» y la línea que recibe el máster IA. Si el catálogo aún no ha llegado se pide y la línea sale en la petición siguiente. */
+window.tdDe=tdDe;window.tdLinea=function(s){if(!tdDe(s))return"";if(TD.cat)return TDA.ctx(TD.cat,s.tienda);tdCarga().catch(function(){});return""};
+function tdQuien(){var R=roster();for(var i=0;i<R.length;i++)if(R[i].id===TD.pj)return R[i];return R[0]||null}
+function tdBolsa(){var el=$("#td-bolsa"),p=tdQuien();if(!el)return;var b=p?TDA.bolsa(mochOf(p)):0;
+  el.textContent=!p?"No hay personajes en esta historia: se pueden mirar los precios, pero no comprar.":b?p.name+" lleva "+TDA.precio(b)+".":p.name+" no lleva monedas. Se añaden en su ficha, dentro de «Mochila», con el nombre «Monedas de oro»."}
+function tdLista(){var el=$("#td-l");if(!el||!TD.cat)return;var p=tdQuien(),M=p?mochOf(p):[],L=TDA.busca(TDA.surtido(TD.cat,TD.k,TD.t),TD.q),g="";
+  el.innerHTML=L.length?L.map(function(a){var cab=a.g!==g&&!TD.q?'<li class="td-g">'+esc(TDA.GRUPOS[a.g])+'</li>':"",w=TDA.peso(a.w),i=TD.cat.indexOf(a);g=a.g;
+    return cab+'<li><span class="t"><b>'+esc(a.n)+'</b> <span class="td-p">'+esc(TDA.precio(a.p))+'</span>'+(w?' <span class="sub">'+esc(w)+'</span>':"")+(a.u?'<small>'+esc(a.u)+'</small>':"")+(a.d?'<details><summary>Descripción</summary><p>'+esc(a.d)+'</p></details>':"")+'</span>'+
+      (p?'<span class="bar"><button type="button" data-td-c="'+i+'" aria-label="Comprar '+esc(a.n)+'">Comprar</button>'+(!TDA.servicio(a)&&TDA.lleva(M,a)?'<button type="button" class="ghost" data-td-v="'+i+'" aria-label="Vender '+esc(a.n)+'">Vender</button>':"")+'</span>':"")+'</li>'}).join("")
+    :'<li class="sub">'+(TD.q?"Nada con ese nombre en esta tienda.":"Esta tienda no tiene nada a la venta en una población de este tamaño.")+'</li>'}
+function tdPinta(){var d=$("#td"),s=story();if(!d||!s)return;var R=roster(),ab=tdDe(s),p=tdQuien();
+  function op(L,v){return L.map(function(x){return'<option value="'+esc(x[0])+'"'+(x[0]===v?" selected":"")+'>'+esc(x[1])+'</option>'}).join("")}
+  d.innerHTML='<div class="dlg-in"><div class="rowb"><h2 id="td-t">Tienda</h2><button type="button" class="ghost" data-td="cerrar" aria-label="Cerrar">✕</button></div>'+
+    '<div class="fgrid"><label>Tipo<select id="td-k">'+op(TDA.TIENDAS.map(function(x){return[x.k,x.n]}),TD.k)+'</select></label><label>Población<select id="td-tam">'+op(TDA.TAM,TD.t)+'</select></label>'+
+    (R.length?'<label>Quién compra<select id="td-pj">'+op(R.map(function(x){return[x.id,x.name]}),p.id)+'</select></label>':"")+
+    '<label>Cantidad<input id="td-n" type="number" min="1" max="99" value="'+TD.n+'"></label><label class="wide">Buscar<input id="td-q" type="search" maxlength="40" autocomplete="off" value="'+esc(TD.q)+'"></label></div>'+
+    '<p id="td-bolsa"></p><label class="ck"><input type="checkbox" id="td-ia"'+(ab?" checked":"")+'> Abierta en la escena: el máster IA usa estos precios</label>'+
+    '<label class="wide" id="td-nom-l"'+(ab?"":" hidden")+'>Nombre de la tienda<input id="td-nom" maxlength="60" autocomplete="off" placeholder="La Forja de Durn" value="'+esc(ab?ab.n:"")+'"></label>'+
+    '<ul id="td-l" class="td-l"></ul><p class="sub" id="td-msg" role="status"></p></div>';
+  tdBolsa();if(TD.cat){tdLista();return}
+  $("#td-msg").textContent=TD_CARGA;tdCarga().then(function(){var m=$("#td-msg");if(m&&m.textContent===TD_CARGA)m.textContent="";tdLista()},function(){var m=$("#td-msg");if(m)m.textContent="No se ha podido cargar el catálogo. Comprueba la conexión y vuelve a abrir la tienda."})}
+/* La tienda abierta se guarda en la historia: mientras lo esté, el máster IA recibe su surtido y sus precios. */
+function tdAbierta(){var c=$("#td-ia"),n=$("#td-nom");if(!c)return;stEdit(function(s){var e=c.checked?TDA.estado({k:TD.k,t:TD.t,n:n?n.value:""}):null;if(e)s.tienda=e;else delete s.tienda},false);if(window.ladoDraw)window.ladoDraw()}
+function tdMueve(i,compra){var a=TD.cat&&TD.cat[i],p=tdQuien(),el=$("#td-msg");if(!a||!p||!el)return;var n=TD.n,r=compra?TDA.compra(mochOf(p),a,n):TDA.vende(mochOf(p),a,n),que=(n>1?n+" × ":"")+a.n;
+  if(!r.ok){el.textContent=r.por==="falta"?p.name+" no puede pagar "+que+": le falta"+(/^1 \S+$/.test(TDA.precio(r.falta))?" ":"n ")+TDA.precio(r.falta)+".":r.por==="tope"?"En una línea de la mochila caben 9999 como mucho.":r.por==="nada"?"Por "+que+" no dan nada: vale "+TDA.precio(a.p*n)+" y se revende a la mitad.":p.name+" no lleva "+que+".";return}
+  var t=p.name+(!compra?" vende ":TDA.servicio(a)?" paga ":" compra ")+que+" por "+TDA.precio(compra?r.paga:r.cobra)+".";logAct(t);mochCambia(p,function(){return r.mochila});
+  el.textContent=t+" "+(r.queda?"Lleva "+TDA.precio(r.queda)+".":"Se queda sin monedas.");tdBolsa();tdLista()}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-td-abre]");if(!b||!TDA||!story())return;var d=$("#td");
+  if(!d){d=document.createElement("dialog");d.id="td";d.setAttribute("aria-labelledby","td-t");document.body.appendChild(d);
+    d.addEventListener("click",function(ev){if(ev.target===d||ev.target.closest('[data-td="cerrar"]')){d.close();return}
+      var c=ev.target.closest("[data-td-c]"),v=ev.target.closest("[data-td-v]");if(c)tdMueve(+c.dataset.tdC,true);else if(v)tdMueve(+v.dataset.tdV,false)});
+    d.addEventListener("input",function(ev){if(ev.target.id==="td-q"){TD.q=ev.target.value;tdLista()}else if(ev.target.id==="td-n")TD.n=Math.max(1,Math.min(99,parseInt(ev.target.value,10)||1))});
+    d.addEventListener("change",function(ev){var id=ev.target.id;
+      if(id==="td-k"||id==="td-tam"){TD.k=$("#td-k").value;TD.t=$("#td-tam").value;if($("#td-ia").checked)tdAbierta();tdLista()}
+      else if(id==="td-pj"){TD.pj=ev.target.value;tdBolsa();tdLista()}
+      else if(id==="td-ia"){$("#td-nom-l").hidden=!ev.target.checked;tdAbierta()}
+      else if(id==="td-nom")tdAbierta()});
+    d.addEventListener("close",function(){var c=$("#td-ia");if(c&&c.checked&&story())tdAbierta()})}
+  var ab=tdDe(story());if(ab){TD.k=ab.k;TD.t=ab.t}if(b.dataset.tdPc)TD.pj=b.dataset.tdPc;TD.q="";TD.n=1;tdPinta();d.showModal()});
+setTimeout(function(){if(tdDe(story()))tdCarga().catch(function(){})},0);
 /* ---- la votación de fechas en la página del jugador ---- */
 function feDe(){return FE&&PS.snap?FE.limpia(PS.snap.fe,FE.hoy()):[]}
 function feVotos(){var mine=psMine();return FE.votos(PS.fe||(mine&&mine.fe),feDe())}
@@ -10476,7 +10527,7 @@ var DIR=window.DIRIGIR||null;
 function ladoDraw(){var el=$("#mesa-lado"),s=story();if(!el||!DIR)return;if(!s){pinta(el,'<p class="sub">Elige una historia para jugar.</p>');return}
   var G=DIR.grupo(roster(),S.combat.list),Q=DIR.misiones(s.quests),foco=document.activeElement&&/^ml-(notas|obj)$/.test(document.activeElement.id),ob=objDe(s),pr=objPropone(s);
   var html=escenaHtml(true)+'<div class="ml-sec"><h2>Grupo</h2>'+(G.length?'<ul class="ml-list">'+G.map(function(p){var r=DIR.pct(p);return'<li><span class="t"><b>'+esc(p.n)+'</b><span class="sub">'+p.hp+' / '+p.max+' PG</span></span><div class="bar2 hp"><i class="'+(r<=25?"low":r<=60?"half":"")+'" style="width:'+r+'%"></i></div>'+(p.estados.length?'<span class="chips">'+p.estados.map(function(k){return'<span class="chip">'+esc(k)+'</span>'}).join("")+'</span>':"")+'</li>'}).join("")+'</ul>':'<p class="sub">No hay personajes en esta historia.</p>')+
-    '<div class="bar"><button type="button" data-lado-rest="corto">Descanso corto</button><button type="button" data-lado-rest="largo">Descanso largo</button></div>'+(s.live?spotHtml():"")+'</div>'+
+    '<div class="bar"><button type="button" data-lado-rest="corto">Descanso corto</button><button type="button" data-lado-rest="largo">Descanso largo</button>'+(window.tdDe?'<button type="button" data-td-abre>'+(window.tdDe(s)?"Ver la tienda abierta":"Abrir la tienda")+'</button>':"")+'</div>'+(s.live?spotHtml():"")+'</div>'+
     '<div class="ml-sec"><h2>Misiones abiertas</h2>'+(Q.length?'<ul class="ml-list">'+Q.map(function(q){return'<li><span class="t"><b>'+esc(q.t)+'</b>'+(q.de?'<span class="sub">Encargo de '+esc(q.de)+'</span>':"")+'</span></li>'}).join("")+'</ul>':'<p class="sub">No hay misiones abiertas.</p>')+
       '</div><div class="ml-sec"><h2><label for="ml-obj">Objetivo a la vista de los jugadores</label></h2><input id="ml-obj" maxlength="'+OBJETIVO.MAX+'" placeholder="Bajar al muelle antes de la marea">'+(!ob&&pr?'<button type="button" id="ml-obj-q" class="ghost">Poner «'+esc(pr.x)+'»</button>':"")+'</div>'+
     '<div class="ml-sec"><h2><label for="ml-notas">Notas de la sesión</label></h2><textarea id="ml-notas" rows="5" placeholder="Nombres improvisados, deudas, lo que prometieron"></textarea></div>';
