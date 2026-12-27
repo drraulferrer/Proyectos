@@ -4489,7 +4489,7 @@ var KITTXT={breath:"tiene un aliento de área que recarga con 5 o 6 en 1d6",pois
 function monKit(c){var n=flat(c.base||c.name),cr=crNum(c.cr),k=null;
   if(/drag|draco|sierpe/.test(n))k="breath";else if(/trol/.test(n))k="regen";else if(/zombi/.test(n))k="undying";
   else if(/oso|mimico|cubo|tentac|constrictor|pulpo|cangrejo/.test(n))k="grab";else if(/arana|serpiente|escorpi|estirge|necrofago|ciempies|avispa/.test(n))k="poison";
-  else if(/ogro|gigante|toro|jabali|minotauro/.test(n))k="knock";else if(/goblin|bandido|picaro|ladron|espia/.test(n)&&!/capitan/.test(n))k="nimble";
+  else if(/ogro|^gigante|toro|jabali|minotauro/.test(n))k="knock";else if(/(^|[^b])goblin|bandido|picaro|ladron|espia/.test(n)&&!/capitan/.test(n))k="nimble";
   else if(/lobo|kobold|rata|hiena|chacal|hobgoblin|sectario|guardia|soldado/.test(n))k="pack";else if(/esqueleto/.test(n))k=null;
   else if(/osgo|orco|maton|capitan|berserk|gnoll/.test(n)||cr>=3)k="frenzy";
   return k?{k:k,dc:Math.min(16,11+Math.floor(cr/2)),f:Math.max(2,Math.round(cr)+2)+"d6"}:null}
@@ -4822,7 +4822,7 @@ function sheetApply(p,j){var n=0,c=j.caracteristicas;sheet(p);
   if(num(j.cd_conjuros)>0)p.sdc=num(j.cd_conjuros);if(j.ataque_conjuros!=null&&sgnNum(j.ataque_conjuros))p.satk=sgnNum(j.ataque_conjuros);
   return n>=3?"Ficha completa rellenada: características, "+p.sv.length+" salvaciones, "+p.sk.length+" habilidades"+(p.cast?" y "+p.spells.length+" conjuros que el panel conoce":"")+".":"No he encontrado las características: rellena la ficha completa a mano."}
 /* ---- ataques de oportunidad y alcance de los conjuros ---- */
-var SPRNG={"Curar heridas":1.5,"Manos ardientes":4.5,"Ola atronadora":4.5,"Terror":9,"Risa horrible":9,"Bendición":9,"Bola de fuego":45,"Relámpago":30,"Dormir":27,"Orbe cromático":27,"Proyectil mágico":36,"Saeta guía":36,"Rayo abrasador":36,"Descarga de fuego":36,"Descarga sobrenatural":36,"Toque helado":36};
+var SPRNG={"Curar heridas":1.5,"Manos ardientes":4.5,"Ola atronadora":4.5,"Terror":9,"Risa horrible":9,"Bendición":9,"Bola de fuego":45,"Relámpago":30,"Orbe cromático":27,"Proyectil mágico":36,"Saeta guía":36,"Rayo abrasador":36,"Descarga de fuego":36,"Descarga sobrenatural":36,"Toque helado":1.5};
 function oppByHeroes(c,mt,L){L.forEach(function(x){var h=x.c,p=isPc(h)&&pc(h.pcId);if(!p||hpOf(c)<=0||hpOf(h)<=0||h.react||anyOf(h,SKIP)||has(h,"Cegado")||has(c,"Invisible")||cellDist(mt,x.t)<=1)return;h.react=1;
     clog("Ataque de oportunidad: "+view(c).name+" se aleja de "+view(h).name+", que gasta su reacción en un golpe.");pcStrike(h,p,c,p.atk==null?5:int(p.atk,5),p.dmg||"1d8+3",{},false,false);
     why("Cuando un enemigo sale del alcance de un personaje sin destrabarse, este puede gastar su reacción, una por ronda, en un ataque cuerpo a cuerpo.")})}
