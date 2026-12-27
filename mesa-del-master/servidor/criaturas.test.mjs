@@ -103,3 +103,54 @@ test("fuente dice de dónde sale una criatura y si sus cifras son estimadas", ()
   assert.deepEqual(F({ libro: "Propia" }), { t: "Propia", est: true });
   assert.deepEqual(F({}), { t: "Sin manual", est: false });
 });
+
+/* ---- el tamaño de una criatura de la historia ---- */
+const FILA = ["Sapo de la ciénaga", 12, 30, 1, "1", 4, "1d8+2", 1, "un lengüetazo", null, "Verde y verrugoso", "Propia"];
+
+test("TAMANOS lista los seis tamaños, de menor a mayor", () => {
+  assert.deepEqual(C.TAMANOS, ["diminuto", "pequeño", "mediano", "grande", "enorme", "gargantuesco"]);
+  assert.equal(C.POS_TAM, 15); /* detrás del aspecto, que ASPECTO guarda en la 14 */
+});
+
+test("tamNorma reduce lo escrito a uno de los seis tamaños, o a nada", () => {
+  const casos = { Grande: "grande", " ENORME ": "enorme", pequeno: "pequeño", "pequeña": "pequeño", gargantuesca: "gargantuesco", Large: "grande", huge: "enorme",
+    tiny: "diminuto", small: "pequeño", medium: "mediano", Gargantuan: "gargantuesco", "Medium or small": "mediano", mediana: "mediano" };
+  Object.keys(casos).forEach((k) => assert.equal(C.tamNorma(k), casos[k], k));
+  ["", "raro", null, undefined, 3, {}, "<b>"].forEach((t) => assert.equal(C.tamNorma(t), "", String(t)));
+});
+
+test("tamano lee el tamaño guardado en la fila de la criatura", () => {
+  assert.equal(C.tamano(FILA), "");
+  assert.equal(C.tamano(FILA.concat(["", "", "", "grande"])), "grande");
+  assert.equal(C.tamano(FILA.concat(["", "", "", "Huge"])), "enorme");
+  assert.equal(C.tamano(FILA.concat(["", "", "", { t: "x" }])), "");
+  assert.equal(C.tamano(null), "");
+  assert.equal(C.tamano("grande"), "");
+});
+
+test("conTamano devuelve una fila nueva con el tamaño en su sitio y no toca la que recibe", () => {
+  const antes = JSON.stringify(FILA), m = C.conTamano(FILA, "Grande");
+  assert.equal(JSON.stringify(FILA), antes);
+  assert.notEqual(m, FILA);
+  assert.equal(m.length, 16);
+  assert.deepEqual(m.slice(0, 12), FILA);
+  assert.deepEqual(m.slice(12, 15), ["", "", ""]); /* cuerpo, referencia y aspecto, vacíos */
+  assert.equal(m[15], "grande");
+  assert.equal(C.tamano(m), "grande");
+  /* conserva lo que la fila ya llevaba detrás */
+  const larga = FILA.concat(["cuerpo1", "ref1", { f: "criatura", t: "a toad", d: "x" }, "mediano", "algo más"]);
+  const n = C.conTamano(larga, "enorme");
+  assert.deepEqual(n.slice(12, 15), larga.slice(12, 15));
+  assert.equal(n[15], "enorme");
+  assert.equal(n[16], "algo más");
+});
+
+test("conTamano sin tamaño no alarga la fila, y quita el que hubiera", () => {
+  assert.deepEqual(C.conTamano(FILA, ""), FILA);
+  assert.deepEqual(C.conTamano(FILA, "no existe"), FILA);
+  assert.notEqual(C.conTamano(FILA, ""), FILA);
+  const con = C.conTamano(FILA, "grande");
+  assert.equal(C.conTamano(con, "")[15], "");
+  assert.equal(C.tamano(C.conTamano(con, null)), "");
+  assert.deepEqual(C.conTamano(null, "grande"), []);
+});

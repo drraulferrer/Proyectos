@@ -127,5 +127,24 @@
     return { t: "Sin manual", est: false };
   }
 
-  g.CRIATURAS = { fuente: fuente, bestiarios: bestiarios, contexto: contexto, TOPE: TOPE, clave: clave, enTexto: enTexto, texto: texto, leer: leer, nuevas: nuevas, sueltas: sueltas, leerIntegracion: leerIntegracion };
+  /* El tamaño de una criatura de la historia va en su fila, detrás del aspecto (ASPECTO.POS, la 14). Con él, el libro
+     para imprimir saca a 38 mm la ficha de las grandes. Se guarda siempre uno de los seis de TAMANOS, o nada. */
+  var TAMANOS = ["diminuto", "pequeño", "mediano", "grande", "enorme", "gargantuesco"], POS_TAM = 15;
+  var TAM_RE = [/^(?:diminut[oa]|tiny)$/, /^(?:pequen[oa]|small)$/, /^(?:median[oa]|medium(?: or small)?)$/, /^(?:grande|large)$/, /^(?:enorme|huge)$/, /^(?:gargantuesc[oa]|gargantuan)$/];
+  function tamNorma(t) {
+    var k = typeof t === "string" ? clave(t) : "", i = -1;
+    TAM_RE.forEach(function (re, j) { if (i < 0 && re.test(k)) i = j; });
+    return i < 0 ? "" : TAMANOS[i];
+  }
+  function tamano(m) { return Array.isArray(m) ? tamNorma(m[POS_TAM]) : ""; }
+  /* Una fila nueva con ese tamaño. Sin tamaño, la fila que no lo tenía se queda como estaba, sin alargarla. */
+  function conTamano(m, tam) {
+    var n = arr(m).slice(), t = tamNorma(tam);
+    if (!n.length || (!t && n.length <= POS_TAM)) return n;
+    while (n.length < POS_TAM) n.push("");
+    n[POS_TAM] = t;
+    return n;
+  }
+
+  g.CRIATURAS = { TAMANOS: TAMANOS, POS_TAM: POS_TAM, tamNorma: tamNorma, tamano: tamano, conTamano: conTamano, fuente: fuente, bestiarios: bestiarios, contexto: contexto, TOPE: TOPE, clave: clave, enTexto: enTexto, texto: texto, leer: leer, nuevas: nuevas, sueltas: sueltas, leerIntegracion: leerIntegracion };
 })(typeof window !== "undefined" ? window : globalThis);

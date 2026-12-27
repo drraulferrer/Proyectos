@@ -94,9 +94,10 @@
   /* Una criatura grande, enorme o gargantuesca no cabe en una casilla: su ficha es la de 38 mm. */
   function grande(tam) { return GRANDE.test(llano(tam)); }
 
-  /* El libro no guarda el tamaño de sus criaturas. Esta copia se lo apunta a las que no lo traen con el de la fila del
-     bestiario que se llame igual (filas con el formato de data/srd-monstruos.json: nombre en la columna 0 y tamaño en
-     la 3). Lo que no está en el bestiario se queda sin tamaño y su ficha mide una casilla. */
+  /* El libro trae en tam el tamaño que cada criatura tenía en la historia; los libros antiguos no lo guardaban. Esta
+     copia se lo apunta a las que no lo traen con el de la primera fila que se llame igual (filas con el formato de
+     data/srd-monstruos.json: nombre en la columna 0 y tamaño en la 3). La que no sale en ninguna se queda sin tamaño
+     y su ficha mide una casilla. */
   function conTamano(b, filas) {
     var F = arr(filas).filter(Array.isArray);
     b = b || {};
