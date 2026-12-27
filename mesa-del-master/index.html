@@ -1638,8 +1638,8 @@ label{display:flex;flex-direction:column;gap:3px}
         <p class="sub">Una pulgada (2,54 cm) por casilla, para jugar con miniaturas. Salen el dibujo, la cuadrícula y las puertas, sin figuras.</p>
         <div class="bar"><label>Papel<select id="imp-papel"><option value="a4">A4</option><option value="carta">Carta</option></select></label>
           <label id="imp-tinta-l" style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input id="imp-tinta" type="checkbox" checked style="min-height:0"> Fondo claro, gasta menos tinta</label>
-          <button type="button" id="imp-go">Crear el PDF</button></div>
-        <p id="imp-msg" class="sub" role="status"></p></details>
+          <button type="button" id="map-pdf-go">Crear el PDF</button></div>
+        <p id="map-pdf-msg" class="sub" role="status"></p></details>
       <div class="bar"><button type="button" id="map-del" class="ghost hurt">Eliminar este mapa</button></div>
     </details>
   </section>
@@ -10704,10 +10704,10 @@ function impImg(m,I,R){var e=I.naturalWidth/m.w;return{foto:function(h){var l=h.
 function impCarga(m){return new Promise(function(si,no){mapSrc(m,function(u){if(!u){no({msg:"La imagen de este mapa no está guardada en este dispositivo."});return}var I=new Image();if(/^https?:/.test(u))I.crossOrigin="anonymous";
   I.onload=function(){si(I)};I.onerror=function(){no({msg:"El sitio donde está la imagen no deja copiarla. Descárgala y súbela con «Imagen desde un archivo»."})};I.src=u})})}
 function impHojas(m){var z=mzDe(m),R=impMarco(m);return{R:R,z:z,n:MAPAPDF.hojas(R.c,R.f,$("#imp-papel").value,z?impMaz(z,true).vacia:null).L.length}}
-function impDraw(){if(!window.MAPAPDF||!$("#map-imp").open)return;var m=curMap(),hx=CQ.esHex(m),H=hx?null:impHojas(m),mucho=H&&H.n>MAPAPDF.MAX;$("#imp-tinta-l").hidden=!H||!H.z;$("#imp-go").disabled=hx||mucho;
-  $("#imp-msg").textContent=hx?"Solo se imprimen mapas de casillas cuadradas.":mucho?"Este mapa ocuparía "+H.n+" hojas y el máximo son "+MAPAPDF.MAX+". Revisa las casillas a lo ancho.":(H.n===1?"1 hoja":H.n+" hojas")+" de mapa y una con el plano de montaje."}
+function impDraw(){if(!window.MAPAPDF||!$("#map-imp").open)return;var m=curMap(),hx=CQ.esHex(m),H=hx?null:impHojas(m),mucho=H&&H.n>MAPAPDF.MAX;$("#imp-tinta-l").hidden=!H||!H.z;$("#map-pdf-go").disabled=hx||mucho;
+  $("#map-pdf-msg").textContent=hx?"Solo se imprimen mapas de casillas cuadradas.":mucho?"Este mapa ocuparía "+H.n+" hojas y el máximo son "+MAPAPDF.MAX+". Revisa las casillas a lo ancho.":(H.n===1?"1 hoja":H.n+" hojas")+" de mapa y una con el plano de montaje."}
 $("#map-imp").addEventListener("toggle",impDraw);$("#imp-papel").onchange=impDraw;
-$("#imp-go").onclick=function(){var b=this,m=curMap(),H=impHojas(m),el=$("#imp-msg");b.disabled=true;el.textContent="Preparando el PDF…";
+$("#map-pdf-go").onclick=function(){var b=this,m=curMap(),H=impHojas(m),el=$("#map-pdf-msg");b.disabled=true;el.textContent="Preparando el PDF…";
   (H.z||!m.src?Promise.resolve(null):impCarga(m)).then(function(I){var F=H.z?impMaz(H.z,$("#imp-tinta").checked):I?impImg(m,I,H.R):{};
     var by=MAPAPDF.crea({nombre:m.name,cols:H.R.c,filas:H.R.f,papel:$("#imp-papel").value,vacia:F.vacia,foto:F.foto,rejilla:CQ.grosor(m)>0,salas:H.z?H.z.salas:[],
       muros:MURO.lista(m.mur,null).map(function(e){return[e[0]+H.R.dx,e[1]+H.R.dy,e[2],e[3]]})});
