@@ -38,5 +38,8 @@ test("desde la mesa se añaden criaturas y se llega a cada vista completa", () =
 });
 
 test("la pantalla de los jugadores no enseña el panel del máster aunque se abra en la mesa", () => {
-  assert.match(html, /body\.mesa\.players :is\(#mesa-tabs,#mesa-lado,#mesa-lee,#mesa-son,#tab-ia,#tab-combate\)\{display:none!important\}/);
+  assert.match(html, /body\.mesa\.players:not\(\.prueba\) :is\(#mesa-tabs,#mesa-lado,#mesa-lee,#mesa-son,#tab-ia,#tab-combate\)\{display:none!important\}/);
+  /* La excepción es «Probar como jugador», que pinta su propio panel: la clase solo se pone en esa copia. */
+  assert.equal(html.split('classList.add("prueba")').length, 2);
+  assert.match(html, /if\(PRU\)\{\(function\(\)\{\s*document\.body\.classList\.add\("prueba"\)/);
 });
