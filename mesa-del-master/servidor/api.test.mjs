@@ -1766,6 +1766,25 @@ test("las reacciones las ve toda la mesa unos segundos y no entran en el chat", 
   assert.deepEqual((await ve(clave)).reac, []);
 });
 
+test("quién ha practicado lo dice cada jugador y solo lo ve el máster", async () => {
+  const { env, api, id, clave } = await montar();
+  env.DB.raw.exec("DROP TABLE IF EXISTS practicas"); // en una base anterior la tabla se crea sola
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const b = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Beto" })).data;
+  const r = "mesas/" + id + "/practica", chat = async (tk) => (await api("GET", "mesas/" + id + "/chat", undefined, tk)).data;
+  assert.deepEqual((await chat(clave)).practicas, {});
+  assert.equal((await api("PUT", r, { v: 3 }, a.token)).estado, 200);
+  assert.equal((await api("PUT", r, { v: 1 }, a.token)).estado, 200);
+  assert.deepEqual((await chat(clave)).practicas, { [a.id]: 1 });
+  for (const tk of [a.token, b.token]) assert.ok(!/practica/.test(JSON.stringify(await chat(tk))));
+  assert.ok(!/practica/.test(JSON.stringify((await api("GET", "mesas/" + id)).data)));
+  for (const v of [0, 4, 1.5, "1", null]) assert.equal((await api("PUT", r, { v }, a.token)).estado, 400);
+  assert.equal((await api("PUT", r, { v: 1 }, clave)).estado, 403);
+  assert.equal((await api("PUT", r, { v: 1 })).estado, 403);
+  await api("DELETE", "mesas/" + id + "/jugadores/" + a.id, undefined, clave);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM practicas").get().n, 0);
+});
+
 test("el color de los dados lo elige cada jugador y lo ve toda la mesa", async () => {
   const { env, api, id, clave } = await montar();
   const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
