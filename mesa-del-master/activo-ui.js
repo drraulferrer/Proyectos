@@ -2,22 +2,23 @@
    crea(x): x = { esc, api(ruta, cuerpo), tiradas(), pruebas(), clave, cambia(), pantalla() }. pantalla: avisa de que la cámara se enciende o se apaga. */
 (function (g) {
   "use strict";
-  var A = g.ACTIVO, P = g.ACTIVO_POSE;
+  var A = g.ACTIVO, P = g.ACTIVO_POSE, N = g.ACTIVO_RED;
   /* El detector de posturas es de terceros y pesa: se carga al abrir la cámara. Mientras sus ficheros no estén en la carpeta, CAMARA es false y solo sale la vía sin cámara. */
-  var CAMARA = false, DET = "./terceros/mediapipe/";
+  var CAMARA = true, DET = "./terceros/mediapipe/";
   var HUESOS = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
 
   function detector() {
-    return import(DET + "vision_bundle.mjs").then(function (m) {
-      return m.FilesetResolver.forVisionTasks(DET + "wasm").then(function (v) {
-        var con = function (d) { return m.PoseLandmarker.createFromOptions(v, { baseOptions: { modelAssetPath: DET + "pose_landmarker_lite.task", delegate: d }, runningMode: "VIDEO", numPoses: 2 }); };
-        return con("GPU").catch(function () { return con("CPU"); });
-      });
+    var x = N.navegador(), wasm = "wasm/vision_wasm_internal.wasm", modelo = "pose_landmarker_lite.task";
+    return Promise.all([import(DET + "vision_bundle.mjs"), N.trae(wasm, x), N.trae(modelo, x)]).then(function (r) {
+      var m = r[0], u = URL.createObjectURL(new Blob([r[1]], { type: "application/wasm" })), v = { wasmLoaderPath: x.base + DET.slice(2) + "wasm/vision_wasm_internal.js", wasmBinaryPath: u };
+      var con = function (d) { return m.PoseLandmarker.createFromOptions(v, { baseOptions: { modelAssetBuffer: new Uint8Array(r[2]), delegate: d }, runningMode: "VIDEO", numPoses: 2 }); };
+      return con("GPU").catch(function () { return con("CPU"); }).then(function (det) { URL.revokeObjectURL(u); return det; }, function (e) { URL.revokeObjectURL(u); throw e; });
     });
   }
   function falloCam(e) {
     return e && e.name === "NotAllowedError" ? "No hay permiso para usar la cámara. Dáselo a esta página en los ajustes del navegador, o haz la serie sin cámara." :
-      e && e.name === "NotFoundError" ? "Este dispositivo no tiene cámara. Haz la serie sin ella." : "No se ha podido abrir la cámara. Prueba otra vez o haz la serie sin ella.";
+      e && e.name === "NotFoundError" ? "Este dispositivo no tiene cámara. Haz la serie sin ella." :
+      e && e.name === "DescargaError" ? "No se ha podido descargar el contador. Prueba con otra conexión o haz la serie sin cámara." : "No se ha podido abrir la cámara. Prueba otra vez o haz la serie sin ella.";
   }
 
   function crea(x) {
@@ -68,7 +69,7 @@
       hacer: function () {
         var s = V.s;
         return cabeza(esc(nombre(s.k)), true) + '<p class="ac-num">' + s.n + '</p><p class="ac-u">' + A.EJ[s.k].u + "</p>" +
-          (CAMARA ? '<div class="bar">' + boton("cam", "Contar con la cámara", "pri") + "</div>" : "") + '<p class="sub">' + (CAMARA ? "Si prefieres no usarla, hazla" : "Hazla") + " a tu ritmo y avisa al terminar. El máster te da los puntos.</p>" + '<div class="bar">' + boton("hecha", "Serie hecha", CAMARA ? "" : "pri", va) + "</div>";
+          (CAMARA ? '<div class="bar">' + boton("cam", "Contar con la cámara", "pri") + "</div>" : "") + '<p class="sub">' + (CAMARA ? "Ponte de frente o algo de lado, con el cuerpo entero a la vista. La primera vez se descargan unos 10 MB. Si prefieres no usar la cámara, haz la serie" : "Hazla") + " a tu ritmo y avisa al terminar. El máster te da los puntos.</p>" + '<div class="bar">' + boton("hecha", "Serie hecha", CAMARA ? "" : "pri", va) + "</div>";
       },
       cam: function () {
         return '<div class="ac-cam"><video id="ac-v" playsinline muted></video><canvas id="ac-c" aria-hidden="true"></canvas><p class="ac-num" id="ac-n" aria-live="off"></p><p class="ac-av" id="ac-av" role="status">Abriendo la cámara…</p></div>' +
@@ -162,7 +163,7 @@
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { fallo(c, null); return; }
       navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }).then(function (st) {
         if (cam !== c) { st.getTracks().forEach(function (t) { t.stop(); }); return null; }
-        c.st = st; v.srcObject = st; dice("Preparando el contador…");
+        c.st = st; v.srcObject = st; dice("Preparando el contador. La primera vez tarda más, porque se descarga…");
         return Promise.all([detector(), v.play()]);
       }).then(function (r) { if (!r) return; if (cam !== c) { r[0].close(); return; } c.det = r[0]; bucle(c, v); }).catch(function (e) { fallo(c, e); });
     }

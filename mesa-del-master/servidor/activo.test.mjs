@@ -137,6 +137,11 @@ test("con pocas imágenes por segundo la marcha pide ir más despacio, y deja de
   c = corre(c, Array(20).fill([marcha(172, 172)]), 66); assert.equal(c.aviso, "");
   const s = corre(arranca("sentadillas"), Array(12).fill([pierna(172)]), 300); assert.doesNotMatch(s.aviso, /despacio/, "las sentadillas tienen margen");
 });
+test("en la marcha, que el detector mueva también la otra pierna ni suma ni pide ir más despacio", () => {
+  let c = arranca("marcha"), av = new Set();
+  for (let i = 0; i < 4; i++) for (const [a, b] of [[172, 172], [110, 172], [110, 112], [172, 112], [172, 172], [172, 172], [172, 172]]) { c = corre(c, [[marcha(a, b)]], 100); av.add(c.aviso); }
+  assert.equal(c.n, 4); assert.ok(![...av].some((x) => /Más despacio/.test(x)), [...av].join("|"));
+});
 test("la pantalla se mantiene encendida mientras graba la cámara, aunque el ajuste esté quitado", () => {
   const h = readFileSync(new URL("../index.html", import.meta.url), "utf8"), u = readFileSync(new URL("../activo-ui.js", import.meta.url), "utf8");
   assert.match(h, /siempre:function\(\)\{return dspMesa\(\)\|\|acGraba\(\)\},quiere:function\(\)\{return dspMesa\(\)\|\|acGraba\(\)\|\|/);
