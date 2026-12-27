@@ -10,3 +10,5 @@ Esta obra incluye material procedente del documento de referencia del sistema 5.
 - `srd-equipo.json`: 234 artículos del capítulo «Equipo» de la SRD 5.2.1 en español (armas, armaduras, herramientas, equipo de aventureros, monturas y vehículos, comida y alojamiento, asalariados y lanzamiento de conjuros), con nombre, precio, peso, propiedades y descripción, extraídos del PDF oficial en español. El precio va en piezas de cobre y el peso en gramos. El reparto en tipos de tienda que hace `tienda.js` es propio del proyecto.
 
 Los retratos de `img/srd/` son ilustraciones propias generadas para este proyecto; no proceden de la SRD ni de ningún manual.
+
+Las fotos de artículos de `img/tienda/` son también ilustraciones propias, generadas para este proyecto el 27-dic-2026 a partir de descripciones genéricas de cada objeto (un frasco, un saquito, un manojo de muérdago); no proceden de la SRD ni de ningún manual.

@@ -43,6 +43,11 @@
   function deTienda(k) { for (var i = 0; i < TIENDAS.length; i++) if (TIENDAS[i].k === k) return TIENDAS[i]; return null; }
   function cuantos(n) { n = ent(n); return n == null || n < 1 ? 1 : Math.min(MAX, n); }
 
+  /* La foto de un artículo es img/tienda/<i>.webp, y <i> sale de su nombre: sin tildes, en minúsculas y con guiones. */
+  var FOTO = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  function slug(n) { return flat(n).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60); }
+  function foto(a) { return a && typeof a.i === "string" && FOTO.test(a.i) && a.i.length <= 60 ? "img/tienda/" + a.i + ".webp" : ""; }
+
   /* Lo que llega del fichero no se da por bueno: solo pasan los campos conocidos y con su tipo. */
   function limpia(datos) {
     return lista(datos && datos.art).reduce(function (L, a) {
@@ -55,6 +60,7 @@
       if (l != null && l > 1 && l <= 1000) o.l = l;
       if (m === 0 || m === 1 || m === 2) o.m = m;
       if (pone) o.pone = pone;
+      if (typeof a.i === "string" && a.i.length <= 60 && FOTO.test(a.i)) o.i = a.i;
       return L.concat([o]);
     }, []);
   }
@@ -236,5 +242,5 @@
 
   g.TIENDA = { MONEDAS: MONEDAS, TAM: TAM, GRUPOS: GRUPOS, TIENDAS: TIENDAS, limpia: limpia, precio: precio, peso: peso, bolsa: bolsa, monedas: monedas, servicio: servicio, uso: uso, lleva: lleva,
     compra: compra, vende: vende, surtido: surtido, busca: busca, estado: estado, ctx: ctx,
-    titulo: titulo, lugar: lugar, pedido: pedido, clave: clave, deClave: deClave, articulo: articulo, atiende: atiende, hecho: hecho, motivo: motivo };
+    titulo: titulo, lugar: lugar, slug: slug, foto: foto, pedido: pedido, clave: clave, deClave: deClave, articulo: articulo, atiende: atiende, hecho: hecho, motivo: motivo };
 })(typeof window !== "undefined" ? window : globalThis);
