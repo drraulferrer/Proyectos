@@ -249,6 +249,8 @@ const PEDIDOS = "CREATE TABLE IF NOT EXISTS pedidos_pj (jugador TEXT PRIMARY KEY
 const conPedidos = (db, fn) => conTabla(db, "pedidos_pj", PEDIDOS, fn);
 const DADOS = "CREATE TABLE IF NOT EXISTS dados (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, c INTEGER NOT NULL)";
 const conDados = (db, fn) => conTabla(db, "dados", DADOS, fn);
+const PRACTICAS = "CREATE TABLE IF NOT EXISTS practicas (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, v INTEGER NOT NULL)";
+const conPracticas = (db, fn) => conTabla(db, "practicas", PRACTICAS, fn);
 const TAREAS = "CREATE TABLE IF NOT EXISTS tareas_meshy (id TEXT PRIMARY KEY, mesa TEXT NOT NULL, t INTEGER NOT NULL)";
 const HABLANDO = "CREATE TABLE IF NOT EXISTS hablando (jugador TEXT PRIMARY KEY, mesa TEXT NOT NULL, t INTEGER NOT NULL)";
 const MARCHA = "CREATE TABLE IF NOT EXISTS marcha (mesa TEXT PRIMARY KEY, d TEXT NOT NULL, t INTEGER NOT NULL)";
@@ -575,6 +577,7 @@ async function crearMesa(db, env, req) {
     await conVistas(db, () => db.prepare("DELETE FROM vistas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conDados(db, () => db.prepare("DELETE FROM dados WHERE mesa NOT IN (SELECT id FROM mesas)").run());
+    await conPracticas(db, () => db.prepare("DELETE FROM practicas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conBanderas(db, () => db.prepare("DELETE FROM banderas WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conLimites(db, () => db.prepare("DELETE FROM limites WHERE mesa NOT IN (SELECT id FROM mesas)").run());
     await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa NOT IN (SELECT id FROM mesas)").run());
@@ -647,6 +650,7 @@ async function borrarMesa(db, mesa) {
   await conVistas(db, () => db.prepare("DELETE FROM vistas WHERE mesa=?").bind(mesa.id).run());
   await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa=?").bind(mesa.id).run());
   await conDados(db, () => db.prepare("DELETE FROM dados WHERE mesa=?").bind(mesa.id).run());
+  await conPracticas(db, () => db.prepare("DELETE FROM practicas WHERE mesa=?").bind(mesa.id).run());
   await conBanderas(db, () => db.prepare("DELETE FROM banderas WHERE mesa=?").bind(mesa.id).run());
   await conLimites(db, () => db.prepare("DELETE FROM limites WHERE mesa=?").bind(mesa.id).run());
   await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa=?").bind(mesa.id).run());
@@ -919,6 +923,16 @@ async function colorDado(db, mesa, q, req) {
   return bien({ c });
 }
 
+/* La partida de práctica (practica.js): 1 la ha terminado, 2 la ha pasado saltándose pasos, 3 dice que ya conoce la app.
+   Solo la ve el máster: la lista de jugadores la recibe todo el grupo, así que no va ahí. */
+async function apuntaPractica(db, mesa, q, req) {
+  if (!q || !q.j) throw new Fallo(403, "Esto es para los jugadores de la mesa.");
+  const v = (await cuerpo(req, 100)).v;
+  if (!Number.isInteger(v) || v < 1 || v > 3) throw new Fallo(400, "Ese estado de la práctica no existe.");
+  await conPracticas(db, () => db.prepare("INSERT OR REPLACE INTO practicas(jugador,mesa,v) VALUES(?,?,?)").bind(q.j.id, mesa.id, v).run());
+  return bien({ v });
+}
+
 async function cambiarYo(db, mesa, q, req) {
   if (!q || !q.j) throw new Fallo(401, "Entra en la mesa antes.");
   const b = await cuerpo(req, 2000);
@@ -992,7 +1006,7 @@ async function leerChat(db, mesa, q, url) {
     lecturaPausa(db, mesa),
     lecturaReacciones(db, mesa),
     [db.prepare("SELECT d FROM marcha WHERE mesa=? AND t>?").bind(mesa.id, Date.now() - LIM.marcha), MARCHA],
-    ...(q.dm ? [] : [lecturaPruebas(db, mesa, q.j.id), ...ACT.lectura(db, mesa, q.j.id)]),
+    ...(q.dm ? [[db.prepare("SELECT p.jugador,p.v FROM jugadores j JOIN practicas p ON p.jugador=j.id WHERE j.mesa=?").bind(mesa.id), PRACTICAS]] : [lecturaPruebas(db, mesa, q.j.id), ...ACT.lectura(db, mesa, q.j.id)]),
   ];
   const deLista = L.length;
   const R = (await deUnViaje(db, [...L, ...lecturaLista(db, mesa)])).map((r) => r.results);
@@ -1009,7 +1023,7 @@ async function leerChat(db, mesa, q, url) {
     marcha: enMarcha ? objeto(enMarcha.d) : { on: false },
     reac,
     pruebas: q.dm ? [] : R[deLista - 3].map(pruebaMovil),
-    ...(q.dm ? {} : { activo: ACT.movil(R[deLista - 2][0], R[deLista - 1]) }),
+    ...(q.dm ? { practicas: Object.fromEntries(R[deLista - 1].map((x) => [x.jugador, x.v])) } : { activo: ACT.movil(R[deLista - 2][0], R[deLista - 1]) }),
     t: mesa.t,
     yo: q.dm ? "dm" : q.j.id,
     primero: q.dm ? vivos.ad : vivos.a,
@@ -1902,6 +1916,7 @@ export async function atender(req, env, tras) {
     if (p.length === 3 && p[2] === "pausa" && M === "PUT") return await pedirPausa(db, mesa, q);
     if (p.length === 3 && p[2] === "pausa" && M === "DELETE") return soloDm(q), await quitarPausa(db, mesa);
     if (p.length === 3 && p[2] === "dado" && M === "PUT") return await colorDado(db, mesa, q, req);
+    if (p.length === 3 && p[2] === "practica" && M === "PUT") return await apuntaPractica(db, mesa, q, req);
     if (p.length === 3 && p[2] === "yo" && M === "PATCH") return await cambiarYo(db, mesa, q, req);
     if (p.length === 3 && p[2] === "ficha" && M === "PUT") return await guardarFicha(db, mesa, q, req);
     if (p.length === 3 && p[2] === "ficha" && M === "GET") return await verFichas(db, mesa, q);
@@ -2018,6 +2033,7 @@ export async function atender(req, env, tras) {
       await conHablando(db, () => db.prepare("DELETE FROM hablando WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conPruebas(db, () => db.prepare("DELETE FROM pruebas WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conDados(db, () => db.prepare("DELETE FROM dados WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
+      await conPracticas(db, () => db.prepare("DELETE FROM practicas WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conBanderas(db, () => db.prepare("DELETE FROM banderas WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conLimites(db, () => db.prepare("DELETE FROM limites WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());
       await conOrigenes(db, () => db.prepare("DELETE FROM origenes WHERE mesa=? AND jugador=?").bind(mesa.id, String(p[3]).slice(0, 20)).run());

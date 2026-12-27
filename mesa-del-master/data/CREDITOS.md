@@ -8,6 +8,7 @@ Esta obra incluye material procedente del documento de referencia del sistema 5.
 - `../progresion.js`: rasgos de clase y subclase por nivel, dotes, armas con su maestría y linajes de especie de la SRD 5.2.1, extraídos del PDF oficial en español; las descripciones de dotes y maestrías están resumidas por este proyecto.
 - `srd-glosario.json`: 138 entradas del glosario de reglas de la SRD 5.2.1 en español, extraídas del PDF oficial.
 - `srd-equipo.json`: 234 artículos del capítulo «Equipo» de la SRD 5.2.1 en español (armas, armaduras, herramientas, equipo de aventureros, monturas y vehículos, comida y alojamiento, asalariados y lanzamiento de conjuros), con nombre, precio, peso, propiedades y descripción, extraídos del PDF oficial en español. El precio va en piezas de cobre y el peso en gramos. El reparto en tipos de tienda que hace `tienda.js` es propio del proyecto.
+- `srd-magicos.json`: 316 objetos del capítulo «Objetos mágicos» de la SRD 5.2.1 en español, extraídos del PDF oficial, con tipo, rareza, sintonización y descripción. Las variantes (+1, +2 y +3, pociones de curación, pergaminos por nivel) van por separado, las descripciones largas están recortadas y el resumen de más de setenta está redactado por este proyecto.
 
 Los retratos de `img/srd/` son ilustraciones propias generadas para este proyecto; no proceden de la SRD ni de ningún manual.
 

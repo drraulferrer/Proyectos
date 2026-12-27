@@ -16,7 +16,7 @@
   var GRUPOS = { "arma-s": "Armas sencillas", "arma-m": "Armas marciales", "arm-l": "Armaduras ligeras", "arm-m": "Armaduras medias", "arm-p": "Armaduras pesadas", "escudo": "Escudos",
     "herr": "Herramientas de artesano", "herr-o": "Otras herramientas", "instr": "Instrumentos musicales", "juego": "Juegos", "avent": "Equipo de aventureros", "canal": "Canalizadores",
     "munic": "Munición", "paquete": "Paquetes", "mont": "Monturas y otros animales", "arreo": "Arreos y vehículos de tiro", "vehic": "Barcos y aeronaves", "comida": "Comida y bebida",
-    "posada": "Alojamiento", "asal": "Asalariados", "conj": "Lanzamiento de conjuros" };
+    "posada": "Alojamiento", "asal": "Asalariados", "conj": "Lanzamiento de conjuros", "hist": "De esta historia" };
   /* k: clave; n: cómo sale en la lista; c: cómo se dice en una frase; g: grupos enteros; s: artículos sueltos por nombre */
   var TIENDAS = [
     { k: "todo", n: "Todo el catálogo", c: "mercado" },
@@ -118,6 +118,11 @@
     return MONEDAS.reduce(function (L, m, i) { return visto[i] || !C[i] ? L : L.concat([{ n: m[0], c: C[i], u: "" }]); }, L);
   }
 
+  /* La mochila con esas piezas de cobre de más, en oro, plata y cobre. */
+  function ingresa(mochila, pc) { pc = ent(pc); return pc > 0 ? conMonedas(mochila, cobra(cuentas(mochila), pc)) : lista(mochila); }
+  /* La mochila después de soltar pc piezas de cobre, con el cambio hecho; null si no llega. */
+  function gasta(mochila, pc) { var C = cuentas(mochila); return total(C) < pc ? null : conMonedas(mochila, paga(C, pc)); }
+
   function servicio(a) {
     return !!a && (a.g === "posada" || a.g === "asal" || a.g === "conj" || /^Comida /.test(a.n) || a.n === "Estabulado por día" || a.n === "Jarra de cerveza");
   }
@@ -176,15 +181,31 @@
   }
   function busca(L, q) { q = flat(q); return q ? lista(L).filter(function (a) { return flat(a.n).indexOf(q) >= 0; }) : lista(L); }
 
-  /* La tienda abierta en la escena, tal como se guarda en la historia: { k, t, n (nombre que le da el máster) } */
+  /* Artículos que solo vende esa tienda y salen de la historia (un mapa, una llave): { n, p (pc), u (para qué sirve) }. Viajan con la
+     tienda abierta, así que el servidor los cobra igual que los del catálogo. Sin los caracteres que recursos.js quita de la mochila. */
+  var PROPIOS = 4, PROPIO_MAX = 1000000;
+  function propios(L, max) {
+    return lista(L).map(function (a) {
+      var n = txt(a && a.n, 200).replace(/[&"`]/g, "").replace(/\s+/g, " ").trim().slice(0, 60).trim(), p = ent(a && a.p);
+      return n && p > 0 && p <= PROPIO_MAX ? { n: n, p: p, u: txt(a.u, 400).replace(/[&"`]/g, "").slice(0, 200).trim() } : null;
+    }).filter(Boolean).slice(0, max || PROPIOS);
+  }
+  /* La tienda abierta en la escena, tal como se guarda en la historia: { k, t, n (nombre que le da el máster), x (artículos propios, si hay) } */
   function estado(v) {
     if (!v || typeof v !== "object" || !deTienda(v.k)) return null;
-    return { k: v.k, t: TAM[deTam(v.t === undefined ? "pueblo" : v.t)][0], n: txt(v.n, 60) };
+    var e = { k: v.k, t: TAM[deTam(v.t === undefined ? "pueblo" : v.t)][0], n: txt(v.n, 60) }, x = propios(v.x);
+    return x.length ? { k: e.k, t: e.t, n: e.n, x: x } : e;
   }
+  /* El catálogo con los artículos propios delante. Uno que se llame como otro del catálogo no entra: manda el precio de la SRD. */
+  function conPropios(L, cat, x, max) {
+    var ya = lista(cat).map(function (a) { return flat(a.n); });
+    return propios(x, max).filter(function (a) { return ya.indexOf(flat(a.n)) < 0; }).map(function (a) { return a.u ? { n: a.n, g: "hist", p: a.p, u: mayus(a.u) } : { n: a.n, g: "hist", p: a.p }; }).concat(L);
+  }
+  function surtidoDe(cat, v) { var e = estado(v); return e ? conPropios(surtido(cat, e.k, e.t), cat, e.x) : []; }
   function ctx(cat, v) {
-    var e = estado(v), L = e ? surtido(cat, e.k, e.t) : [];
-    if (!L.length) return "";
-    var t = deTienda(e.k), cab = "TIENDA ABIERTA EN LA ESCENA: " + (e.n ? e.n + " (" + t.c + ", " + TAM[deTam(e.t)][2] + ")" : t.c + " " + TAM[deTam(e.t)][2]) + ". Precios de la SRD, fijos; el equipo se revende a mitad de precio. No inventes otros precios ni artículos que no estén aquí: ";
+    var e = estado(v), T = surtidoDe(cat, v), L = T.filter(function (a) { return a.g !== "hist"; }), X = T.filter(function (a) { return a.g === "hist"; });
+    if (!T.length) return "";
+    var t = deTienda(e.k), cab = "TIENDA ABIERTA EN LA ESCENA: " + (e.n ? e.n + " (" + t.c + ", " + TAM[deTam(e.t)][2] + ")" : t.c + " " + TAM[deTam(e.t)][2]) + ". Precios de la SRD, fijos; el equipo se revende a mitad de precio. No inventes otros precios ni artículos que no estén aquí" + (X.length ? ". Solo en esta tienda: " + X.map(function (a) { return a.n + " " + precio(a.p) + (a.u ? " (" + a.u + ")" : ""); }).join("; ") + ". Del catálogo: " : ": ");
     var fin = ". El máster apunta las compras en la mochila de cada personaje.";
     var r = L.reduce(function (r, a) { var x = a.n + " " + precio(a.p); return r.corta || cab.length + r.t.length + x.length + fin.length + 70 > CTX ? { t: r.t, corta: true } : { t: r.t ? r.t + "; " + x : x, corta: false }; }, { t: "", corta: false });
     return cab + r.t + (r.corta ? "; y más artículos con su precio en el catálogo del máster" : "") + fin;
@@ -215,7 +236,7 @@
     var e = estado(td), p = pedido(b);
     if (!e) return { ok: false, por: "cerrada" };
     if (!p) return { ok: false, por: "no" };
-    var a = articulo(surtido(cat, e.k, e.t), p.n);
+    var a = articulo(surtidoDe(cat, e), p.n);
     if (!a) return { ok: false, por: "fuera" };
     var r = p.op === "c" ? compra(mochila, a, p.q) : vende(mochila, a, p.q);
     if (!r.ok) return { ok: false, por: r.por, falta: r.falta, a: a, q: p.q };
@@ -240,7 +261,7 @@
     return r.a ? "No llevas eso." : "Ese pedido no se entiende.";
   }
 
-  g.TIENDA = { MONEDAS: MONEDAS, TAM: TAM, GRUPOS: GRUPOS, TIENDAS: TIENDAS, limpia: limpia, precio: precio, peso: peso, bolsa: bolsa, monedas: monedas, servicio: servicio, uso: uso, lleva: lleva,
-    compra: compra, vende: vende, surtido: surtido, busca: busca, estado: estado, ctx: ctx,
+  g.TIENDA = { MONEDAS: MONEDAS, TAM: TAM, GRUPOS: GRUPOS, TIENDAS: TIENDAS, limpia: limpia, precio: precio, peso: peso, bolsa: bolsa, ingresa: ingresa, monedas: monedas, conMonedas: conMonedas, gasta: gasta, servicio: servicio, uso: uso, lleva: lleva,
+    compra: compra, vende: vende, surtido: surtido, surtidoDe: surtidoDe, conPropios: conPropios, busca: busca, estado: estado, ctx: ctx,
     titulo: titulo, lugar: lugar, slug: slug, foto: foto, pedido: pedido, clave: clave, deClave: deClave, articulo: articulo, atiende: atiende, hecho: hecho, motivo: motivo };
 })(typeof window !== "undefined" ? window : globalThis);
