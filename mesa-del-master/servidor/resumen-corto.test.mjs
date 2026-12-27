@@ -30,6 +30,11 @@ test("el conflicto se queda en el resumen, plegado", () => {
   assert.match(html, /<details class="card dm" id="sd-conf" hidden><summary>El conflicto<\/summary>/);
 });
 
+test("el prólogo está en «Capítulos», que es donde se añade, y debajo de ellos", () => {
+  assert.ok(N.BLOQUES.esc.includes("sd-ori") && !N.BLOQUES.res.includes("sd-ori"));
+  assert.ok(html.indexOf('id="sd-ori"') > html.indexOf('id="sd-chaps"'));
+});
+
 test("el modo activo y la marca +18 son dos filas más de los datos de la historia", () => {
   for (const id of ["sd-18", "sd-act"]) assert.ok(html.includes(`<div class="res-fila" id="${id}">`), id);
 });

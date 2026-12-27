@@ -6,13 +6,13 @@
   var PADRE = { res: "res", s0: "res", edit: "res", rev: "res", laz: "res", imp: "res", esc: "esc", lug: "lug", npc: "npc", mon: "mon", obj: "obj", mis: "mis", dia: "dia" };
   var TITULO = { s0: "Sesión 0", edit: "Datos de la historia", rev: "Revisión", laz: "Presentaciones y lazos", imp: "Aventura para imprimir" };
   var BLOQUES = {
-    res: ["sd-prep", "sd-falta", "sd-res", "sd-ori", "sd-trama", "sd-sum"],
+    res: ["sd-prep", "sd-falta", "sd-res", "sd-trama", "sd-sum"],
     s0: ["sd-zero"],
     edit: ["sd-edit", "sd-imp"],
     rev: ["sd-coh"],
     laz: ["sd-union", "lz-box"],
     imp: ["arte-card", "lb-card"],
-    esc: ["sd-chaps"],
+    esc: ["sd-chaps", "sd-ori"],
     lug: ["sd-places"],
     npc: ["sd-npcs"],
     mon: ["sd-mons"],
