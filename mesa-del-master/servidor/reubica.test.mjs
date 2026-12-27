@@ -53,3 +53,7 @@ test("cómo jugar el primer turno va con lo que sabe hacer, no con la ficha", ()
   assert.match(html, /if\(v==="sabe"\)o\+=psPrimero\(h,hh\)\+\(psQueda\(\)\+psSabe\(h\)\|\|/);
   assert.equal(html.split("psPrimero(h,hh)").length, 3, "la función y un solo uso");
 });
+
+test("un aviso con un título largo no ensancha la página en el móvil", () => {
+  assert.match(html, /#sd-falta button\{white-space:normal;overflow-wrap:anywhere;max-width:100%/);
+});
