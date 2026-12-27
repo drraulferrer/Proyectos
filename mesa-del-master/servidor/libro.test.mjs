@@ -249,3 +249,48 @@ test("sin IA, el resultado del combate entra en su apartado y no como jugada", (
   assert.match(x, /## Combate[\s\S]*Lobo x 2[\s\S]*victoria del grupo/);
   assert.doesNotMatch(x, /Seguimos/);
 });
+
+test("una guía de tiradas entera sale en tabla, con la CD en su columna; si falta alguna CD, sigue en lista", () => {
+  const h = L.cuerpo("## Guía de tiradas\n\n- **Leer las marcas**: Sabiduría (Supervivencia) CD 12\n- **Forzar <la> puerta:** Fuerza (Atletismo), CD 15. Si falla, hace ruido.");
+  assert.ok(h.includes('<table class="lb-tir"><thead><tr><th>Qué se intenta</th><th>Prueba</th><th>CD</th></tr></thead><tbody>'));
+  assert.ok(h.includes("<tr><td><b>Leer las marcas</b></td><td>Sabiduría (Supervivencia)</td><td>12</td></tr>"));
+  assert.ok(h.includes("<tr><td><b>Forzar &lt;la&gt; puerta</b><small>Si falla, hace ruido.</small></td><td>Fuerza (Atletismo)</td><td>15</td></tr>"));
+  assert.ok(!L.cuerpo("- **A**: Fuerza CD 12\n- **B**: hablar con Nela").includes("<table"));
+  assert.ok(!L.cuerpo("- **A**: Fuerza CD 12 o 15").includes("<table")); /* dos CD no caben en una columna */
+});
+
+test("las cajas se distinguen: documento para los jugadores, consejo, objetivo y caja normal", () => {
+  assert.equal(L.claseCaja("Carta de Tomé Cid"), "ayuda");
+  for (const t of ["Nota manuscrita", "El diario de Albo", "Cartel de la plaza", "Página arrancada", "Inscripción de la puerta"]) assert.equal(L.claseCaja(t), "ayuda", t);
+  for (const t of ["Rumores", "Tesoro", "Lo que dice la carta", "Cartas de la baraja", "Mensajero herido", "", null]) assert.equal(L.claseCaja(t), "caja", String(t));
+  for (const t of ["Nota para el máster", "Consejo", "Consejo para el DM"]) assert.equal(L.claseCaja(t), "consejo", t);
+  const h = L.cuerpo("OBJETIVO: Que sepan quién apaga el faro.\n\nAYUDA: Carta de Tomé\nNo subas.\n<b>Tomé</b>\n\nCONSEJO: Si se atascan\nQue Nerea lo cuente.");
+  assert.ok(h.includes('<p class="lb-obj"><b>Objetivo de la escena.</b> Que sepan quién apaga el faro.</p>'));
+  assert.ok(h.includes('<aside class="lb-caja lb-ayuda"><h4>Carta de Tomé</h4><p>No subas.</p><p>&lt;b&gt;Tomé&lt;/b&gt;</p></aside>'));
+  assert.ok(h.includes('<aside class="lb-caja lb-consejo"><h4>Si se atascan</h4><p>Que Nerea lo cuente.</p></aside>'));
+});
+
+test("las ayudas de juego se reúnen al final con la escena en la que se entregan", () => {
+  const b = { title: "T", maps: [], secs: [{ t: "El muelle", x: "Llegan.\n\nCAJA: Carta de Tomé\nNo subas.\n\nCAJA: Rumores\nDicen." }, { t: "La torre", x: "AYUDA: Cartel\nSe busca." }] };
+  assert.deepEqual(L.ayudas(b.secs), [{ t: "Carta de Tomé", x: ["No subas."], e: 1 }, { t: "Cartel", x: ["Se busca."], e: 2 }]);
+  const h = L.html(b), fin = h.slice(h.indexOf("<h2>Ayudas de juego</h2>"));
+  assert.ok(fin.includes("Escena 1") && fin.includes("No subas.") && fin.includes("Se busca.") && !fin.includes("Dicen."));
+  assert.ok(h.includes("2 ayudas de juego"));
+  assert.ok(!L.html({ title: "T", secs: [{ t: "A", x: "Nada." }] }).includes("Ayudas de juego"));
+});
+
+test("personajes y criaturas dicen en qué escenas aparecen, sin confundir nombres parecidos", () => {
+  const secs = [{ t: "A", x: "Los **Ahogados de la bruma** rodean a Tomé." }, { t: "B", x: "La capitana Irene habla de lobos." }, { t: "C", x: "Tomé Cid duerme con un ahogado de la bruma." }];
+  assert.deepEqual(L.apareceEn("Ahogado de la bruma", secs), [1, 3]);
+  assert.deepEqual(L.apareceEn("Tomé Cid", secs, true), [1, 3]);
+  assert.deepEqual(L.apareceEn("Capitana Nerea", secs, true), []); /* «capitana» no es su nombre */
+  assert.deepEqual(L.apareceEn("Lob", secs), []);
+  assert.deepEqual(L.apareceEn("", secs, true), []);
+  const h = L.html({ title: "T", secs, maps: [], pnj: [{ name: "Tomé Cid" }], mons: [{ n: "Ahogado de la bruma", ca: 11, pg: 22, vd: "1/2", num: 1 }] });
+  assert.ok(h.includes("<b>Aparece en.</b> Escenas 1 y 3"));
+  assert.ok(h.includes("<b>Aparece en</b> Escenas 1 y 3"));
+});
+
+test("el encargo pide el objetivo, las ayudas de juego y los consejos", () => {
+  for (const x of ["OBJETIVO:", "AYUDA:", "CONSEJO:"]) assert.ok(L.FORMATO.includes(x), x);
+});
