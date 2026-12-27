@@ -5,21 +5,34 @@ import "../recursos.js";
 const L = globalThis.LAZOS, REC = globalThis.RECURSOS;
 const P = [{ id: "a", name: "Vesna", bio: "Creció en un faro. Secreto: vendió a su hermana." }, { id: "b", name: "Brann" }, { id: "c", name: "Lía" }];
 
-test("hasta cuatro personajes se emparejan todos; con más, cada uno tiene al menos dos lazos", () => {
-  assert.deepEqual(L.parejas(["a"], []), []);
-  assert.deepEqual(L.parejas(["a", "b", "c"], []), [["a", "b"], ["a", "c"], ["b", "c"]]);
-  assert.equal(L.parejas(["a", "b", "c", "d"], []).length, 6);
-  const S = L.parejas(["a", "b", "c", "d", "e", "f"], []);
-  assert.equal(S.length, 6);
-  for (const x of "abcdef") assert.equal(S.filter((p) => p.includes(x)).length, 2, x);
+test("todos los personajes de la historia se conocen: salen todas las parejas, sin repetir", () => {
+  assert.deepEqual(L.parejas(["a"]), []);
+  assert.deepEqual(L.parejas(["a", "b", "c"]), [["a", "b"], ["a", "c"], ["b", "c"]]);
+  const S = L.parejas(["a", "b", "c", "d", "e", "f"]);
+  assert.equal(S.length, 15);
+  for (const x of "abcdef") assert.equal(S.filter((p) => p.includes(x)).length, 5, x);
 });
 
-test("un lazo ya escrito se conserva aunque cambie el grupo, y no se repite del revés", () => {
-  const S = L.parejas(["a", "b", "c", "d", "e"], [{ a: "d", b: "a", t: "Primos." }]);
-  assert.equal(S.filter((p) => p.includes("a") && p.includes("d")).length, 1);
-  for (const x of "abcde") assert.ok(S.filter((p) => p.includes(x)).length >= 2, x);
+test("un grupo grande no pierde lazos al guardar ni al enviarlos al móvil", () => {
+  const ids = Array.from({ length: 12 }, (_, i) => "p" + i), T = L.parejas(ids).map(([a, b]) => ({ a, b, t: "Se conocen." }));
+  assert.equal(L.limpia(T).length, 66);
+  assert.equal(REC.limpia({ laz: L.de("p0", T, ids.map((id) => ({ id, name: id }))) }).laz.length, 11);
   assert.equal(L.busca([{ a: "d", b: "a", t: "Primos." }], "a", "d"), "Primos.");
   assert.equal(L.busca([], "a", "d"), "");
+});
+
+test("los lazos parten del comienzo de la historia que conocen los jugadores", () => {
+  const F = { pre: [], par: [["a", "b"]] };
+  const t = L.encargo(P, F, { titulo: "La mina", desc: "El alcalde es el culpable.", inicio: "Una riada os deja en la posada.", hechos: [] });
+  assert.match(t, /CÓMO EMPIEZA LA HISTORIA[^\n]*\nUna riada os deja en la posada\./);
+  assert.match(t, /comienzo/i);
+  assert.ok(!t.includes("El alcalde es el culpable"), "con un comienzo para jugadores, la sinopsis del máster no hace falta");
+  assert.ok(L.encargo(P, F, { titulo: "La mina", desc: "Una mina se inunda." }).includes("Una mina se inunda."));
+});
+
+test("si el prólogo ya se ha jugado, lo que pasó en él manda", () => {
+  const t = L.encargo(P, { pre: [], par: [["a", "b"]] }, { prologo: ["Vesna y Brann salvaron el molino."] });
+  assert.match(t, /PRÓLOGO YA JUGADO[^\n]*\n- Vesna y Brann salvaron el molino\./);
 });
 
 test("limpia: fuera lo roto, lo vacío, lo repetido y uno consigo mismo", () => {
