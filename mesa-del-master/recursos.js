@@ -91,6 +91,10 @@
     if (typeof r.po === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(r.po)) o.po = r.po;
     // el objetivo que el jugador tiene siempre a la vista (objetivo.js)
     if (typeof r.ob === "string" && txt(r.ob, 140)) o.ob = txt(r.ob, 140);
+    // cómo se presenta y de qué conoce a los demás (lazos.js): solo los suyos
+    if (txt(r.pre, 240)) o.pre = txt(r.pre, 240);
+    var laz = (Array.isArray(r.laz) ? r.laz : []).slice(0, LIM.pjs).map(function (x) { x = esObj(x) ? x : {}; return { n: txt(x.n, LIM.nombre), t: txt(x.t, 240) }; }).filter(function (x) { return x.n && x.t; });
+    if (laz.length) o.laz = laz;
     var td = tienda(r.td);
     if (td) o.td = td;
     return o;
