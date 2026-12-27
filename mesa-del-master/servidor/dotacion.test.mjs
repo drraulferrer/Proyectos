@@ -70,3 +70,33 @@ test("el revisor de fichas no cuenta como sobrantes los conjuros siempre prepara
     assert.ok(J.some((x) => x.l === "err"), "los que sobran de verdad siguen avisando");
   }
 });
+
+test("el equipo inicial se pone solo a quien no lleva objetos, y no duplica el dinero", () => {
+  const n = (L) => L.map((x) => x.n), oro = (L) => L.filter((x) => /^Monedas/.test(x.n));
+  const kaelen = Object.freeze({ cls: "Paladín", bg: "Acólito", level: 1 }), r = D.inicial(kaelen);
+  assert.deepEqual(r.mochila, D.equipo("Paladín", "Acólito").map((x) => ({ n: x.n, c: x.c ?? null, u: x.u || "" })));
+  assert.deepEqual([r.clase, r.trasfondo], ["Paladín", "Acólito"]);
+  assert.equal(oro(r.mochila)[0].c, 17);
+  // con monedas encima, o con el dinero de partida ya repartido, solo entran los objetos
+  const rico = Object.freeze({ ...kaelen, mochila: Object.freeze([{ n: "Monedas de plata", c: 5, u: "" }]) });
+  assert.deepEqual(oro(D.inicial(rico).mochila), [{ n: "Monedas de plata", c: 5, u: "" }]);
+  assert.deepEqual(n(D.inicial(rico).mochila).slice(1), n(r.mochila).filter((x) => !/^Monedas/.test(x)));
+  assert.equal(oro(D.inicial({ ...kaelen, din: 1 }).mochila).length, 0);
+  // con un solo objeto ya no se ofrece
+  assert.equal(D.inicial({ ...kaelen, mochila: [{ n: "Carta sellada", c: null, u: "" }] }), null);
+});
+
+test("el equipo inicial reconoce la clase escrita de otra forma y no inventa el de una que no conoce", () => {
+  assert.equal(D.inicial({ cls: "paladin 3", bg: "acolito" }).trasfondo, "Acólito");
+  assert.equal(D.inicial({ cls: "Guerrero (Campeón)", bg: "Marinero" }).clase, "Guerrero");
+  assert.equal(D.inicial({ cls: "Guerrero", bg: "Marinero" }).trasfondo, "");
+  for (const p of [null, {}, { cls: "" }, { cls: "Artífice", bg: "Acólito" }, { cls: "constructor" }, { cls: 7 }]) assert.equal(D.inicial(p), null);
+});
+
+test("el botón del equipo inicial está en la mochila del máster y repite la comprobación al pulsarlo", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const pinta = html.slice(html.indexOf("function mochHtml("), html.indexOf("function mochCambia("));
+  assert.match(pinta, /DOTACION\.inicial\(p\)/);
+  assert.match(pinta, /data-moch-ini/);
+  assert.match(html, /closest\("\[data-moch-ini\]"\)[\s\S]{0,200}DOTACION\.inicial\(p\)/);
+});

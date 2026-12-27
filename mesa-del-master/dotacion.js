@@ -143,6 +143,18 @@
       return o;
     });
   }
+  /* El equipo de partida de un personaje que ya está en el grupo y no lleva objetos: su mochila nueva, o null si no procede.
+     Si ya tiene dinero, o se le repartió el de partida (p.din), las monedas de la clase no se suman. */
+  function clave(t) { return String(t == null ? "" : t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[\/(,]/)[0].replace(/\d+/g, "").trim(); }
+  function busca(tabla, t) { var k = clave(t); return Object.keys(tabla).filter(function (n) { return clave(n) === k; })[0] || ""; }
+  function esMoneda(o) { return /^monedas? de /i.test(String(o && o.n)); }
+  function inicial(p) {
+    var lleva = p && Array.isArray(p.mochila) ? p.mochila : [], cl = p ? busca(DE_LA_CLASE, p.cls) : "";
+    if (!cl || !lleva.every(esMoneda)) return null;
+    var tr = busca(DEL_TRASFONDO, p.bg), sinOro = lleva.length > 0 || !!p.din;
+    var L = equipo(cl, tr).filter(function (o) { return !sinOro || !esMoneda(o); }).map(function (o) { return { n: o.n, c: o.c == null ? null : o.c, u: o.u || "" }; });
+    return { clase: cl, trasfondo: tr, mochila: lleva.concat(L) };
+  }
   function danio(clase, ab) {
     if (!tiene(ARMA, clase)) return "";
     var a = ARMA[clase], m = Math.floor(((ab && ab[a[1]] || 10) - 10) / 2);
@@ -158,5 +170,5 @@
     return r;
   }
 
-  g.DOTACION = { dota: dota, subclase: subclase, conjuros: conjuros, siempre: siempre, admite: admite, equipo: equipo, ORO: ORO, NIVEL_SUB: NIVEL_SUB };
+  g.DOTACION = { dota: dota, subclase: subclase, conjuros: conjuros, siempre: siempre, admite: admite, equipo: equipo, inicial: inicial, ORO: ORO, NIVEL_SUB: NIVEL_SUB };
 })(typeof window !== "undefined" ? window : globalThis);
