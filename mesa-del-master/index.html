@@ -9584,7 +9584,7 @@ function tbAmbOf(m,cb){var k=ES?ES.claveAmb(m):"";if(!k){cb("","");return}var ke
 /* ---- vista 3D y figuras importadas ---- */
 var V3={dm:null,h:"",cache:{},load:null,tok:""},V3OK=!inArtifact&&typeof ResizeObserver==="function";
 function v3Load(){if(V3.load)return V3.load;
-  V3.load=new Promise(function(ok,ko){if(window.V3M){ok(window.V3M);return}var s=document.createElement("script");s.type="module";s.src="vista3d.js?v=13"+(V3.fail?"&r="+V3.fail:"");
+  V3.load=new Promise(function(ok,ko){if(window.V3M){ok(window.V3M);return}var s=document.createElement("script");s.type="module";s.src="vista3d.js?v=14"+(V3.fail?"&r="+V3.fail:"");
     s.onload=function(){if(window.V3M)ok(window.V3M);else ko(new Error("vista3d"))};s.onerror=function(){ko(new Error("vista3d"))};document.head.appendChild(s)});
   V3.load.catch(function(){V3.load=null;V3.fail=(V3.fail||0)+1});return V3.load}
 function v3Id(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{4,40}$/.test(v)?v:""}
@@ -9901,9 +9901,11 @@ function tbSvg(st){var c=st.c,h=['<defs>'+CQ.patron(st,"tbg")+'<clipPath id="tbc
 function tbOwn(t){var mine=psMine();return!!(TB.st&&TB.st.mv&&t.pj&&mine&&mine.pj&&t.n===mine.pj)}
 function tbLocal(st){var now=Date.now(),o={},k;for(k in st)o[k]=st[k];
   o.tk=st.tk.map(function(t){var lo=TB.local[t.i];if(lo&&lo.x===t.x&&lo.y===t.y){delete TB.local[t.i];lo=null}if(!lo||now-lo.t>9000)return t;var c={},q;for(q in t)c[q]=t[q];c.x=lo.x;c.y=lo.y;return c});return o}
+/* La figura en la que se centra el mapa: la que mueve el jugador, la suya aunque no pueda moverla, o la de un personaje. */
+function tbMia(st){return st.tk.filter(tbOwn)[0]||st.tk.filter(function(t){var m=psMine();return t.pj&&m&&t.n===m.pj})[0]||st.tk.filter(function(t){return t.pj})[0]}
 /* La primera vez que se ve cada mapa se acerca a la figura del jugador; después manda su zoom. */
 function tbEncuadra(st){var w=$("#tb-wrap"),k=[st.n,st.w,st.h,st.c].join("|");if(TB.enf===k||TB.d3||!w||!w.clientWidth)return;TB.enf=k;
-  var f=st.tk.filter(tbOwn)[0]||st.tk.filter(function(t){var m=psMine();return t.pj&&m&&t.n===m.pj})[0]||st.tk.filter(function(t){return t.pj})[0],alto=Math.min(innerHeight*.76,w.clientWidth*4*st.h/st.w),e=JUGADOR.encuadre(st,w.clientWidth,alto,f);
+  var f=tbMia(st),alto=Math.min(innerHeight*.76,w.clientWidth*4*st.h/st.w),e=JUGADOR.encuadre(st,w.clientWidth,alto,f);
   TB.z=e.z;setTimeout(function(){w.scrollLeft=e.x;w.scrollTop=e.y},0)}
 function tbZoom(z){var w=$("#tb-wrap"),a=TB.z,x=(w.scrollLeft+w.clientWidth/2)/a,y=(w.scrollTop+w.clientHeight/2)/a;TB.z=Math.max(1,Math.min(4,z));tbDraw();w.scrollLeft=x*TB.z-w.clientWidth/2;w.scrollTop=y*TB.z-w.clientHeight/2}
 function tbDraw(){var st=TB.st,sv=$("#tb-svg");if(!st||!sv||PS.tab!=="tablero")return;
@@ -9924,7 +9926,7 @@ function tbMove(sel,x,y){TB.local[sel]={x:x,y:y,t:Date.now()};
   psApi("POST","mesas/"+PS.id+"/tablero/jugadas",{tipo:"mover",tok:sel,x:x,y:y},PS.me.token).then(function(){setTimeout(tbPoll,1500)},function(er){delete TB.local[sel];tbSay(er.message);tbDraw()})}
 function tb3d(){TB.d3=!TB.d3;if(!TB.d3){if(TB.v3){TB.v3.cerrar();TB.v3=null}return}TB.pen=false;TB.sel="";
   v3Load().then(function(M){if(!TB.d3||TB.v3)return;
-    try{TB.v3=M.crear($("#tb-3d"),{dorar:true,puedeMover:tbOwn,alMover:function(t,x,y){tbMove(t.i,x,y)},datos:v3PlData,noMueve:tbPerfil,perfil:function(id){tbPerfil(TB.st&&TB.st.tk.filter(function(t){return t.i===id})[0])}})}
+    try{TB.v3=M.crear($("#tb-3d"),{dorar:true,mia:tbMia,puedeMover:tbOwn,alMover:function(t,x,y){tbMove(t.i,x,y)},datos:v3PlData,noMueve:tbPerfil,perfil:function(id){tbPerfil(TB.st&&TB.st.tk.filter(function(t){return t.i===id})[0])}})}
     catch(e){TB.d3=false;tbSay("Este navegador no puede mostrar la vista 3D.")}tbDraw()},
     function(){TB.d3=false;tbSay("No se ha podido cargar la vista 3D. Hace falta conexión.");tbDraw()})}
 /* Tocar una ficha que no puedes mover: la de un personaje abre su tarjeta; de las demás, solo lo que ya se ve en el tablero. */
