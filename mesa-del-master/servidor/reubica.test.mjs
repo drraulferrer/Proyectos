@@ -17,3 +17,13 @@ test("las presentaciones y los lazos se escriben dentro de su historia", () => {
   assert.ok(!zona("tab-personajes").includes('id="lz-box"'));
   assert.match(html, /data-sdir="laz"/);
 });
+
+test("la aventura para imprimir es del máster y cuelga de la historia, no del Diario que leen los jugadores", () => {
+  assert.deepEqual(N.BLOQUES.imp, ["arte-card", "lb-card"]);
+  assert.equal(N.menu("imp"), "res");
+  for (const id of ["arte-card", "lb-card", "lb-list"]) {
+    assert.ok(zona("tab-historia").includes(`id="${id}"`), id);
+    assert.ok(!zona("tab-diario").includes(`id="${id}"`), id);
+  }
+  assert.match(html, /<details id="sd-mas"[^\n]*data-sdtab="imp"/);
+});
