@@ -75,6 +75,7 @@
     if (!esObj(x)) return null;
     var c = numeros(x, NUM_LUCHA);
     if ("conds" in x) c.conds = Array.isArray(x.conds) ? x.conds.filter(function (v) { return typeof v === "string"; }).map(function (v) { return v.slice(0, 60); }) : undefined;
+    if ("dur" in x) c.dur = g.RONDAS ? g.RONDAS.limpia(x.dur, c.conds) : {};
     return copia(x, c);
   }
 
