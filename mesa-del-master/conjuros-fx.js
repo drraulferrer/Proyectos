@@ -5,9 +5,9 @@
   "use strict";
 
   var FORMAS = ["bola", "rayo", "area", "cura"], MAX = 6;
-  var COLORES = [["vida", /cura|sana|restaur|aliento de vida/], ["fuego", /fuego|llama|ardiente|abrasador|ignea|incendi/], ["frio", /escarcha|hielo|frio|helad|nieve|granizo/], ["trueno", /relampago|trueno|atronador|electric|tormenta|estallar/],
-    ["acido", /acid/], ["veneno", /veneno|toxic|pestilen/], ["luz", /sagrad|guia|radiante|luz|solar|espiritual|divin/], ["sombra", /gelido|sombr|necro|sobrenatural|marchit|muerte|oscur/], ["mente", /burla|mente|psiq|susurro|miedo/]];
-  var AREA = /bola de fuego|onda|manos ardientes|estallar|tormenta|nube|en masa|cono|muro/, RAYO = /rayo|relampago|haz/;
+  var COLORES = [["vida", /cura|sana|restaur|aliento de vida/], ["fuego", /fuego|llama|ardiente|abrasador|ignea|incendi/], ["frio", /escarcha|hielo|frio|(?<!toque )helad|nieve|granizo/], ["trueno", /relampago|trueno|atronador|electric|tormenta|estallar|hacer anicos/],
+    ["acido", /acid/], ["veneno", /veneno|toxic|pestilen/], ["luz", /sagrad|guia|radiante|luz|solar|espiritual|divin/], ["sombra", /gelido|toque helado|sombr|necro|sobrenatural|marchit|muerte|oscur/], ["mente", /burla|mente|psiq|susurro|miedo|terror/]];
+  var AREA = /bola de fuego|onda|ola atronadora|manos ardientes|estallar|hacer anicos|tormenta|nube|en masa|cono|muro/, RAYO = /rayo|saeta|relampago|haz/;
 
   function esObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
   function plano(t) { return String(t == null ? "" : t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }

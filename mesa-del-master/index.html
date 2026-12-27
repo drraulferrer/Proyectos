@@ -2624,7 +2624,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 @media (min-width:1101px){body.mesa.con-franja #board{height:calc(100dvh - 262px)}body.mesa.con-franja :is(#tab-ia,#tab-combate,#mesa-lado,#mesa-son){max-height:calc(100dvh - 238px)}}
 @media (max-width:1100px){body.mesa #tv-franja{position:sticky;top:env(safe-area-inset-top,0px);z-index:29}}
 </style>
-<script src="rondas.js?v=1"></script><script src="saneo.js?v=6"></script><script src="cuadricula.js?v=1"></script><script src="muros.js?v=1"></script><script src="marcha.js?v=2"></script>
+<script src="rondas.js?v=2"></script><script src="saneo.js?v=6"></script><script src="cuadricula.js?v=1"></script><script src="muros.js?v=1"></script><script src="marcha.js?v=2"></script>
 <script src="libro.js?v=9"></script>
 <script src="escena.js?v=6"></script>
 <script src="ritmo.js?v=8"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="visor-grupo.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script><script src="metas.js?v=1"></script><script src="preguntas.js?v=1"></script>
@@ -2640,8 +2640,8 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=5"></script><script src="voz.js?v=2"></script><script src="icono.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=2"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=6"></script><script src="area.js?v=1"></script><script src="objetivo.js?v=1"></script><script src="ejemplo.js?v=1"></script><script src="prueba.js?v=1"></script>
-<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=5"></script><script src="aspecto.js?v=1"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=7"></script><script src="oficial.js?v=1"></script><script src="pdfbase.js?v=1"></script><script src="fichapdf.js?v=2"></script>
+<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=2"></script><script src="conjuros-fx.js?v=2"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=6"></script><script src="area.js?v=2"></script><script src="objetivo.js?v=1"></script><script src="ejemplo.js?v=1"></script><script src="prueba.js?v=1"></script>
+<script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=5"></script><script src="aspecto.js?v=1"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=7"></script><script src="oficial.js?v=2"></script><script src="pdfbase.js?v=1"></script><script src="fichapdf.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -3690,9 +3690,9 @@ $("#fog-tools").addEventListener("click",function(e){var b=e.target.closest("[da
 
 /* ---- conjuros en el combate automático ---- */
 // nombre, nivel, tipo (atk ataque de conjuro, save salvación, auto impacta siempre, heal cura), fórmula, característica de la salvación, mitad de daño si la supera, objetivos, rayos
-var SPELLS=[["Descarga de fuego",0,"atk","1d10","",0,1,1],["Rayo de escarcha",0,"atk","1d8","",0,1,1],["Toque gélido",0,"atk","1d10","",0,1,1],["Descarga sobrenatural",0,"atk","1d10","",0,1,1],["Llama sagrada",0,"save","1d8","DES",0,1,1],["Burla dañina",0,"save","1d6","SAB",0,1,1],
-  ["Proyectil mágico",1,"auto","3d4+3","",0,1,1],["Rayo guía",1,"atk","4d6","",0,1,1],["Orbe cromático",1,"atk","3d8","",0,1,1],["Manos ardientes",1,"save","3d6","DES",1,3,1],["Onda atronadora",1,"save","2d8","CON",1,3,1],["Curar heridas",1,"heal","2d8","",0,1,1],["Palabra de curación",1,"heal","2d4","",0,1,1],
-  ["Rayo abrasador",2,"atk","2d6","",0,1,3],["Estallar",2,"save","3d8","CON",1,3,1],["Arma espiritual",2,"atk","1d8+3","",0,1,1],
+var SPELLS=[["Descarga de fuego",0,"atk","1d10","",0,1,1],["Rayo de escarcha",0,"atk","1d8","",0,1,1],["Toque helado",0,"atk","1d10","",0,1,1],["Descarga sobrenatural",0,"atk","1d10","",0,1,1],["Llama sagrada",0,"save","1d8","DES",0,1,1],["Burla dañina",0,"save","1d6","SAB",0,1,1],
+  ["Proyectil mágico",1,"auto","3d4+3","",0,1,1],["Saeta guía",1,"atk","4d6","",0,1,1],["Orbe cromático",1,"atk","3d8","",0,1,1],["Manos ardientes",1,"save","3d6","DES",1,3,1],["Ola atronadora",1,"save","2d8","CON",1,3,1],["Curar heridas",1,"heal","2d8","",0,1,1],["Palabra de curación",1,"heal","2d4","",0,1,1],
+  ["Rayo abrasador",2,"atk","2d6","",0,1,3],["Hacer añicos",2,"save","3d8","CON",1,3,1],["Arma espiritual",2,"atk","1d8+3","",0,1,1],
   ["Bola de fuego",3,"save","8d6","DES",1,99,1],["Relámpago",3,"save","8d6","DES",1,3,1],["Palabra de curación en masa",3,"heal","2d4","",0,99,1]];
 function crNum(v){v=String(v||"0");if(v.indexOf("/")>0){var q=v.split("/");return(+q[0]||0)/(+q[1]||1)}return parseFloat(v)||0}
 function saveMod(c,ab){return ab==="DES"?int(c.mod,0):Math.min(6,Math.round(crNum(c.cr)))}
@@ -4302,13 +4302,13 @@ function sheetHtml(p){sheet(p);slotsOf(p);var id=p.id;
     '<div class="fgrid">'+shIn(id,"speed","Velocidad (m)",p.speed,'type="number" step="1.5"')+'<label>Característica de conjuros<select data-sh="'+id+'" data-k="cast"><option value="">No lanza conjuros</option>'+ABK.map(function(k){return'<option value="'+k+'"'+(p.cast===k?" selected":"")+'>'+ABL[k]+'</option>'}).join("")+'</select></label>'+
       shIn(id,"atk","Bono de ataque",p.atk==null?"":p.atk)+shIn(id,"dmg","Daño del arma",p.dmg||"",'placeholder="1d8+3"')+(p.cast?shIn(id,"satk","Ataque de conjuro",p.satk==null?"":p.satk)+shIn(id,"sdc","CD de conjuros",p.sdc==null?"":p.sdc)+
       slvl(p,1).map(function(l){return'<label>Espacios de nivel '+l+'<input type="number" min="0" max="9" data-sh="'+id+'" data-k="slot" data-v="'+(l-1)+'" value="'+(+p.slots[l-1]||0)+'"></label>'}).join(""):"")+'</div>'+
-    (p.cast?'<span class="eyebrow">Conjuros que conoce o tiene preparados</span>'+[0,1,2,3].map(function(l){return'<div class="chk"><b class="lv">'+(l?"Nivel "+l:"Trucos")+'</b>'+SPELLS.filter(function(x){return x[1]===l}).map(function(x){return ckBox(id,"spells",x[0],p.spells.indexOf(x[0])>=0,x[0])}).join("")+'</div>'}).join(""):"")+
+    (p.cast?'<span class="eyebrow">Conjuros que conoce o tiene preparados</span>'+[0,1,2,3].map(function(l){return'<div class="chk"><b class="lv">'+(l?"Nivel "+l:"Trucos")+'</b>'+SPELLS.filter(function(x){return x[1]===l}).map(function(x){return ckBox(id,"spells",x[0],p.spells.some(function(n){return spellByName(n)===x}),x[0])}).join("")+'</div>'}).join(""):"")+
     pcExtraHtml(p)+'<div class="bar"><button type="button" data-sh-calc="'+id+'">Calcular desde la ficha</button></div><p class="sub">«Calcular desde la ficha» rellena iniciativa, percepción pasiva, ataque, ataque y CD de conjuros y espacios según la clase y el nivel. Contrasta el resultado con tu hoja.</p></details>'}
 var shOpen=null;
 function shRedraw(){setTimeout(function(){var a=document.activeElement,q=a&&a.dataset&&a.dataset.sh?'[data-sh="'+a.dataset.sh+'"][data-k="'+a.dataset.k+'"]'+(a.dataset.v!=null?'[data-v="'+a.dataset.v+'"]':""):"";drawChars();if(q){var n=document.querySelector(q);if(n)n.focus()}},0)}
 $("#ch-cards").addEventListener("change",function(e){var t=e.target,p=t.dataset.sh&&pc(t.dataset.sh);if(!p)return;sheet(p);var k=t.dataset.k,v=t.dataset.v;p.full=true;
   if(k==="ab")p.ab[v]=Math.max(1,Math.min(30,int(t.value,10)));
-  else if(k==="sv"||k==="sk"||k==="spells"){p[k]=p[k].filter(function(x){return x!==v});if(t.checked)p[k].push(v)}
+  else if(k==="sv"||k==="sk"||k==="spells"){p[k]=p[k].filter(function(x){return k==="spells"?spellByName(x)!==spellByName(v):x!==v});if(t.checked)p[k].push(v)}
   else if(k==="speed")p.speed=parseFloat(t.value)||9;else if(k==="cast")p.cast=t.value;
   else if(k==="slot"){slotsOf(p);p.slots[+v]=Math.max(0,Math.min(9,int(t.value,0)))}
   else if(k==="dmg")p.dmg=t.value.trim()||"1d8+3";else p[k]=int(t.value,0);
@@ -4345,11 +4345,13 @@ function waitHtml(){var C=S.combat,n=find(C.turnId);return'<span class="eyebrow"
 function turnGuide(p){sheet(p);var sp=p.speed||9;return'<div class="guide"><b>Tu turno, paso a paso</b><ol><li><b>Muévete</b> hasta '+fmt(sp)+' m, que son '+Math.floor(sp/1.5)+' casillas. Puedes repartir el movimiento antes y después de actuar.</li><li><b>Haz una acción</b>: atacar (el panel tira d20 '+sgn(p.atk==null?5:p.atk)+' y, si impacta, '+esc(p.dmg||"1d8+3")+' de daño)'+(p.cast?", lanzar un conjuro":"")+', o cualquier otra cosa: esquivar, ayudar, esconderte, usar un objeto.</li><li><b>Acción adicional</b>, solo si un rasgo o un conjuro te la da.</li><li>Pulsa abajo el botón de lo que hagas. El panel tira, aplica el resultado y te explica el porqué.</li></ol></div>'}
 
 /* ---- conjuros según la ficha ---- */
-SPELLS.forEach(function(x){if(x[0]==="Rayo guía")x[8]={c:"Marcado"};if(x[0]==="Burla dañina")x[8]={c:"Distraído"}});
-SPELLS.push(["Fuego feérico",1,"cond","","DES",0,3,1,{c:"Iluminado"}],["Sueño",1,"cond","","SAB",0,2,1,{c:"Dormido",ab:"SAB"}],["Risa horrible",1,"cond","","SAB",0,1,1,{c:"Incapacitado",ab:"SAB"}],["Bendición",1,"buff","","",0,3,1,{c:"Bendecido"}],["Escudo de fe",1,"buff","","",0,1,1,{c:"Escudo de fe"}],
-  ["Inmovilizar persona",2,"cond","","SAB",0,1,1,{c:"Paralizado",ab:"SAB"}],["Telaraña",2,"cond","","DES",0,3,1,{c:"Apresado",ab:"FUE"}],["Miedo",3,"cond","","SAB",0,3,1,{c:"Asustado",ab:"SAB"}]);
-function spellByName(n){var r=null;SPELLS.forEach(function(x){if(x[0]===n)r=x});return r}
-function spellPool(p){sheet(p);var L=SPELLS.filter(function(x){return p.spells.indexOf(x[0])>=0});return L.length?L:SPELLS}
+SPELLS.forEach(function(x){if(x[0]==="Saeta guía")x[8]={c:"Marcado"};if(x[0]==="Burla dañina")x[8]={c:"Distraído"}});
+SPELLS.push(["Fuego feérico",1,"cond","","DES",0,3,1,{c:"Iluminado"}],["Dormir",1,"cond","","SAB",0,2,1,{c:"Dormido",ab:"SAB"}],["Risa horrible",1,"cond","","SAB",0,1,1,{c:"Incapacitado",ab:"SAB"}],["Bendición",1,"buff","","",0,3,1,{c:"Bendecido"}],["Escudo de fe",1,"buff","","",0,1,1,{c:"Escudo de fe"}],
+  ["Inmovilizar persona",2,"cond","","SAB",0,1,1,{c:"Paralizado",ab:"SAB"}],["Telaraña",2,"cond","","DES",0,3,1,{c:"Apresado",ab:"FUE"}],["Terror",3,"cond","","SAB",0,3,1,{c:"Asustado",ab:"SAB"}]);
+/* por la clave del SRD: una ficha guardada puede traer el nombre viejo («Rayo guía») o el del libro */
+var SPK=SPELLS.reduce(function(o,x){o[OFICIAL.enSrd(x[0])]=x;return o},Object.create(null));
+function spellByName(n){return SPK[OFICIAL.enSrd(n)]||null}
+function spellPool(p){sheet(p);var own=p.spells.map(spellByName),L=SPELLS.filter(function(x){return own.indexOf(x)>=0});return L.length?L:SPELLS}
 function slotsOn(p){slotsOf(p);return p.slots.some(function(v){return v>0})}
 function slotLeft(p,l){slotsOf(p);return Math.max(0,p.slots[l-1]-p.used[l-1])}
 function canCast(p,sp){if(sp[1]===0||!slotsOn(p))return true;for(var l=sp[1];l<=9;l++)if(slotLeft(p,l)>0)return true;return false}
@@ -4618,7 +4620,7 @@ $("#cb-auto").addEventListener("click",function(e){if(!e.target.closest('[data-a
   pcAct(function(c,v){var t=find($("#au-target").value),a=tokOf(c),b=t&&tokOf(t),p=pc(c.pcId),m=curMap();if(!a||!b||c.moved)return false;c.tgt=t.id;var adj1=foes().map(function(f){return{c:f,t:tokOf(f)}}).filter(function(x){return x.t&&x.c!==t&&cellDist(a,x.t)<=1}),mv=stepToward(m,a,b,Math.max(1,Math.floor((p.speed||9)/1.5)));fogAuto(m,a);c.moved=1;
     clog(v.name+" se mueve "+fmt(mv*1.5)+" m hacia "+view(t).name+(cellDist(a,b)<=1?" y queda a su lado.":": aún le faltan "+fmt((cellDist(a,b)-1)*1.5)+" m."));why("Moverse no gasta la acción: después de acercarse todavía puede atacar. El terreno difícil cuesta el doble.");oppByFoes(c,a,adj1);return hpOf(c)>0?"again":undefined})});
 /* ---- concentración ---- */
-var CONC=["Bendición","Escudo de fe","Fuego feérico","Inmovilizar persona","Telaraña","Risa horrible","Miedo","Sueño"];
+var CONC=["Bendición","Escudo de fe","Fuego feérico","Inmovilizar persona","Telaraña","Risa horrible","Terror","Dormir"];
 function concEnd(c,why0){var k=c.conc;if(!k)return;c.conc=null;S.combat.list.forEach(function(x){if(k.ids.indexOf(x.id)>=0){delCond(x,k.cond);if(x.fx)delete x.fx[k.cond]}});
   clog("  "+view(c).name+" pierde la concentración en "+k.sp+" porque "+why0+": el efecto «"+k.cond+"» termina.")}
 function concHit(c,n){if(!isPc(c)||!c.conc||n<=0)return;if(hpOf(c)<=0){concEnd(c,"cae inconsciente");return}var dc=Math.max(10,Math.floor(n/2)),r=d(20),m=saveOf(c,"CON"),ok=r+m>=dc;
@@ -4786,7 +4788,7 @@ $("#m-kie").onclick=function(){var i=mEnsure();if(i<0)return;var ds=$("#m-look")
 /* ---- importar la ficha completa de D&D Beyond ---- */
 var ABEN={fue:["str","strength"],des:["dex","dexterity"],con:["con","constitution"],int:["int","intelligence"],sab:["wis","wisdom"],car:["cha","charisma"]};
 var SKEN=["acrobatics","athletics","arcana","deception","history","performance","intimidation","investigation","sleightofhand","medicine","nature","perception","insight","persuasion","religion","stealth","survival","animalhandling"];
-var SPEN={"fire bolt":"Descarga de fuego","ray of frost":"Rayo de escarcha","chill touch":"Toque gélido","eldritch blast":"Descarga sobrenatural","sacred flame":"Llama sagrada","vicious mockery":"Burla dañina","magic missile":"Proyectil mágico","guiding bolt":"Rayo guía","chromatic orb":"Orbe cromático","burning hands":"Manos ardientes","thunderwave":"Onda atronadora","cure wounds":"Curar heridas","mass healing word":"Palabra de curación en masa","healing word":"Palabra de curación","scorching ray":"Rayo abrasador","shatter":"Estallar","spiritual weapon":"Arma espiritual","fireball":"Bola de fuego","lightning bolt":"Relámpago","faerie fire":"Fuego feérico","hideous laughter":"Risa horrible","bless":"Bendición","shield of faith":"Escudo de fe","hold person":"Inmovilizar persona","fear":"Miedo"};
+var SPEN={"fire bolt":"Descarga de fuego","ray of frost":"Rayo de escarcha","chill touch":"Toque helado","eldritch blast":"Descarga sobrenatural","sacred flame":"Llama sagrada","vicious mockery":"Burla dañina","magic missile":"Proyectil mágico","guiding bolt":"Saeta guía","chromatic orb":"Orbe cromático","burning hands":"Manos ardientes","thunderwave":"Ola atronadora","cure wounds":"Curar heridas","mass healing word":"Palabra de curación en masa","healing word":"Palabra de curación","scorching ray":"Rayo abrasador","shatter":"Hacer añicos","spiritual weapon":"Arma espiritual","fireball":"Bola de fuego","lightning bolt":"Relámpago","faerie fire":"Fuego feérico","hideous laughter":"Risa horrible","bless":"Bendición","shield of faith":"Escudo de fe","hold person":"Inmovilizar persona","fear":"Terror"};
 function sgnNum(v){var m=/[+-]?\s*\d+/.exec(String(v==null?"":v).replace(/−/g,"-"));return m?parseInt(m[0].replace(/\s/g,""),10):null}
 function sheetFromFields(F,text){var o={},ab={},any=false,k;
   ABK.forEach(function(a){var v=null,mod=null;ABEN[a].forEach(function(n){if(v==null&&F[n]!=null)v=String(F[n]).trim();if(mod==null&&F[n+"mod"]!=null)mod=sgnNum(F[n+"mod"])});
@@ -4801,7 +4803,7 @@ function sheetFromFields(F,text){var o={},ab={},any=false,k;
     else if(/^wpn\d*damage/.test(k)&&!o.dano){var dm=/\d+d\d+(\s*[+-]\s*\d+)?/.exec(String(F[k]).replace(/−/g,"-"));if(dm)o.dano=dm[0].replace(/\s/g,"")}}
   /* la ficha en PDF de esta app trae su lista de conjuros: en el resto del texto hay nombres de otros */
   var suyos=Object.keys(F).filter(function(k){return/^spellname\d+$/.test(k)}).map(function(k){return F[k]}).join("\n"),tl=" "+String(F.spellnames||suyos||text||"").toLowerCase()+" ",sp2=[];Object.keys(SPEN).forEach(function(en){if(tl.indexOf(en)>=0&&sp2.indexOf(SPEN[en])<0)sp2.push(SPEN[en])});
-  SPELLS.forEach(function(x){if(tl.indexOf(x[0].toLowerCase())>=0&&sp2.indexOf(x[0])<0)sp2.push(x[0])});if(/\bsleep\b/.test(tl)&&sp2.indexOf("Sueño")<0)sp2.push("Sueño");if(/\bweb\b/.test(tl)&&sp2.indexOf("Telaraña")<0)sp2.push("Telaraña");
+  var tk=OFICIAL.llave(tl);SPELLS.forEach(function(x){if(sp2.indexOf(x[0])<0&&OFICIAL.nombres(x[0]).some(function(n){return tk.indexOf(n)>=0}))sp2.push(x[0])});if(/\bsleep\b/.test(tl)&&sp2.indexOf("Dormir")<0)sp2.push("Dormir");if(/\bweb\b/.test(tl)&&sp2.indexOf("Telaraña")<0)sp2.push("Telaraña");
   if(sp2.length)o.conjuros=sp2;o.oficial=OFICIAL.deBeyond(F);return o}
 /* Lo que solo sale en la hoja de 2024: idiomas, aspecto, páginas del manual, dotes, maestrías, equipo y los conjuros que el combate no conoce. */
 function sheetOficial(p,x){if(!x)return;var ofi=RECURSOS.oficial(Object.assign({},p.ofi,x.ofi,{pag:Object.assign({},p.ofi&&p.ofi.pag,x.ofi.pag),peso:Object.assign({},p.ofi&&p.ofi.peso,x.ofi.peso)}));if(ofi)p.ofi=ofi;
@@ -4813,14 +4815,14 @@ function sheetApply(p,j){var n=0,c=j.caracteristicas;sheet(p);
   if(Array.isArray(j.habilidades))p.sk=SKL.filter(function(x,i){return j.habilidades.some(function(h){var f=flat(h).replace(/[^a-z]/g,"");return f===flat(x[0]).replace(/[^a-z]/g,"")||f===SKEN[i]})}).map(function(x){return x[0]});
   if(num(j.velocidad_m)>0)p.speed=parseFloat(String(j.velocidad_m).replace(",","."))||9;
   if(typeof j.caracteristica_conjuros==="string"){var cf=flat(j.caracteristica_conjuros);ABK.forEach(function(a){if(cf===a||cf.indexOf(flat(ABL[a]))===0||ABEN[a].some(function(q){return cf.indexOf(q)===0}))p.cast=a})}
-  if(Array.isArray(j.conjuros))p.spells=SPELLS.map(function(x){return x[0]}).filter(function(nm){return j.conjuros.some(function(q){var f=flat(q);return f===flat(nm)||SPEN[String(q).toLowerCase().trim()]===nm})});
+  if(Array.isArray(j.conjuros))p.spells=SPELLS.map(function(x){return x[0]}).filter(function(nm){return j.conjuros.some(function(q){return spellByName(q)===spellByName(nm)||SPEN[String(q).toLowerCase().trim()]===nm})});
   sheetOficial(p,j.oficial);
   if(n>=3){p.full=true;var keep={init:p.init,pp:p.pp};sheetCalc(p);if(keep.init)p.init=keep.init;if(keep.pp&&keep.pp!==10)p.pp=keep.pp}
   if(j.ataque!=null&&sgnNum(j.ataque)!=null&&sgnNum(j.ataque)!==0)p.atk=sgnNum(j.ataque);if(j.dano&&/\d+d\d+/.test(j.dano))p.dmg=String(j.dano).replace(/\s/g,"").slice(0,20);
   if(num(j.cd_conjuros)>0)p.sdc=num(j.cd_conjuros);if(j.ataque_conjuros!=null&&sgnNum(j.ataque_conjuros))p.satk=sgnNum(j.ataque_conjuros);
   return n>=3?"Ficha completa rellenada: características, "+p.sv.length+" salvaciones, "+p.sk.length+" habilidades"+(p.cast?" y "+p.spells.length+" conjuros que el panel conoce":"")+".":"No he encontrado las características: rellena la ficha completa a mano."}
 /* ---- ataques de oportunidad y alcance de los conjuros ---- */
-var SPRNG={"Curar heridas":1.5,"Manos ardientes":4.5,"Onda atronadora":4.5,"Miedo":9,"Risa horrible":9,"Bendición":9,"Bola de fuego":45,"Relámpago":30,"Sueño":27,"Orbe cromático":27,"Proyectil mágico":36,"Rayo guía":36,"Rayo abrasador":36,"Descarga de fuego":36,"Descarga sobrenatural":36,"Toque gélido":36};
+var SPRNG={"Curar heridas":1.5,"Manos ardientes":4.5,"Ola atronadora":4.5,"Terror":9,"Risa horrible":9,"Bendición":9,"Bola de fuego":45,"Relámpago":30,"Dormir":27,"Orbe cromático":27,"Proyectil mágico":36,"Saeta guía":36,"Rayo abrasador":36,"Descarga de fuego":36,"Descarga sobrenatural":36,"Toque helado":36};
 function oppByHeroes(c,mt,L){L.forEach(function(x){var h=x.c,p=isPc(h)&&pc(h.pcId);if(!p||hpOf(c)<=0||hpOf(h)<=0||h.react||anyOf(h,SKIP)||has(h,"Cegado")||has(c,"Invisible")||cellDist(mt,x.t)<=1)return;h.react=1;
     clog("Ataque de oportunidad: "+view(c).name+" se aleja de "+view(h).name+", que gasta su reacción en un golpe.");pcStrike(h,p,c,p.atk==null?5:int(p.atk,5),p.dmg||"1d8+3",{},false,false);
     why("Cuando un enemigo sale del alcance de un personaje sin destrabarse, este puede gastar su reacción, una por ronda, en un ataque cuerpo a cuerpo.")})}

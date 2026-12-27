@@ -6,9 +6,9 @@
 
   /* Forma y medida en metros, de la SRD. Los cubos lanzados a distancia se miden desde su centro. */
   var ZONA = {
-    "Bola de fuego": { f: "circulo", m: 6 }, "Estallar": { f: "circulo", m: 3 }, "Fuego feérico": { f: "circulo", m: 3 },
-    "Sueño": { f: "circulo", m: 1.5 }, "Telaraña": { f: "circulo", m: 3 }, "Relámpago": { f: "linea", m: 30 },
-    "Manos ardientes": { f: "cono", m: 4.5 }, "Miedo": { f: "cono", m: 9 }, "Onda atronadora": { f: "cubo", m: 4.5 }
+    "Bola de fuego": { f: "circulo", m: 6 }, "Hacer añicos": { f: "circulo", m: 3 }, "Fuego feérico": { f: "circulo", m: 3 },
+    "Dormir": { f: "circulo", m: 1.5 }, "Telaraña": { f: "circulo", m: 3 }, "Relámpago": { f: "linea", m: 30 },
+    "Manos ardientes": { f: "cono", m: 4.5 }, "Terror": { f: "cono", m: 9 }, "Ola atronadora": { f: "cubo", m: 4.5 }
   };
   var ANCHO = 0.75, HOLGURA = 0.01; // media línea de 1,5 m, y el redondeo de las cuentas
   var ABRE = { cono: 0.5, cubo: 1 }; // cuánto se separa del eje por cada metro que avanza
