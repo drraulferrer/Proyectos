@@ -178,8 +178,8 @@
     }
     function mira(c, v) {
       var t = performance.now(); if (t - c.t < 60 || v.readyState < 2) return; c.t = t; // unas 15 imágenes por segundo bastan
-      var r = c.det.detectForVideo(v, t), antes = c.e, e = c.e = P.paso(c.e, r.worldLandmarks, t), num = Math.floor(e.n), tope = V.mide ? 0 : V.s.n;
-      dibuja(v, r.landmarks);
+      var r = c.det.detectForVideo(v, t), antes = c.e, e = c.e = P.paso(c.e, r.worldLandmarks, t, r.landmarks), num = Math.floor(e.n), tope = V.mide ? 0 : V.s.n;
+      dibuja(v, e.cual < 0 ? r.landmarks : [r.landmarks[e.cual]].filter(Boolean));
       d.querySelector("#ac-n").textContent = e.fase === "gesto" ? "" : tope ? num + " / " + tope : num;
       dice(e.aviso || (e.fase === "gesto" ? P.GESTOS[e.gesto] + " para empezar." : V.mide ? "Haz las que te salgan sin forzar." : ""));
       if (e.fase !== antes.fase) pita(c, 520); else if (num > Math.floor(antes.n) && (!A.EJ[c.k].seg || num % 5 === 0)) pita(c, 880);
