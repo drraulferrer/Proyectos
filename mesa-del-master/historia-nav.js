@@ -10,7 +10,7 @@
     s0: ["sd-zero"],
     edit: ["sd-edit", "sd-imp"],
     rev: ["sd-coh"],
-    laz: ["lz-box"],
+    laz: ["sd-union", "lz-box"],
     imp: ["arte-card", "lb-card"],
     esc: ["sd-chaps"],
     lug: ["sd-places"],

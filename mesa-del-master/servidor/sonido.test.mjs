@@ -114,7 +114,7 @@ test("el panel de sonido enseña capas, música, efectos, lugar y audios propios
 
 test("«Ver los vínculos» lleva a los vínculos y «Personajes en esta historia» solo sale en Resumen", () => {
   assert.ok(html.includes('["vinc","Ver los vínculos"]'));
-  assert.ok(/if\(a==="vinc"\)\{sdIr\("res"\);/.test(html));
+  assert.ok(/if\(a==="vinc"\)\{sdIr\("laz"\);/.test(html));
   assert.ok(html.includes('id="sd-cast" data-sdt="res"'));
 });
 

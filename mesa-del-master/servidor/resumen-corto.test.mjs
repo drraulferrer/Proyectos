@@ -19,6 +19,17 @@ test("el resumen enseña dos avisos y el resto está a un toque", () => {
   assert.match(html, /HN\.faltan\(storyCheck\(s\),2\)/);
 });
 
+test("qué une a los personajes va con las presentaciones, y su aviso lleva allí", () => {
+  assert.deepEqual(N.BLOQUES.laz, ["sd-union", "lz-box"]);
+  assert.match(html, /<div class="card dm" id="sd-union" hidden><h2 id="sd-union-t">/);
+  assert.match(linea('if(a==="vinc")'), /sdIr\("laz"\)/);
+});
+
+test("el conflicto se queda en el resumen, plegado", () => {
+  assert.ok(N.BLOQUES.res.includes("sd-trama"));
+  assert.match(html, /<details class="card dm" id="sd-conf" hidden><summary>El conflicto<\/summary>/);
+});
+
 test("el modo activo y la marca +18 son dos filas más de los datos de la historia", () => {
   for (const id of ["sd-18", "sd-act"]) assert.ok(html.includes(`<div class="res-fila" id="${id}">`), id);
 });

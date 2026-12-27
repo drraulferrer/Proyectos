@@ -458,7 +458,7 @@ body.solo-cb #cb-stage .lfx,body.solo-cb #cb-stage .hang{width:min(100%,900px);m
 .g18ed{margin:12px 0;border-top:1px solid var(--divider);padding-top:10px}.g18ed summary{cursor:pointer;font-weight:600}.g18ed h3{margin:14px 0 6px;font-size:1rem}
 #sd-union:not([hidden]){margin:16px 0 12px;max-width:74ch}#sd-union>h3{margin:0 0 8px;font-size:1rem}.pic{margin:0 0 12px}.pic ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:12px}.pic li{display:flex;gap:10px;align-items:flex-start}.pic li>div{flex:1;min-width:0;overflow-wrap:anywhere}.pic li p{margin:4px 0 0}.pic .cd-im{flex:none;padding:0;border:0;background:none;line-height:0;min-height:0}
 .cj-f{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.cj-f label{display:grid;gap:4px;min-width:0}.cj-f input,.cj-f select{width:100%;min-width:0;min-height:44px}.cj-l{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.cj-l li{display:flex;gap:12px;align-items:flex-start}.cj-l li>div{flex:1;min-width:0;overflow-wrap:anywhere}.cj-l h3{margin:0;font-size:1.05rem}.cj-l p{margin:4px 0 0}.cj-im{flex:none;padding:0;border:0;background:none;line-height:0;min-height:0}.cj-im img{border-radius:8px;object-fit:cover}
-#codice,#sd-union-t,#sd-conf-t{scroll-margin-top:130px}#cd-l{max-height:26rem;overflow:auto;margin-bottom:12px}#cd-l li{display:flex;gap:10px;align-items:flex-start;flex-wrap:nowrap}#cd-l li>div{flex:1;min-width:0}#cd-l p{margin:4px 0 0}#cd-l .cd-im{flex:none;align-self:flex-start;padding:0;border:0;background:none;line-height:0;min-height:0}.cd-im img{border-radius:8px;object-fit:cover}
+#codice,#sd-union-t{scroll-margin-top:130px}#cd-l{max-height:26rem;overflow:auto;margin-bottom:12px}#cd-l li{display:flex;gap:10px;align-items:flex-start;flex-wrap:nowrap}#cd-l li>div{flex:1;min-width:0}#cd-l p{margin:4px 0 0}#cd-l .cd-im{flex:none;align-self:flex-start;padding:0;border:0;background:none;line-height:0;min-height:0}.cd-im img{border-radius:8px;object-fit:cover}
 #cd-lam,#cj-lam{border:1px solid var(--line);border-radius:var(--r);background:var(--sunk);color:inherit;padding:14px;max-width:min(92vw,40rem);text-align:center}#cd-lam::backdrop,#cj-lam::backdrop{background:rgba(0,0,0,.7)}#cd-lam img,#cj-lam img{display:block;max-width:100%;max-height:70vh;margin:auto;border-radius:8px}
 @media (max-width:640px){#cd-l li{flex-wrap:wrap}#cd-l li>div{flex-basis:calc(100% - 100px)}#cd-l .ghost{margin-left:98px}}
 .g18mine li{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.g18mine li span{flex:1;color:var(--muted);font-size:.9rem;min-width:180px}
@@ -1312,10 +1312,7 @@ label{display:flex;flex-direction:column;gap:3px}
           <div class="card dm"><h2>Por revisar</h2><div id="sd-falta"></div></div>
           <div class="card"><h2>Esta historia</h2><div id="sd-man" class="res-man"></div><div id="sd-res"></div></div>
           <div class="card dm" hidden><h2>Prólogo de origen</h2><div id="sd-ori" class="stack" style="gap:10px"></div></div>
-          <div class="card dm" hidden><h2 id="sd-conf-t">El conflicto</h2><div id="sd-trama"></div>
-            <div id="sd-union" hidden><h3 id="sd-union-t">Qué une a los personajes</h3><div id="sd-grupo"></div>
-              <div class="bar"><button type="button" id="gr-ia">Poner al día con la IA</button></div><p id="gr-msg" class="sub" role="status"></p><div id="gr-out"></div></div>
-            <div id="sd-trama-ed"></div></div>
+          <details class="card dm" id="sd-conf" hidden><summary>El conflicto</summary><div id="sd-trama"></div><div id="sd-trama-ed"></div></details>
           <div class="card dm" id="arte-card" hidden>
             <h2>Arte de los combates</h2>
             <p class="sub">Entran en «Aventura para imprimir», cada una en la escena de su combate.</p>
@@ -1333,6 +1330,8 @@ label{display:flex;flex-direction:column;gap:3px}
             <h3>Biblioteca</h3>
             <div id="lb-list"></div>
           </div>
+          <div class="card dm" id="sd-union" hidden><h2 id="sd-union-t">Qué une a los personajes</h2><div id="sd-grupo"></div>
+              <div class="bar"><button type="button" id="gr-ia">Poner al día con la IA</button></div><p id="gr-msg" class="sub" role="status"></p><div id="gr-out"></div></div>
           <div class="card dm" id="lz-box"><h2>Cómo se presentan y de qué se conocen</h2><div id="lz-in"></div></div>
           <div class="card"><h2>Capítulos</h2><div id="sd-chaps"></div>
             <div id="bf-box" class="stack dm" style="gap:8px;border-top:1px solid var(--divider);padding-top:12px" hidden><div class="bar"><button type="button" id="bf-go">Ideas con las banderas</button></div><p id="bf-msg" class="sub" role="status"></p><div id="bf-out" class="out" style="white-space:pre-line" hidden></div><div class="bar" id="bf-acts" hidden><button type="button" id="bf-copy">Copiar</button><button type="button" class="ghost" id="bf-del">Descartar</button></div></div>
@@ -2700,7 +2699,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=3"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
-<script src="asesor.js?v=2"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=3"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="mazmorra.js?v=1"></script><script src="mazmorra-dibujo.js?v=1"></script><script src="mapa-pdf.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=4"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=9"></script><script src="secciones.js?v=7"></script><script src="banderas.js?v=2"></script><script src="activo.js?v=1"></script><script src="activo-pose.js?v=3"></script><script src="activo-red.js?v=1"></script><script src="activo-ui.js?v=3"></script>
+<script src="asesor.js?v=2"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=3"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="mazmorra.js?v=1"></script><script src="mazmorra-dibujo.js?v=1"></script><script src="mapa-pdf.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=4"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=10"></script><script src="secciones.js?v=7"></script><script src="banderas.js?v=2"></script><script src="activo.js?v=1"></script><script src="activo-pose.js?v=3"></script><script src="activo-red.js?v=1"></script><script src="activo-ui.js?v=3"></script>
 <script src="mundo.js?v=6"></script>
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=5"></script><script src="voz.js?v=2"></script><script src="icono.js?v=1"></script>
@@ -5869,7 +5868,7 @@ function capCampo(id,campo){var s=story();if(!s)return;advSel[s.id]=id;sdIr("cap
 function cohFix(k){var s=story();if(!s)return;var P=k.split(":"),a=P[0];
   if(a==="tab"){sdIr(P[1]||"mis");return}
   if(a==="foes"){capCampo(P[1],"foes");return}
-  if(a==="vinc"){sdIr("res");var vu=$("#sd-union-t");if(vu.hidden)vu=$("#sd-conf-t");if(vu){vu.tabIndex=-1;vu.focus({preventScroll:true});vu.scrollIntoView({block:"start"})}return}
+  if(a==="vinc"){sdIr("laz");var vu=$("#sd-union-t");if(vu){vu.tabIndex=-1;vu.focus({preventScroll:true});vu.scrollIntoView({block:"start"})}return}
   if(a==="hitos"){sdIr("mis");qHitosIA(P[1]);return}
   stEdit(function(s){if(a==="main")s.quests.forEach(function(q){q.main=q.id===P[1]});
     else if(a==="npcadd")s.npcs.push({id:uid(),name:k.slice(7),role:"",where:"",wants:"",secret:"",st:"neutral"});
@@ -6494,7 +6493,7 @@ var drawCharsAH=drawChars;drawChars=function(){drawCharsAH();castDraw()};
 // en la ficha de la historia: quién juega en ella
 var drawStoryAH=drawStory;drawStory=function(){drawStoryAH();var s=story(),sum=$("#sd-sum");if(!s||!sum)return;var old=$("#sd-cast");if(old)old.remove();if(!S.party.length)return;
   var host=sum.closest(".card")||sum;host.insertAdjacentHTML("afterend",'<div class="card dm'+(sdTab==="res"?"":" sdt-off")+'" id="sd-cast" data-sdt="res"><h2>Personajes en esta historia</h2><p class="sub">Pulsa para meter o sacar a un personaje. Si estaba en otra historia, se mueve a esta.</p><div class="chips">'+
-    S.party.map(function(p){var on=p.story===s.id,o=!on&&storyById(p.story);return'<button type="button" class="fchip" data-sdcast="'+esc(p.id)+'" aria-pressed="'+on+'">'+esc(p.name)+(o?' <span class="sub">('+esc(o.title)+')</span>':"")+'</button>'}).join("")+'</div>'+(LZ&&lzP(s).length?'<div class="bar"><button type="button" data-sdir="laz">Presentaciones y lazos</button></div>':"")+'</div>')};
+    S.party.map(function(p){var on=p.story===s.id,o=!on&&storyById(p.story);return'<button type="button" class="fchip" data-sdcast="'+esc(p.id)+'" aria-pressed="'+on+'">'+esc(p.name)+(o?' <span class="sub">('+esc(o.title)+')</span>':"")+'</button>'}).join("")+'</div>'+(LZ&&lzP(s).length||!$("#sd-union").hidden?'<div class="bar"><button type="button" data-sdir="laz">Presentaciones y lazos</button></div>':"")+'</div>')};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-sdcast]");if(!b)return;var s=story(),p=pc(b.dataset.sdcast);if(!s||!p)return;pcStory(p,p.story===s.id?"":s.id);mesaLimpia();touch();draw()});
 /* ---- borrar historias ---- */
 RMK["data-stdel"]=RMK["data-sd-del"]="Historia eliminada";
@@ -7177,8 +7176,7 @@ function grpDraw(s){picDraw(s);var b=$("#sd-grupo");if(!b||!ELN)return;var R=grp
   var h=players?"":grpHtml(s,true),A=h?ELN.avisos(s.trama,R):[];$("#sd-union").hidden=!h;$("#gr-ia").hidden=!R.length;
   if(!b.contains(document.activeElement)||!document.activeElement.dataset.grpT)b.innerHTML=h+A.map(function(t){return'<p class="sub" style="margin-top:10px;color:var(--ink)">'+esc(t)+(/no están? en el grupo/.test(t)?' <button type="button" data-grp="visto:">Ya lo he revisado</button>':"")+'</p>'}).join("")+(h&&R.length?'<p class="sub" style="margin:10px 0">El máster IA solo usa los vínculos que aceptes. Consúltalos antes con quien lleva el personaje.</p>':"");
   grpPinta(s)}
-/* El conflicto y los vínculos comparten tarjeta; sin conflicto escrito, los vínculos le dan el título */
-function confDraw(){var t=!!$("#sd-trama").firstChild,u=!$("#sd-union").hidden;$("#sd-trama").closest(".card").hidden=!t&&!u;$("#sd-conf-t").textContent=t?"El conflicto":"Qué une a los personajes";$("#sd-union-t").hidden=!t}
+function confDraw(){$("#sd-conf").hidden=!$("#sd-trama").firstChild}
 function grpPinta(s){var o=$("#gr-out"),d=grpProp&&grpProp.sid===s.id?grpProp.d:null;if(!d){o.innerHTML="";return}if(o.firstChild&&o.dataset.t===String(grpProp.n))return;o.dataset.t=grpProp.n;
   o.innerHTML='<div class="trm"><h3>Cambios propuestos</h3>'+(d.lazos.length?grpUl(d.lazos.map(function(x){return Object.assign({importa:[]},x)})):"")+
     d.textos.map(function(x,i){return'<div><label class="ck"><input type="checkbox" data-gr-x="'+i+'" checked> '+esc(x.rot)+'</label><p style="white-space:pre-wrap">'+esc(x.t)+'</p>'+(x.antes?'<details class="ops"><summary>Texto actual</summary><p style="white-space:pre-wrap">'+esc(x.antes)+'</p></details>':"")+'</div>'}).join("")+
