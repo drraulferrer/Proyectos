@@ -330,6 +330,14 @@ test("el rótulo que ve el jugador: el nombre que le puso el máster o el tipo d
   assert.equal(T.lugar({ k: "inventada" }), "");
 });
 
+/* El fallo del 27-dic-2026: tienda.js cambió y la página siguió pidiendo ?v=5, así que el móvil que lo tenía guardado recibió hasta una hora el módulo viejo con la página nueva. */
+test("la página pide tienda.js con la marca de su contenido", () => {
+  const marca = parseInt(createHash("sha256").update(readFileSync(new URL("../tienda.js", import.meta.url))).digest("hex").slice(0, 8), 16);
+  const m = /<script src="tienda\.js\?v=(\d+)"><\/script>/.exec(pagina);
+  assert.ok(m, "la página carga tienda.js sin ?v=");
+  assert.equal(+m[1], marca, "tienda.js ha cambiado: en index.html toca tienda.js?v=" + marca);
+});
+
 test("la página carga el módulo y los datos", () => {
   assert.match(pagina, /<script src="tienda\.js\?v=\d+"><\/script>/);
   assert.match(pagina, /data\/srd-equipo\.json/);
