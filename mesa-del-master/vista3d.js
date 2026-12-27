@@ -9,7 +9,7 @@ import { alturasDe, muestra, rejillaPara } from "./relieve3d.js?v=1";
 import * as esc from "./escenario-calc.js?v=4";
 import * as ter from "./escenario-terrenos.js?v=2";
 import { crearConjuros } from "./conjuros3d.js?v=1";
-import { enfoque, ALTO, FONDO, VER } from "./jugador3d.js?v=1";
+import { enfoque, colorPeana, ALTO, FONDO, VER } from "./jugador3d.js?v=1";
 import { construir, casillaEn, alCargarModelo, miniatura } from "./escenario3d.js?v=4";
 
 const COLOR = { pc: 0x3f7fc0, mon: 0xb84444, oth: 0x7d7494, chest: 0xb8862e };
@@ -457,6 +457,7 @@ export function crear(caja, o) {
     peana.position.y = PEANA / 2;
     g.add(peana);
     g.userData.peana = peana;
+    g.userData.color = col;
     const peon = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(col).lerp(new THREE.Color(0xffffff), 0.18), roughness: 0.5 });
     const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(0.1 * t.s, 0.27 * t.s, 0.62 * t.s, 24), mat);
@@ -497,7 +498,9 @@ export function crear(caja, o) {
   function resaltar() {
     fichas.forEach((g, id) => {
       const t = st && st.tk.find((x) => x.i === id);
-      g.userData.peana.material.emissive.setHex(id === sel ? 0xb0b0b0 : o.dorar && t && o.puedeMover(t) ? 0x7a5c12 : 0);
+      const m = g.userData.peana.material, p = colorPeana(g.userData.color, !!(o.dorar && t && o.puedeMover(t)), id === sel);
+      m.color.setHex(p.color);
+      m.emissive.setHex(p.brillo);
     });
   }
   function colocar(e) {

@@ -21,3 +21,9 @@ export function enfoque(st, ancho, alto, f) {
   const s = f.s || 1, medio = ancho / 2 / CASILLA_PX, hondo = alto / 2 / CASILLA_PX * INCLINADA / ALTO;
   return { x: centro((st.ox || 0) / st.c + f.x + s / 2, medio, W), z: centro((st.oy || 0) / st.c + f.y + s / 2, hondo, H), d: d };
 }
+
+const ORO = 0xe0ad2f, BRILLO = 0x4a3405, ELEGIDA = 0xb0b0b0;
+/* color y brillo de la peana: el dorado sustituye al color de la figura, porque sumado al azul daba lila */
+export function colorPeana(base, dorada, elegida) {
+  return { color: dorada ? ORO : base, brillo: elegida ? ELEGIDA : dorada ? BRILLO : 0 };
+}

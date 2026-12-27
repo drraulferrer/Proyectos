@@ -1,8 +1,8 @@
-/* Lo que la vista 3D hace para el jugador (jugador3d.js): abrirse cerca de su figura. */
+/* Lo que la vista 3D hace para el jugador (jugador3d.js): abrirse cerca de su figura y señalarla con la peana dorada. */
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { enfoque, CASILLA_PX } from "../jugador3d.js";
+import { enfoque, colorPeana, CASILLA_PX } from "../jugador3d.js";
 import { lejania } from "../escenario-calc.js";
 
 const VER = 45, muelle = { w: 24 * 70, h: 17 * 70, c: 70, ox: 0, oy: 0 };
@@ -36,6 +36,16 @@ test("junto al borde no se enseña media pantalla vacía", () => {
 test("la rejilla desplazada y las figuras grandes cuentan", () => {
   const m = { w: 4200, h: 4200, c: 70, ox: 35, oy: 70 }, e = enfoque(m, 320, 488, { x: 20, y: 20, s: 2 });
   assert.deepEqual([e.x, e.z], [21.5, 22]);
+});
+
+test("la peana que se puede mover es dorada, no azul con brillo", () => {
+  const AZUL = 0x2f6fb5, oro = colorPeana(AZUL, true, false);
+  const [r, g, b] = [oro.color >> 16, (oro.color >> 8) & 255, oro.color & 255];
+  assert.ok(r > g && g > b && b < r / 2, "amarillo cálido");
+  assert.equal(colorPeana(AZUL, false, false).color, AZUL);
+  assert.equal(colorPeana(AZUL, false, false).brillo, 0);
+  assert.equal(colorPeana(AZUL, true, true).color, oro.color, "al elegirla sigue siendo la tuya");
+  assert.notEqual(colorPeana(AZUL, true, true).brillo, oro.brillo, "y se nota que está elegida");
 });
 
 test("la vista 3D del jugador lo usa y la del máster sigue abriendo el mapa entero", () => {
