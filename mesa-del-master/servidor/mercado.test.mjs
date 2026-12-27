@@ -56,6 +56,24 @@ test("la tienda prevista en el capítulo completa la que abre la IA", () => {
   assert.deepEqual(M.completa({ k: "general", t: "aldea", n: "Otra" }, plan), { k: "general", t: "aldea", n: "Otra" });
 });
 
+test("varias marcas de tienda en la misma respuesta abren varias, y el capítulo puede prever varias", () => {
+  const o = M.lee("Llegáis a la plaza.\n[TIENDA: herrería | ciudad | La Forja]\n[TIENDA: botica | aldea]\n[TIENDA: herrería | ciudad | Otra]\n[TIENDA: posada | ciudad | El Ganso]");
+  assert.deepEqual(o.abre, { k: "armeria", t: "ciudad", n: "La Forja", o: [{ k: "botica", n: "" }, { k: "posada", n: "El Ganso" }] });
+  assert.equal(o.cierra, false);
+  const m = M.tienda("herrería | ciudad | La Forja // botica | ciudad | El Mortero | Sal negra (1 po): borra el rastro // nada");
+  assert.deepEqual(m, { k: "armeria", t: "ciudad", n: "La Forja", o: [{ k: "botica", n: "El Mortero", x: [{ n: "Sal negra", p: 100, u: "borra el rastro" }] }] });
+  assert.deepEqual(M.tienda(M.texto(m)), m);
+  assert.equal(M.texto(m), "herrería y armería | ciudad | La Forja // botica | ciudad | El Mortero | Sal negra (1 po): borra el rastro");
+  assert.equal(M.cuenta(m), "Varias tiendas, a elegir. La Forja, herrería y armería, en una ciudad. El Mortero, botica, en una ciudad. También vende: Sal negra (1 po), borra el rastro.");
+  assert.deepEqual(M.leerCapitulo({ tienda: "herrería | pueblo // botica | pueblo" }).td, { k: "armeria", t: "pueblo", n: "", o: [{ k: "botica", n: "" }] });
+  // la IA abre las dos sin nombre y heredan del capítulo lo que no dijo
+  assert.deepEqual(M.completa({ k: "botica", t: "pueblo", n: "", o: [{ k: "armeria", n: "" }] }, m), { k: "botica", t: "ciudad", n: "El Mortero", x: m.o[0].x, o: [{ k: "armeria", n: "La Forja" }] });
+  assert.match(M.ctxCapitulo({ td: m }, false), /\[tiendas previstas, a elegir: La Forja, herrería y armería, en una ciudad; El Mortero, botica, en una ciudad\]/);
+  assert.match(M.aviso(m), /^🛒 Tiendas abiertas: La Forja y El Mortero\. En una ciudad\. Quien quiera puede entrar/);
+  assert.match(M.marcas(1), /una línea \[TIENDA: …\] por cada una/);
+  assert.match(M.encargo({}), / \/\/ /);
+});
+
 test("la tienda de un capítulo se escribe y se vuelve a leer igual", () => {
   const e = M.tienda("botica | ciudad | El Alambique | Sal negra (12 pp): borra el rastro; Vendas finas (1 po)");
   assert.deepEqual(M.tienda(M.texto(e)), e);

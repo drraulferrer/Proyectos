@@ -2173,6 +2173,8 @@ label{display:flex;flex-direction:column;gap:3px}
   .td-m{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.td-m>.fgrid{flex:3 1 420px}.td-m>.td-c{flex:2 1 300px}
   .td-b{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px}.td-b p{margin:0}.td-b .ck{font-size:.88rem}
   .td-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;min-width:0}.td-h h2{margin:0}
+  .td-s{overflow-x:auto;gap:6px;padding-bottom:2px;scrollbar-width:thin}.td-s button,.td-s button:first-child,.td-s button:last-child{flex:none;white-space:nowrap;border-radius:var(--r);padding:6px 12px}
+  .td-ab{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.td-ab[hidden]{display:none}.td-ch{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}.td-ch button{border:0;border-radius:0;background:none;min-height:32px;padding:2px 10px}.td-ch button+button{border-left:1px solid var(--line);color:var(--muted)}
   #mch{border:0;padding:0;background:none;color:inherit;width:min(720px,calc(100% - 24px));max-height:calc(100dvh - 24px)}#mch::backdrop{background:rgba(0,0,0,.6)}#mch .dlg-in{width:100%}#mch .fgrid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}#mch .fgrid .wide{grid-column:1/-1}
   .mch-l{list-style:none;margin:0;padding:0 2px;max-height:50dvh;overflow:auto}.mch-l li{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.mch-l .t{flex:1;min-width:0;overflow-wrap:anywhere}.mch-l small{display:block;color:var(--muted)}.mch-l details p{margin-top:4px}
   .mch-l .mch-g{color:var(--muted);font-size:.85rem;border:0}.mch-a{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;width:9.5em}.mch-a select{width:100%}@media(max-width:480px){.mch-a{width:auto}.mch-l .mch-b{flex-wrap:wrap}.mch-b .t{flex-basis:100%}.mch-b .mch-a{width:100%;flex-direction:row}.mch-a button{flex:1}.mch-a select{flex:1;min-width:0}.mch-l .mch-g{display:block}}
@@ -2662,7 +2664,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="ritmo.js?v=9"></script><script src="avance.js?v=2"></script><script src="partes.js?v=3"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="visor-grupo.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script><script src="metas.js?v=1"></script><script src="preguntas.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=5"></script>
-<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=2"></script><script src="tienda.js?v=4081864275"></script><script src="mercado.js?v=1"></script><script src="mochila.js?v=1"></script>
+<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=2"></script><script src="tienda.js?v=1730774094"></script><script src="mercado.js?v=2"></script><script src="mochila.js?v=1"></script>
 <script src="expansiones.js?v=8"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
@@ -2672,7 +2674,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=5"></script><script src="voz.js?v=2"></script><script src="icono.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=2"></script><script src="conjuros-fx.js?v=2"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=7"></script><script src="area.js?v=2"></script><script src="objetivo.js?v=1"></script><script src="ejemplo.js?v=1"></script><script src="prueba.js?v=1"></script><script src="practica-guion.js?v=1"></script><script src="practica.js?v=2"></script>
+<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=2"></script><script src="conjuros-fx.js?v=2"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=8"></script><script src="area.js?v=2"></script><script src="objetivo.js?v=1"></script><script src="ejemplo.js?v=1"></script><script src="prueba.js?v=1"></script><script src="practica-guion.js?v=1"></script><script src="practica.js?v=2"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=5"></script><script src="aspecto.js?v=1"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=7"></script><script src="oficial.js?v=2"></script><script src="pdfbase.js?v=2"></script><script src="fichapdf.js?v=2"></script>
 <script>
 (function(){
@@ -10118,7 +10120,10 @@ window.tdUso=function(p,raw){var o=TDA?TDA.deClave(raw):null;if(!o)return null;v
    s.tienda.ia: la ha abierto el máster IA, y m es el mapa donde la abrió; esa se cierra sola al cambiar de sitio o al empezar un combate.
    s.tdx: los últimos artículos propios que se han vendido, para apuntar una compra que llegue con la tienda ya cerrada. */
 var TDX=24,TDV=[];
-function tdPon(s,e,ia){s.tdi=1;if(e.x)s.tdx=e.x.concat(Array.isArray(s.tdx)?s.tdx:[]).slice(0,TDX);s.tienda=ia?Object.assign({},e,{ia:1,m:S.mapId}):e;logAct("Tienda abierta: "+TDA.titulo(e)+". "+TDA.lugar(e)+".");tdSale()}
+function tdVarias(e){return TDA.puestos(e).length>1}
+function tdPuesto(e,k){return TDA.puestos(e).filter(function(p){return p.k===k})[0]||null}
+function tdPon(s,e,ia){s.tdi=1;var X=TDA.puestos(e).reduce(function(L,p){return L.concat(p.x||[])},[]);if(X.length)s.tdx=X.concat(Array.isArray(s.tdx)?s.tdx:[]).slice(0,TDX);s.tienda=ia?Object.assign({},e,{ia:1,m:S.mapId}):e;
+  logAct(tdVarias(e)?"Tiendas abiertas: "+TDA.nombres(e)+". "+TDA.sitio(e)+".":"Tienda abierta: "+TDA.titulo(e)+". "+TDA.lugar(e)+".");tdSale()}
 function tdQuita(s){delete s.tienda;logAct("Tienda cerrada.");tdSale()}
 /* a los móviles sin esperar al siguiente recTick */
 function tdSale(){tdCarga().catch(function(){});if(window.ladoDraw)window.ladoDraw();if(typeof recTick==="function")recTick()}
@@ -10136,10 +10141,10 @@ window.tdBase=function(s){var M=window.MERCADO;if(!M||!TDA||!s||s!==story()||s.s
 function tdReparte(R){var L=R.filter(function(x){return x.pc>0});R.forEach(function(x){var p=pc(x.id);p.mochila=x.mochila;p.din=1});if(L.length)logAct("Dinero de partida: "+L.map(function(x){return x.name+", "+TDA.precio(x.pc)}).join("; ")+".");if(R.length)touch(false)}
 function tdDa(p){if(!p||p.din)return;tdReparte(window.MERCADO.reparto([p]));mochCambia(p,function(L){return L});tdBolsa();tdLista()}
 $("#sd-chaps").addEventListener("click",function(e){var b=e.target.closest("[data-td-cap]"),s=story();if(!b||!s||!TDA)return;var c=s.chapters.filter(function(x){return x.id===b.dataset.tdCap})[0],v=c&&TDA.estado(c.td);if(!v)return;
-  stEdit(function(st){tdPon(st,v,false)},false);msg("«"+TDA.titulo(v)+"» está abierta. Los jugadores reciben el aviso en su móvil.")});
+  stEdit(function(st){tdPon(st,v,false)},false);msg((tdVarias(v)?"Abiertas: "+TDA.nombres(v)+".":"«"+TDA.titulo(v)+"» está abierta.")+" Los jugadores reciben el aviso en su móvil.")});
 /* El aviso del móvil: sale al abrirse una tienda y cada jugador decide si entra. Con «Ahora no» sigue a mano en su mochila. */
 function tdAviso(){var el=$("#ps-td"),ab=TDA&&PS.rec?TDA.estado(PS.rec.td):null,k=ab?JSON.stringify(ab):"";if(!el)return;if(!k)PS.tdNo="";
-  var ver=!!k&&PS.tdNo!==k&&!PS.toca;if(ver&&PS.tdV!==k){el.querySelector("p").innerHTML="<b>Tienda activa:</b> "+esc(TDA.titulo(ab))+". "+esc(TDA.lugar(ab))+".";try{if(navigator.vibrate)navigator.vibrate(120)}catch(e){}}PS.tdV=k;el.hidden=!ver}
+  var ver=!!k&&PS.tdNo!==k&&!PS.toca;if(ver&&PS.tdV!==k){var mas=tdVarias(ab);el.querySelector("p").innerHTML=mas?"<b>Tiendas abiertas:</b> "+esc(TDA.nombres(ab))+". "+esc(TDA.sitio(ab))+".":"<b>Tienda activa:</b> "+esc(TDA.titulo(ab))+". "+esc(TDA.lugar(ab))+".";el.querySelector("[data-td-jug]").textContent=mas?"Ver las tiendas":"Ir a la tienda";try{if(navigator.vibrate)navigator.vibrate(120)}catch(e){}}PS.tdV=k;el.hidden=!ver}
 window.tdAviso=tdAviso;
 function tdQuien(){var R=roster();for(var i=0;i<R.length;i++)if(R[i].id===TD.pj)return R[i];return R[0]||null}
 /* En el móvil del jugador la tienda y la mochila son las que llegan con sus recursos. */
@@ -10152,7 +10157,7 @@ function tdBolsa(){var el=$("#td-bolsa");if(!el)return;var b=TDA.bolsa(tdMoch())
 /* Los rótulos de grupo solo ayudan en las tiendas grandes; en una de pocas tarjetas parten la cuadrícula en filas a medio llenar. */
 var TD_GRUPOS=24;
 /* Lo que se vende en la tienda a la vista, con los artículos propios de la que está abierta. */
-function tdSurtido(){var e=TD.jug?tdJug():tdDe(story()),x=e&&e.k===TD.k&&e.t===TD.t?e.x:null;return TDA.conPropios(TDA.surtido(TD.cat,TD.k,TD.t),TD.cat,x)}
+function tdSurtido(){var p=tdPuesto(TD.jug?tdJug():tdDe(story()),TD.k),x=p&&p.t===TD.t?p.x:null;return TDA.conPropios(TDA.surtido(TD.cat,TD.k,TD.t),TD.cat,x)}
 /* Cada artículo es una tarjeta. La foto es img/tienda/<i>.webp; si en lo que se ve hay alguna, las que no la tienen guardan el hueco con su inicial. */
 function tdFoto(a,hueco){var f=TDA.foto(a),l=esc(a.n.charAt(0).toUpperCase());return f?'<span class="td-f" data-l="'+l+'"><img src="'+esc(f)+'" alt="" width="384" height="384" loading="lazy" decoding="async"></span>':hueco?'<span class="td-f td-sf" aria-hidden="true">'+l+'</span>':""}
 function tdTarjeta(a,i,hueco,puede,M){var w=TDA.peso(a.w);
@@ -10169,22 +10174,33 @@ var TD_CAB='<button type="button" class="ghost" data-td="cerrar" aria-label="Cer
 /* Buscar, ordenar y cantidad van en una fila; debajo, el dinero y la casilla que deja solo lo que se puede pagar. Así la lista se queda con casi toda la pantalla. */
 function tdCampos(){return'<div class="td-c"><label>Buscar<input id="td-q" type="search" maxlength="40" autocomplete="off" value="'+esc(TD.q)+'"></label><label>Ordenar<select id="td-o">'+TDA.ORDEN.map(function(x){return'<option value="'+x[0]+'"'+(x[0]===TD.o?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select></label><label>Cantidad<input id="td-n" type="number" min="1" max="99" inputmode="numeric" value="'+TD.n+'"></label></div>'}
 function tdDinero(casilla){return'<div class="td-b"><p id="td-bolsa"></p>'+(casilla?'<label class="ck"><input type="checkbox" id="td-pg"'+(TD.pg?" checked":"")+'> '+casilla+'</label>':"")+'</div>'}
-function tdPinta(){var d=$("#td"),s=story();if(!d||!s)return;var R=roster(),ab=tdDe(s),p=tdQuien();
+/* Las que están abiertas, en el diálogo del máster: tocar el nombre lleva a esa tienda y el aspa la cierra. */
+function tdAbiertas(){var el=$("#td-ab"),P=TDA.puestos(tdDe(story()));if(!el)return;el.hidden=!P.length;
+  el.innerHTML=P.length?'<span class="sub">Abiertas ahora</span>'+P.map(function(p){var t=esc(TDA.titulo(p));return'<span class="td-ch"><button type="button" data-td-ve="'+p.k+'">'+t+'</button><button type="button" data-td-x="'+p.k+'" aria-label="Cerrar '+t+'">✕</button></span>'}).join("")+(P.length<2?'<span class="sub">Para abrir otra, cambia de tipo y márcala también.</span>':""):""}
+/* La casilla y el nombre son los de la tienda del tipo que se mira. */
+function tdSinc(){var c=$("#td-ia"),n=$("#td-nom"),mia=tdPuesto(tdDe(story()),TD.k);if(!c)return;c.checked=!!mia;n.value=mia?mia.n:"";$("#td-nom-l").hidden=!mia;tdAbiertas()}
+function tdPinta(){var d=$("#td"),s=story();if(!d||!s)return;var R=roster(),ab=tdPuesto(tdDe(s),TD.k),p=tdQuien();
   function op(L,v){return L.map(function(x){return'<option value="'+esc(x[0])+'"'+(x[0]===v?" selected":"")+'>'+esc(x[1])+'</option>'}).join("")}
   d.innerHTML='<div class="dlg-in"><div class="rowb"><h2 id="td-t">Tienda</h2>'+TD_CAB+
     '<div class="td-m"><div class="fgrid"><label>Tipo<select id="td-k">'+op(TDA.TIENDAS.map(function(x){return[x.k,x.n]}),TD.k)+'</select></label><label>Población<select id="td-tam">'+op(TDA.TAM,TD.t)+'</select></label>'+
     (R.length?'<label>Quién compra<select id="td-pj">'+op(R.map(function(x){return[x.id,x.name]}),p.id)+'</select></label>':"")+'</div>'+tdCampos()+'</div>'+
     tdDinero(R.length?"Solo lo que puede pagar":"")+'<label class="ck"><input type="checkbox" id="td-ia"'+(ab?" checked":"")+'> Abierta en la escena: los jugadores compran desde su móvil y el máster IA usa estos precios</label>'+
-    '<label class="wide" id="td-nom-l"'+(ab?"":" hidden")+'>Nombre de la tienda<input id="td-nom" maxlength="60" autocomplete="off" placeholder="La Forja de Durn" value="'+esc(ab?ab.n:"")+'"></label>'+TD_PIE;
-  tdLlena()}
+    '<label class="wide" id="td-nom-l"'+(ab?"":" hidden")+'>Nombre de la tienda<input id="td-nom" maxlength="60" autocomplete="off" placeholder="La Forja de Durn" value="'+esc(ab?ab.n:"")+'"></label><div class="td-ab" id="td-ab" hidden></div>'+TD_PIE;
+  tdAbiertas();tdLlena()}
 /* La del jugador: sin elegir tienda ni personaje, que eso lo pone el máster. */
-function tdPintaJug(){var d=$("#td"),ab=tdJug();if(!d)return;if(ab){TD.k=ab.k;TD.t=ab.t}TD.rot=ab?JSON.stringify(ab):"";
-  d.innerHTML='<div class="dlg-in"><div class="rowb"><div class="td-h"><h2 id="td-t">'+esc(ab?TDA.titulo(ab):"Tienda")+'</h2>'+(ab?'<span>'+esc(TDA.lugar(ab))+'</span>':"")+'</div>'+TD_CAB+(ab?tdDinero("Solo lo que puedo pagar")+tdCampos():tdDinero(""))+TD_PIE;
-  tdLlena()}
+function tdPintaJug(){var d=$("#td"),ab=tdJug();if(!d)return;var P=ab?TDA.puestos(ab):[],p=tdPuesto(ab,TD.k)||P[0];if(p){TD.k=p.k;TD.t=p.t}TD.rot=ab?JSON.stringify(ab):"";
+  d.innerHTML='<div class="dlg-in"><div class="rowb"><div class="td-h"><h2 id="td-t">'+esc(p?TDA.titulo(p):"Tienda")+'</h2>'+(p?'<span>'+esc(TDA.lugar(p))+'</span>':"")+'</div>'+TD_CAB+
+    (P.length>1?'<div class="seg td-s" role="group" aria-label="Tiendas abiertas">'+P.map(function(x){return'<button type="button" data-td-s="'+x.k+'" aria-pressed="'+(x.k===p.k)+'">'+esc(TDA.titulo(x))+'</button>'}).join("")+'</div>':"")+
+    (ab?tdDinero("Solo lo que puedo pagar")+tdCampos():tdDinero(""))+TD_PIE;
+  var act=d.querySelector('.td-s [aria-pressed="true"]');if(act&&act.scrollIntoView)act.scrollIntoView({block:"nearest",inline:"nearest"});tdLlena()}
 /* Cuando llegan recursos nuevos con la tienda del jugador a la vista: si es otra o la han cerrado se pinta entera; si no, solo el dinero y la lista. */
 window.tdJugVe=function(){var d=$("#td");if(!d||!d.open||!TD.jug||TD.busy)return;var ab=tdJug();if((ab?JSON.stringify(ab):"")!==TD.rot)tdPintaJug();else{tdBolsa();tdLista()}};
 /* La tienda abierta se guarda en la historia: mientras lo esté, los jugadores la ven en su móvil y el máster IA recibe su surtido y sus precios. */
-function tdAbierta(){var c=$("#td-ia"),n=$("#td-nom");if(!c)return;stEdit(function(s){var v=s.tienda,mia=v&&v.k===TD.k,e=c.checked?TDA.estado({k:TD.k,t:TD.t,n:n?n.value:"",x:mia?v.x:null}):null;if(e)s.tienda=mia&&v.ia?Object.assign(e,{ia:1,m:v.m}):e;else delete s.tienda},false);if(window.ladoDraw)window.ladoDraw()}
+function tdGuarda(s,e,ia){var v=s.tienda;if(e)s.tienda=ia&&v&&v.ia?Object.assign({},e,{ia:1,m:v.m}):e;else delete s.tienda}
+/* La casilla abre o cierra la tienda del tipo que se mira, sin tocar las demás; la población es una para todas. Lo que añade el máster a mano ya no se cierra solo. */
+function tdAbierta(){var c=$("#td-ia"),n=$("#td-nom");if(!c)return;stEdit(function(s){var ab=tdDe(s),mia=tdPuesto(ab,TD.k);
+    tdGuarda(s,c.checked?TDA.conPoblacion(TDA.conPuesto(ab,{k:TD.k,t:TD.t,n:n?n.value:"",x:mia?mia.x:null}),TD.t):TDA.sinPuesto(ab,TD.k),!!mia)},false);tdAbiertas();if(window.ladoDraw)window.ladoDraw()}
+function tdCierra(k){stEdit(function(s){tdGuarda(s,TDA.sinPuesto(tdDe(s),k),true)},false);tdSinc();if(window.ladoDraw)window.ladoDraw()}
 function tdMueve(i,compra){var a=TD.L&&TD.L[i],p=tdQuien(),el=$("#td-msg");if(!a||!p||!el)return;var n=TD.n,r=compra?TDA.compra(mochOf(p),a,n):TDA.vende(mochOf(p),a,n),que=(n>1?n+" × ":"")+a.n;
   if(!r.ok){el.textContent=r.por==="falta"?p.name+" no puede pagar "+que+": le falta"+(/^1 \S+$/.test(TDA.precio(r.falta))?" ":"n ")+TDA.precio(r.falta)+".":r.por==="tope"?"En una línea de la mochila caben 9999 como mucho.":r.por==="nada"?"Por "+que+" no dan nada: vale "+TDA.precio(a.p*n)+" y se revende a la mitad.":p.name+" no lleva "+que+".";return}
   var t=p.name+(!compra?" vende ":TDA.servicio(a)?" paga ":" compra ")+que+" por "+TDA.precio(compra?r.paga:r.cobra)+".";logAct(t);mochCambia(p,function(){return r.mochila});
@@ -10198,12 +10214,15 @@ function tdMueveJug(i,compra){var a=TD.L&&TD.L[i],el=$("#td-msg");if(!a||!el||!P
     function(er){TD.busy=false;var m=$("#td-msg");if(m)m.textContent=er.message;recPoll()})}
 function tdDlg(){var d=$("#td");if(d)return d;d=document.createElement("dialog");d.id="td";d.setAttribute("aria-labelledby","td-t");(TD.jug&&$("#ps")||document.body).appendChild(d);
   d.addEventListener("click",function(ev){if(ev.target===d||ev.target.closest('[data-td="cerrar"]')){d.close();return}
-    var c=ev.target.closest("[data-td-c]"),v=ev.target.closest("[data-td-v]"),mueve=TD.jug?tdMueveJug:tdMueve;if(c)mueve(+c.dataset.tdC,true);else if(v)mueve(+v.dataset.tdV,false);else if(ev.target.closest("[data-td-din]"))tdDa(tdQuien())});
+    var c=ev.target.closest("[data-td-c]"),v=ev.target.closest("[data-td-v]"),mueve=TD.jug?tdMueveJug:tdMueve;if(c)mueve(+c.dataset.tdC,true);else if(v)mueve(+v.dataset.tdV,false);else if(ev.target.closest("[data-td-din]"))tdDa(tdQuien());
+    var ps=ev.target.closest("[data-td-s]"),ve=ev.target.closest("[data-td-ve]"),x=ev.target.closest("[data-td-x]");
+    if(ps&&TD.jug){TD.k=ps.dataset.tdS;TD.q="";tdPintaJug()}else if(ve&&!TD.jug){TD.k=ve.dataset.tdVe;TD.q="";tdPinta()}else if(x&&!TD.jug)tdCierra(x.dataset.tdX)});
   d.addEventListener("error",function(ev){var im=ev.target,c=im&&im.parentNode;if(!im||im.tagName!=="IMG"||!c||!c.classList.contains("td-f"))return;c.classList.add("td-sf");c.setAttribute("aria-hidden","true");c.textContent=c.dataset.l||""},true);
   d.addEventListener("input",function(ev){if(ev.target.id==="td-q"){TD.q=ev.target.value;tdLista()}else if(ev.target.id==="td-n"){TD.n=Math.max(1,Math.min(99,parseInt(ev.target.value,10)||1));if(TD.pg)tdLista()}});
   d.addEventListener("change",function(ev){var id=ev.target.id;
     if(id==="td-o"||id==="td-pg"){TD.o=$("#td-o").value;TD.pg=!!($("#td-pg")||{}).checked;tdLista();$("#td-l").scrollTop=0;return}if(TD.jug)return;
-    if(id==="td-k"||id==="td-tam"){TD.k=$("#td-k").value;TD.t=$("#td-tam").value;if($("#td-ia").checked)tdAbierta();tdLista()}
+    if(id==="td-k"){TD.k=ev.target.value;tdSinc();tdLista()}
+    else if(id==="td-tam"){TD.t=ev.target.value;stEdit(function(s){var ab=tdDe(s);if(ab)tdGuarda(s,TDA.conPoblacion(ab,TD.t),true)},false);tdLista()}
     else if(id==="td-pj"){TD.pj=ev.target.value;tdBolsa();tdLista()}
     else if(id==="td-ia"){$("#td-nom-l").hidden=!ev.target.checked;tdAbierta()}
     else if(id==="td-nom")tdAbierta()});
@@ -10472,7 +10491,7 @@ function psGasto(b,dice,donde){if(!PS.me||PS.gBusy)return;PS.gBusy=true;PS[donde
 function psMochila(){var R=PS.rec;if(!R)return"";var M=R.moch||[];
   return'<div class="ps-box"><h2>Mochila</h2>'+(M.length?'<ul class="ps-moch">'+M.map(function(o,i){var c=o.c!=null;return'<li><div><b>'+esc(o.n)+'</b>'+(c?' <span class="moch-c">×'+o.c+'</span>':"")+(o.u?'<small>'+esc(o.u)+'</small>':"")+'</div>'+
     (c?'<button type="button" data-ps-usa="'+i+'"'+(o.c>0?"":" disabled")+'>'+(o.c>0?"Usar 1":"Agotado")+'</button>':"")+'</li>'}).join("")+'</ul>':'<p class="sub">Vacía. El máster la llena desde la tarjeta del personaje.</p>')+
-    (window.TIENDA&&TIENDA.estado(R.td)?'<p class="ps-gt">Tienda activa: <b>'+esc(TIENDA.titulo(R.td))+'</b>. '+esc(TIENDA.lugar(R.td))+'.</p><div class="ps-gasta"><button type="button" data-td-jug>Comprar o vender</button></div>':"")+
+    (window.TIENDA&&TIENDA.estado(R.td)?'<p class="ps-gt">'+(TIENDA.puestos(R.td).length>1?'Tiendas abiertas: <b>'+esc(TIENDA.nombres(R.td))+'</b>. '+esc(TIENDA.sitio(R.td)):'Tienda activa: <b>'+esc(TIENDA.titulo(R.td))+'</b>. '+esc(TIENDA.lugar(R.td)))+'.</p><div class="ps-gasta"><button type="button" data-td-jug>Comprar o vender</button></div>':"")+
     '<p class="sub" id="ps-moch-msg" role="status">'+esc(PS.mochMsg||"")+'</p></div>'}
 function psUsa(i){var R=PS.rec,o=R&&R.moch&&R.moch[i];if(!o||o.c==null||o.c<1)return;psGasto({n:o.n},"Gastado: "+o.n+".","mochMsg")}
 /* La ilustración del personaje asignado, encima de sus estadísticas. Se pide una vez y se guarda en la sesión. */
@@ -10803,7 +10822,7 @@ var DIR=window.DIRIGIR||null;
 function ladoDraw(){var el=$("#mesa-lado"),s=story();if(!el||!DIR)return;if(!s){pinta(el,'<p class="sub">Elige una historia para jugar.</p>');return}
   var G=DIR.grupo(roster(),S.combat.list),Q=DIR.misiones(s.quests),foco=document.activeElement&&/^ml-(notas|obj)$/.test(document.activeElement.id),ob=objDe(s),pr=objPropone(s);
   var html=escenaHtml(true)+'<div class="ml-sec"><h2>Grupo</h2>'+(G.length?'<ul class="ml-list">'+G.map(function(p){var r=DIR.pct(p);return'<li><span class="t"><b>'+esc(p.n)+'</b><span class="sub">'+p.hp+' / '+p.max+' PG</span></span><div class="bar2 hp"><i class="'+(r<=25?"low":r<=60?"half":"")+'" style="width:'+r+'%"></i></div>'+(p.estados.length?'<span class="chips">'+p.estados.map(function(k){return'<span class="chip">'+esc(k)+'</span>'}).join("")+'</span>':"")+'</li>'}).join("")+'</ul>':'<p class="sub">No hay personajes en esta historia.</p>')+
-    '<div class="bar"><button type="button" data-lado-rest="corto">Descanso corto</button><button type="button" data-lado-rest="largo">Descanso largo</button>'+(window.tdDe?'<button type="button" data-td-abre>'+(window.tdDe(s)?"Ver la tienda abierta":"Abrir la tienda")+'</button>':"")+'</div>'+(s.live?spotHtml():"")+'</div>'+
+    '<div class="bar"><button type="button" data-lado-rest="corto">Descanso corto</button><button type="button" data-lado-rest="largo">Descanso largo</button>'+(window.tdDe?'<button type="button" data-td-abre>'+(window.tdDe(s)?TIENDA.puestos(window.tdDe(s)).length>1?"Ver las tiendas abiertas":"Ver la tienda abierta":"Abrir la tienda")+'</button>':"")+'</div>'+(s.live?spotHtml():"")+'</div>'+
     '<div class="ml-sec"><h2>Misiones abiertas</h2>'+(Q.length?'<ul class="ml-list">'+Q.map(function(q){return'<li><span class="t"><b>'+esc(q.t)+'</b>'+(q.de?'<span class="sub">Encargo de '+esc(q.de)+'</span>':"")+'</span></li>'}).join("")+'</ul>':'<p class="sub">No hay misiones abiertas.</p>')+
       '</div><div class="ml-sec"><h2><label for="ml-obj">Objetivo a la vista de los jugadores</label></h2><input id="ml-obj" maxlength="'+OBJETIVO.MAX+'" placeholder="Bajar al muelle antes de la marea">'+(!ob&&pr?'<button type="button" id="ml-obj-q" class="ghost">Poner «'+esc(pr.x)+'»</button>':"")+'</div>'+
     '<div class="ml-sec"><h2><label for="ml-notas">Notas de la sesión</label></h2><textarea id="ml-notas" rows="5" placeholder="Nombres improvisados, deudas, lo que prometieron"></textarea></div>';

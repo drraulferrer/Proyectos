@@ -108,6 +108,15 @@ test("limpia: guarda la clave de la portada de la historia", () => {
   assert.equal(REC.limpia({ po: "a b" }).po, undefined);
 });
 
+test("limpia: la tienda abierta viaja con las demás tiendas de la escena", () => {
+  const td = { k: "armeria", t: "ciudad", n: "La Forja", o: [{ k: "botica", n: "" }, { k: "posada", n: "El Ganso", x: [{ n: "Llave", p: 80, u: "abre" }] }] };
+  assert.deepEqual(REC.limpia({ td }).td, td);
+  assert.deepEqual(REC.limpia({ td: { k: "armeria", t: "pueblo", n: "", o: [] } }).td, { k: "armeria", t: "pueblo", n: "" });
+  const sucia = REC.limpia({ td: { k: "armeria", t: "pueblo", n: "", o: [{ k: "armeria" }, { k: "BOTICA" }, null, { k: "templo", n: 7 }].concat(Array.from({ length: 9 }, (_, i) => ({ k: "tipo" + "abcdefghi"[i] }))) } }).td;
+  assert.deepEqual(sucia.o.slice(0, 1), [{ k: "templo", n: "" }]);
+  assert.equal(sucia.o.length, 5, "seis tiendas como mucho, contando la primera");
+});
+
 test("nota: las del máster escritas a mano se marcan aparte", () => {
   assert.equal(REC.nota({ x: "Recordad la contraseña", o: "dm" }).o, "dm");
 });

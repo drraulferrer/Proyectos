@@ -1149,7 +1149,7 @@ test("tienda: con una abierta, el jugador compra y vende desde el móvil", async
   assert.match(c.data.rec.moch[1].u, /^1d4 perforante/);
   assert.deepEqual((await moch()).map((o) => [o.n, o.c]), [["Monedas de oro", 6], ["Daga", 2]]);
   // lo que no vende esta tienda, lo que no existe y lo que no se puede pagar
-  assert.deepEqual([(await pide({ op: "c", n: "Laúd" })).error, (await pide({ op: "c", n: "Espada vorpal" })).estado], ["Esta tienda no tiene eso.", 409]);
+  assert.deepEqual([(await pide({ op: "c", n: "Laúd" })).error, (await pide({ op: "c", n: "Espada vorpal" })).estado], ["Aquí no venden eso.", 409]);
   assert.equal((await pide({ op: "c", n: "Cota de malla" })).error, "Te faltan 69 po para Cota de malla.");
   assert.equal((await pide({ op: "regala", n: "Daga" })).estado, 409);
   assert.equal((await pide({ op: "v", n: "Espada larga" })).error, "No llevas eso.");
@@ -1168,6 +1168,22 @@ test("tienda: con una abierta, el jugador compra y vende desde el móvil", async
   // al cerrarla el máster, se acaba
   await publica(null, [oro(10)]);
   assert.equal((await pide({ op: "c", n: "Daga" })).estado, 409);
+});
+
+test("tienda: con varias abiertas, el jugador compra en cualquiera y el chat dice en cuál", async () => {
+  const ASSETS = { fetch: async (req) => (new URL(req.url).pathname === "/data/srd-equipo.json" ? new Response(readFileSync(new URL("../data/srd-equipo.json", import.meta.url))) : new Response("no", { status: 404 })) };
+  const { api, id, clave } = await montar({ ASSETS });
+  const jtk = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana", pj: "Lía" })).data.token;
+  const pide = (b) => api("POST", "mesas/" + id + "/recursos/usos", { k: "tie", ...b }, jtk);
+  const td = { k: "armeria", t: "pueblo", n: "La Forja", o: [{ k: "botica", n: "El Mortero" }, { k: "posada", n: "" }] };
+  await api("PUT", "mesas/" + id + "/recursos", { r: { "Lía": { moch: [{ n: "Monedas de oro", c: 60, u: "" }], td } } }, clave);
+  assert.deepEqual((await api("GET", "mesas/" + id + "/recursos", undefined, jtk)).data.r.td, td);
+  assert.equal((await pide({ op: "c", n: "Poción de curación" })).estado, 200);
+  assert.equal((await pide({ op: "c", n: "Daga" })).estado, 200);
+  assert.equal((await pide({ op: "c", n: "Jarra de cerveza" })).estado, 200);
+  assert.equal((await pide({ op: "c", n: "Laúd" })).error, "Aquí no venden eso.");
+  const chat = (await api("GET", "mesas/" + id + "/chat", undefined, clave)).data.mensajes.map((x) => x.texto);
+  assert.deepEqual(chat.slice(-3), ["🛒 Lía compra Poción de curación por 50 po en El Mortero.", "🛒 Lía compra Daga por 2 po en La Forja.", "🛒 Lía paga Jarra de cerveza por 4 pc."]);
 });
 
 test("recursos y mochila: el máster los publica, el jugador ve los suyos y gasta desde el móvil", async () => {

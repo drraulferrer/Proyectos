@@ -201,18 +201,65 @@
     }).filter(Boolean).slice(0, max || PROPIOS);
   }
   /* La tienda abierta en la escena, tal como se guarda en la historia: { k, t, n (nombre que le da el máster), x (artículos propios, si hay) } */
+  /* Una escena puede tener varias abiertas (un mercado, una calle de comercios): la primera es la de siempre y las demás van en «o», como { k, n, x },
+     una por tipo de tienda y PUESTOS como mucho. Comparten la población de la primera. Con una sola no hay «o». */
+  var PUESTOS = 6;
+  function otra(v) {
+    if (!v || typeof v !== "object" || !deTienda(v.k)) return null;
+    var x = propios(v.x), n = txt(v.n, 60);
+    return x.length ? { k: v.k, n: n, x: x } : { k: v.k, n: n };
+  }
+  function unica(p, i, L) { for (var j = 0; j < i; j++) if (L[j].k === p.k) return false; return true; }
   function estado(v) {
     if (!v || typeof v !== "object" || !deTienda(v.k)) return null;
-    var e = { k: v.k, t: TAM[deTam(v.t === undefined ? "pueblo" : v.t)][0], n: txt(v.n, 60) }, x = propios(v.x);
-    return x.length ? { k: e.k, t: e.t, n: e.n, x: x } : e;
+    var x = propios(v.x), o = lista(v.o).map(otra).filter(function (p) { return p && p.k !== v.k; }).filter(unica).slice(0, PUESTOS - 1);
+    return Object.assign({ k: v.k, t: TAM[deTam(v.t === undefined ? "pueblo" : v.t)][0], n: txt(v.n, 60) }, x.length ? { x: x } : null, o.length ? { o: o } : null);
   }
+  function sola(p, t) { return Object.assign({ k: p.k, t: t, n: p.n }, p.x ? { x: p.x } : null); }
+  /* Las tiendas abiertas, una a una y cada una como una tienda completa. */
+  function puestos(v) { var e = estado(v); return e ? [sola(e, e.t)].concat(lista(e.o).map(function (p) { return sola(p, e.t); })) : []; }
+  function dePuestos(L) {
+    L = lista(L).filter(function (p) { return p && typeof p === "object"; });
+    return L.length ? estado({ k: L[0].k, t: L[0].t, n: L[0].n, x: L[0].x, o: L.slice(1) }) : null;
+  }
+  /* La misma lista con una tienda más; si ya había una de ese tipo, la cambia sin moverla de sitio. */
+  function conPuesto(v, p) {
+    var P = puestos(v);
+    if (!P.length || !p) return P.length ? estado(v) : estado(p);
+    var q = { k: p.k, t: P[0].t, n: p.n, x: p.x }, esta = P.some(function (z) { return z.k === p.k; });
+    return dePuestos(esta ? P.map(function (z) { return z.k === p.k ? q : z; }) : P.concat([q]));
+  }
+  function sinPuesto(v, k) { return dePuestos(puestos(v).filter(function (p) { return p.k !== k; })); }
+  function conPoblacion(v, t) { var e = estado(v); return e ? estado(Object.assign({}, e, { t: t })) : null; }
   /* El catálogo con los artículos propios delante. Uno que se llame como otro del catálogo no entra: manda el precio de la SRD. */
   function conPropios(L, cat, x, max) {
     var ya = lista(cat).map(function (a) { return flat(a.n); });
     return propios(x, max).filter(function (a) { return ya.indexOf(flat(a.n)) < 0; }).map(function (a) { return a.u ? { n: a.n, g: "hist", p: a.p, u: mayus(a.u) } : { n: a.n, g: "hist", p: a.p }; }).concat(L);
   }
   function surtidoDe(cat, v) { var e = estado(v); return e ? conPropios(surtido(cat, e.k, e.t), cat, e.x) : []; }
+  /* Lo que venden entre todas las abiertas, cada artículo una vez. */
+  function surtidoTodo(cat, v) {
+    return puestos(v).reduce(function (L, p) { return L.concat(surtidoDe(cat, p).filter(function (a) { return !articulo(L, a.n); })); }, []);
+  }
+  /* En cuál de las abiertas se vende eso: { a, p } con el artículo y la tienda, o null. */
+  function vendeEn(cat, v, n) {
+    return puestos(v).reduce(function (r, p) { var a = r ? null : articulo(surtidoDe(cat, p), n); return r || (a ? { a: a, p: p } : null); }, null);
+  }
+  function conPrecio(a) { return a.n + " " + precio(a.p) + (a.g === "hist" && a.u ? " (" + a.u + ")" : ""); }
+  /* Varias abiertas: una sección por tienda, y lo que cabe se reparte a partes iguales para que ninguna se quede sin sus precios. */
+  function ctxVarias(cat, e) {
+    var P = puestos(e), fin = " El máster apunta las compras en la mochila de cada personaje.";
+    var cab = "TIENDAS ABIERTAS EN LA ESCENA (" + P.length + "): " + P.map(function (p) { var c = deTienda(p.k).c; return p.n ? p.n + " (" + c + ")" : c; }).join("; ") + ". " + sitio(e) +
+      ". Cada jugador elige en cuál entra desde su móvil. Precios de la SRD, fijos; el equipo se revende a mitad de precio. No inventes otros precios ni artículos que no estén aquí.";
+    var cupo = Math.floor((CTX - cab.length - fin.length) / P.length), MAS = "; y más en el catálogo del máster";
+    return cab + P.map(function (p) {
+      var T = surtidoDe(cat, p), X = T.filter(function (a) { return a.g === "hist"; }), ini = " " + titulo(p) + ": " + (X.length ? "solo aquí, " + X.map(conPrecio).join("; ") + "; " : "");
+      var r = T.filter(function (a) { return a.g !== "hist"; }).reduce(function (r, a) { var x = conPrecio(a); return r.corta || ini.length + r.t.length + x.length + MAS.length + 3 > cupo ? { t: r.t, corta: true } : { t: r.t ? r.t + "; " + x : x, corta: false }; }, { t: "", corta: false });
+      return ini + r.t + (r.corta ? MAS : "") + ".";
+    }).join("") + fin;
+  }
   function ctx(cat, v) {
+    if (puestos(v).length > 1) return ctxVarias(cat, estado(v));
     var e = estado(v), T = surtidoDe(cat, v), L = T.filter(function (a) { return a.g !== "hist"; }), X = T.filter(function (a) { return a.g === "hist"; });
     if (!T.length) return "";
     var t = deTienda(e.k), cab = "TIENDA ABIERTA EN LA ESCENA: " + (e.n ? e.n + " (" + t.c + ", " + TAM[deTam(e.t)][2] + ")" : t.c + " " + TAM[deTam(e.t)][2]) + ". Precios de la SRD, fijos; el equipo se revende a mitad de precio. No inventes otros precios ni artículos que no estén aquí" + (X.length ? ". Solo en esta tienda: " + X.map(function (a) { return a.n + " " + precio(a.p) + (a.u ? " (" + a.u + ")" : ""); }).join("; ") + ". Del catálogo: " : ": ");
@@ -225,6 +272,9 @@
   function mayus(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function titulo(v) { var e = estado(v); return e ? e.n || mayus(deTienda(e.k).c) : ""; }
   function lugar(v) { var e = estado(v); return e ? mayus((e.n ? deTienda(e.k).c + ", " : "") + TAM[deTam(e.t)][2]) : ""; }
+  /* Con varias abiertas: «La Forja, Botica y El Ganso» y «En una ciudad». */
+  function nombres(v) { return junta(puestos(v).map(titulo)); }
+  function sitio(v) { var e = estado(v); return e ? mayus(TAM[deTam(e.t)][2]) : ""; }
 
   /* ---- comprar desde el móvil ----
      El jugador manda un pedido { op: "c" comprar | "v" vender, n: nombre del artículo, q: cuántos }. El servidor lo atiende
@@ -246,12 +296,12 @@
     var e = estado(td), p = pedido(b);
     if (!e) return { ok: false, por: "cerrada" };
     if (!p) return { ok: false, por: "no" };
-    var a = articulo(surtidoDe(cat, e), p.n);
+    var d = vendeEn(cat, e, p.n), a = d && d.a;
     if (!a) return { ok: false, por: "fuera" };
     var r = p.op === "c" ? compra(mochila, a, p.q) : vende(mochila, a, p.q);
     if (!r.ok) return { ok: false, por: r.por, falta: r.falta, a: a, q: p.q };
     if (tope && r.mochila.length > tope && r.mochila.length > lista(mochila).length) return { ok: false, por: "llena" };
-    return { ok: true, mochila: r.mochila, a: a, q: p.q, op: p.op, pc: p.op === "c" ? r.paga : r.cobra, queda: r.queda, clave: clave({ op: p.op, q: p.q, n: a.n }) };
+    return { ok: true, mochila: r.mochila, a: a, q: p.q, op: p.op, pc: p.op === "c" ? r.paga : r.cobra, queda: r.queda, clave: clave({ op: p.op, q: p.q, n: a.n }), en: d.p.n };
   }
   function tantos(a, q) { return (q > 1 ? q + " \u00d7 " : "") + a.n; }
   /* Lo que se cuenta de un pedido atendido, sin sujeto: «compra 2 × Daga por 4 po». */
@@ -263,7 +313,7 @@
   function motivo(r) {
     if (!r || r.ok) return "";
     if (r.por === "cerrada") return "Ahora no hay ninguna tienda abierta.";
-    if (r.por === "fuera") return "Esta tienda no tiene eso.";
+    if (r.por === "fuera") return "Aquí no venden eso.";
     if (r.por === "falta") return "Te falta" + (/^1 \S+$/.test(precio(r.falta)) ? " " : "n ") + precio(r.falta) + " para " + tantos(r.a, r.q) + ".";
     if (r.por === "nada") return "Por eso no dan nada.";
     if (r.por === "llena") return "No te cabe nada más en la mochila. Pide al máster que haga sitio.";
@@ -273,5 +323,6 @@
 
   g.TIENDA = { MONEDAS: MONEDAS, TAM: TAM, GRUPOS: GRUPOS, TIENDAS: TIENDAS, limpia: limpia, precio: precio, peso: peso, bolsa: bolsa, ingresa: ingresa, monedas: monedas, conMonedas: conMonedas, gasta: gasta, servicio: servicio, uso: uso, lleva: lleva,
     compra: compra, vende: vende, surtido: surtido, surtidoDe: surtidoDe, conPropios: conPropios, busca: busca, ORDEN: ORDEN, ordena: ordena, alAlcance: alAlcance, estado: estado, ctx: ctx,
+    PUESTOS: PUESTOS, puestos: puestos, dePuestos: dePuestos, conPuesto: conPuesto, sinPuesto: sinPuesto, conPoblacion: conPoblacion, surtidoTodo: surtidoTodo, nombres: nombres, sitio: sitio,
     titulo: titulo, lugar: lugar, slug: slug, foto: foto, pedido: pedido, clave: clave, deClave: deClave, articulo: articulo, atiende: atiende, hecho: hecho, motivo: motivo };
 })(typeof window !== "undefined" ? window : globalThis);
