@@ -80,7 +80,7 @@
     PRUEBA: { que: "Percepción", why: "oír qué rasca la madera", cd: 12 },
     POCION: { n: "Poción de curación", c: 2, u: "Recuperas 2d4+2 puntos de golpe" },
     MAPA: { n: LUGAR.t, u: LUGAR.img, w: LUGAR.plano[0].length * CASILLA, h: LUGAR.plano.length * CASILLA, c: CASILLA },
-    SITIO: { yo: [9, 7], sira: [9, 8] },
+    SITIO: { yo: [9, 7], sira: [8, 7] },
     RATAS: [{ i: "rata1", n: "Rata gigante 1", x: 12, y: 3 }, { i: "rata2", n: "Rata gigante 2", x: 13, y: 5 }],
     TRUCOS_ATAQUE: ["Rayo de escarcha"], CASILLAS: 6,
     CA_RATA: 13, PG_RATA: 7, MORDISCO: 4
