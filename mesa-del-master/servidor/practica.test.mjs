@@ -6,9 +6,10 @@ import "../hoja.js";
 import "../turno.js";
 import "../recursos.js";
 import "../ejemplo.js";
+import "../acciones.js";
 import "../practica-guion.js";
 import "../practica.js";
-const P = globalThis.PRACTICA, T = globalThis.TURNO, R = globalThis.RECURSOS;
+const A = globalThis.ACCIONES, G = globalThis.PRACTICAG, P = globalThis.PRACTICA, T = globalThis.TURNO, R = globalThis.RECURSOS;
 const lee = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const html = lee("index.html");
 
@@ -23,11 +24,16 @@ function juego(azar = [0.7]) {
   return { m, pide, pasa: (ms = 20000) => { t += ms; return pide("GET", "/chat"); }, chat: () => pide("GET", "/chat"), tab: () => pide("GET", "/tablero?v=0").estado };
 }
 const falla = (f, n) => { try { f(); } catch (e) { assert.equal(e.status, n); assert.ok(e.message); return e.message; } assert.fail("tenía que rechazarlo"); };
-function hastaCombate(j) {
+const mueve = (j, x, y, tok = P.FIGURA) => j.pide("POST", "/tablero/jugadas", { tipo: "mover", tok, x, y });
+const ataca = (j) => j.pide("POST", "/tablero/jugadas", { tipo: "ataque", obj: T.limpia(j.tab().cb).obj[0].i });
+const di = (j, k, n) => { j.pide("POST", "/chat", { texto: A.aviso(k, n) }); j.pasa(); return j.chat().mensajes.filter((m) => m.de === "dm").map((m) => m.texto); };
+const mio = (j) => T.mio(T.limpia(j.tab().cb), "Tobías");
+const pocion = (j) => j.pide("POST", "/recursos/usos", { n: "Poción de curación" });
+function hastaTurno(j) {
   j.pide("POST", "/chat", { texto: "Alumbro la barca" }); j.pasa();
   j.pide("POST", "/pruebas/" + j.chat().pruebas[0].id, {}); j.pasa();
-  j.pide("POST", "/tablero/jugadas", { tipo: "mover", tok: P.FIGURA, x: 14, y: 7 }); j.pasa();
 }
+function hastaCombate(j) { hastaTurno(j); mueve(j, 14, 7); j.pasa(); }
 
 test("los identificadores tienen la forma que exige la página", () => {
   assert.match(P.ID, /^[a-z0-9]{12}$/);
@@ -87,49 +93,162 @@ test("se recorre entera, paso a paso", () => {
   falla(() => j.pide("POST", "/pruebas/" + x.id, {}), 404);
   j.pasa();
 
+  // su turno empieza con el mordisco ya recibido y se juega en orden: moverse, acción y acción adicional
   assert.equal(j.m.guia().n, 3);
+  assert.ok(j.pide("GET", "/recursos").r.pg[0] < 8, "le han mordido");
+  assert.equal(mio(j).toca, true);
+  j.tab().tk.filter((t) => t.k === "mon").forEach((t) => assert.ok(G.pisable(t.x, t.y) && t.x <= 13, "la rata se ve en el móvil sin arrastrar el mapa"));
   const yo = j.tab().tk.find((t) => t.n === "Tobías");
   assert.ok(yo.pj && j.tab().mv && yo.i === P.FIGURA);
-  j.pide("POST", "/tablero/jugadas", { tipo: "mover", tok: P.FIGURA, x: 14, y: 7 });
+  mueve(j, 14, 7);
   assert.equal(j.tab().tk.find((t) => t.i === P.FIGURA).x, 14);
   j.pasa();
 
   assert.equal(j.m.guia().n, 4);
-  let cb = T.limpia(j.tab().cb);
-  assert.equal(T.mio(cb, "Tobías").toca, true);
-  assert.equal(cb.obj.length, 2);
-  j.pide("POST", "/tablero/jugadas", { tipo: "ataque", obj: cb.obj[0].i });
-  j.pasa();
-  assert.equal(T.mio(T.limpia(j.tab().cb), "Tobías").danio, true);
-  j.pide("POST", "/tablero/jugadas", { tipo: "danio" });
-  j.pasa();
+  assert.equal(T.limpia(j.tab().cb).obj.length, 2);
+  ataca(j); j.pasa();
+  assert.equal(mio(j).danio, true);
+  j.pide("POST", "/tablero/jugadas", { tipo: "danio" }); j.pasa();
 
   assert.equal(j.m.guia().n, 5);
-  assert.ok(j.pide("GET", "/recursos").r.pg[0] < 8, "le han mordido");
+  assert.equal(mio(j).toca, true, "tras la acción sigue siendo su turno");
   assert.equal(T.limpia(j.tab().cb).obj.length, 1);
-  j.pide("POST", "/recursos/usos", { n: "Poción de curación" });
-  j.pasa();
-  assert.equal(j.tab().cb, null);
+  pocion(j); j.pasa();
+
+  // la reacción se gasta en el turno de otro, contra una rata que está a su lado
   assert.equal(j.m.guia().n, 6);
+  assert.equal(mio(j).toca, false);
+  const F = j.tab().tk, m = F.find((t) => t.i === P.FIGURA), rata = F.find((t) => t.k === "mon");
+  assert.equal(Math.max(Math.abs(m.x - rata.x), Math.abs(m.y - rata.y)), 1);
+  assert.ok(G.pisable(rata.x, rata.y));
+  di(j, "reaccion", "Ataque de oportunidad");
+  assert.equal(mio(j).danio, true);
+  j.pide("POST", "/tablero/jugadas", { tipo: "danio" }); j.pasa();
+
+  assert.equal(j.tab().cb, null);
+  assert.equal(j.m.guia().n, 7);
   assert.equal(j.m.guia().boton, true);
   j.m.hecho(); j.pasa();
   assert.equal(j.m.guia().fin, true);
   assert.equal(j.m.guia().saltos, 0);
 });
 
-test("la poción cura sin pasar del máximo y se gasta; un conjuro gasta su espacio", () => {
-  const a = juego(); hastaCombate(a); a.m.salta(); a.pasa();
-  const antes = a.pide("GET", "/recursos").r, d = a.pide("POST", "/recursos/usos", { n: "Poción de curación" });
-  assert.equal(d.rec.moch.find((o) => /Poción/.test(o.n)).c, antes.moch.find((o) => /Poción/.test(o.n)).c - 1);
-  a.pasa();
-  const r = a.pide("GET", "/recursos").r;
+test("la poción cura sin pasar del máximo y es la acción adicional, no la acción", () => {
+  const j = juego(); hastaCombate(j);
+  const c = (r) => r.moch.find((o) => /Poción/.test(o.n)).c, antes = j.pide("GET", "/recursos").r;
+  assert.equal(c(pocion(j).rec), c(antes) - 1);
+  j.pasa();
+  const r = j.pide("GET", "/recursos").r;
   assert.ok(r.pg[0] > antes.pg[0] && r.pg[0] <= r.pg[1]);
-  const b = juego(); hastaCombate(b); b.m.salta(); b.pasa();
-  assert.equal(b.pide("POST", "/recursos/usos", { k: "esp", nivel: 1, con: "Proyectil mágico" }).rec.esp[0][0], 1);
-  assert.ok(b.chat().mensajes.some((m) => /lanza Proyectil mágico/.test(m.texto)));
-  b.pasa();
-  assert.equal(b.m.guia().n, 6);
-  falla(() => b.pide("POST", "/recursos/usos", { n: "Vorpal" }), 409);
+  assert.equal(j.m.guia().n, 4, "beberla antes de atacar no gasta la acción");
+  assert.match(falla(() => pocion(j), 409), /acción adicional/);
+  assert.equal(c(j.pide("GET", "/recursos").r), c(r), "lo que se rechaza no se gasta");
+  ataca(j); j.pasa(); j.pide("POST", "/tablero/jugadas", { tipo: "danio" }); j.pasa();
+  assert.equal(j.m.guia().n, 6, "con las tres cosas hechas acaba el turno");
+});
+
+test("un conjuro de acción gasta su espacio y la acción; el segundo del turno se rechaza sin gastar nada", () => {
+  for (const [con, quedan] of [["Proyectil mágico", 1], ["Dormir", 1], ["Ola atronadora", 1], ["Armadura de mago", 2], ["Otro", 2]]) {
+    const j = juego(); hastaCombate(j);
+    assert.equal(j.pide("POST", "/recursos/usos", { k: "esp", nivel: 1, con }).rec.esp[0][0], 1);
+    j.pasa();
+    assert.ok(j.chat().mensajes.some((m) => m.texto.includes("lanza " + con)));
+    assert.equal(j.m.guia().n, 5);
+    assert.equal(T.limpia(j.tab().cb).obj.length, quedan, con);
+    assert.match(falla(() => j.pide("POST", "/recursos/usos", { k: "esp", nivel: 1, con }), 409), /Ya has gastado tu acción/);
+    assert.equal(j.pide("GET", "/recursos").r.esp[0][0], 1);
+    pocion(j); j.pasa();
+    assert.equal(j.m.guia().n, 6);
+    assert.equal(T.limpia(j.tab().cb).obj.length, 1, "a la reacción se llega siempre con una rata");
+  }
+  const j = juego(); hastaCombate(j);
+  falla(() => j.pide("POST", "/recursos/usos", { n: "Vorpal" }), 409);
+});
+
+test("«Decírselo al máster» recibe la respuesta de esa acción, la gasta y la escena sigue", () => {
+  const comunes = A.opciones({}).find((g) => g.k === "accion").L.map((x) => x.n), vistas = new Set();
+  assert.ok(comunes.length >= 10);
+  for (const n of comunes) {
+    assert.ok(G.DICE.acciones[n], "falta la respuesta a " + n);
+    const j = juego(); hastaCombate(j);
+    const L = di(j, "accion", n);
+    assert.ok(L.includes(G.DICE.acciones[n]));
+    assert.ok(!L.some((x) => G.DICE.otra.includes(x)), "sin frase de relleno");
+    vistas.add(G.DICE.acciones[n]);
+    assert.equal(j.m.guia().n, 5, n);
+    assert.match(di(j, "accion", n).at(-1), /Ya has gastado tu acción/);
+    assert.match(falla(() => ataca(j), 403), /Ya has gastado tu acción/);
+    pocion(j); j.pasa();
+    assert.equal(j.m.guia().n, 6, n);
+  }
+  assert.equal(vistas.size, comunes.length, "cada una con la suya");
+});
+
+test("con el máster contestando no se puede atacar dos veces ni adelantar otra acción", () => {
+  const j = juego(); hastaTurno(j); mueve(j, 14, 7);
+  assert.match(falla(() => ataca(j), 403), /Espera/);
+  j.pide("POST", "/chat", { texto: A.aviso("accion", "Esquivar") }); j.pasa();
+  assert.equal(j.chat().mensajes.at(-1).texto, G.DICE.espera);
+  assert.equal(j.m.guia().n, 4);
+});
+
+test("la guía enseña lo que contesta el máster a quien está en el tablero, y da tiempo a leerlo", () => {
+  const j = juego(); hastaCombate(j);
+  j.pide("POST", "/chat", { texto: A.aviso("accion", "Esquivar") });
+  assert.equal(j.m.guia().x, "El máster está contestando…");
+  j.pasa(1500);
+  assert.ok(j.m.guia().espera);
+  assert.ok(j.m.guia().x.includes(G.DICE.acciones.Esquivar));
+  j.pasa(2000);
+  assert.ok(j.m.guia().x.includes(G.DICE.acciones.Esquivar), "sigue ahí dos segundos después");
+  j.pasa();
+  assert.equal(j.m.guia().x, G.PASOS[4].x);
+  G.PASOS.forEach((p) => assert.ok(p.t.length <= 26, p.t + " no cabe en una línea del móvil"));
+});
+
+test("un truco de ataque lleva al botón de atacar y otro truco gasta la acción", () => {
+  const j = juego(); hastaCombate(j);
+  assert.match(di(j, "accion", "Rayo de escarcha").at(-1), /Tirar ataque/);
+  assert.equal(j.m.guia().n, 4);
+  assert.ok(di(j, "accion", "Luz").some((x) => /Luz/.test(x)));
+  assert.equal(j.m.guia().n, 5);
+});
+
+test("la reacción se guarda en tu turno y la acción no vale en el de otro", () => {
+  const j = juego(); hastaCombate(j);
+  assert.ok(di(j, "reaccion", "Ataque de oportunidad").includes(G.DICE.guarda));
+  assert.equal(j.m.guia().n, 4);
+  ataca(j); j.pasa(); j.pide("POST", "/tablero/jugadas", { tipo: "danio" }); j.pasa(); pocion(j); j.pasa();
+  assert.equal(di(j, "accion", "Esquivar").at(-1), G.DICE.noTurno);
+  assert.equal(j.m.guia().n, 6);
+  assert.match(falla(() => mueve(j, 13, 7), 409), /en tu turno/);
+  assert.match(falla(() => pocion(j), 409), /en tu turno/);
+  di(j, "reaccion", "Contrahechizo");
+  assert.equal(j.m.guia().n, 7, "otra reacción también la gasta");
+});
+
+test("el movimiento del turno se reparte y no pasa de seis casillas, salvo si corre", () => {
+  const j = juego(); hastaTurno(j);
+  assert.match(falla(() => mueve(j, 17, 7), 409), /6 casillas/);
+  assert.equal(j.m.guia().n, 3);
+  mueve(j, 13, 7); j.pasa();
+  mueve(j, 15, 7); // después de moverse una vez aún le quedan dos
+  assert.match(falla(() => mueve(j, 14, 7), 409), /No te queda movimiento/);
+  di(j, "accion", "Correr");
+  mueve(j, 14, 7);
+  assert.equal(j.tab().tk.find((t) => t.i === P.FIGURA).x, 14);
+});
+
+test("quien bebió las pociones antes de tiempo llega al turno con una", () => {
+  const j = juego(); pocion(j); j.pasa(); pocion(j); j.pasa(); hastaCombate(j);
+  assert.ok(j.pide("GET", "/recursos").r.moch.find((o) => /Poción/.test(o.n)).c >= 1);
+});
+
+test("ningún texto del guion trata la poción como una acción", () => {
+  const todo = JSON.stringify([G.PASOS, G.DICE, G.POCION]);
+  assert.match(G.PASOS[4].x, /poción/i);
+  assert.match(G.PASOS[4].x, /acción adicional/i);
+  assert.ok(!/(poción|beber)[^.]{0,40}(gasta|cuesta|es) (tu|la|una) acción(?! adicional)/i.test(todo));
 });
 
 test("si el primer ataque falla se vuelve a tocar, y el segundo entra", () => {
@@ -140,13 +259,14 @@ test("si el primer ataque falla se vuelve a tocar, y el segundo entra", () => {
   j.pide("POST", "/tablero/jugadas", { tipo: "ataque", obj }); j.pasa();
   assert.equal(T.mio(T.limpia(j.tab().cb), "Tobías").danio, true);
   falla(() => j.pide("POST", "/tablero/jugadas", { tipo: "ataque", obj }), 403);
+  assert.ok(j.chat().mensajes.some((m) => m.texto === G.DICE.falla && /En tu mesa/.test(m.texto)), "dice que repetir no es la regla");
 });
 
 test("saltar todos los pasos lleva al final sin quedarse atascado", () => {
   const j = juego();
   for (let i = 0; i < 20 && !j.m.guia().fin; i++) j.m.salta();
   assert.equal(j.m.guia().fin, true);
-  assert.equal(j.m.guia().saltos, 6);
+  assert.equal(j.m.guia().saltos, 7);
   assert.deepEqual(j.chat().pruebas, []);
   j.m.salta();
   assert.equal(j.m.guia().fin, true);
@@ -191,14 +311,14 @@ test("un texto que no toca en ese paso recibe una frase y no rompe el guion", ()
 
 test("solo se mueve la figura propia, a una casilla con suelo y libre", () => {
   const j = juego(); hastaCombate(j);
-  const mueve = (tok, x, y) => () => j.pide("POST", "/tablero/jugadas", { tipo: "mover", tok, x, y });
+  const mal = (tok, x, y) => () => mueve(j, x, y, tok);
   const otra = j.tab().tk.find((t) => t.i !== P.FIGURA);
-  falla(mueve(otra.i, 12, 7), 403);
-  falla(mueve(P.FIGURA, 23, 15), 409);
-  falla(mueve(P.FIGURA, 0, 1), 409);
-  falla(mueve(P.FIGURA, 99, 1), 409);
-  falla(mueve(P.FIGURA, 1.5, "a"), 409);
-  falla(mueve(P.FIGURA, otra.x, otra.y), 409);
+  falla(mal(otra.i, 12, 7), 403);
+  falla(mal(P.FIGURA, 23, 15), 409);
+  falla(mal(P.FIGURA, 0, 1), 409);
+  falla(mal(P.FIGURA, 99, 1), 409);
+  falla(mal(P.FIGURA, 1.5, "a"), 409);
+  falla(mal(P.FIGURA, otra.x, otra.y), 409);
 });
 
 test("el tablero solo se vuelve a mandar cuando cambia", () => {
@@ -232,6 +352,7 @@ test("la página desvía a la práctica antes de tocar la red y con su propia cl
   assert.match(html, /LS=PRAC\?PRACTICA\.CLAVE:PRU\?/);
   assert.match(html, /<script src="practica-guion\.js\?v=\d+"><\/script><script src="practica\.js\?v=\d+"><\/script>/);
   assert.match(lee("manual.html"), /practica=1/);
+  for (const f of ["index.html", "manual.html"]) assert.ok(!/seis pasos/i.test(lee(f)), f + " dice cuántos pasos son");
   assert.ok(!/fetch|localStorage|XMLHttp/.test(lee("practica.js") + lee("practica-guion.js")), "el motor no llama a nadie ni guarda nada");
 });
 

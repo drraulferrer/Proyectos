@@ -67,7 +67,7 @@
   /* ---------- la partida ---------- */
   function motor(o) {
     var ahora = o.ahora || Date.now, azar = o.azar || Math.random, yo = o.grupo[0], sira = o.grupo[1], N = yo.name;
-    var s = { paso: 0, L: [], cola: [], pruebas: [], tab: false, v: 1, pos: G.SITIO.yo, rec: conPocion(yo.rec), combate: null, notas: [], nid: 0, otra: 0, saltos: 0, dado: null, rsvp: "si" };
+    var s = { paso: 0, L: [], cola: [], pruebas: [], tab: false, v: 1, pos: G.SITIO.yo, rec: conPocion(yo.rec), combate: null, turno: null, notas: [], nid: 0, otra: 0, saltos: 0, dado: null, rsvp: "si" };
 
     function dice(st, de, nombre, texto) {
       return pon(st, { L: st.L.concat([{ id: st.L.length + 1, de: de, nombre: nombre, dm: de === "dm", secreta: false, texto: texto, t: ahora() }]) });
@@ -93,12 +93,40 @@
     }
     function trasPrueba(ok) {
       s = pon(s, { pruebas: [] });
-      luego([[2500, dm(ok ? G.DICE.oye : G.DICE.noOye)], [1800, dm(G.DICE.mapa)], [200, tablero({ paso: 2, tab: true })]]);
-    }
-    function trasMover() {
-      luego([[1500, dm(G.DICE.combate)], [300, tablero({ paso: 3, combate: { r: 1, t: N, ratas: G.RATAS, pd: null, fallos: 0 } })]]);
+      luego([[2500, dm(ok ? G.DICE.oye : G.DICE.noOye)], [1800, dm(G.DICE.combate)],
+        [200, tablero({ tab: true, combate: { r: 1, t: G.RATAS[0].n, ratas: G.RATAS, pd: null, fallos: 0 } })],
+        [1800, function (st) {
+          var pg = st.rec.pg || [8, 8], q = Math.max(1, Math.min(G.MORDISCO, pg[0] - 1)), con = R.gasta(st.rec, G.POCION.n) ? st.rec : conPocion(st.rec);
+          return tablero({ rec: pon(con, { pg: [Math.max(1, pg[0] - q), pg[1]] }) })(dm(G.DICE.muerde + q + " de daño.")(st));
+        }],
+        [2800, dm(G.DICE.turno)], [3500, function (st) { return enCombate({ t: N })(pon(st, { paso: 2, turno: { mov: G.CASILLAS, movido: false, acc: false, adi: false, baja: false } })); }]]);
     }
     function enCombate(x) { return tablero(function (st) { return { combate: pon(st.combate, x) }; }); }
+    /* ---------- el turno: movimiento, acción y acción adicional, en el orden que quiera ---------- */
+    function gastaTurno(x) { s = pon(s, { turno: pon(s.turno, x) }); }
+    function siguiente(t) { return !t.movido ? 2 : !t.acc ? 3 : !t.adi ? 4 : 5; }
+    function sigueTurno() {
+      var n = siguiente(s.turno);
+      if (n < 5) luego([[2000, function (st) { return enCombate({ t: N })(paso(n)(st)); }]]); else finTurno();
+    }
+    function sinRata(obj) { return conCombate(function (c) { return { ratas: c.ratas.filter(function (x) { return x.i !== obj; }) }; }); }
+    function conCombate(f) { return function (st) { return enCombate(f(st.combate))(st); }; }
+    function junto(st) {
+      var x = st.pos[0], y = st.pos[1], P = G.SITIO.sira, L = [[1, 0], [1, -1], [1, 1], [0, -1], [0, 1], [-1, 0], [-1, -1], [-1, 1]]
+        .map(function (d) { return [x + d[0], y + d[1]]; }).filter(function (c) { return G.pisable(c[0], c[1]) && !(c[0] === P[0] && c[1] === P[1]); });
+      return L[0] || [x + 1, y];
+    }
+    function finTurno() {
+      if (s.turno.baja) luego([[2800, dm(G.DICE.finTurno)]]);
+      else luego([[2800, dm(G.DICE.tumba)], [200, conCombate(function (c) { return { ratas: c.ratas.slice(0, 1) }; })]]);
+      luego([[2500, function (st) {
+        var c = junto(st), q = pon(st.combate.ratas[0], { x: c[0], y: c[1] });
+        return enCombate({ ratas: [q], t: q.n })(st);
+      }], [500, dm(G.DICE.huye)], [3500, paso(5)]]);
+    }
+    function trasMover(primera) {
+      if (primera) { luego([[800, dm(G.DICE.movido)]]); sigueTurno(); }
+    }
     function trasAtaque(obj, r) {
       var crit = r.nat === 20, da = crit || r.nat !== 1 && r.total >= G.CA_RATA, segundo = s.combate.fallos > 0;
       s = enCombate({ t: "" })(s);
@@ -107,16 +135,29 @@
     }
     function trasDanio(obj, total) {
       s = enCombate({ pd: null, t: "" })(s);
-      luego([[1800, dm(total >= G.PG_RATA ? G.DICE.cae : G.DICE.rematan)],
-        [200, enCombate({ ratas: s.combate.ratas.filter(function (x) { return x.i !== obj; }) })],
-        [2000, function (st) {
-          var pg = st.rec.pg || [8, 8], q = Math.max(1, Math.min(G.MORDISCO, pg[0] - 1));
-          return tablero({ rec: pon(st.rec, { pg: [Math.max(1, pg[0] - q), pg[1]] }) })(dm(G.DICE.muerde + q + " de daño.")(st));
-        }],
-        [1500, dm(G.DICE.respira)], [200, function (st) { return enCombate({ t: sira.name, r: 2 })(paso(4)(st)); }]]);
+      luego([[1800, dm(total >= G.PG_RATA ? G.DICE.cae : G.DICE.rematan)], [200, sinRata(obj)]]);
+      if (s.paso === 5) { finCombate(); return; }
+      gastaTurno({ acc: true, baja: true });
+      luego([[2500, dm(G.DICE.trasAccion)]]); sigueTurno();
     }
-    function trasGasto() {
-      luego([[1800, dm(G.DICE.fin)], [200, tablero({ combate: null })], [1500, dm(G.DICE.ficha)], [200, paso(5)]]);
+    /* Una acción que no es atacar con el botón: lo que pasa, y si quita una rata de en medio */
+    function trasAccion(texto, baja) {
+      gastaTurno({ acc: true, baja: s.turno.baja || !!baja, mov: s.turno.mov + (texto === G.DICE.acciones.Correr ? G.CASILLAS : 0) });
+      luego([[1500, dm(texto)]]);
+      if (baja) luego([[200, sinRata(s.combate.ratas[0].i)]]);
+      luego([[3000, dm(G.DICE.trasAccion)]]); sigueTurno();
+    }
+    function trasAdicional(L) {
+      gastaTurno({ adi: true });
+      luego(L.concat([[2500, dm(G.DICE.trasAdicional)]])); sigueTurno();
+    }
+    function trasReaccion(n) {
+      s = enCombate({ t: "" })(s);
+      if (clave(n) === clave("Ataque de oportunidad")) luego([[1500, dm(G.DICE.oportunidad)], [2500, function (st) { return enCombate({ pd: { n: N, i: st.combate.ratas[0].i, c: false } })(st); }]]);
+      else { luego([[1500, dm(G.DICE.otraReaccion)]]); finCombate(); }
+    }
+    function finCombate() {
+      luego([[1800, dm(G.DICE.fin)], [200, tablero({ combate: null, turno: null })], [1500, dm(G.DICE.ficha)], [200, paso(6)]]);
     }
     function cura() {
       var r = tirada("2d4+2", motivo(G.POCION.n), azar);
@@ -125,7 +166,7 @@
         return tablero({ rec: pon(st.rec, { pg: [a, pg[1]] }) })(dm(G.DICE.cura + (a - pg[0]) + " puntos de golpe.")(dm(r.texto)(st)));
       }]];
     }
-    function hecho() { if (s.paso === 5 && !s.cola.length) { s = paso(6)(dm(G.DICE.adios)(s)); } }
+    function hecho() { if (s.paso === 6 && !s.cola.length) { s = paso(7)(dm(G.DICE.adios)(s)); } }
 
     /* Hace el paso por el jugador: lo que estuviera en camino llega de golpe y se sigue con lo de después. */
     function salta() {
@@ -133,11 +174,42 @@
       if (s.paso < G.PASOS.length) s = pon(s, { saltos: s.saltos + 1 });
       if (s.paso === 0) trasChat();
       else if (s.paso === 1) trasPrueba(true);
-      else if (s.paso === 2) trasMover();
+      else if (s.paso === 2) { gastaTurno({ movido: true }); trasMover(true); }
       else if (s.paso === 3) trasDanio(s.combate.pd ? s.combate.pd.i : s.combate.ratas[0].i, G.PG_RATA);
-      else if (s.paso === 4) trasGasto();
+      else if (s.paso === 4) { s = pon(s, { rec: R.gasta(s.rec, G.POCION.n).rec }); trasAdicional(cura()); }
+      else if (s.paso === 5) trasDanio(s.combate.ratas[0].i, G.PG_RATA);
       else hecho();
       avanza(true);
+    }
+
+    /* ---------- lo que dice con «Decírselo al máster» (ACCIONES.aviso) ---------- */
+    function clave(t) { return String(t).trim().toLowerCase(); }
+    function busca(tabla, n) { var k = Object.keys(tabla).filter(function (x) { return clave(x) === clave(n); })[0]; return k ? tabla[k] : null; }
+    function miTurno() { return !!s.turno && !!s.combate && s.combate.t === N && !s.combate.pd && !s.cola.length; }
+    /* Por qué no puede gastarlo ahora, o "" */
+    function pega(que) {
+      if (!s.combate) return "";
+      if (s.combate.pd) return "Primero tira el daño de tu ataque.";
+      if (s.cola.length) return "Espera a que el máster acabe de contestar.";
+      if (!miTurno()) return "Eso se hace en tu turno.";
+      return s.turno[que] ? "Ya has gastado tu acción" + (que === "adi" ? " adicional" : "") + " en este turno." : "";
+    }
+    function anuncia(t) {
+      var a = /^En mi turno: (.+) \((acción adicional|acción)\)\.$/.exec(t), re = /^Uso mi reacción: (.+)\.$/.exec(t);
+      if (!s.combate || !a && !re) return false;
+      if (s.cola.length) luego([[600, dm(G.DICE.espera)]]);
+      else if (s.combate.pd) luego([[1200, dm("Primero tira el daño de tu ataque.")]]);
+      else if (re) { if (s.paso === 5) trasReaccion(re[1]); else luego([[1200, dm(G.DICE.guarda)]]); }
+      else if (!miTurno()) luego([[1200, dm(G.DICE.noTurno)]]);
+      else if (a[2] === "acción") accion(a[1]);
+      else if (s.turno.adi) luego([[1200, dm(pega("adi"))]]);
+      else trasAdicional([[1200, dm("Hecho: " + a[1] + ".")]]);
+      return true;
+    }
+    function accion(n) {
+      if (s.turno.acc) luego([[1200, dm(pega("acc") + (s.turno.adi ? "" : " Te queda la adicional."))]]);
+      else if (G.TRUCOS_ATAQUE.some(function (x) { return clave(x) === clave(n); })) luego([[1200, dm(G.DICE.ataque)]]);
+      else trasAccion(busca(G.DICE.acciones, n) || "Hecho: " + n + ".");
     }
 
     /* ---------- lo que pide la página ---------- */
@@ -150,9 +222,9 @@
       orden = /^\/(roll|r|tira|tirar)\s+(.+)$/i.exec(t);
       if (orden) { mio(tirada(orden[2], mot, azar).texto); return; }
       mio(t);
-      if (s.cola.length) return;
+      if (anuncia(t) || s.cola.length) return;
       if (s.paso === 0) { trasChat(); return; }
-      if (s.paso < 6) { luego([[1500, dm(G.DICE.otra[s.otra % G.DICE.otra.length])]]); s = pon(s, { otra: s.otra + 1 }); }
+      if (s.paso < G.PASOS.length) { luego([[1500, dm(G.DICE.otra[s.otra % G.DICE.otra.length])]]); s = pon(s, { otra: s.otra + 1 }); }
     }
     function prueba(id) {
       var p = s.pruebas.filter(function (x) { return x.id === id; })[0];
@@ -164,9 +236,12 @@
     function mueve(b) {
       if (!s.tab || b.tok !== FIGURA) throw error(403, "Solo puedes mover tu figura.");
       var x = b.x, y = b.y, ocupada = figuras().some(function (f) { return f.i !== FIGURA && f.x === x && f.y === y; });
+      var T = s.turno, d = Math.max(Math.abs(x - s.pos[0]), Math.abs(y - s.pos[1]));
+      if (s.combate && !miTurno()) throw error(409, s.cola.length || s.combate.pd ? pega("") : "En combate solo te mueves en tu turno.");
       if (!G.pisable(x, y) || ocupada) throw error(409, ocupada ? "Esa casilla está ocupada." : "Ahí no se puede pisar. Elige una casilla de tablas.");
+      if (T && d > T.mov) throw error(409, T.mov ? "Esa casilla está a " + d + " y en este turno te " + (T.mov === 1 ? "queda 1 casilla." : "quedan " + T.mov + " casillas.") : "No te queda movimiento en este turno.");
       s = tablero({ pos: [x, y] })(s);
-      if (s.paso === 2 && !s.cola.length) trasMover();
+      if (T) { gastaTurno({ movido: true, mov: T.mov - d }); trasMover(!T.movido); }
     }
     function combate(b) {
       var c = s.combate, f = yo.f || {}, obj;
@@ -177,6 +252,7 @@
         mio(d.texto); trasDanio(c.pd.i, d.total); return;
       }
       if (c.t !== N || c.pd) throw error(403, c.pd ? "Primero tira el daño de tu ataque." : "Todavía no es tu turno.");
+      if (pega("acc")) throw error(403, pega("acc"));
       obj = c.ratas.filter(function (x) { return x.i === b.obj; })[0];
       if (!obj) throw error(400, "Ese objetivo ya no está en el combate.");
       var r = tirada(g.TURNO.d20(f.atk), motivo("Ataque a " + obj.n), azar);
@@ -185,7 +261,8 @@
     function quedan(n, que) { return n === 0 ? "Ya no quedan" + que + "." : n === 1 ? "Queda 1" + que + "." : "Quedan " + n + que + "."; }
     function gasta(b) {
       b = b || {};
-      var h, con, pocion = false;
+      var h, con, pocion = !b.k && b.n === G.POCION.n, no = b.k === "esp" ? pega("acc") : pocion ? pega("adi") : "", k;
+      if (no) throw error(409, no);
       if (b.k === "esp") {
         h = R.lanza(s.rec, b.nivel); if (!h) throw error(409, "No te quedan espacios de ese nivel.");
         con = R.objeto({ n: b.con }).n;
@@ -195,13 +272,11 @@
         mio("⚡ " + N + " usa " + h.ras.n + ". " + quedan(h.ras.q, ""));
       } else {
         h = b.k ? null : R.gasta(s.rec, b.n); if (!h) throw error(409, b.k ? NO : "No te queda de eso en la mochila.");
-        pocion = h.obj.n === G.POCION.n;
         mio("🎒 " + N + " gasta 1 " + h.obj.n + ". " + quedan(h.obj.c, ""));
       }
       s = pon(s, { rec: h.rec });
-      var sigue = s.paso === 4 && !s.cola.length;
-      if (pocion) luego(cura()); else if (sigue) luego([[1500, dm(G.DICE.hechizo)]]);
-      if (sigue) trasGasto();
+      if (pocion) { if (s.combate) trasAdicional(cura()); else luego(cura()); }
+      else if (b.k === "esp" && s.combate) { k = busca(G.DICE.conjuros, con || ""); trasAccion(k ? k.x : "Lanzas " + (con || "el conjuro") + ".", k && k.baja); }
       return { obj: h.obj || null, rec: h.rec };
     }
 
@@ -259,8 +334,9 @@
       avanza(false);
       var P = G.PASOS[s.paso], c = s.combate;
       if (!P) return { n: G.PASOS.length, total: G.PASOS.length, fin: true, saltos: s.saltos, espera: false, boton: false, tab: "", t: "Has terminado la práctica", x: "Lo que has hecho aquí no llega a ninguna mesa. En la tuya, el máster solo verá que has practicado." };
-      var espera = s.cola.length > 0;
-      return { n: s.paso + 1, total: G.PASOS.length, fin: false, espera: espera, boton: !!P.boton && !espera, tab: P.tab, t: P.t, x: espera ? "El máster está contestando…" : c && c.pd && P.danio || P.x };
+      /* quien está en «Tablero» no ve el chat: mientras la escena sigue, aquí sale lo último que ha dicho el máster */
+      var espera = s.cola.length > 0, u = s.L[s.L.length - 1], oye = s.combate && u && u.de === "dm" && u.texto.indexOf(D) !== 0 ? "El máster: " + u.texto : "El máster está contestando…";
+      return { n: s.paso + 1, total: G.PASOS.length, fin: false, espera: espera, boton: !!P.boton && !espera, tab: P.tab, t: P.t, x: espera ? oye : c && c.pd && P.danio || P.x };
     }
 
     G.DICE.escena.forEach(function (t) { s = dm(t)(s); });
