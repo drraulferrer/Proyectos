@@ -26,7 +26,8 @@
   }
   /* Las figuras guardadas son las de todas las historias. fig3 dice quién lleva cada una: "p:<id>" un personaje, "n:<nombre>" un PNJ o
      una criatura. ido: solo la llevaba un personaje que ya no está; esa no cuenta para el cupo y se borra cuando hace falta su sitio. */
-  var CUPO = 16;
+  var CUPO = 48; // las que guarda el panel, entre todas las historias
+  var MESA = 16; // las que admite cada mesa en el servidor (LIM.modelos)
   function usos(id, fig3, party) {
     var K = Object.keys(fig3 || {}).filter(function (k) { return fig3[k].m === id; });
     var pj = K.filter(function (k) { return k.indexOf("p:") === 0; }).map(function (k) { return k.slice(2); });
@@ -53,5 +54,5 @@
   function escalasVuelta(w, h) {
     return [3 / 4, 2 / 3, 1 / 2, 1 / 3, 1 / 4].filter(function (k) { return Number.isInteger(w * k) && Number.isInteger(h * k); });
   }
-  g.FIGPC = { esGlb: esGlb, conTextura: conTextura, dePersonaje: dePersonaje, fotograma: fotograma, escalasVuelta: escalasVuelta, CUPO: CUPO, usos: usos, sobrantes: sobrantes, lleno: lleno };
+  g.FIGPC = { esGlb: esGlb, conTextura: conTextura, dePersonaje: dePersonaje, fotograma: fotograma, escalasVuelta: escalasVuelta, CUPO: CUPO, MESA: MESA, usos: usos, sobrantes: sobrantes, lleno: lleno };
 })(typeof window !== "undefined" ? window : globalThis);
