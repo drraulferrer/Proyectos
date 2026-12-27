@@ -55,3 +55,24 @@ test("la figura 3D se ofrece aunque falte la imagen, y Editar lleva al formulari
   assert.ok(!html.includes("FGB.meshy()&&p.body"));
   assert.ok(html.includes("function pcVer("));
 });
+
+test("la especie ya traducida no se vuelve a traducir, aunque lleve dentro una palabra inglesa", () => {
+  // «Elfo oscuro (drow)» crecía en cada repintado del panel
+  const T = [...readFileSync(new URL("../beyond.js", import.meta.url), "utf8").match(/var ESPECIES = \{[^}]*\}/)[0].matchAll(/: "([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(T.includes("Elfo oscuro (drow)") && T.length > 15);
+  for (const x of T) { assert.equal(B.especie(x), x); assert.equal(B.repasar({ race: x }), null, x); }
+  assert.equal(B.especie("Dark Elf"), "Elfo oscuro (drow)");
+});
+
+test("la que ya se había repetido se arregla sola, y una variante de verdad conserva su apellido", () => {
+  const D = "Elfo oscuro (drow)";
+  for (const n of [1, 2, 4, 30]) assert.deepEqual(B.repasar({ race: D + " (" + Array(n).fill("Elfo oscuro").join(" ") + ")" }), { race: D });
+  assert.equal(B.especie(D + " (Elfo oscuro Elfo osc"), D, "cortada a 60 letras al importar");
+  const v = B.especie("Drow Noble");
+  assert.equal(v, D + " (Noble)"); assert.equal(B.especie(v), v); assert.equal(B.repasar({ race: v }), null);
+});
+
+test("de un PDF sin campos la IA saca también el trasfondo, el aspecto y la historia", () => {
+  const q = html.match(/var IMPQ="(.*)";/)[1];
+  for (const k of ["trasfondo", "aspecto", "historia"]) { assert.ok(q.includes(`\\"${k}\\":`), k); assert.ok(html.includes(`str(j.${k},`), k); }
+});

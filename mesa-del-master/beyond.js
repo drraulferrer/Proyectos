@@ -5,7 +5,7 @@
   "use strict";
   var CLASES = { barbarian: "Bárbaro", bard: "Bardo", warlock: "Brujo", cleric: "Clérigo", druid: "Druida", ranger: "Explorador", fighter: "Guerrero",
     sorcerer: "Hechicero", wizard: "Mago", monk: "Monje", paladin: "Paladín", rogue: "Pícaro", artificer: "Artífice" };
-  var ESPECIES = { dragonborn: "Dracónido", "chromatic dragonborn": "Dracónido cromático", "metallic dragonborn": "Dracónido metálico", "gem dragonborn": "Dracónido de gema", elf: "Elfo", "high elf": "Elfo alto", "wood elf": "Elfo de los bosques", drow: "Elfo oscuro (drow)", "dark elf (drow)": "Elfo oscuro (drow)",
+  var ESPECIES = { dragonborn: "Dracónido", "chromatic dragonborn": "Dracónido cromático", "metallic dragonborn": "Dracónido metálico", "gem dragonborn": "Dracónido de gema", elf: "Elfo", "high elf": "Elfo alto", "wood elf": "Elfo de los bosques", drow: "Elfo oscuro (drow)", "dark elf": "Elfo oscuro (drow)", "dark elf (drow)": "Elfo oscuro (drow)",
     dwarf: "Enano", "hill dwarf": "Enano de las colinas", "mountain dwarf": "Enano de las montañas", gnome: "Gnomo", "forest gnome": "Gnomo de los bosques", "rock gnome": "Gnomo de las rocas",
     goliath: "Goliat", human: "Humano", "variant human": "Humano variante", halfling: "Mediano", "lightfoot halfling": "Mediano piesligeros", "stout halfling": "Mediano fornido",
     orc: "Orco", "half-orc": "Semiorco", "half-elf": "Semielfo" };
@@ -20,6 +20,15 @@
 
   /* «Fighter / Wizard» es multiclase: se traduce cada una. */
   function clase(v) { return txt(v).split(/\s*\/\s*/).map(function (x) { return de(CLASES, x); }).filter(Boolean).join(" / "); }
+  /* Lo que queda tras quitar la especie, sin las palabras de su propio nombre en español: «Elfo oscuro (drow)» lleva dentro «drow» y no
+     se puede tomar por una variante, porque el panel repasa los nombres en cada repintado. La última palabra puede venir cortada. */
+  function apellido(resto, nombre) {
+    var N = nombre.toLowerCase().replace(/[()]/g, " ").trim().split(/\s+/), P = resto.replace(/[(),\s]+/g, " ").trim().split(" ");
+    return P.filter(function (x, i) {
+      var m = x.toLowerCase();
+      return m && N.indexOf(m) < 0 && !(i > 0 && i === P.length - 1 && m.length < 6 && N.indexOf(P[i - 1].toLowerCase()) >= 0 && N.some(function (n) { return n.indexOf(m) === 0; }));
+    }).join(" ");
+  }
   /* Una variante que no está en la tabla («Blue Dragonborn») conserva su apellido: «Dracónido (Blue)». */
   var BASES = Object.keys(ESPECIES).sort(function (a, b) { return b.length - a.length; });
   function especie(v) {
@@ -28,7 +37,7 @@
     for (var i = 0; i < BASES.length; i++) {
       var at = (" " + k.replace(/[^a-z-]/g, " ") + " ").indexOf(" " + BASES[i] + " ");
       if (at < 0) continue;
-      var resto = (t.slice(0, at) + " " + t.slice(at + BASES[i].length)).replace(/[(),\s]+/g, " ").trim();
+      var resto = apellido(t.slice(0, at) + " " + t.slice(at + BASES[i].length), ESPECIES[BASES[i]]);
       return ESPECIES[BASES[i]] + (resto ? " (" + resto + ")" : "");
     }
     return t;
