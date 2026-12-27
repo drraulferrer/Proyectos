@@ -48,3 +48,8 @@ test("ninguna tarjeta de Personajes se queda sin página: saldría también en D
   assert.ok(T.includes("fg-box") && T.includes("rest-box"));
   for (const id of T) assert.equal(X.donde(id)?.seccion, "personajes", id);
 });
+
+test("cómo jugar el primer turno va con lo que sabe hacer, no con la ficha", () => {
+  assert.match(html, /if\(v==="sabe"\)o\+=psPrimero\(h,hh\)\+\(psQueda\(\)\+psSabe\(h\)\|\|/);
+  assert.equal(html.split("psPrimero(h,hh)").length, 3, "la función y un solo uso");
+});
