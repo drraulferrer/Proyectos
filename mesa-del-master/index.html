@@ -431,7 +431,7 @@ body.guarro .side .logo span::after{content:"+18";font:700 .62rem/1 var(--sans,s
 
 
 /* modo guarro: marcas, lance y resaca */
-.sd18{margin:6px 0 0;padding:8px 12px;border-radius:10px;border:1px dashed var(--divider)}.sd18.on{border-color:#b3264a;color:var(--ink)}.sd18 button{margin-left:8px}
+
 .scard h2 .g18,.banner h1 .g18{font-size:.7rem;vertical-align:middle}
 #lfx-box{margin:0 0 14px}
 .lfx{display:flex;gap:16px;align-items:center;padding:16px;border-radius:16px;border:1px solid var(--divider);background:linear-gradient(135deg,rgba(179,38,74,.18),rgba(0,0,0,0));animation:lfin .4s ease-out}
@@ -629,7 +629,7 @@ body.solo #dice-fab,body.solo-cb #dice-fab{display:none}
 .res-man .ms-head{border-top:0}.res-man .ms-head>span{grid-column:1/3;display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px}
 .res-fila>b,.res-man .ms-head b{font-weight:500;color:var(--muted)}.res-fila>span{overflow-wrap:anywhere}
 .ori-p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-top:12px;border-top:1px solid var(--divider)}.ori-c{display:flex;flex-direction:column;gap:6px;min-width:0}.ori-p label{display:flex;flex-direction:column;gap:3px;min-width:0}.ori-n{grid-column:1/-1;max-width:24em}.ori-p input,.ori-p select,.ori-p textarea{width:100%}.ori-p textarea{min-height:0;field-sizing:content;resize:vertical}@media (max-width:640px){.ori-p{grid-template-columns:minmax(0,1fr)}}.ori-l{list-style:none;margin:0;padding:0}.ori-l li{padding:10px 0;border-top:1px solid var(--divider)}.ori-l textarea,.ps-guia textarea[data-pso-t]{width:100%;margin:6px 0 0;min-height:4.2em}.ori-l p{margin:6px 0;overflow-wrap:anywhere}#sd-ori h3{margin:8px 0 0;font-size:1rem}#sd-ori>.sub{margin:0}.res-falta{list-style:none;margin:0 0 12px;padding:0}.res-falta li{display:flex;align-items:center;gap:16px;justify-content:space-between;padding:10px 0;border-top:1px solid var(--divider)}.res-falta li:first-child{border-top:0}.res-falta li>button{flex:none}
-#sd-falta button{white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:left}@media (max-width:640px){#sd-falta .rowb{flex-wrap:wrap}.res-fila{grid-template-columns:minmax(0,1fr) auto}.res-fila>b{grid-column:1/-1;margin-bottom:-4px}.res-man .ms-head{grid-template-columns:minmax(0,1fr) auto}.res-man .ms-head>span{grid-column:1;grid-template-columns:minmax(0,1fr);gap:2px}.res-falta li{flex-wrap:wrap}.mf-nav{gap:0;justify-content:space-between}.mf-sub{gap:18px;overflow-x:auto}}
+#sd-falta button{white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:left}@media (max-width:640px){#sd-falta .rowb{flex-wrap:wrap}.res-fila{grid-template-columns:minmax(0,1fr) auto;row-gap:2px;padding:8px 0}.res-fila>b,.res-fila>span{grid-column:1}.res-fila>:is(button,.btn){grid-area:1/2/3/3}#sd-sum{display:grid!important;grid-template-columns:1fr 1fr;gap:10px 20px!important}#sd-sum b{white-space:nowrap}.res-man .ms-head{grid-template-columns:minmax(0,1fr) auto}.res-man .ms-head>span{grid-column:1;grid-template-columns:minmax(0,1fr);gap:2px}.res-falta li{flex-wrap:wrap}.mf-nav{gap:0;justify-content:space-between}.mf-sub{gap:18px;overflow-x:auto}}
 .menu-fijo .head{flex-wrap:nowrap;gap:10px;min-height:44px;padding:0;border:0}
 .menu-fijo .head .ttl{flex:1;flex-direction:row;align-items:baseline;gap:12px;min-width:0}
 .menu-fijo .head h1{font-size:1.35rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -5378,9 +5378,10 @@ sdApply();
 function reuDe(s){return window.REUNION&&s?REUNION.limpia(s.reu):""}
 function resFila(t,x,b){return'<div class="res-fila"><b>'+t+'</b><span>'+x+'</span>'+b+'</div>'}
 function prepDraw(P,limJ){$("#sd-prep-n").textContent=P.sigue?P.hechos+" de "+P.pasos.length:"Lista para jugar";
-  $("#sd-prep").innerHTML='<ol class="prep">'+P.pasos.map(function(x){var ya=x.k===P.sigue,c=ya?"pri":"";
+  var ant=$("#sd-prep details"),ab=!!ant&&ant.open,fila=function(x){var ya=x.k===P.sigue,c=ya?"pri":"";
     return'<li class="res-fila'+(x.ok?" ok":"")+'"><b><span class="prep-m" aria-hidden="true">'+(x.ok?"✓":"")+'</span>'+x.t+'<span class="vh">'+(x.ok?", hecho":", sin hacer")+'</span></b><span>'+esc(x.x)+(x.k==="s0"&&limJ?". Los jugadores han marcado límites que faltan por añadir":"")+'</span>'+
-      (x.ir?'<button type="button" class="'+c+'" data-sdir="'+x.ir+'">'+x.b+'</button>':(!x.ok&&S.party.length?'<button type="button" class="'+c+'" data-prep-pj>Elegir</button>':'<a class="btn '+c+'" href="#personajes">'+x.b+'</a>'))+'</li>'}).join("")+'</ol>'}
+      (x.ir?'<button type="button" class="'+c+'" data-sdir="'+x.ir+'">'+x.b+'</button>':(!x.ok&&S.party.length?'<button type="button" class="'+c+'" data-prep-pj>Elegir</button>':'<a class="btn '+c+'" href="#personajes">'+x.b+'</a>'))+'</li>'},lista=function(ok){return P.pasos.filter(function(x){return x.ok===ok}).map(fila).join("")};
+  $("#sd-prep").innerHTML=(P.sigue?'<ol class="prep">'+lista(false)+'</ol>':"")+(P.hechos?'<details class="ops prep-ok"'+(ab?" open":"")+'><summary>'+(P.hechos===1?"1 paso hecho":P.hechos+" pasos hechos")+'</summary><ol class="prep">'+lista(true)+'</ol></details>':"")}
 function resDraw(){var s=story(),el=$("#sd-res"),fa=$("#sd-falta");if(!s||!el)return;var R=roster(),bt=function(p,t){return'<button type="button" class="dm" data-sdir="'+p+'">'+t+'</button>'},lim=typeof s.limites==="string"&&s.limites.trim(),limJ=zLimTrae(s)&&ZLJ.s&&!LIMITES.puesta(s.limites,ZLJ.s),fr=$("#st-franja option:checked");
   var D=s.desc&&s.desc.trim()||"",Pj=R.map(function(p){return p.name||"sin nombre"}),intro=!!(s.zero&&s.zero.trim());
   prepDraw(HN.preparacion({desc:D,personajes:Pj,capitulos:s.chapters.length,lugares:(s.places||[]).length,conMapa:(s.places||[]).filter(function(p){return p.map&&mapHasImg(p.map)}).length,intro:intro,limites:!!lim}),limJ);sdCuentas(s);
@@ -5389,7 +5390,7 @@ function resDraw(){var s=story(),el=$("#sd-res"),fa=$("#sd-falta");if(!s||!el)re
     resFila("Nivel",s.franja&&fr?esc(fr.textContent):"Sin definir",bt("edit","Cambiar"))+
     resFila("Próxima sesión",s.next&&s.next.date?esc(fdate(s.next.date)+(s.next.time?", "+s.next.time:"")):"Sin fecha",bt("edit","Cambiar"))+
     resFila("Videollamada",reuDe(s)?esc(REUNION.servicio(reuDe(s))):"Sin enlace",'<button type="button" class="dm" data-reu-abre>'+(reuDe(s)?"Invitar":"Crear")+'</button>');
-  var F=HN.faltan(storyCheck(s),4);trmDraw(s);grpDraw(s);confDraw();oriDraw();
+  var F=HN.faltan(storyCheck(s),2);trmDraw(s);grpDraw(s);confDraw();oriDraw();
   fa.innerHTML=(F.lista.length?'<ul class="res-falta">'+F.lista.map(function(x){return'<li><span>'+esc(x.t)+'</span>'+(x.f&&x.f[0]?'<button type="button" data-cohfix="'+esc(x.f[0][0])+'">'+esc(x.f[0][1])+'</button>':"")+'</li>'}).join("")+'</ul>':'<p class="sub">No hay avisos pendientes.</p>')+
     '<div class="bar"><button type="button" data-sdir="rev">'+(F.total>F.lista.length?"Ver los "+F.total+" avisos y revisar con IA":"Revisar con IA")+'</button></div>'}
 document.addEventListener("click",function(e){if(!e.target.closest("[data-lb-ir]"))return;location.hash="ajustes";secIr("ajustes","libros")});
@@ -6299,9 +6300,9 @@ var g18='<span class="g18" title="Historia para mayores de 18 años">+18</span>'
 // marcas +18 en las tarjetas, la ficha de la historia y el panel
 var drawStoriesAG=drawStories;drawStories=function(){drawStoriesAG();[].forEach.call(document.querySelectorAll("#st-cards .scard[data-story]"),function(b){var s=storyById(b.dataset.story),h=b.querySelector("h2");if(adultStory(s)&&h&&!h.querySelector(".g18"))h.insertAdjacentHTML("beforeend",g18)})};
 var drawStoryAG=drawStory;drawStory=function(){drawStoryAG();var s=story(),bn=$("#sd-banner");if(!s||!bn)return;var h=bn.querySelector("h1");if(adultStory(s)&&h&&!h.querySelector(".g18"))h.insertAdjacentHTML("beforeend",g18);
-  var old=$("#sd-18");if(old)old.remove();var t=GUARRO?(adultStory(s)?'Historia para adultos: la IA usa el tono guarro, con misiones e hitos picantes. <button type="button" class="ghost" data-a18="0">Quitar la marca +18</button>':'Historia sin marca +18: la IA la narra con el tono normal aunque el modo guarro esté activo. <button type="button" class="ghost" data-a18="1">Marcar como +18</button>')
-    :adultStory(s)?'Historia para adultos (+18). Activa el modo guarro en el Panel para jugarla con su tono; mientras tanto la IA la narra con el tono normal.':"";
-  if(t)$("#sd-res").insertAdjacentHTML("afterend",'<p class="sub sd18'+(adultStory(s)?" on":"")+'" id="sd-18">'+t+'</p>');
+  var old=$("#sd-18");if(old)old.remove();var t=GUARRO?(adultStory(s)?'<span>Sí. La IA usa el tono guarro, con misiones e hitos picantes</span><button type="button" data-a18="0" aria-label="Quitar la marca +18">Quitar</button>':'<span>No. La IA la narra con el tono normal, aunque el modo guarro esté activo</span><button type="button" data-a18="1" aria-label="Marcar como +18">Poner</button>')
+    :adultStory(s)?'<span>Sí. Activa el modo guarro en el Panel para jugarla con su tono; mientras tanto la IA la narra con el tono normal</span>':"";
+  if(t)$("#sd-res").insertAdjacentHTML("afterend",'<div class="res-fila" id="sd-18"><b>Marca +18</b>'+t+'</div>');
   // se vuelve a crear en cada repintado: su página se le pone aquí, para que en Capítulos lo primero sea el mapa de capítulos
   var av=$("#sd-18");if(av){av.dataset.sdt="res";av.classList.toggle("sdt-off",sdTab!=="res")}};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-a18]");if(!b)return;var s=story();if(!s)return;
@@ -6309,7 +6310,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("[data-a18]
 /* ---- modo activo por historia, como la marca +18: apagado hasta que el máster lo activa ---- */
 function activoOn(s){return!!(window.ACTIVO&&s&&s.activo===true)}
 var drawStoryAC=drawStory;drawStory=function(){drawStoryAC();var s=story(),bn=$("#sd-banner"),old=$("#sd-act");if(old)old.remove();if(!s||!bn||!window.ACTIVO)return;var on=activoOn(s);
-  ($("#sd-18")||$("#sd-res")).insertAdjacentHTML("afterend",'<p class="sub sd18" id="sd-act">'+(on?"Historia con modo activo: los jugadores ganan bonificadores haciendo ejercicio. Se enciende en cada sesión desde «Máster IA».":"Historia sin modo activo, el que da bonificadores a los jugadores por hacer ejercicio.")+' <button type="button" class="ghost" data-activo="'+(on?0:1)+'">'+(on?"Quitar el modo activo":"Poner el modo activo")+'</button></p>');
+  ($("#sd-18")||$("#sd-res")).insertAdjacentHTML("afterend",'<div class="res-fila" id="sd-act"><b>Modo activo</b><span>'+(on?"Sí. Se enciende en cada sesión desde «Máster IA»":"No. Da bonificadores a los jugadores por hacer ejercicio")+'</span><button type="button" data-activo="'+(on?0:1)+'" aria-label="'+(on?"Quitar el modo activo":"Poner el modo activo")+'">'+(on?"Quitar":"Poner")+'</button></div>');
   var av=$("#sd-act");av.dataset.sdt="res";av.classList.toggle("sdt-off",sdTab!=="res")};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-activo]"),s=b&&story();if(!s)return;s.activo=b.dataset.activo==="1";touch();draw()});
 var drawPanelAG=drawPanel;drawPanel=function(){drawPanelAG();var s=story(),c=$("#p-cont");if(!c||!adultStory(s))return;var h=c.querySelector("h2,h3");if(h&&!h.querySelector(".g18"))h.insertAdjacentHTML("beforeend",g18)};
