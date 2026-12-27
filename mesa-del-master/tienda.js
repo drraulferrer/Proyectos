@@ -184,6 +184,57 @@
     return cab + r.t + (r.corta ? "; y más artículos con su precio en el catálogo del máster" : "") + fin;
   }
 
+  /* Cómo se le presenta la tienda al jugador: el nombre que le dio el máster o, si no tiene, el tipo de tienda. */
+  function mayus(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function titulo(v) { var e = estado(v); return e ? e.n || mayus(deTienda(e.k).c) : ""; }
+  function lugar(v) { var e = estado(v); return e ? mayus((e.n ? deTienda(e.k).c + ", " : "") + TAM[deTam(e.t)][2]) : ""; }
+
+  /* ---- comprar desde el móvil ----
+     El jugador manda un pedido { op: "c" comprar | "v" vender, n: nombre del artículo, q: cuántos }. El servidor lo atiende
+     sobre la mochila publicada y lo deja apuntado con una clave corta («tie:c:2:Daga») para que la app del máster, que es
+     la que manda, lo repita sobre la suya. Solo se despacha lo que tiene la tienda abierta. */
+  function pedido(b) {
+    if (!b || typeof b !== "object") return null;
+    var n = txt(b.n, 80), op = b.op === "c" || b.op === "v" ? b.op : "";
+    return n && op ? { op: op, n: n, q: cuantos(b.q) } : null;
+  }
+  function clave(p) { return "tie:" + p.op + ":" + p.q + ":" + p.n; }
+  function deClave(t) {
+    var m = /^tie:([cv]):(\d{1,2}):(.{1,80})$/.exec(String(t == null ? "" : t));
+    return m ? pedido({ op: m[1], q: +m[2], n: m[3] }) : null;
+  }
+  function articulo(L, n) { L = lista(L); for (var i = 0; i < L.length; i++) if (L[i].n === n) return L[i]; return null; }
+  /* tope: cuántas líneas admite la mochila publicada; sin él no se mira. */
+  function atiende(mochila, cat, td, b, tope) {
+    var e = estado(td), p = pedido(b);
+    if (!e) return { ok: false, por: "cerrada" };
+    if (!p) return { ok: false, por: "no" };
+    var a = articulo(surtido(cat, e.k, e.t), p.n);
+    if (!a) return { ok: false, por: "fuera" };
+    var r = p.op === "c" ? compra(mochila, a, p.q) : vende(mochila, a, p.q);
+    if (!r.ok) return { ok: false, por: r.por, falta: r.falta, a: a, q: p.q };
+    if (tope && r.mochila.length > tope && r.mochila.length > lista(mochila).length) return { ok: false, por: "llena" };
+    return { ok: true, mochila: r.mochila, a: a, q: p.q, op: p.op, pc: p.op === "c" ? r.paga : r.cobra, queda: r.queda, clave: clave({ op: p.op, q: p.q, n: a.n }) };
+  }
+  function tantos(a, q) { return (q > 1 ? q + " \u00d7 " : "") + a.n; }
+  /* Lo que se cuenta de un pedido atendido, sin sujeto: «compra 2 × Daga por 4 po». */
+  function hecho(r) {
+    if (!r || !r.ok || !r.a) return "";
+    return (r.op === "v" ? "vende " : servicio(r.a) ? "paga " : "compra ") + tantos(r.a, r.q) + " por " + precio(r.pc);
+  }
+  /* Por qué no se ha podido, dicho al jugador. */
+  function motivo(r) {
+    if (!r || r.ok) return "";
+    if (r.por === "cerrada") return "Ahora no hay ninguna tienda abierta.";
+    if (r.por === "fuera") return "Esta tienda no tiene eso.";
+    if (r.por === "falta") return "Te falta" + (/^1 \S+$/.test(precio(r.falta)) ? " " : "n ") + precio(r.falta) + " para " + tantos(r.a, r.q) + ".";
+    if (r.por === "nada") return "Por eso no dan nada.";
+    if (r.por === "llena") return "No te cabe nada más en la mochila. Pide al máster que haga sitio.";
+    if (r.por === "tope") return "No puedes llevar más de " + TOPE + " de lo mismo.";
+    return r.a ? "No llevas eso." : "Ese pedido no se entiende.";
+  }
+
   g.TIENDA = { MONEDAS: MONEDAS, TAM: TAM, GRUPOS: GRUPOS, TIENDAS: TIENDAS, limpia: limpia, precio: precio, peso: peso, bolsa: bolsa, monedas: monedas, servicio: servicio, uso: uso, lleva: lleva,
-    compra: compra, vende: vende, surtido: surtido, busca: busca, estado: estado, ctx: ctx };
+    compra: compra, vende: vende, surtido: surtido, busca: busca, estado: estado, ctx: ctx,
+    titulo: titulo, lugar: lugar, pedido: pedido, clave: clave, deClave: deClave, articulo: articulo, atiende: atiende, hecho: hecho, motivo: motivo };
 })(typeof window !== "undefined" ? window : globalThis);

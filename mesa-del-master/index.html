@@ -2630,7 +2630,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="ritmo.js?v=8"></script><script src="avance.js?v=2"></script><script src="partes.js?v=2"></script><script src="ideas.js?v=1"></script><script src="guia.js?v=3"></script><script src="equilibrio.js?v=1"></script><script src="visor-grupo.js?v=1"></script><script src="trama.js?v=2"></script><script src="elenco.js?v=1"></script><script src="metas.js?v=1"></script><script src="preguntas.js?v=1"></script>
 <script src="pnj.js?v=3"></script>
 <script src="ficha.js?v=5"></script>
-<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=1"></script><script src="tienda.js?v=1"></script>
+<script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=1"></script><script src="tienda.js?v=2"></script>
 <script src="expansiones.js?v=8"></script>
 <script src="grupo.js?v=1"></script><script src="figpc.js?v=2"></script><script src="beyond.js?v=1"></script>
 <script src="aventura.js?v=1"></script>
@@ -2640,7 +2640,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=5"></script><script src="voz.js?v=2"></script><script src="icono.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=2"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=5"></script><script src="area.js?v=1"></script><script src="objetivo.js?v=1"></script><script src="ejemplo.js?v=1"></script><script src="prueba.js?v=1"></script>
+<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=2"></script><script src="conjuros-fx.js?v=1"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=6"></script><script src="area.js?v=1"></script><script src="objetivo.js?v=1"></script><script src="ejemplo.js?v=1"></script><script src="prueba.js?v=1"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=4"></script><script src="cuerpo.js?v=5"></script><script src="aspecto.js?v=1"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=7"></script><script src="oficial.js?v=1"></script><script src="pdfbase.js?v=1"></script><script src="fichapdf.js?v=2"></script>
 <script>
 (function(){
@@ -9044,6 +9044,7 @@ function recDe(p,s){var F=featList(p),sl=p.full||Array.isArray(p.slots),lv=int(p
 var RCD={h:"",busy:false};
 function recGasta(s,u){var k=String(u.pj||"").toLowerCase(),raw=String(u.n||""),n=raw.toLowerCase(),hecho=null,m;
   djParty(s).forEach(function(p){if(hecho||String(p.name||"").toLowerCase()!==k)return;
+    var tu=window.tdUso?window.tdUso(p,raw):null;if(tu!=null){hecho=tu;return}
     if((m=/^esp:(\d)$/.exec(raw))){var lv=+m[1];slotsOf(p);if(!(p.slots[lv-1]-p.used[lv-1]>0))return;p.used=p.used.map(function(x,i){return i===lv-1?x+1:x});hecho=p.name+" gasta un espacio de nivel "+lv+".";return}
     if(n.indexOf("ras:")===0){var f=featList(p).filter(function(x){return String(x.n).toLowerCase()===n.slice(4)})[0];if(!f||featUsed(p,f.k)>=f.max)return;var F={};Object.keys(p.feat||{}).forEach(function(x){F[x]=p.feat[x]});F[f.k]=featUsed(p,f.k)+1;p.feat=F;hecho=p.name+" usa "+f.n+".";return}
     var L=mochOf(p),i=-1;L.forEach(function(o,j){if(i<0&&String(o.n).toLowerCase()===n&&o.c!=null&&o.c>0)i=j});
@@ -9069,9 +9070,11 @@ function objPropone(s){return OBJETIVO.propuesta(s.quests,dj(s).hide)}
 function recTick(){var s=story(),m=s&&sjMesa(s);if(!m||!window.RECURSOS||RCD.busy)return;RCD.busy=true;
   if(document.hidden){Promise.resolve(psAuto(s,m)).catch(function(){}).then(function(){RCD.busy=false});return}
   psApi("GET","mesas/"+m.id+"/recursos/usos",undefined,m.clave).then(function(d){var U=d&&Array.isArray(d.usos)?d.usos:[],max=0,dice=[];if(!U.length)return;
-    U.forEach(function(u){max=Math.max(max,u.id|0);var t=recGasta(s,u);if(t)dice.push(t)});if(dice.length){touch();msg(dice.join(" "))}
-    return psApi("DELETE","mesas/"+m.id+"/recursos/usos?hasta="+max,undefined,m.clave)}).then(function(){return recNotas(m)}).then(function(){return bfTrae(s,m)}).then(function(){return psRetratos(s,m)}).then(function(){return psPortada(s,m)}).then(function(){
-    var r={},R=m.ret||{},pk=psPoK(s),ob=objDe(s);djParty(s).forEach(function(p){if(p.name){r[p.name]=recDe(p,s);if(R[p.id]&&(p.body||p.pic)&&R[p.id]===psRetK(p))r[p.name].cu=R[p.id];if(pk&&m.po===pk)r[p.name].po=pk;if(ob)r[p.name].ob=ob}});var h=psHash(r)+"|"+m.id;if(h===RCD.h)return;
+    var sigue=function(){U.forEach(function(u){max=Math.max(max,u.id|0);var t=recGasta(s,u);if(t)dice.push(t)});if(dice.length){touch();msg(dice.join(" "))}
+      return psApi("DELETE","mesas/"+m.id+"/recursos/usos?hasta="+max,undefined,m.clave)};
+    /* una compra hecha en la tienda desde el móvil necesita el catálogo: si no llega, los usos se quedan en el servidor para el siguiente intento */
+    return window.tdCat&&U.some(function(u){return/^tie:/.test(String(u.n))})?window.tdCat().then(sigue):sigue()}).then(function(){return recNotas(m)}).then(function(){return bfTrae(s,m)}).then(function(){return psRetratos(s,m)}).then(function(){return psPortada(s,m)}).then(function(){
+    var r={},R=m.ret||{},pk=psPoK(s),ob=objDe(s),td=window.tdDe?window.tdDe(s):null;djParty(s).forEach(function(p){if(p.name){r[p.name]=recDe(p,s);if(td)r[p.name].td=td;if(R[p.id]&&(p.body||p.pic)&&R[p.id]===psRetK(p))r[p.name].cu=R[p.id];if(pk&&m.po===pk)r[p.name].po=pk;if(ob)r[p.name].ob=ob}});var h=psHash(r)+"|"+m.id;if(h===RCD.h)return;
     return psApi("PUT","mesas/"+m.id+"/recursos",{r:r},m.clave).then(function(){RCD.h=h})}).catch(function(){}).then(function(){return psAuto(s,m)}).catch(function(){}).then(function(){RCD.busy=false})}
 setInterval(recTick,6000);
 /* El retrato de cada personaje (cuerpo entero, o su cara si no tiene) se sube aparte, una vez por versión de la imagen. */
@@ -9965,52 +9968,82 @@ document.addEventListener("click",function(e){if(!window.REUNION||!e.target.clos
       else if(k==="otra")navigator.share({text:t}).catch(function(er){if(er&&er.name!=="AbortError")$("#reu-msg").textContent="No se ha podido compartir. Copia el mensaje."});
       else if(k==="copia"){x.select();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){$("#reu-msg").textContent="Mensaje copiado."},function(){$("#reu-msg").textContent="Selecciona el mensaje y cópialo a mano."});else $("#reu-msg").textContent="Selecciona el mensaje y cópialo a mano."}})}
   reuPinta();d.showModal()});
-/* ---- la tienda (tienda.js): comprar y vender equipo de la SRD con las monedas de la mochila de cada personaje ---- */
-var TDA=window.TIENDA,TD={cat:null,pide:null,k:"general",t:"pueblo",pj:"",q:"",n:1},TD_CARGA="Cargando el catálogo…";
+/* ---- la tienda (tienda.js): comprar y vender equipo de la SRD con las monedas de la mochila de cada personaje ----
+   El máster la abre en su panel y compra por el personaje que elija. Con «Abierta en la escena» la tienda viaja con los recursos de cada
+   personaje (recTick) y el jugador compra desde su móvil: el servidor atiende el pedido y la app del máster lo repite en su mochila (tdUso). */
+var TDA=window.TIENDA,TD={cat:null,pide:null,k:"general",t:"pueblo",pj:"",q:"",n:1,jug:false,busy:false},TD_CARGA="Cargando el catálogo…";
 function tdCarga(){if(!TDA)return Promise.reject(new Error("sin tienda.js"));if(TD.cat)return Promise.resolve(TD.cat);
   if(!TD.pide)TD.pide=fetch("data/srd-equipo.json").then(function(r){if(!r.ok)throw new Error("equipo: "+r.status);return r.json()})
     .then(function(d){var L=TDA.limpia(d);if(!L.length)throw new Error("equipo: catálogo vacío");TD.cat=L;return L}).catch(function(e){TD.pide=null;console.error("catálogo de la tienda",e);throw e});
   return TD.pide}
 function tdDe(s){return TDA&&s?TDA.estado(s.tienda):null}
-/* Lo que se usa desde fuera de este bloque: el botón de «La mesa» y la línea que recibe el máster IA. Si el catálogo aún no ha llegado se pide y la línea sale en la petición siguiente. */
-window.tdDe=tdDe;window.tdLinea=function(s){if(!tdDe(s))return"";if(TD.cat)return TDA.ctx(TD.cat,s.tienda);tdCarga().catch(function(){});return""};
+/* Lo que se usa desde fuera de este bloque: el botón de «La mesa», la línea que recibe el máster IA y lo que recoge recTick.
+   Si el catálogo aún no ha llegado se pide y la línea sale en la petición siguiente. */
+window.tdDe=tdDe;window.tdCat=tdCarga;window.tdLinea=function(s){if(!tdDe(s))return"";if(TD.cat)return TDA.ctx(TD.cat,s.tienda);tdCarga().catch(function(){});return""};
+/* Una compra hecha desde el móvil («tie:c:2:Daga»): se repite sobre la mochila de aquí, que es la que manda. null si no es de la tienda. */
+window.tdUso=function(p,raw){var o=TDA?TDA.deClave(raw):null;if(!o)return null;var a=TDA.articulo(TD.cat,o.n),verbo=o.op==="c"?"comprado":"vendido";
+  if(!a)return p.name+" ha "+verbo+" «"+o.n+"» desde el móvil y no está en el catálogo. Revisa su mochila.";
+  var r=o.op==="c"?TDA.compra(mochOf(p),a,o.q):TDA.vende(mochOf(p),a,o.q);
+  if(!r.ok)return p.name+" ha "+verbo+" "+a.n+" desde el móvil, pero no cuadra con la mochila que tienes aquí. Revísala.";
+  p.mochila=r.mochila;var t=p.name+" "+TDA.hecho({ok:true,a:a,q:o.q,op:o.op,pc:o.op==="c"?r.paga:r.cobra})+" desde el móvil.";logAct(t);return t};
 function tdQuien(){var R=roster();for(var i=0;i<R.length;i++)if(R[i].id===TD.pj)return R[i];return R[0]||null}
-function tdBolsa(){var el=$("#td-bolsa"),p=tdQuien();if(!el)return;var b=p?TDA.bolsa(mochOf(p)):0;
+/* En el móvil del jugador la tienda y la mochila son las que llegan con sus recursos. */
+function tdJug(){return TD.jug&&PS.rec?TDA.estado(PS.rec.td):null}
+function tdMoch(){if(TD.jug)return PS.rec&&Array.isArray(PS.rec.moch)?PS.rec.moch:[];var p=tdQuien();return p?mochOf(p):[]}
+function tdBolsa(){var el=$("#td-bolsa");if(!el)return;var b=TDA.bolsa(tdMoch());
+  if(TD.jug){el.textContent=b?"Llevas "+TDA.precio(b)+".":"No llevas monedas.";return}var p=tdQuien();
   el.textContent=!p?"No hay personajes en esta historia: se pueden mirar los precios, pero no comprar.":b?p.name+" lleva "+TDA.precio(b)+".":p.name+" no lleva monedas. Se añaden en su ficha, dentro de «Mochila», con el nombre «Monedas de oro»."}
-function tdLista(){var el=$("#td-l");if(!el||!TD.cat)return;var p=tdQuien(),M=p?mochOf(p):[],L=TDA.busca(TDA.surtido(TD.cat,TD.k,TD.t),TD.q),g="";
+function tdLista(){var el=$("#td-l");if(!el||!TD.cat)return;
+  if(TD.jug&&!tdJug()){el.innerHTML='<li class="sub">El máster ha cerrado la tienda.</li>';return}
+  var puede=TD.jug||!!tdQuien(),M=tdMoch(),L=TDA.busca(TDA.surtido(TD.cat,TD.k,TD.t),TD.q),g="";
   el.innerHTML=L.length?L.map(function(a){var cab=a.g!==g&&!TD.q?'<li class="td-g">'+esc(TDA.GRUPOS[a.g])+'</li>':"",w=TDA.peso(a.w),i=TD.cat.indexOf(a);g=a.g;
     return cab+'<li><span class="t"><b>'+esc(a.n)+'</b> <span class="td-p">'+esc(TDA.precio(a.p))+'</span>'+(w?' <span class="sub">'+esc(w)+'</span>':"")+(a.u?'<small>'+esc(a.u)+'</small>':"")+(a.d?'<details><summary>Descripción</summary><p>'+esc(a.d)+'</p></details>':"")+'</span>'+
-      (p?'<span class="bar"><button type="button" data-td-c="'+i+'" aria-label="Comprar '+esc(a.n)+'">Comprar</button>'+(!TDA.servicio(a)&&TDA.lleva(M,a)?'<button type="button" class="ghost" data-td-v="'+i+'" aria-label="Vender '+esc(a.n)+'">Vender</button>':"")+'</span>':"")+'</li>'}).join("")
+      (puede?'<span class="bar"><button type="button" data-td-c="'+i+'" aria-label="Comprar '+esc(a.n)+'">Comprar</button>'+(!TDA.servicio(a)&&TDA.lleva(M,a)?'<button type="button" class="ghost" data-td-v="'+i+'" aria-label="Vender '+esc(a.n)+'">Vender</button>':"")+'</span>':"")+'</li>'}).join("")
     :'<li class="sub">'+(TD.q?"Nada con ese nombre en esta tienda.":"Esta tienda no tiene nada a la venta en una población de este tamaño.")+'</li>'}
+function tdLlena(){tdBolsa();if(TD.cat){tdLista();return}
+  $("#td-msg").textContent=TD_CARGA;tdCarga().then(function(){var m=$("#td-msg");if(m&&m.textContent===TD_CARGA)m.textContent="";tdLista()},function(){var m=$("#td-msg");if(m)m.textContent="No se ha podido cargar el catálogo. Comprueba la conexión y vuelve a abrir la tienda."})}
+var TD_CAB='<button type="button" class="ghost" data-td="cerrar" aria-label="Cerrar">✕</button></div>',TD_PIE='<ul id="td-l" class="td-l"></ul><p class="sub" id="td-msg" role="status"></p></div>';
+function tdCampos(){return'<label>Cantidad<input id="td-n" type="number" min="1" max="99" value="'+TD.n+'"></label><label class="wide">Buscar<input id="td-q" type="search" maxlength="40" autocomplete="off" value="'+esc(TD.q)+'"></label>'}
 function tdPinta(){var d=$("#td"),s=story();if(!d||!s)return;var R=roster(),ab=tdDe(s),p=tdQuien();
   function op(L,v){return L.map(function(x){return'<option value="'+esc(x[0])+'"'+(x[0]===v?" selected":"")+'>'+esc(x[1])+'</option>'}).join("")}
-  d.innerHTML='<div class="dlg-in"><div class="rowb"><h2 id="td-t">Tienda</h2><button type="button" class="ghost" data-td="cerrar" aria-label="Cerrar">✕</button></div>'+
+  d.innerHTML='<div class="dlg-in"><div class="rowb"><h2 id="td-t">Tienda</h2>'+TD_CAB+
     '<div class="fgrid"><label>Tipo<select id="td-k">'+op(TDA.TIENDAS.map(function(x){return[x.k,x.n]}),TD.k)+'</select></label><label>Población<select id="td-tam">'+op(TDA.TAM,TD.t)+'</select></label>'+
-    (R.length?'<label>Quién compra<select id="td-pj">'+op(R.map(function(x){return[x.id,x.name]}),p.id)+'</select></label>':"")+
-    '<label>Cantidad<input id="td-n" type="number" min="1" max="99" value="'+TD.n+'"></label><label class="wide">Buscar<input id="td-q" type="search" maxlength="40" autocomplete="off" value="'+esc(TD.q)+'"></label></div>'+
-    '<p id="td-bolsa"></p><label class="ck"><input type="checkbox" id="td-ia"'+(ab?" checked":"")+'> Abierta en la escena: el máster IA usa estos precios</label>'+
-    '<label class="wide" id="td-nom-l"'+(ab?"":" hidden")+'>Nombre de la tienda<input id="td-nom" maxlength="60" autocomplete="off" placeholder="La Forja de Durn" value="'+esc(ab?ab.n:"")+'"></label>'+
-    '<ul id="td-l" class="td-l"></ul><p class="sub" id="td-msg" role="status"></p></div>';
-  tdBolsa();if(TD.cat){tdLista();return}
-  $("#td-msg").textContent=TD_CARGA;tdCarga().then(function(){var m=$("#td-msg");if(m&&m.textContent===TD_CARGA)m.textContent="";tdLista()},function(){var m=$("#td-msg");if(m)m.textContent="No se ha podido cargar el catálogo. Comprueba la conexión y vuelve a abrir la tienda."})}
-/* La tienda abierta se guarda en la historia: mientras lo esté, el máster IA recibe su surtido y sus precios. */
+    (R.length?'<label>Quién compra<select id="td-pj">'+op(R.map(function(x){return[x.id,x.name]}),p.id)+'</select></label>':"")+tdCampos()+'</div>'+
+    '<p id="td-bolsa"></p><label class="ck"><input type="checkbox" id="td-ia"'+(ab?" checked":"")+'> Abierta en la escena: los jugadores compran desde su móvil y el máster IA usa estos precios</label>'+
+    '<label class="wide" id="td-nom-l"'+(ab?"":" hidden")+'>Nombre de la tienda<input id="td-nom" maxlength="60" autocomplete="off" placeholder="La Forja de Durn" value="'+esc(ab?ab.n:"")+'"></label>'+TD_PIE;
+  tdLlena()}
+/* La del jugador: sin elegir tienda ni personaje, que eso lo pone el máster. */
+function tdPintaJug(){var d=$("#td"),ab=tdJug();if(!d)return;if(ab){TD.k=ab.k;TD.t=ab.t}TD.rot=ab?JSON.stringify(ab):"";
+  d.innerHTML='<div class="dlg-in"><div class="rowb"><h2 id="td-t">'+esc(ab?TDA.titulo(ab):"Tienda")+'</h2>'+TD_CAB+(ab?'<p class="sub">'+esc(TDA.lugar(ab))+'</p><div class="fgrid">'+tdCampos()+'</div>':"")+'<p id="td-bolsa"></p>'+TD_PIE;
+  tdLlena()}
+/* Cuando llegan recursos nuevos con la tienda del jugador a la vista: si es otra o la han cerrado se pinta entera; si no, solo el dinero y la lista. */
+window.tdJugVe=function(){var d=$("#td");if(!d||!d.open||!TD.jug||TD.busy)return;var ab=tdJug();if((ab?JSON.stringify(ab):"")!==TD.rot)tdPintaJug();else{tdBolsa();tdLista()}};
+/* La tienda abierta se guarda en la historia: mientras lo esté, los jugadores la ven en su móvil y el máster IA recibe su surtido y sus precios. */
 function tdAbierta(){var c=$("#td-ia"),n=$("#td-nom");if(!c)return;stEdit(function(s){var e=c.checked?TDA.estado({k:TD.k,t:TD.t,n:n?n.value:""}):null;if(e)s.tienda=e;else delete s.tienda},false);if(window.ladoDraw)window.ladoDraw()}
 function tdMueve(i,compra){var a=TD.cat&&TD.cat[i],p=tdQuien(),el=$("#td-msg");if(!a||!p||!el)return;var n=TD.n,r=compra?TDA.compra(mochOf(p),a,n):TDA.vende(mochOf(p),a,n),que=(n>1?n+" × ":"")+a.n;
   if(!r.ok){el.textContent=r.por==="falta"?p.name+" no puede pagar "+que+": le falta"+(/^1 \S+$/.test(TDA.precio(r.falta))?" ":"n ")+TDA.precio(r.falta)+".":r.por==="tope"?"En una línea de la mochila caben 9999 como mucho.":r.por==="nada"?"Por "+que+" no dan nada: vale "+TDA.precio(a.p*n)+" y se revende a la mitad.":p.name+" no lleva "+que+".";return}
   var t=p.name+(!compra?" vende ":TDA.servicio(a)?" paga ":" compra ")+que+" por "+TDA.precio(compra?r.paga:r.cobra)+".";logAct(t);mochCambia(p,function(){return r.mochila});
   el.textContent=t+" "+(r.queda?"Lleva "+TDA.precio(r.queda)+".":"Se queda sin monedas.");tdBolsa();tdLista()}
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-td-abre]");if(!b||!TDA||!story())return;var d=$("#td");
-  if(!d){d=document.createElement("dialog");d.id="td";d.setAttribute("aria-labelledby","td-t");document.body.appendChild(d);
-    d.addEventListener("click",function(ev){if(ev.target===d||ev.target.closest('[data-td="cerrar"]')){d.close();return}
-      var c=ev.target.closest("[data-td-c]"),v=ev.target.closest("[data-td-v]");if(c)tdMueve(+c.dataset.tdC,true);else if(v)tdMueve(+v.dataset.tdV,false)});
-    d.addEventListener("input",function(ev){if(ev.target.id==="td-q"){TD.q=ev.target.value;tdLista()}else if(ev.target.id==="td-n")TD.n=Math.max(1,Math.min(99,parseInt(ev.target.value,10)||1))});
-    d.addEventListener("change",function(ev){var id=ev.target.id;
-      if(id==="td-k"||id==="td-tam"){TD.k=$("#td-k").value;TD.t=$("#td-tam").value;if($("#td-ia").checked)tdAbierta();tdLista()}
-      else if(id==="td-pj"){TD.pj=ev.target.value;tdBolsa();tdLista()}
-      else if(id==="td-ia"){$("#td-nom-l").hidden=!ev.target.checked;tdAbierta()}
-      else if(id==="td-nom")tdAbierta()});
-    d.addEventListener("close",function(){var c=$("#td-ia");if(c&&c.checked&&story())tdAbierta()})}
-  var ab=tdDe(story());if(ab){TD.k=ab.k;TD.t=ab.t}if(b.dataset.tdPc)TD.pj=b.dataset.tdPc;TD.q="";TD.n=1;tdPinta();d.showModal()});
+/* El jugador: se comprueba aquí para no molestar al servidor con lo que no puede pagar; quien decide es el servidor, y lo cuenta en el chat. */
+function tdMueveJug(i,compra){var a=TD.cat&&TD.cat[i],el=$("#td-msg");if(!a||!el||!PS.me||!PS.rec||TD.busy)return;
+  var b={k:"tie",op:compra?"c":"v",n:a.n,q:TD.n},h=TDA.atiende(tdMoch(),TD.cat,PS.rec.td,b,RECURSOS.LIM.moch);if(!h.ok){el.textContent=TDA.motivo(h);return}
+  var que=(h.q>1?h.q+" × ":"")+a.n+" por "+TDA.precio(h.pc);TD.busy=true;el.textContent=compra?"Comprando…":"Vendiendo…";
+  psApi("POST","mesas/"+PS.id+"/recursos/usos",b,PS.me.token).then(function(d){var r=d&&d.rec?RECURSOS.limpia(d.rec):null;if(r){if(PS.rec&&PS.rec.cu&&!r.cu)r.cu=PS.rec.cu;PS.rec=r;psYo()}
+      TD.busy=false;var m=$("#td-msg");if(m)m.textContent=(!compra?"Vendido: ":TDA.servicio(a)?"Pagado: ":"Comprado: ")+que+". Lo ve toda la mesa en el chat.";tdBolsa();tdLista();PS.pjKey="";psPj();chPoll()},
+    function(er){TD.busy=false;var m=$("#td-msg");if(m)m.textContent=er.message;recPoll()})}
+function tdDlg(){var d=$("#td");if(d)return d;d=document.createElement("dialog");d.id="td";d.setAttribute("aria-labelledby","td-t");(TD.jug&&$("#ps")||document.body).appendChild(d);
+  d.addEventListener("click",function(ev){if(ev.target===d||ev.target.closest('[data-td="cerrar"]')){d.close();return}
+    var c=ev.target.closest("[data-td-c]"),v=ev.target.closest("[data-td-v]"),mueve=TD.jug?tdMueveJug:tdMueve;if(c)mueve(+c.dataset.tdC,true);else if(v)mueve(+v.dataset.tdV,false)});
+  d.addEventListener("input",function(ev){if(ev.target.id==="td-q"){TD.q=ev.target.value;tdLista()}else if(ev.target.id==="td-n")TD.n=Math.max(1,Math.min(99,parseInt(ev.target.value,10)||1))});
+  d.addEventListener("change",function(ev){var id=ev.target.id;if(TD.jug)return;
+    if(id==="td-k"||id==="td-tam"){TD.k=$("#td-k").value;TD.t=$("#td-tam").value;if($("#td-ia").checked)tdAbierta();tdLista()}
+    else if(id==="td-pj"){TD.pj=ev.target.value;tdBolsa();tdLista()}
+    else if(id==="td-ia"){$("#td-nom-l").hidden=!ev.target.checked;tdAbierta()}
+    else if(id==="td-nom")tdAbierta()});
+  d.addEventListener("close",function(){var c=$("#td-ia");if(!TD.jug&&c&&c.checked&&story())tdAbierta()});return d}
+document.addEventListener("click",function(e){if(!TDA||!e.target.closest)return;
+  if(e.target.closest("[data-td-jug]")){if(!PS.me||!PS.rec||!TDA.estado(PS.rec.td))return;TD.jug=true;TD.q="";TD.n=1;var dj=tdDlg();tdPintaJug();dj.showModal();return}
+  var b=e.target.closest("[data-td-abre]");if(!b||!story())return;TD.jug=false;var d=tdDlg(),ab=tdDe(story());if(ab){TD.k=ab.k;TD.t=ab.t}if(b.dataset.tdPc)TD.pj=b.dataset.tdPc;TD.q="";TD.n=1;tdPinta();d.showModal()});
 setTimeout(function(){if(tdDe(story()))tdCarga().catch(function(){})},0);
 /* ---- la votación de fechas en la página del jugador ---- */
 function feDe(){return FE&&PS.snap?FE.limpia(PS.snap.fe,FE.hoy()):[]}
@@ -10215,7 +10248,7 @@ function psHoja(){var sn=PS.snap||{},mine=psMine(),P=Array.isArray(sn.party)?sn.
 /* Lo que el personaje puede gastar, publicado por la app del máster (recursos.js), y los textos del SRD para explicar
    cuándo se usa cada cosa. */
 function recPoll(){if(!PS.me||!PS.built||!window.RECURSOS||PS.recBusy)return;PS.recBusy=true;
-  psApi("GET","mesas/"+PS.id+"/recursos",undefined,PS.me.token).then(function(d){var r=d&&d.r?RECURSOS.limpia(d.r):null;if(JSON.stringify(r)!==JSON.stringify(PS.rec)){PS.rec=r;psCabecera();psYo();if(PS.tab==="pj")psPj()}},function(){})
+  psApi("GET","mesas/"+PS.id+"/recursos",undefined,PS.me.token).then(function(d){var r=d&&d.r?RECURSOS.limpia(d.r):null;if(JSON.stringify(r)!==JSON.stringify(PS.rec)){PS.rec=r;psCabecera();psYo();if(PS.tab==="pj")psPj();if(window.tdJugVe)window.tdJugVe()}},function(){})
     .then(function(){PS.recBusy=false})}
 function psSrd(){if(PS.srd||PS.srdPide)return;PS.srdPide=true;
   Promise.all([fetch("data/srd-conjuros.json").then(function(r){return r.json()}),fetch("data/srd-rasgos.json").then(function(r){return r.json()}),fetch("data/srd-origenes.json").then(function(r){return r.json()},function(){return null})]).then(function(a){var c={},dt={};
@@ -10271,6 +10304,7 @@ function psGasto(b,dice,donde){if(!PS.me||PS.gBusy)return;PS.gBusy=true;PS[donde
 function psMochila(){var R=PS.rec;if(!R)return"";var M=R.moch||[];
   return'<div class="ps-box"><h2>Mochila</h2>'+(M.length?'<ul class="ps-moch">'+M.map(function(o,i){var c=o.c!=null;return'<li><div><b>'+esc(o.n)+'</b>'+(c?' <span class="moch-c">×'+o.c+'</span>':"")+(o.u?'<small>'+esc(o.u)+'</small>':"")+'</div>'+
     (c?'<button type="button" data-ps-usa="'+i+'"'+(o.c>0?"":" disabled")+'>'+(o.c>0?"Usar 1":"Agotado")+'</button>':"")+'</li>'}).join("")+'</ul>':'<p class="sub">Vacía. El máster la llena desde la tarjeta del personaje.</p>')+
+    (window.TIENDA&&TIENDA.estado(R.td)?'<p class="ps-gt">Tienda abierta: <b>'+esc(TIENDA.titulo(R.td))+'</b>. '+esc(TIENDA.lugar(R.td))+'.</p><div class="ps-gasta"><button type="button" data-td-jug>Comprar o vender</button></div>':"")+
     '<p class="sub" id="ps-moch-msg" role="status">'+esc(PS.mochMsg||"")+'</p></div>'}
 function psUsa(i){var R=PS.rec,o=R&&R.moch&&R.moch[i];if(!o||o.c==null||o.c<1)return;psGasto({n:o.n},"Gastado: "+o.n+".","mochMsg")}
 /* La ilustración del personaje asignado, encima de sus estadísticas. Se pide una vez y se guarda en la sesión. */

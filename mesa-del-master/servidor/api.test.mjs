@@ -1113,6 +1113,63 @@ test("la imagen de ambientación del tablero: la sube el máster y la ven los de
   assert.equal((await api("GET", "mesas/" + id + "/tablero/amb", undefined, jtk)).estado, 404);
 });
 
+// Va antes que la prueba de comprar: el servidor guarda el catálogo en cuanto lo lee una vez.
+test("tienda: sin el catálogo a mano, el servidor lo dice y no toca la mochila", async () => {
+  const m = await montar();
+  const { api, id, clave } = m;
+  const jtk = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana", pj: "Lía" })).data.token;
+  await api("PUT", "mesas/" + id + "/recursos", { r: { "Lía": { moch: [{ n: "Monedas de oro", c: 10, u: "" }], td: { k: "armeria", t: "pueblo", n: "" } } } }, clave);
+  const r = await api("POST", "mesas/" + id + "/recursos/usos", { k: "tie", op: "c", n: "Daga" }, jtk);
+  assert.deepEqual([r.estado, r.error], [503, "La tienda no responde ahora. Prueba dentro de un momento."]);
+  assert.equal((await api("GET", "mesas/" + id + "/recursos", undefined, jtk)).data.r.moch[0].c, 10);
+  assert.equal((await api("GET", "mesas/" + id + "/recursos/usos", undefined, clave)).data.usos.length, 0);
+});
+
+test("tienda: con una abierta, el jugador compra y vende desde el móvil", async () => {
+  let pedidos = 0;
+  const ASSETS = { fetch: async (req) => (pedidos++, new URL(req.url).pathname === "/data/srd-equipo.json" ? new Response(readFileSync(new URL("../data/srd-equipo.json", import.meta.url))) : new Response("no", { status: 404 })) };
+  const m = await montar({ ASSETS });
+  const { api, id, clave } = m;
+  const jtk = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana", pj: "Lía" })).data.token;
+  const pide = (b, tk) => api("POST", "mesas/" + id + "/recursos/usos", { k: "tie", ...b }, tk === undefined ? jtk : tk);
+  const moch = async () => (await api("GET", "mesas/" + id + "/recursos", undefined, jtk)).data.r.moch;
+  const publica = (td, mo) => api("PUT", "mesas/" + id + "/recursos", { r: { "Lía": { moch: mo, ...(td ? { td } : {}) }, Brom: { moch: [] } } }, clave);
+  const oro = (n) => ({ n: "Monedas de oro", c: n, u: "" });
+  // sin tienda abierta no se compra
+  await publica(null, [oro(10)]);
+  const cerrada = await pide({ op: "c", n: "Daga" });
+  assert.deepEqual([cerrada.estado, cerrada.error], [409, "Ahora no hay ninguna tienda abierta."]);
+  // con la herrería abierta sí, y el jugador recibe la tienda con sus recursos
+  await publica({ k: "armeria", t: "pueblo", n: "La Forja" }, [oro(10)]);
+  assert.deepEqual((await api("GET", "mesas/" + id + "/recursos", undefined, jtk)).data.r.td, { k: "armeria", t: "pueblo", n: "La Forja" });
+  assert.equal((await pide({ op: "c", n: "Daga" }, clave)).estado, 403, "el máster compra en su panel");
+  const c = await pide({ op: "c", n: "Daga", q: 2 });
+  assert.equal(c.estado, 200);
+  assert.deepEqual(c.data.rec.moch.map((o) => [o.n, o.c]), [["Monedas de oro", 6], ["Daga", 2]]);
+  assert.match(c.data.rec.moch[1].u, /^1d4 perforante/);
+  assert.deepEqual((await moch()).map((o) => [o.n, o.c]), [["Monedas de oro", 6], ["Daga", 2]]);
+  // lo que no vende esta tienda, lo que no existe y lo que no se puede pagar
+  assert.deepEqual([(await pide({ op: "c", n: "Laúd" })).error, (await pide({ op: "c", n: "Espada vorpal" })).estado], ["Esta tienda no tiene eso.", 409]);
+  assert.equal((await pide({ op: "c", n: "Cota de malla" })).error, "Te faltan 69 po para Cota de malla.");
+  assert.equal((await pide({ op: "regala", n: "Daga" })).estado, 409);
+  assert.equal((await pide({ op: "v", n: "Espada larga" })).error, "No llevas eso.");
+  // vender paga la mitad
+  const v = await pide({ op: "v", n: "Daga", q: 1 });
+  assert.deepEqual(v.data.rec.moch.map((o) => [o.n, o.c]), [["Monedas de oro", 7], ["Daga", 1]]);
+  // sale en el chat y queda pendiente para la app del máster
+  const chat = (await api("GET", "mesas/" + id + "/chat", undefined, clave)).data.mensajes.map((x) => x.texto);
+  assert.deepEqual(chat.slice(-2), ["🛒 Lía compra 2 × Daga por 4 po en La Forja.", "🛒 Lía vende Daga por 1 po en La Forja."]);
+  const usos = (await api("GET", "mesas/" + id + "/recursos/usos", undefined, clave)).data.usos;
+  assert.deepEqual(usos.map((u) => [u.pj, u.n]), [["Lía", "tie:c:2:Daga"], ["Lía", "tie:v:1:Daga"]]);
+  assert.equal(pedidos, 1, "el catálogo se pide una vez y se guarda");
+  // con la mochila llena no cabe una línea nueva
+  await publica({ k: "armeria", t: "pueblo", n: "" }, Array.from({ length: 39 }, (x, i) => ({ n: "Cosa " + i, c: 1, u: "" })).concat([oro(10)]));
+  assert.equal((await pide({ op: "c", n: "Daga" })).error, "No te cabe nada más en la mochila. Pide al máster que haga sitio.");
+  // al cerrarla el máster, se acaba
+  await publica(null, [oro(10)]);
+  assert.equal((await pide({ op: "c", n: "Daga" })).estado, 409);
+});
+
 test("recursos y mochila: el máster los publica, el jugador ve los suyos y gasta desde el móvil", async () => {
   const { api, id, clave, jtk } = await conJugador("Lía");
   const R = { "Lía": { cans: 1, moch: [{ n: "Poción de curación", c: 1, u: "Acción" }, { n: "Cuerda", c: null }] }, Brom: { cans: 2, moch: [] } };
