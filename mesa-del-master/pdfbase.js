@@ -1,6 +1,7 @@
 /* Crónicas D&D: escribe un PDF con dibujo, texto y campos que se pueden rellenar. No sabe nada de personajes: la
    plantilla está en fichapdf.js. Las medidas van en puntos, desde arriba a la izquierda, como en una pantalla.
-     hoja(ancho, alto): las órdenes de dibujo de una página.   crea({ ancho, alto, paginas: [{ dib, campos }] }): los bytes.
+     hoja(ancho, alto): las órdenes de dibujo de una página.   crea({ ancho, alto, paginas: [{ dib, campos, fotos }] }): los bytes.
+     fotos: [{ n, w, h, b }], con n el nombre que usa hoja().imagen y b un JPEG en color como texto binario.
    Sin dependencias y sin tocar la página: script normal (window.PDFBASE), probado con node --test. */
 (function (g) {
   "use strict";
@@ -81,6 +82,8 @@
       linea: function (x1, y1, x2, y2, w, gris) { o += n1(gris == null ? .6 : gris) + " G " + n1(w || .6) + " w " + n1(x1) + " " + n1(H - y1) + " m " + n1(x2) + " " + n1(H - y2) + " l S\n"; },
       forma: function (P, w, gris) { o += n1(gris == null ? .6 : gris) + " G " + n1(w || 1.2) + " w " + P.map(function (p, i) { return n1(p[0]) + " " + n1(H - p[1]) + (i ? " l" : " m"); }).join(" ") + " h S\n"; },
       ovalo: function (x, y, rx, ry, w, gris) { o += n1(gris == null ? .6 : gris) + " G 1 g " + n1(w || 1.2) + " w " + arco(x, H - y, rx, ry) + "B\n"; },
+      relleno: function (x, y, w, h, gris) { o += n1(gris || 0) + " g " + n1(x) + " " + n1(H - y - h) + " " + n1(w) + " " + n1(h) + " re f\n"; },
+      imagen: function (n, x, y, w, h) { o += "q " + n1(w) + " 0 0 " + n1(h) + " " + n1(x) + " " + n1(H - y - h) + " cm /" + n + " Do Q\n"; },
       sale: function () { return o; }
     };
   }
@@ -118,8 +121,8 @@
         var ap = forma(c, apTexto(c));
         return pon(com + "/FT /Tx /V " + guarda(c.v) + " /DA (/" + (c.b ? "HeBo " : "Helv ") + n1(c.multi ? c.cuerpo : c.v ? c.cuerpo : 0) + " Tf 0 g) /Q " + (c.c ? 1 : 0) + " /Ff " + (c.multi ? 4096 : 0) + " /AP << /N " + ap + " 0 R >> >>");
       });
-      var cont = pon(flujo("", P.dib));
-      O[pag - 1] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + d.ancho + " " + d.alto + "] /Resources << " + fuentes + " >> /Contents " + cont + " 0 R /Annots [" + A.map(function (n) { return n + " 0 R"; }).join(" ") + "] >>";
+      var cont = pon(flujo("", P.dib)), fotos = (P.fotos || []).map(function (f) { return "/" + f.n + " " + pon(flujo("/Type /XObject /Subtype /Image /Width " + f.w + " /Height " + f.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode", f.b)) + " 0 R"; });
+      O[pag - 1] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + d.ancho + " " + d.alto + "] /Resources << " + fuentes + (fotos.length ? " /XObject << " + fotos.join(" ") + " >>" : "") + " >> /Contents " + cont + " 0 R /Annots [" + A.map(function (n) { return n + " 0 R"; }).join(" ") + "] >>";
       todos = todos.concat(A); pags.push(pag);
     });
     O[0] = "<< /Type /Catalog /Pages 2 0 R /AcroForm 3 0 R /Lang (es-ES) >>";
@@ -128,7 +131,7 @@
     return O;
   }
 
-  /* Todo el fichero es ASCII (los textos van en hexadecimal), así que una letra es un byte y las posiciones salen de contar letras. */
+  /* Los textos van en hexadecimal y las fotos son un JPEG con una letra por byte, así que las posiciones salen de contar letras. */
   function crea(d) {
     var s = "%PDF-1.7\n", pos = [], O = objetos(d);
     O.forEach(function (x, i) { pos.push(s.length); s += (i + 1) + " 0 obj\n" + x + "\nendobj\n"; });

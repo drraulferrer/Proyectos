@@ -96,8 +96,22 @@ test("lo guardado se limpia al cargar y la página lo usa en todas partes", () =
   assert.equal(W.limpia(null), null);
   assert.equal(W.limpia({ x: 1 }), null);
   const h = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(h, /<script src="muros\.js\?v=1">/);
+  assert.match(h, /<script src="muros\.js\?v=2">/);
   assert.ok(h.indexOf("muros.js?v=") < h.indexOf("marcha.js?v="));
   assert.match(h, /data-tool="term"/);
   assert.match(h, /data-tool="terp"/);
+});
+
+test("por la esquina donde una puerta cerrada toca la roca no se ve", () => {
+  const m = { w: 700, h: 700, cell: 70, ox: 0, oy: 0, mur: { "5,2,o": "p" }, ter: { "4,1": "w", "4,3": "w", "5,1": "." } };
+  assert.equal(globalThis.MUROS.ve(m, 7, 1, 2, 2), false);
+  assert.equal(globalThis.MUROS.ve({ ...m, mur: { "5,2,o": "a" } }, 7, 1, 2, 2), true, "abierta, sí");
+  assert.equal(globalThis.MUROS.ve({ ...m, ter: {} }, 7, 1, 2, 2), true, "sin roca al lado, la esquina sigue libre");
+});
+
+test("la roca tapa la vista, y en diagonal no se mira entre dos que se tocan por la esquina", () => {
+  const L = globalThis.MUROS.libre, m = (t) => ({ ter: t });
+  assert.equal(L(m({ "2,0": "w" }), 0, 0, 4, 0), false); assert.equal(L(m({ "4,0": "w" }), 0, 0, 4, 0), true, "la propia roca se ve");
+  assert.equal(L(m({ "2,1": "w", "1,2": "w" }), 0, 0, 3, 3), false); assert.equal(L(m({ "2,1": "w" }), 0, 0, 3, 3), true, "con una sola se ve");
+  assert.equal(L({}, 0, 0, 3, 3), true); assert.equal(L(m({ "1,0": "d" }), 0, 0, 3, 0), true);
 });

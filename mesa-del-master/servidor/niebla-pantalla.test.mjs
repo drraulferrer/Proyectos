@@ -23,7 +23,7 @@ function monta(m, solo) {
   const sv = { setAttribute() {}, innerHTML: "" }, n = { vis: 0 };
   const dib = new Function("window", "m", "sv", "solo", "n", `var players=false,drag=null,placing=[],ghost=null,lastRule=null,selTok=null,V={z:1},S={combat:{list:[]}},CQ=window.CUADRICULA,MURO=window.MUROS;
     function $(){return sv}function curMap(){return m}function int(v,d){v=parseInt(v,10);return isNaN(v)?d:v}function pc(r){return /^p/.test(r||"")?{id:r}:null}function find(){return null}
-    function terOf(m,x,y){return m.ter[x+","+y]||""}function terSvg(){return""}function murSvg(){return""}function tbMarks(){return""}function tokName(t){return t.name||t.id}function tokKind(){return"oth"}function isChest(){return false}
+    function terOf(m,x,y){return m.ter[x+","+y]||""}function terSvg(){return""}function murSvg(){return""}function mzSvg(){return""}function tbMarks(){return""}function tokName(t){return t.name||t.id}function tokKind(){return"oth"}function isChest(){return false}
     function esc(x){return x}function tokBody(){return""}function peleaSvg(){return""}function paseo(){}
     ${los}\n${niebla}\n${pinta}
     var v0=fogVisSet;fogVisSet=function(x){n.vis++;return v0(x)};
