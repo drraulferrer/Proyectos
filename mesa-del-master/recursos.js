@@ -75,6 +75,8 @@
     if (typeof r.cu === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(r.cu)) o.cu = r.cu;
     // y la de la portada propia de la historia, que la cabecera del móvil usa en vez de la genérica
     if (typeof r.po === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(r.po)) o.po = r.po;
+    // el objetivo que el jugador tiene siempre a la vista (objetivo.js)
+    if (typeof r.ob === "string" && txt(r.ob, 140)) o.ob = txt(r.ob, 140);
     return o;
   }
 
