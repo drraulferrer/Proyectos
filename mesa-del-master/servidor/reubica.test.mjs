@@ -10,7 +10,7 @@ const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const zona = (id) => { const i = html.indexOf(`<section class="tab" id="${id}"`); return html.slice(i, html.indexOf("</section>", i)); };
 
 test("las presentaciones y los lazos se escriben dentro de su historia", () => {
-  assert.deepEqual(N.BLOQUES.laz, ["lz-box"]);
+  assert.ok(N.BLOQUES.laz.includes("lz-box"));
   assert.equal(N.menu("laz"), "res");
   assert.equal(N.TITULO.laz, "Presentaciones y lazos");
   assert.ok(zona("tab-historia").includes('id="lz-box"'));

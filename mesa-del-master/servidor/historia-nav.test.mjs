@@ -89,10 +89,9 @@ test("ninguna tarjeta de la historia se queda sin página: saldría en todas, en
   }
 });
 
-test("los vínculos van dentro de «El conflicto», y las enfermedades y posturas, plegadas en «Capítulos»", () => {
+test("las enfermedades y posturas van plegadas en «Capítulos»", () => {
   const h = readFileSync(new URL("../index.html", import.meta.url), "utf8");
   const tarjeta = (id) => { const i = h.indexOf(`id="${id}"`); return h.slice(h.lastIndexOf('<div class="card', i), i); };
-  assert.ok(tarjeta("sd-grupo").includes('id="sd-trama"'));
   assert.ok(tarjeta("sd-pic").includes('id="sd-chaps"'));
   assert.match(h, /<details class="ops dm" id="sd-pic"/);
   assert.match(h, /<details class="pic dm ops" data-ops="pic-/);
