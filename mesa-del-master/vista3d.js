@@ -9,6 +9,7 @@ import { alturasDe, muestra, rejillaPara } from "./relieve3d.js?v=1";
 import * as esc from "./escenario-calc.js?v=4";
 import * as ter from "./escenario-terrenos.js?v=2";
 import { crearConjuros } from "./conjuros3d.js?v=1";
+import { enfoque, colorPeana, ALTO, FONDO, VER } from "./jugador3d.js?v=1";
 import { construir, casillaEn, alCargarModelo, miniatura } from "./escenario3d.js?v=4";
 
 const COLOR = { pc: 0x3f7fc0, mon: 0xb84444, oth: 0x7d7494, chest: 0xb8862e };
@@ -143,14 +144,14 @@ function soltar(o) {
 /* ---- la vista ----
    o.puedeMover(ficha) dice si quien mira puede mover esa ficha; o.alMover(ficha, x, y) recibe el movimiento;
    o.datos(id) devuelve una promesa con la figura empaquetada; o.elegir(id), o.noMueve(ficha) y o.perfil(id), que salta con dos toques, son opcionales;
-   o.dorar marca con la peana dorada las fichas que se pueden mover. */
+   o.dorar marca con la peana dorada las fichas que se pueden mover; o.mia(tablero) da la figura del jugador, y la vista se abre cerca de ella. */
 /* muro fino y puerta, en casillas */
 const FINO = [{ color: 0x8d857a, alto: 1, largo: 1.08, grueso: 0.1 }, { color: 0x7a4a22, alto: 0.85, largo: 0.96, grueso: 0.07 }];
 const PASO3 = 0.07; // casillas que avanza por fotograma una figura que sigue un recorrido
 export function crear(caja, o) {
   const escena = new THREE.Scene();
   escena.background = new THREE.Color(0x0b090f);
-  const cam = new THREE.PerspectiveCamera(45, 1, 0.5, 2000);
+  const cam = new THREE.PerspectiveCamera(VER, 1, 0.5, 2000);
   const rend = new THREE.WebGLRenderer({ antialias: true });
   rend.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   rend.shadowMap.enabled = true;
@@ -254,12 +255,10 @@ export function crear(caja, o) {
   let densa = 0;
   function encuadrar() {
     if (!st) return;
-    const W = st.w / st.c, H = st.h / st.c, m = Math.max(W, H);
-    ctl.target.set(W / 2, 0, H / 2);
-    /* en un móvil en vertical hay que alejarse más para que quepa el mapa */
-    const d = esc.lejania(m, cam.aspect);
-    cam.position.set(W / 2, d * 0.7, H / 2 + d * 0.75);
-    ctl.maxDistance = m * 6;
+    const v = enfoque(st, caja.clientWidth, caja.clientHeight, o.mia && o.mia(st));
+    ctl.target.set(v.x, 0, v.z);
+    cam.position.set(v.x, v.d * ALTO, v.z + v.d * FONDO);
+    ctl.maxDistance = Math.max(st.w, st.h) / st.c * 6;
     nublar();
     ctl.update();
   }
@@ -458,6 +457,7 @@ export function crear(caja, o) {
     peana.position.y = PEANA / 2;
     g.add(peana);
     g.userData.peana = peana;
+    g.userData.color = col;
     const peon = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(col).lerp(new THREE.Color(0xffffff), 0.18), roughness: 0.5 });
     const cuerpo = new THREE.Mesh(new THREE.CylinderGeometry(0.1 * t.s, 0.27 * t.s, 0.62 * t.s, 24), mat);
@@ -498,7 +498,9 @@ export function crear(caja, o) {
   function resaltar() {
     fichas.forEach((g, id) => {
       const t = st && st.tk.find((x) => x.i === id);
-      g.userData.peana.material.emissive.setHex(id === sel ? 0xb0b0b0 : o.dorar && t && o.puedeMover(t) ? 0x7a5c12 : 0);
+      const m = g.userData.peana.material, p = colorPeana(g.userData.color, !!(o.dorar && t && o.puedeMover(t)), id === sel);
+      m.color.setHex(p.color);
+      m.emissive.setHex(p.brillo);
     });
   }
   function colocar(e) {

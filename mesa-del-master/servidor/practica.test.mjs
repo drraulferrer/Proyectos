@@ -365,3 +365,10 @@ test("al soltar sin haber dibujado no se repinta el mapa: con ratón se perdía 
   TB.stroke = { p: [1, 1] }; up();
   assert.equal(pintado, 1, "un trazo sin longitud sí se borra de la pantalla");
 });
+
+test("en la práctica Sira no se pone delante de Tobías en la vista 3D", () => {
+  const G = globalThis.PRACTICAG, [x, y] = G.SITIO.yo, [sx, sy] = G.SITIO.sira;
+  assert.ok(G.pisable(sx, sy));
+  assert.equal(Math.max(Math.abs(sx - x), Math.abs(sy - y)), 1, "sigue a su lado");
+  assert.equal(sy, y, "en la misma fila: la cámara mira de abajo arriba");
+});
