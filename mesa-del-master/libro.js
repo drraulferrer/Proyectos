@@ -50,6 +50,9 @@
     "- Un subapartado empieza con una línea «## Nombre del subapartado» (por ejemplo «## Tácticas de combate», «## Guía de tiradas», «## Si los personajes negocian»).",
     "- El texto para leer en voz alta a los jugadores va en un párrafo cuyas líneas empiezan por «> », en segunda persona del plural y en presente. Como mucho dos por escena.",
     "- Una caja lateral (rumores, lo que dice un PNJ, una pista, un tesoro) empieza con una línea «CAJA: Título» y sigue con su texto en el mismo párrafo.",
+    "- Lo primero de la escena, una línea «OBJETIVO: » y, en una frase, qué tiene que haber pasado o qué debe saber el grupo al terminarla.",
+    "- Un documento que los personajes leen o reciben (una carta, un cartel, una página de diario, una inscripción) empieza con una línea «AYUDA: Título» y sigue, en el mismo párrafo, con su texto tal como lo leerían los jugadores, sin comentarios ni secretos del máster. Solo si el tramo dice qué pone en él.",
+    "- Un consejo para quien dirige (qué hacer si se atascan, cómo llevar a un PNJ) empieza con una línea «CONSEJO: Título» y sigue con su texto en el mismo párrafo. Como mucho uno por escena.",
     "- Las listas, una línea por elemento y empezando por «- ». La guía de tiradas es una lista: «- **Qué se intenta**: Característica (Habilidad) CD n».",
     "- Los nombres de PNJ y de criaturas, en **negrita** la primera vez que aparecen en la escena."
   ].join("\n");
@@ -219,24 +222,74 @@
   function linea(x) { return esc(x).replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<i>$2</i>"); }
   function parrafos(x) { return txt(x).split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(Boolean).map(function (p) { return "<p>" + linea(p).replace(/\n/g, "<br>") + "</p>"; }).join(""); }
 
+  /* Qué es una caja por su título. Los libros guardados antes de «AYUDA:» y «CONSEJO:» solo tienen «CAJA:», así que una
+     carta o un cartel se reconocen por la palabra con la que empieza el título. */
+  var DOCUMENTO = /^(?:(?:el|la|los|las|una?) )?(?:carta|nota|mensaje|diario|cuaderno|pagina|cartel|pasquin|bando|edicto|tablon|inscripcion|pergamino|epitafio|contrato|poema|cancion|acertijo)(?![a-z])/;
+  function llano(s) { return txt(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function claseCaja(t) {
+    var s = llano(t).trim();
+    if (/^consejo(?![a-z])/.test(s) || /^notas? (?:para|del?) (?:el |la )?(?:master|dm|director|directora)(?![a-z])/.test(s)) return "consejo";
+    return DOCUMENTO.test(s) ? "ayuda" : "caja";
+  }
+  var CAJA = /^(CAJA|AYUDA|CONSEJO)\s*:\s*/i;
+  function tipoCaja(l) { var k = CAJA.exec(l)[1].toLowerCase(); return k === "caja" ? claseCaja(l.replace(CAJA, "")) : k; }
+  function caja(k, t, L) { return '<aside class="lb-caja' + (k === "caja" ? "" : " lb-" + k) + '"><h4>' + linea(t) + "</h4>" + L.map(function (l) { return "<p>" + linea(l) + "</p>"; }).join("") + "</aside>"; }
+  function sinMarca(l) { return l.replace(/^(?:[-*•]\s+|>\s?)/, ""); }
+
+  /* Una guía de tiradas en la que todas las líneas dicen qué se intenta, la prueba y una sola CD sale en tabla; si no, "". */
+  function tablaTiradas(L) {
+    var F = L.map(function (l) { return /^\*\*([^*]+?):?\*\*\s*:?\s*([^.]+?),?\s+CD\s*(\d+)(?:[.;:]\s*(.*))?$/.exec(l); });
+    if (!F.length || !F.every(Boolean)) return "";
+    return '<table class="lb-tir"><thead><tr><th>Qué se intenta</th><th>Prueba</th><th>CD</th></tr></thead><tbody>' + F.map(function (f) {
+      return "<tr><td><b>" + esc(f[1].trim()) + "</b>" + (f[4] ? "<small>" + linea(f[4]) + "</small>" : "") + "</td><td>" + linea(f[2]) + "</td><td>" + f[3] + "</td></tr>";
+    }).join("") + "</tbody></table>";
+  }
+
+  /* Los documentos que se entregan a los jugadores, con el número de la escena en la que salen. */
+  function ayudas(secs) {
+    var o = [];
+    arr(secs).forEach(function (s, i) {
+      var cur = null;
+      txt(s && s.x).replace(/\r/g, "").split("\n").forEach(function (l) {
+        l = l.trim();
+        if (CAJA.test(l)) { cur = tipoCaja(l) === "ayuda" ? { t: l.replace(CAJA, "").trim(), x: [], e: i + 1 } : null; if (cur) o.push(cur); }
+        else if (!l || /^#{2,4}\s+/.test(l)) cur = null;
+        else if (cur) cur.x.push(sinMarca(l));
+      });
+    });
+    return o.filter(function (a) { return a.x.length; });
+  }
+
+  /* En qué escenas se nombra algo: el nombre entero, en singular o plural. De una persona vale también su nombre de pila,
+     salvo que la primera palabra sea un cargo o un tratamiento. */
+  var CARGO = /^(?:capitan|capitana|maese|maestro|maestra|hermano|hermana|senor|senora|don|dona|padre|madre|abuelo|abuela|tio|tia|viejo|vieja|conde|condesa|baron|baronesa|duque|duquesa|rey|reina|principe|princesa|lord|lady|sir|guardia|sargento|sargenta|comandante|alcalde|alcaldesa|doctor|doctora|el|la|los|las)$/;
+  function apareceEn(n, secs, persona) {
+    var W = llano(n).split(/[^a-z0-9]+/).filter(Boolean); if (!W.length) return [];
+    var pat = W.map(function (w) { return w + "(?:e?s)?"; }).join("[^a-z0-9]+"), uno = persona && W.length > 1 && W[0].length >= 3 && !CARGO.test(W[0]) ? "|" + W[0] : "";
+    var re = new RegExp("(?:^|[^a-z0-9])(?:" + pat + uno + ")(?![a-z0-9])");
+    return arr(secs).map(function (s, i) { return s && re.test(llano(s.t + " " + txt(s.x))) ? i + 1 : 0; }).filter(Boolean);
+  }
+  function enEscenas(E) { return !E.length ? "" : E.length === 1 ? "Escena " + E[0] : "Escenas " + E.slice(0, -1).join(", ") + " y " + E[E.length - 1]; }
+
   /* El texto de una escena, del marcado que escribe el motor a HTML: subapartados (##), texto para leer (>),
-     cajas laterales (CAJA:) y listas (-). Todo lo demás son párrafos. Nada del texto llega sin escapar. */
+     cajas (CAJA:, AYUDA:, CONSEJO:), objetivo (OBJETIVO:) y listas (-). Todo lo demás son párrafos. Nada del texto llega sin escapar. */
   function cuerpo(x) {
     var o = [], B = txt(x).replace(/\r/g, "").split("\n"), buf = [];
-    function tipo(l) { return /^#{2,4}\s+/.test(l) ? "h" : /^>\s?/.test(l) ? "q" : /^[-*•]\s+/.test(l) ? "l" : /^CAJA\s*:/i.test(l) ? "c" : "p"; }
+    function tipo(l) { return /^#{2,4}\s+/.test(l) ? "h" : /^>\s?/.test(l) ? "q" : /^[-*•]\s+/.test(l) ? "l" : CAJA.test(l) ? "c" : "p"; }
     function vuelca() {
       if (!buf.length) return; var k = buf[0].k, L = buf.map(function (b) { return b.l; }); buf = [];
       if (k === "q") o.push('<blockquote class="lb-leer">' + L.map(function (l) { return linea(l.replace(/^>\s?/, "")); }).filter(Boolean).map(function (l) { return "<p>" + l + "</p>"; }).join("") + "</blockquote>");
-      else if (k === "l") o.push('<ul class="lb-lista">' + L.map(function (l) { return "<li>" + linea(l.replace(/^[-*•]\s+/, "")) + "</li>"; }).join("") + "</ul>");
-      else if (k === "c") { var t = L[0].replace(/^CAJA\s*:\s*/i, "").trim(), r = L.slice(1); o.push('<aside class="lb-caja"><h4>' + linea(t) + "</h4>" + r.map(function (l) { return /^[-*•]\s+/.test(l) ? "<p>" + linea(l.replace(/^[-*•]\s+/, "")) + "</p>" : "<p>" + linea(l.replace(/^>\s?/, "")) + "</p>"; }).join("") + "</aside>"); }
+      else if (k === "l") { var I = L.map(function (l) { return l.replace(/^[-*•]\s+/, ""); }); o.push(tablaTiradas(I) || '<ul class="lb-lista">' + I.map(function (l) { return "<li>" + linea(l) + "</li>"; }).join("") + "</ul>"); }
+      else if (k === "c") o.push(caja(tipoCaja(L[0]), L[0].replace(CAJA, "").trim(), L.slice(1).map(sinMarca)));
       else o.push("<p>" + L.map(linea).join("<br>") + "</p>");
     }
     B.forEach(function (l) {
       l = l.trim();
       if (!l) { vuelca(); return; }
       var k = tipo(l);
+      if (/^OBJETIVO\s*:/i.test(l)) { vuelca(); o.push('<p class="lb-obj"><b>Objetivo de la escena.</b> ' + linea(l.replace(/^OBJETIVO\s*:\s*/i, "")) + "</p>"); return; }
       if (k === "h") { vuelca(); o.push("<h3>" + linea(l.replace(/^#{2,4}\s+/, "")) + "</h3>"); return; }
-      if (buf.length && buf[0].k === "c") { buf.push({ k: "c", l: l }); return; }
+      if (buf.length && buf[0].k === "c" && k !== "c") { buf.push({ k: "c", l: l }); return; }
       if (buf.length && buf[0].k !== k) vuelca();
       buf.push({ k: k, l: l });
     });
@@ -283,6 +336,8 @@
      en plano y cuadrantes la primera vez que aparece, y apéndices de personajes, protagonistas y criaturas. */
   function html(b) {
     b = b || {};
+    var AY = ayudas(b.secs);
+    function donde(n, persona, rot) { var e = enEscenas(apareceEn(n, b.secs, persona)); return e ? "<p><b>" + rot + "</b> " + e + "</p>" : ""; }
     var M = {}, vistos = {}, o = [], maps = arr(b.maps).filter(function (m) { return m && m.id; });
     maps.forEach(function (m) { M[m.id] = m; });
     var portada = typeof b.cover === "string" && b.cover ? b.cover : (maps.filter(function (m) { return m.src; })[0] || {}).src || "";
@@ -303,11 +358,11 @@
     });
     if (arr(b.pnj).length) o.push('<section class="lb-per"><h2>Personajes</h2><div class="lb-txt">' + arr(b.pnj).map(function (n) {
       return '<div class="lb-pnj"><h3>' + esc(n.name) + "</h3>" + retrato(n.src) + (n.role || n.where ? '<p class="lb-rol">' + esc([n.role, n.where ? "se le encuentra en " + n.where : ""].filter(Boolean).join(" · ")) + "</p>" : "") +
-        (n.wants ? "<p><b>Qué quiere.</b> " + esc(n.wants) + "</p>" : "") + (n.secret ? "<p><b>Secreto.</b> " + esc(n.secret) + "</p>" : "") + "</div>";
+        (n.wants ? "<p><b>Qué quiere.</b> " + esc(n.wants) + "</p>" : "") + (n.secret ? "<p><b>Secreto.</b> " + esc(n.secret) + "</p>" : "") + donde(n.name, true, "Aparece en.") + "</div>";
     }).join("") + "</div></section>");
     if (arr(b.mons).length) o.push('<section class="lb-per"><h2>Criaturas</h2><div class="lb-txt">' + arr(b.mons).map(function (m) {
       return '<div class="lb-stat">' + (m.cuerpo && m.src ? '<img class="lb-pic lb-cuerpo" src="' + esc(m.src) + '" alt="' + esc(m.n) + '">' : retrato(m.src)) + "<h3>" + esc(m.n) + "</h3><p><b>Clase de armadura</b> " + esc(m.ca) + "<br><b>Puntos de golpe</b> " + esc(m.pg) + (m.vd !== "" && m.vd != null ? "<br><b>Desafío</b> " + esc(m.vd) : "") + "</p>" +
-        (m.dmg ? "<h4>Acciones</h4><p><b>Ataque" + (num(m.num, 1) > 1 ? " (×" + num(m.num, 1) + ")" : "") + ".</b> " + sgn(m.atq) + " al ataque, " + esc(m.dmg) + " de daño.</p>" : "") + "</div>";
+        (m.dmg ? "<h4>Acciones</h4><p><b>Ataque" + (num(m.num, 1) > 1 ? " (×" + num(m.num, 1) + ")" : "") + ".</b> " + sgn(m.atq) + " al ataque, " + esc(m.dmg) + " de daño.</p>" : "") + donde(m.n, false, "Aparece en") + "</div>";
     }).join("") + "</div></section>");
     if (arr(b.objs).length) o.push('<section class="lb-per"><h2>Objetos</h2><div class="lb-txt">' + arr(b.objs).map(function (x) {
       return '<div class="lb-pnj">' + (x.src ? '<img class="lb-pic lb-obj" src="' + esc(x.src) + '" alt="' + esc(x.n) + '">' : "") + "<h3>" + esc(x.n) + "</h3>" + (x.linea ? '<p class="lb-rol">' + esc(x.linea) + "</p>" : "") +
@@ -317,8 +372,11 @@
     if (resto.length) o.push('<section class="lb-atlas"><h2>Otros mapas</h2><div class="lb-txt">' + resto.map(figMapa).join("") + "</div></section>");
     var sueltas = figArte(b.arte);
     if (sueltas) o.push('<section class="lb-atlas"><h2>Otras ilustraciones</h2><div class="lb-txt">' + sueltas + "</div></section>");
+    if (AY.length) o.push('<section class="lb-atlas lb-ayudas"><h2>Ayudas de juego</h2><p class="lb-rol">Copias para recortar y entregar a los jugadores. Léelas antes por si alguna cuenta de más.</p>' + AY.map(function (a) {
+      return '<div class="lb-hoja"><p class="lb-cuando"><b>Cuándo.</b> Escena ' + a.e + "</p>" + caja("ayuda", a.t, a.x) + "</div>";
+    }).join("") + "</section>");
     var S = sinopsis(b.resumen, 90), hay = [arr(b.secs).length ? cuantos(arr(b.secs).length, "escena", "escenas") : "", maps.length ? cuantos(maps.length, "mapa con su plano", "mapas con su plano") : "",
-      arr(b.pnj).length ? cuantos(arr(b.pnj).length, "personaje", "personajes") : "", arr(b.mons).length ? cuantos(arr(b.mons).length, "criatura", "criaturas") : "", arr(b.objs).length ? cuantos(arr(b.objs).length, "objeto", "objetos") : ""].filter(Boolean);
+      arr(b.pnj).length ? cuantos(arr(b.pnj).length, "personaje", "personajes") : "", arr(b.mons).length ? cuantos(arr(b.mons).length, "criatura", "criaturas") : "", arr(b.objs).length ? cuantos(arr(b.objs).length, "objeto", "objetos") : "", AY.length ? cuantos(AY.length, "ayuda de juego", "ayudas de juego") : ""].filter(Boolean);
     o.push('<footer class="lb-contra' + (portada ? " lb-foto" : "") + '">' + (portada ? '<img class="lb-portada" src="' + esc(portada) + '" alt="">' : "") + '<div class="lb-tit"><h2>' + esc(b.title) + "</h2>" +
       (S ? '<p class="lb-sin">' + esc(S) + "</p>" : "") + (hay.length ? '<p class="lb-trae">' + hay.join(" · ") + "</p>" : "") + '<p class="lb-sub">' + sub + '</p></div><p class="lb-pie">Crónicas D&amp;D</p></footer>');
     o.push("</div>");
@@ -331,5 +389,5 @@
     return { id: String(b.id), sid: b.sid || "", title: txt(b.title) || "Sin título", d: txt(b.d), partes: b.secs.length, mapas: arr(b.maps).length, ia: !!b.ia };
   }
 
-  g.LIBRO = { TOPE: TOPE, limpiar: limpiar, entradas: entradas, trozos: trozos, prompt: prompt, leer: leer, sinIA: sinIA, promptSintesis: promptSintesis, leerSintesis: leerSintesis, cuerpo: cuerpo, FORMATO: FORMATO, rejilla: rejilla, svg: svg, plano: plano, cuadrante: cuadrante, puntos: puntos, ESTILO_PLANO: ESTILO_PLANO, MODELO_PLANO: MODELO_PLANO, V_PLANO: V_PLANO, planoVale: planoVale, sinopsis: sinopsis, html: html, ficha: ficha };
+  g.LIBRO = { TOPE: TOPE, limpiar: limpiar, entradas: entradas, trozos: trozos, prompt: prompt, leer: leer, sinIA: sinIA, promptSintesis: promptSintesis, leerSintesis: leerSintesis, cuerpo: cuerpo, claseCaja: claseCaja, ayudas: ayudas, apareceEn: apareceEn, FORMATO: FORMATO, rejilla: rejilla, svg: svg, plano: plano, cuadrante: cuadrante, puntos: puntos, ESTILO_PLANO: ESTILO_PLANO, MODELO_PLANO: MODELO_PLANO, V_PLANO: V_PLANO, planoVale: planoVale, sinopsis: sinopsis, html: html, ficha: ficha };
 })(typeof window !== "undefined" ? window : globalThis);

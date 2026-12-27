@@ -25,8 +25,9 @@ En este orden:
 5. **Escenas.** Una por capítulo o por tramo de la partida, numeradas: "Escena 1: título". Sus piezas están en el apartado 3.
 6. **Personajes.** Un apartado por PNJ con nombre, con su retrato si lo tiene: su papel, dónde se le encuentra, qué quiere y su secreto.
 7. **Criaturas.** Un bloque por criatura que no esté en el manual: clase de armadura, puntos de golpe, desafío y acciones.
-8. **Mapas.** Cada lugar lleva dos imágenes dentro de la escena en la que se usa por primera vez. La primera es la ilustración, pintada y sin rejilla, que abre la escena a lo ancho de la página, fundida con el papel y con el título encima. La segunda es el plano para dibujar, que ocupa una columna y comparte página con el texto: vista cenital estricta, sin perspectiva, en tinta sobre fondo claro, dividido en cuadrantes de letra y número (A1, B2…), con una línea que dice cuánto mide cada cuadrante y una leyenda numerada de los puntos de interés con su cuadrante ("1. Cofre (C4)").
-9. **Contraportada.** La misma imagen oscurecida, el título, el arranque del resumen (unas 90 palabras, cortado en un final de frase) y lo que trae la aventura: número de escenas, de mapas con su plano, de personajes y de criaturas.
+8. **Ayudas de juego.** Los documentos de las escenas, repetidos en hojas para recortar, con la escena en la que se entrega cada uno.
+9. **Mapas.** Cada lugar lleva dos imágenes dentro de la escena en la que se usa por primera vez. La primera es la ilustración, pintada y sin rejilla, que abre la escena a lo ancho de la página, fundida con el papel y con el título encima. La segunda es el plano para dibujar, que ocupa una columna y comparte página con el texto: vista cenital estricta, sin perspectiva, en tinta sobre fondo claro, dividido en cuadrantes de letra y número (A1, B2…), con una línea que dice cuánto mide cada cuadrante y una leyenda numerada de los puntos de interés con su cuadrante ("1. Cofre (C4)").
+10. **Contraportada.** La misma imagen oscurecida, el título, el arranque del resumen (unas 90 palabras, cortado en un final de frase) y lo que trae la aventura: número de escenas, de mapas con su plano, de personajes y de criaturas.
 
 La aventura no dice quién la jugó: está escrita para que otro máster la dirija con su grupo. Las páginas van sobre fondo de pergamino, a dos columnas y con margen de 16 a 18 mm al imprimir.
 
@@ -40,6 +41,9 @@ Cada escena tiene entre 350 y 700 palabras y usa estas piezas, no todas en todas
 - **Guía de tiradas.** Una lista. Cada línea dice qué se intenta, con qué característica y habilidad y contra qué CD: "Seguir el rastro: Sabiduría (Supervivencia) CD 12". La CD va de 10 a 18 según la tensión del capítulo.
 - **Tácticas de combate.** Qué quieren los enemigos, cómo pelean, cuándo huyen o se rinden. Ningún combate es obligatorio si hay con quien hablar.
 - **Caja lateral.** Rumores, lo que cuenta un PNJ con sus palabras, una pista o un tesoro. Cada rumor lleva una parte de la verdad.
+- **Objetivo de la escena.** Una frase al principio: qué tiene que haber pasado o qué debe saber el grupo al terminarla.
+- **Ayuda de juego.** Un documento que los personajes leen o reciben (carta, cartel, página de diario, inscripción), con su texto tal como lo leerían los jugadores y sin secretos del máster. Sale en la escena y otra vez al final, en una hoja para recortar.
+- **Consejo.** Qué puede hacer quien dirige si el grupo se atasca, o cómo llevar a un PNJ. Como mucho uno por escena.
 - **Desenlaces.** Qué cambia si el grupo lucha, si negocia y si fracasa o no hace nada.
 
 Los nombres de PNJ y de criaturas van en negrita la primera vez que aparecen en la escena.
@@ -90,6 +94,8 @@ Hechos concretos y nombres propios, sin adjetivos de relleno. Lo que ya existe n
 ```
 TÍTULO: título breve de la escena
 
+OBJETIVO: qué debe saber o haber logrado el grupo al terminar la escena
+
 Texto para el máster, en párrafos separados por una línea en blanco.
 
 > Texto para leer en voz alta.
@@ -103,10 +109,18 @@ Texto para el máster, en párrafos separados por una línea en blanco.
 CAJA: Rumores de la posada
 "Lo que dice un PNJ, con sus palabras."
 "Otro rumor."
+
+AYUDA: Carta del farero
+El texto de la carta, tal como lo leerían los jugadores.
+
+CONSEJO: Si se atascan
+Qué puede hacer quien dirige.
 ```
 
 - Un subapartado empieza con una línea `## Nombre`.
 - Una caja lateral empieza con una línea `CAJA: Título` y sigue en el mismo párrafo.
+- Un documento para los jugadores empieza con `AYUDA: Título`, y un consejo para quien dirige, con `CONSEJO: Título`. Siguen en el mismo párrafo, como las cajas.
+- Si todas las líneas de la guía de tiradas dicen qué se intenta, la prueba y una sola CD, salen en una tabla.
 - Las listas, una línea por elemento y empezando por `- `.
 - Negrita con `**dos asteriscos**`. Nada más: sin tablas, sin HTML y sin encabezados de otro nivel.
 
