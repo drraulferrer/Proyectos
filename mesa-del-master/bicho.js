@@ -82,6 +82,18 @@
     return t;
   }
 
+  /* Tipo de daño del golpe de una criatura: el de la acción que tira esos dados, antes la que se llama igual. */
+  function golpe(f, nombre, dmg) {
+    var dado = String(dmg || "").replace(/\s/g, "").toLowerCase(), n = llano(nombre), rx = /\((\d+d\d+(?:\s*[+−-]\s*\d+)?)\) de daño (?:de )?([a-záéíóú]+)/;
+    var A = ((f && f.ac) || []).map(function (a) { var m = rx.exec(a[1]); return m && TIPOS.indexOf(m[2]) >= 0 ? { n: llano(a[0]).replace(/\s*\(.*$/, ""), d: m[1].replace(/\s/g, ""), t: m[2] } : null; }).filter(Boolean);
+    var x = A.filter(function (a) { return n.indexOf(a.n) >= 0; })[0] || A.filter(function (a) { return a.d === dado; })[0];
+    return x ? x.t : "";
+  }
+  function aliento(f) {
+    var a = ((f && f.ac) || []).filter(function (x) { return /^aliento/i.test(x[0]) && /de daño/.test(x[1]); })[0], m = a && /de daño (?:de )?([a-záéíóú]+)/.exec(a[1]);
+    return m && TIPOS.indexOf(m[1]) >= 0 ? m[1] : "";
+  }
+
   function inmune(f, estado) {
     var E = defensas(f).e, k = llano(estado);
     if (k === "dormido") return E.indexOf("inconsciente") >= 0 || E.indexOf("cansancio") >= 0;
@@ -117,5 +129,5 @@
       noms("ac") && "Acciones: " + corta(noms("ac"), 200), noms("ad") && "Adicionales: " + noms("ad"), noms("re") && "Reacciones: " + noms("re"), noms("le") && "Legendarias: " + corta(noms("le"), 90)].filter(Boolean).join(". "), 890);
   }
 
-  g.BICHO = { TIPOS: TIPOS, busca: busca, defensas: defensas, dano: dano, conjuro: conjuro, arma: arma, inmune: inmune, resumen: resumen, html: html, ia: ia };
+  g.BICHO = { golpe: golpe, aliento: aliento, TIPOS: TIPOS, busca: busca, defensas: defensas, dano: dano, conjuro: conjuro, arma: arma, inmune: inmune, resumen: resumen, html: html, ia: ia };
 })(typeof window !== "undefined" ? window : globalThis);
