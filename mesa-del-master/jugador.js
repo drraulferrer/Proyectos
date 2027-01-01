@@ -52,7 +52,7 @@
   /* Qué sabe el jugador de la partida. m: lo que dice el panel del máster (on, auto, turnos, toca, orden, piensa, tiradas); null si el servidor no lo cuenta. */
   function marcha(m, pausa, pj) {
     if (!m) return null;
-    var r = { cl: "si", t: "Sesión en marcha", boton: "", puede: false, mio: false, pista: "" };
+    var r = { cl: "si", t: "Sesión en marcha", boton: "", puede: false, mio: false, pista: "", preg: "" };
     if (!m.on) return Object.assign(r, { cl: "no", t: "Sesión parada" });
     if (pausa) return Object.assign(r, { cl: "pausa", t: "Sesión en pausa" });
     if (!m.auto) return r;
@@ -65,7 +65,16 @@
       m.tiradas ? "Falta una tirada por hacer: la historia sigue cuando salga." :
       m.turnos ? (mio ? "Escribe o dicta lo que haces y pulsa «Enviar mi acción»." : O.length > 1 ? "Orden de turnos: " + O.join(", ") + "." : "") :
       "Habladlo aquí o en persona. Si escribes algo, esa es la decisión; con la caja vacía se envía lo hablado en el chat.";
-    return r;
+    return preguntada(r, m, pj);
+  }
+
+  /* Narración cooperativa (coop.js): quien tiene la pregunta la contesta; los demás le dejan un rato antes de decidir. */
+  function preguntada(r, m, pj) {
+    var q = m.pregunta;
+    if (!q || !q.t || m.piensa) return r;
+    if (llave(pj) !== llave(q.pj)) return q.espera ? Object.assign({}, r, { puede: false, pista: q.pj + " está inventando un detalle de la escena. Seguís en cuanto conteste." }) : r;
+    return Object.assign({}, r, { preg: q.t, boton: "Enviar mi respuesta", puede: true, t: r.t + ". Tienes una pregunta",
+      pista: "Pregunta para ti: " + q.t + " Inventa el detalle que quieras; lo que pase después lo cuenta el narrador." });
   }
 
   g.JUGADOR = { marcha: marcha, DADOS: DADOS, TOPE: TOPE, meter: meter, sacar: sacar, partes: partes, formula: formula, CASILLA: CASILLA, vitales: vitales, inicio: inicio, grupo: grupo, encuadre: encuadre };

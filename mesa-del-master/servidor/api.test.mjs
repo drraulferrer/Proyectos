@@ -1361,6 +1361,14 @@ test("los jugadores saben si la sesión está en marcha y de quién es el turno"
   await api("POST", "mesas/" + id + "/marcha", { on: false }, clave);
   assert.deepEqual(await ve(a.token), { on: false });
 });
+test("la pregunta de la narración cooperativa llega a los móviles recortada, y solo si está completa", async () => {
+  const { api, id, clave } = await montar();
+  const a = (await api("POST", "mesas/" + id + "/jugadores", { nombre: "Ana" })).data;
+  const ve = async (pregunta) => { await api("POST", "mesas/" + id + "/marcha", { on: true, auto: true, pregunta }, clave); return (await api("GET", "mesas/" + id + "/chat", undefined, a.token)).data.marcha.pregunta; };
+  assert.deepEqual(await ve({ pj: " Lía ", t: "¿Qué ves?", espera: true, colado: 1 }), { pj: "Lía", t: "¿Qué ves?", espera: true });
+  assert.equal((await ve({ pj: "Lía", t: "x".repeat(900) })).t.length, 300);
+  for (const mala of [undefined, null, "x", { pj: "Lía" }, { t: "¿?" }, { pj: 3, t: {} }]) assert.equal(await ve(mala), undefined);
+});
 
 /* ---- voz: quién está hablando ---- */
 test("quien habla por el micrófono se ve en la mesa hasta que envía, calla o caduca", async () => {

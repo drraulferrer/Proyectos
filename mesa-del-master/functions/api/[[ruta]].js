@@ -1031,6 +1031,12 @@ async function leerChat(db, mesa, q, url) {
   });
 }
 
+/* Narración cooperativa: la pregunta que espera respuesta y de quién. */
+function preguntaAbierta(v, nombre) {
+  const pj = nombre(v && v.pj), t = v && typeof v.t === "string" ? v.t.trim().slice(0, 300) : "";
+  return pj && t ? { pregunta: { pj, t, espera: v.espera === true } } : {};
+}
+
 /* El panel del máster dice si hay sesión en marcha, si narra la IA y de quién es el turno. Caduca solo: cerrar el panel también la para. */
 async function ponerMarcha(db, mesa, q, req) {
   soloDm(q);
@@ -1044,6 +1050,7 @@ async function ponerMarcha(db, mesa, q, req) {
     on: true, auto: b.auto === true, turnos: b.turnos === true, toca: nombre(b.toca),
     orden: (Array.isArray(b.orden) ? b.orden : []).slice(0, 20).map(nombre).filter(Boolean),
     piensa: b.piensa === true, tiradas: b.tiradas === true,
+    ...preguntaAbierta(b.pregunta, nombre),
   };
   await conMarcha(db, () => db.prepare("INSERT OR REPLACE INTO marcha(mesa,d,t) VALUES(?,?,?)").bind(mesa.id, JSON.stringify(d), Date.now()).run());
   return bien({});
