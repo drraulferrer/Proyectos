@@ -2704,7 +2704,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="ficha.js?v=6"></script>
 <script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=2"></script><script src="tienda.js?v=1730774094"></script><script src="mercado.js?v=2"></script><script src="mochila.js?v=1"></script>
 <script src="expansiones.js?v=8"></script>
-<script src="grupo.js?v=1"></script><script src="figpc.js?v=4"></script><script src="arcade.js?v=4"></script><script src="beyond.js?v=2"></script><script src="kit.js?v=2"></script>
+<script src="grupo.js?v=1"></script><script src="figpc.js?v=4"></script><script src="arcade.js?v=5"></script><script src="beyond.js?v=2"></script><script src="kit.js?v=2"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
 <script src="asesor.js?v=2"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=4"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="mazmorra.js?v=1"></script><script src="mazmorra-dibujo.js?v=1"></script><script src="mapa-pdf.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=4"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=10"></script><script src="secciones.js?v=8"></script><script src="banderas.js?v=2"></script><script src="activo.js?v=1"></script><script src="activo-pose.js?v=3"></script><script src="activo-red.js?v=1"></script><script src="activo-ui.js?v=3"></script>
@@ -9896,7 +9896,7 @@ function fgMount(){if(!FG.io&&window.IntersectionObserver)FG.io=new Intersection
 /* ---- figuras guardadas: el cupo es de todo el panel, no de una mesa (figpc.js) ---- */
 var FGLL="Ya hay "+(window.FIGPC?FIGPC.CUPO:48)+" figuras 3D guardadas entre todas tus historias, y no caben más. Borra alguna en «Personajes», en «Figuras 3D».";
 /* borra una figura de aquí, de la cuenta y de las mesas que la tengan; quien la llevaba vuelve a la ficha normal */
-function fgBorra(id){S.models=S.models.filter(function(x){return x.id!==id});Object.keys(S.fig3).forEach(function(k){if(S.fig3[k].m===id)delete S.fig3[k]});idbDel("m3:"+id);idbDel("m3s:"+id);delete FG.img[id];delete V3.cache[id];
+function fgBorra(id){S.models=S.models.filter(function(x){return x.id!==id});Object.keys(S.fig3).forEach(function(k){if(S.fig3[k].m===id)delete S.fig3[k]});idbDel("m3:"+id);idbDel("m3s:"+id);idbDel("m3o:"+id);delete FG.img[id];delete V3.cache[id];
   S.stories.forEach(function(s){var cfg=sjMesa(s);if(cfg)v3Have(cfg).then(function(h){delete TBD.up[cfg.id+"|"+id];if(!h||!h[id])return;delete h[id];return psApi("DELETE","mesas/"+cfg.id+"/modelos/"+id,undefined,cfg.clave)}).catch(function(){})})}
 function fgLleno(clave){var si=FP?FP.lleno(S.models,S.fig3,S.party,clave):S.models.length>=48;return si}
 /* hace sitio con las figuras de personajes borrados; no antes, porque borrar un personaje se puede deshacer */
@@ -9909,11 +9909,15 @@ function fgLista(){var b=$("#fg-box"),n;if(!b)return;b.hidden=players||!FP||!S.m
 /* quita una figura con textura que ya no usa ninguna ficha */
 function fgDrop(id,todas){var mo=v3Model(id);if(!mo||!mo.tx&&!todas)return;for(var k in S.fig3)if(S.fig3[k].m===id)return;
   fgBorra(id);touch(false)}
-/* del .glb con textura se guarda solo su vuelta en fotogramas, para la tarjeta; al tablero y a los jugadores va la versión reducida, de un solo tono */
+/* la original, para llevarla al arcade con sus texturas. Solo en este navegador: la cuenta admite 1,9 MB por imagen. Devuelve si se ha guardado */
+function fgOriginal(id,buf){if(!window.ARCADE||!ARCADE.cabe(new Uint8Array(buf)))return Promise.resolve(false);
+  return idbPut("m3o:"+id,new Blob([buf],{type:"model/gltf-binary"})).then(function(){return true},function(e){console.warn("figura original",e);return false})}
+/* del .glb con textura se guardan la original, para el arcade, y su vuelta en fotogramas, para la tarjeta; al tablero y a los jugadores va la versión reducida, de un solo tono */
 function fgKeep(buf,name,p){if(!FP||!FP.esGlb(buf))return Promise.reject(new Error("Ese archivo no es un .glb."));var tx=FP.conTextura(buf),old=S.fig3["p:"+p.id],oid=old&&old.m;
   return v3Load().then(function(M){return M.leerFigura(new File([buf],"figura.glb"))}).then(function(r){return v3Keep(r,name,"p:"+p.id)}).then(function(r){var mo=S.models[S.models.length-1];
-    var fin=function(){if(oid&&oid!==mo.id)fgDrop(oid);touch();return{r:r,tx:tx}};if(!tx)return fin();
-    return fgLoad().then(function(G){return G.vuelta(buf)}).then(function(b){return idbPut("m3s:"+mo.id,b)}).then(function(){mo.tx=1;delete FG.vista[p.id];return fin()})})}
+    var fin=function(){if(oid&&oid!==mo.id)fgDrop(oid);touch();return{r:r,tx:tx,o:o}},o=false;if(!tx)return fin();
+    return fgLoad().then(function(G){return G.vuelta(buf)}).then(function(b){return idbPut("m3s:"+mo.id,b)}).then(function(){mo.tx=1;delete FG.vista[p.id];return fgOriginal(mo.id,buf)}).then(function(si){o=si;return fin()})})}
+var FGSO=" Al arcade irá con menos detalle, porque el original es demasiado grande para guardarlo.";
 function fgMonKey(n){return"n:"+String(n||"").replace(/\s*\d+\s*$/,"").trim().toLowerCase().slice(0,60)}
 window.FGB={sj:function(su,b){fgSj(su,b)},renombra:function(a,b){var x=fgMonKey(a),y=fgMonKey(b);if(x!==y&&S.fig3[x]&&!S.fig3[y]){S.fig3[y]=S.fig3[x];delete S.fig3[x]}},sigue:function(p){var si=FG.tras===p.id;FG.tras="";if(si)fgPide(p,null);return si},id:fgId,vista:FG.vista,meshy:function(){return!!V3.meshy},mon:function(n){var f=S.fig3[fgMonKey(n)];return!!(f&&v3Model(f.m))}};
 /* PNJ y criaturas: la figura va solo al tablero 3D, de un solo tono, así que se pide sin textura */
@@ -9940,12 +9944,17 @@ function arcCuerpo(p){return(p.body?idbGet("pcf-"+p.id):Promise.resolve(null)).t
   if(!r.webp){r.x.globalCompositeOperation="destination-over";r.x.fillStyle="#fff";r.x.fillRect(0,0,w,h);r.t=r.c.toDataURL("image/jpeg",.88)}if(im.close)im.close();return r.t})}
 function arcColores(p,f){var mal=function(e){console.warn("colores para el arcade",e);return null};
   return arcVuelta(f.m,f.g).catch(mal).then(function(v){return arcCuerpo(p).catch(mal).then(function(c){var o={};if(v)o.vuelta=v;if(c)o.cuerpo=c;return v||c?o:null})})}
+/* la original, girada como en el tablero, si este navegador la guarda. Si falla, se sigue con la del tablero */
+function arcOriginal(id,giro){return idbGet("m3o:"+id).then(function(b){return b?b.arrayBuffer():null}).then(function(b){return b?ARCADE.gira(new Uint8Array(b),(v3Model(id)||{}).e|0,giro):null}).catch(function(e){console.warn("figura original",e);return null})}
 /* una figura que no se puede leer no impide llevarse la ficha, pero se dice */
 /* las fichas con su figura, en el texto que lee el arcade */
-function arcPrepara(L){var sin=[],con=0;
-  return L.reduce(function(q,p){return q.then(function(R){var f=V3OK&&S.fig3["p:"+p.id];
-    return(f?arcGlb(f.m,f.g).catch(function(e){console.warn("figura para el arcade",e);return null}):Promise.resolve(null)).then(function(b){if(b)con++;else if(f)sin.push(p.name||"Sin nombre");return b?arcColores(p,f).then(function(c){return R.concat({p:sheet(p),glb:b,colores:c})}):R.concat({p:sheet(p),glb:b})})})},Promise.resolve([]))
-  .then(function(R){return{t:JSON.stringify(ARCADE.fichero(R,window.PROGRESION?PROGRESION.ARMAS:[])),n:R.length,con:con,sin:sin.length?" No se ha podido leer la figura de "+sin.join(", ")+".":""}})}
+function arcPrepara(L){var sin=[],menos=[],con=0,van=0;
+  function una(p,f){if(!f)return Promise.resolve({p:sheet(p),glb:null});
+    return arcOriginal(f.m,f.g).then(function(o){if(o&&van+o.length<=ARCADE.GRUPO){van+=o.length;con++;return{p:sheet(p),glb:o}}
+      return arcGlb(f.m,f.g).catch(function(e){console.warn("figura para el arcade",e);return null}).then(function(b){if(!b){sin.push(p.name||"Sin nombre");return{p:sheet(p),glb:null}}
+        con++;if(o)menos.push(p.name||"Sin nombre");return arcColores(p,f).then(function(c){return{p:sheet(p),glb:b,colores:c}})})})}
+  return L.reduce(function(q,p){return q.then(function(R){return una(p,V3OK&&S.fig3["p:"+p.id]).then(function(x){return R.concat(x)})})},Promise.resolve([]))
+  .then(function(R){return{t:JSON.stringify(ARCADE.fichero(R,window.PROGRESION?PROGRESION.ARMAS:[])),n:R.length,con:con,sin:(menos.length?" Para que el fichero no pese demasiado, "+menos.join(", ")+(menos.length===1?" va":" van")+" con menos detalle.":"")+(sin.length?" No se ha podido leer la figura de "+sin.join(", ")+".":"")}})}
 function arcLleva(L,n,btn){var el=$("#ch-msg");if(!L.length){el.textContent="No hay personajes que llevar.";return}
   btn.disabled=true;el.textContent="Preparando el fichero…";
   arcPrepara(L).then(function(r){var f=n+".json";arcBaja(new Blob([r.t],{type:"application/json"}),f);
@@ -9965,7 +9974,7 @@ $("#arc-grupo").onclick=function(){var s=storyById(chFilter);arcLleva(S.party.fi
 $("#ch-cards").addEventListener("click",function(e){var b=e.target.closest("[data-arc]"),p=b&&pc(b.dataset.arc);if(p)arcLleva([p],ARCADE.nombre(p.name),b);b=e.target.closest("[data-arcj]");p=b&&pc(b.dataset.arcj);if(p)arcJuega(p,b)});
 $("#fg-in").addEventListener("click",function(e){var b=e.target.closest("[data-fg-glb]"),mo=b&&v3Model(b.dataset.fgGlb),el=$("#ch-msg"),k;if(!mo)return;
   k=Object.keys(S.fig3).filter(function(x){return S.fig3[x].m===mo.id})[0];b.disabled=true;
-  arcGlb(mo.id,k?S.fig3[k].g:0).then(function(d){if(!d)throw new Error("sin malla");arcBaja(new Blob([d],{type:"model/gltf-binary"}),ARCADE.nombre(mo.n).replace(/^arcade-/,"figura-")+".glb");el.textContent="Figura descargada, de un solo tono."})
+  var gi=k?S.fig3[k].g:0,or=false;arcOriginal(mo.id,gi).then(function(d){or=!!d;return d||arcGlb(mo.id,gi)}).then(function(d){if(!d)throw new Error("sin malla");arcBaja(new Blob([d],{type:"model/gltf-binary"}),ARCADE.nombre(mo.n).replace(/^arcade-/,"figura-")+".glb");el.textContent=or?"Figura descargada, con sus texturas.":"Figura descargada, de un solo tono."})
   .catch(function(x){console.error("figura .glb",x);el.textContent="No se ha podido leer la figura «"+mo.n+"»."}).then(function(){b.disabled=false})});
 var drawCharsF=drawChars;drawChars=function(){drawCharsF();fgMount();fgLista()};
 if(V3OK&&V3.meshy===undefined){V3.meshy=false;psApi("GET","ping").then(function(d){V3.meshy=!!(d&&d.meshy);if(V3.meshy)draw()},function(){})}
@@ -9990,7 +9999,7 @@ $("#pc-glb-file").onchange=function(){var f=this.files&&this.files[0],p=pc(FG.tg
   if(f.size>120*1048576){el.textContent="Ese .glb pesa más de 120 MB. Descárgalo de Meshy con menos triángulos.";return}
   var mb=Math.round(f.size/1048576);el.textContent="Preparando la figura"+(mb>30?" ("+mb+" MB, tarda unos segundos)":"")+".";
   f.arrayBuffer().then(function(b){return fgKeep(b,f.name.replace(/\.[^.]+$/,"").replace(/^Meshy_AI_/,"").replace(/_\d{8}.*$/,"").replace(/_/g," ").slice(0,60)||"Figura",p)}).then(function(x){
-    el.textContent=x.tx?"Figura de "+(p.name||"tu personaje")+" lista. Gira en su tarjeta y la usa también en el tablero 3D.":"Figura importada, pero ese .glb no trae textura. En el tablero sale de un solo tono y en la tarjeta se sigue viendo la imagen.";drawChars()},
+    el.textContent=x.tx?"Figura de "+(p.name||"tu personaje")+" lista. Gira en su tarjeta y la usa también en el tablero 3D."+(x.o?"":FGSO):"Figura importada, pero ese .glb no trae textura. En el tablero sale de un solo tono y en la tarjeta se sigue viendo la imagen.";drawChars()},
     function(e){el.textContent=e&&e.message&&e.message!=="vista3d"?e.message:"No se ha podido importar la figura."})};
 /* guarda una figura ya reducida y se la pone a la ficha */
 function v3Keep(r,name,key){var id="f"+uid();return idbPut("m3:"+id,r.datos).then(function(){fgSitio();S.models.push({id:id,n:name.slice(0,60)||"Figura",e:0,tr:r.tris});S.fig3[key]={m:id,g:0};V3.cache[id]=Promise.resolve(r.datos);touch(false);v3Bar();return r})}
@@ -10013,9 +10022,9 @@ function v3Meshy(f,key,out,o){o=o||{};var cfg=o.cfg||sjMesa(story())||fgMesa();
   v3Shrink(f).then(function(img){return psApi("POST",base,{img:img,textura:!!o.tex},cfg.clave)}).then(function(d){var id=d.tarea;return esperar(id).then(function(){out.textContent="Descargando la figura.";
       return fetch(psRoot()+"api/"+base+"/"+id+"/archivo"+(o.tex?"?formato=glb":""),{headers:{authorization:"Bearer "+cfg.clave},cache:"no-store"})})})
     .then(function(r){if(!r.ok)throw new Error("No se ha podido descargar la figura de Meshy.");var fmt=r.headers.get("x-formato")==="stl"?"stl":"glb",nm=(o.name||f.name.replace(/\.[^.]+$/,"")).slice(0,60);return r.arrayBuffer().then(function(b){
-      if(o.tex&&fmt==="glb")return fgKeep(b,nm,o.pc).then(function(x){if(!x.tx)throw new Error("Meshy ha devuelto la figura sin textura. Está en el tablero, de un solo tono.");return x.r});
+      if(o.tex&&fmt==="glb")return fgKeep(b,nm,o.pc).then(function(x){if(!x.tx)throw new Error("Meshy ha devuelto la figura sin textura. Está en el tablero, de un solo tono.");return Object.assign({},x.r,{o:x.o})});
       return v3Load().then(function(M){return M.leerFigura(new File([b],"meshy."+fmt))}).then(function(r){return v3Keep(r,nm,key)})})})
-    .then(function(r){if(o.tex){fin("Figura 3D de "+(o.name||"tu personaje")+" lista. Gira en su tarjeta y la usa también en el tablero 3D.");drawChars();return}fin(o.fin?"Figura 3D de "+(o.name||"la criatura")+" lista. Sale en el tablero 3D en todas sus fichas.":"Figura creada con "+r.tris.toLocaleString("es-ES")+" triángulos. Ábrela con «Ver en 3D».");if(o.fin)o.fin()},function(e){fin(e&&e.message&&e.message!=="vista3d"?e.message:"No se ha podido crear la figura.")})}
+    .then(function(r){if(o.tex){fin("Figura 3D de "+(o.name||"tu personaje")+" lista. Gira en su tarjeta y la usa también en el tablero 3D."+(r.o?"":FGSO));drawChars();return}fin(o.fin?"Figura 3D de "+(o.name||"la criatura")+" lista. Sale en el tablero 3D en todas sus fichas.":"Figura creada con "+r.tris.toLocaleString("es-ES")+" triángulos. Ábrela con «Ver en 3D».");if(o.fin)o.fin()},function(e){fin(e&&e.message&&e.message!=="vista3d"?e.message:"No se ha podido crear la figura.")})}
 
 (function(){
   var base=tokBar;tokBar=function(){base();v3Bar()};
