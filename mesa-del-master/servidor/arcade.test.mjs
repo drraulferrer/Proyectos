@@ -112,3 +112,64 @@ test("con conjuros lleva su ataque y su CD, y la ficha que el jugador envió tam
 test("sin hoja o sin clase no hay nada que llevar", () => {
   assert.equal(A.deHoja(null), null); assert.equal(A.deHoja({ n: "A" }), null); assert.equal(A.deHoja({ n: "A", id: { esp: "Elfa", cls: "" } }), null);
 });
+
+/* ---- la figura original, con sus texturas ---- */
+function conPiel(cambia = (j) => j, bin = 64) {
+  const j = cambia({ asset: { version: "2.0" }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, translation: [1, 2, 3] }], meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 1 }] }], accessors: [{ count: 9000 }, { count: 90000 }], materials: [{ pbrMetallicRoughness: { baseColorTexture: { index: 0 } } }], images: [{}], buffers: [{ byteLength: bin }] });
+  const t = new TextEncoder().encode(JSON.stringify(j)), n = Math.ceil(t.length / 4) * 4, b = new Uint8Array(28 + n + bin).fill(32), v = new DataView(b.buffer);
+  [0x46546c67, 2, b.length, n, 0x4e4f534a].forEach((x, i) => v.setUint32(i * 4, x, true)); b.set(t, 20); v.setUint32(20 + n, bin, true); v.setUint32(24 + n, 0x004e4942, true);
+  for (let i = 0; i < bin; i++) b[28 + n + i] = i % 251;
+  return b;
+}
+const abre = (b) => { const v = new DataView(b.buffer, b.byteOffset, b.byteLength), n = v.getUint32(12, true); assert.equal(v.getUint32(8, true), b.length); assert.equal(n % 4, 0); return { j: JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + n))), bin: b.subarray(20 + n) }; };
+const gira = ([x, y, z, w], [a, b, c]) => { const t = [2 * (y * c - z * b), 2 * (z * a - x * c), 2 * (x * b - y * a)]; return [a + w * t[0] + y * t[2] - z * t[1], b + w * t[1] + z * t[0] - x * t[2], c + w * t[2] + x * t[1] - y * t[0]]; };
+
+test("la figura original cabe si no pasa de lo que el arcade puede mover", () => {
+  assert.equal(A.cabe(conPiel()), true);
+  assert.equal(A.cabe(conPiel((j) => ({ ...j, accessors: [{ count: 9 }, { count: 3 * 300001 }] }))), false);
+  assert.equal(A.cabe(conPiel((j) => ({ ...j, nodes: [{ mesh: 0 }], accessors: [{ count: 3 * 300001 }], meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }] }))), false, "sin índices cuentan los vértices");
+  assert.equal(A.cabe({ length: A.ORIGINAL + 1 }), false);
+  for (const raro of [null, new Uint8Array(4), new Uint8Array(64), conPiel((j) => ({ ...j, meshes: undefined })), conPiel((j) => ({ ...j, extensionsRequired: ["KHR_draco_mesh_compression"] }))]) assert.equal(A.cabe(raro), false);
+});
+
+test("la original se gira igual que la malla del tablero y conserva sus texturas", () => {
+  const original = conPiel(), copia = original.slice();
+  assert.equal(A.gira(original, 0, 0), original, "sin giro va tal cual");
+  for (const eje of [0, 1, 2]) for (const giro of [0, 1, 2, 3, 5]) {
+    if (!eje && !giro) continue;
+    const { j, bin } = abre(A.gira(original, eje, giro)), raiz = j.nodes[j.scenes[0].nodes[0]];
+    assert.deepEqual(raiz.children, [0]); assert.deepEqual(j.nodes[0].translation, [1, 2, 3]); assert.equal(j.images.length, 1);
+    assert.deepEqual([...bin], [...abre(original).bin]);
+    const pos = Float32Array.from([0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3]), malla = A.glb({ pos, idx: [0, 1, 2, 0, 2, 3] }, eje, giro), m = abre(malla), P = new Float32Array(malla.slice(malla.length - m.bin.length + 8).buffer, 0, 12);
+    for (let i = 1; i < 4; i++) { const q = gira(raiz.rotation, [...pos.slice(i * 3, i * 3 + 3)]); q.forEach((v, k) => assert.ok(Math.abs(v - (P[i * 3 + k] - P[k])) < 1e-5, `eje ${eje}, giro ${giro}`)); }
+  }
+  assert.deepEqual(original, copia, "no toca la guardada");
+});
+
+/* arcPrepara y fgBorra de verdad, sacados de index.html */
+const pagina = readFileSync(new URL("../index.html", import.meta.url), "utf8"), linea = (a) => { const i = pagina.indexOf(a); assert.ok(i >= 0, "falta " + a); return pagina.slice(i, pagina.indexOf("\n/*", i)); };
+function prepara(cajon, figuras) {
+  const S = { fig3: Object.fromEntries(figuras.map((m) => ["p:" + m.id, { m: m.id, g: 1 }])) }, visto = [];
+  const f = new Function("S", "V3OK", "ARCADE", "idbGet", "v3Model", "arcGlb", "arcColores", "sheet", "window", "console", linea("function arcOriginal(") + linea("function arcPrepara(") + ";return arcPrepara")(
+    S, true, A, (k) => (cajon[k] instanceof Error ? Promise.reject(cajon[k]) : Promise.resolve(cajon[k])), (id) => figuras.find((m) => m.id === id), (id) => { visto.push(id); return Promise.resolve(new Uint8Array([1, 2, 3])); }, () => Promise.resolve({ cuerpo: "c" }), (p) => p, {}, { warn() {} });
+  return { hace: () => f(figuras.map((m) => ({ id: m.id, name: m.id, cls: "Mago" }))).then((r) => ({ ...r, party: JSON.parse(r.t).party })), visto };
+}
+const caja = (b) => new Blob([b]);
+
+test("al arcade va la original si está guardada; si no, la de un solo tono con sus colores", async () => {
+  const t = prepara({ "m3o:a": caja(conPiel()), "m3o:c": new Error("roto") }, [{ id: "a" }, { id: "b" }, { id: "c" }]), r = await t.hace();
+  assert.ok(abre(new Uint8Array(Buffer.from(r.party[0].glb, "base64"))).j.images); assert.ok(!r.party[0].colores);
+  for (const i of [1, 2]) { assert.equal(r.party[i].glb, "AQID"); assert.deepEqual(r.party[i].colores, { cuerpo: "c" }); }
+  assert.deepEqual(t.visto, ["b", "c"]); assert.equal(r.con, 3); assert.equal(r.sin, "");
+});
+
+test("un grupo grande no pasa de lo que el arcade abre, y se dice quién va con menos detalle", async () => {
+  const pesa = caja(conPiel((j) => j, 20e6)), ids = ["a", "b", "c"], t = prepara(Object.fromEntries(ids.map((i) => ["m3o:" + i, pesa])), ids.map((id) => ({ id }))), r = await t.hace();
+  assert.deepEqual(t.visto, ["c"]); assert.match(r.sin, /c va con menos detalle/); assert.ok(r.t.length < 80e6);
+});
+
+test("la original se guarda al crear la figura, se borra con ella y no sube a la cuenta", async () => {
+  await import("../nube.js");
+  assert.equal(globalThis.NUBE.clave("m3o:fq8bwyrdx"), ""); assert.equal(globalThis.NUBE.guardable("m3o:fq8bwyrdx", new Blob(["x"], { type: "image/png" })), false);
+  assert.ok(linea("function fgBorra(").includes('idbDel("m3o:"+id)')); assert.ok(linea("function fgKeep(").includes('fgOriginal(mo.id,buf)'));
+});

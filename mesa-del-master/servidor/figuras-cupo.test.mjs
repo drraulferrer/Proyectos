@@ -21,7 +21,7 @@ test("la figura de un personaje borrado se borra al guardar otra, también en la
   assert.equal(t.fgLleno(), false); assert.equal(S.models.length, 48); assert.deepEqual(t.borradas, []);
   await t.v3Keep({ datos: "d", tris: 9 }, "Nueva", "p:a"); await new Promise((r) => setTimeout(r, 5));
   assert.equal(S.models.length, 48); assert.ok(!S.models.some((m) => m.id === "f2")); assert.ok(!("p:ido" in S.fig3));
-  assert.equal(S.fig3["p:a"].m, "fnueva"); assert.deepEqual(t.borradas, ["m3:f2", "m3s:f2"]); assert.deepEqual(t.pedidas, ["DELETE mesas/m1/modelos/f2"]);
+  assert.equal(S.fig3["p:a"].m, "fnueva"); assert.deepEqual(t.borradas, ["m3:f2", "m3s:f2", "m3o:f2"]); assert.deepEqual(t.pedidas, ["DELETE mesas/m1/modelos/f2"]);
 });
 
 test("ningún aviso manda ya a un sitio que no está a la vista", () => {

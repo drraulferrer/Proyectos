@@ -1,6 +1,7 @@
 /* Crónicas D&D: lleva personajes y figuras 3D al arcade (arcade.cronicasdnd.com).
    Un .json con la forma de la copia del panel, { party: [...] }, que el arcade ya sabe leer, pero solo con las cifras de la ficha:
-   ni notas, ni historia, ni quién juega. La figura va dentro, en «glb», como un .glb en base64 y de un solo tono. En «colores» van las imágenes con las que el arcade la pinta:
+   ni notas, ni historia, ni quién juega. La figura va dentro, en «glb», como un .glb en base64: el original con sus texturas si este
+   navegador lo guarda, y si no, la malla del tablero, de un solo tono. Con esa, en «colores» van las imágenes con las que el arcade la pinta:
    unas vistas de la vuelta de la tarjeta y la de cuerpo entero de la que salió. */
 (function (g) {
   "use strict";
@@ -110,6 +111,46 @@
     b.set(new Uint8Array(pos.buffer), o + 8); b.set(new Uint8Array(nor.buffer), o + 8 + tam); b.set(new Uint8Array(idx.buffer), o + 8 + tam * 2);
     return b;
   }
+  /* ---- la figura original ---- */
+  /* Lo que el arcade puede abrir y mover (js/entreno.js y js/vista/propia.js de su repositorio): 300.000 triángulos por figura y 80 MB por
+     fichero, que en base64 son 60. ORIGINAL: bytes de una figura; GRUPO: los de todas las originales de un mismo fichero. */
+  var ORIGINAL = 24e6, GRUPO = 48e6, TRIS = 300000, CABECERA = 20;
+  /* b: los bytes de un .glb 2.0. Devuelve { j: su descripción, fin: dónde acaba } o null si no lo es. */
+  function partes(b) {
+    if (!b || !(b.length >= CABECERA) || !b.buffer) return null;
+    var v = new DataView(b.buffer, b.byteOffset, b.byteLength), n = v.getUint32(12, true);
+    if (v.getUint32(0, true) !== 0x46546c67 || v.getUint32(4, true) !== 2 || v.getUint32(16, true) !== 0x4e4f534a || CABECERA + n > b.length) return null;
+    try { return { j: JSON.parse(new TextDecoder().decode(b.subarray(CABECERA, CABECERA + n))), fin: CABECERA + n }; } catch (e) { return null; }
+  }
+  function triangulos(j) {
+    var A = j.accessors || [], M = (j.meshes || []).map(function (m) {
+      return (m.primitives || []).reduce(function (s, p) { var a = A[p.indices != null ? p.indices : (p.attributes || {}).POSITION]; return s + (a ? a.count / 3 : 0); }, 0);
+    });
+    return (j.nodes || []).reduce(function (s, n) { return s + (n.mesh != null ? M[n.mesh] || 0 : 0); }, 0);
+  }
+  /* ¿Puede ir la original al arcade? Comprimida no: el arcade no lleva con qué abrirla. */
+  function cabe(b) {
+    if (!b || b.length > ORIGINAL) return false;
+    var p = partes(b), n = p && !(p.j.extensionsRequired || []).some(function (x) { return /draco|meshopt|basisu/i.test(x); }) ? triangulos(p.j) : 0;
+    return n > 0 && n <= TRIS;
+  }
+  /* La original puesta como en el tablero: las mismas vueltas que coloca(), en un nodo por encima de los suyos. No cambia los bytes que recibe. */
+  function gira(b, eje, giro) {
+    var p = partes(b), t = (((giro | 0) % 4) + 4) % 4, e = eje === 1 ? -CUARTO / 2 : eje === 2 ? CUARTO / 2 : 0, a = (t * CUARTO) / 2;
+    if (!p || (!e && !t)) return b;
+    var j = p.j, N = (j.nodes || []).slice(), k = j.scene | 0;
+    var E = (j.scenes || []).map(function (s, i) {
+      if (i !== k) return s;
+      N.push({ rotation: [Math.cos(a) * Math.sin(e), Math.sin(a) * Math.cos(e), -Math.sin(a) * Math.sin(e), Math.cos(a) * Math.cos(e)], children: s.nodes || [] });
+      return Object.assign({}, s, { nodes: [N.length - 1] });
+    });
+    var d = new TextEncoder().encode(JSON.stringify(Object.assign({}, j, { nodes: N, scenes: E }))), n = Math.ceil(d.length / 4) * 4, resto = b.subarray(p.fin);
+    var r = new Uint8Array(CABECERA + n + resto.length).fill(32, CABECERA, CABECERA + n), v = new DataView(r.buffer);
+    [0x46546c67, 2, r.length, n, 0x4e4f534a].forEach(function (x, i) { v.setUint32(i * 4, x, true); });
+    r.set(d, CABECERA); r.set(resto, CABECERA + n);
+    return r;
+  }
+
   /* El paso directo: el panel abre el arcade en otra pestaña, el arcade pide el personaje y el panel se lo manda, sin servidor. Cada uno comprueba
      de qué pestaña y de qué web le hablan. El arcade vive al lado del panel: app.<dominio> y arcade.<dominio>; en otra dirección no hay botón. */
   function web(origen) { return origen.indexOf("//app.") > 0 ? origen.replace("//app.", "//arcade.") : ""; }
@@ -128,5 +169,5 @@
     v.addEventListener("message", oye);
     return { entrega: function (t) { dato = { arcade: "ficha", texto: t }; manda(); }, falla: function () { dato = { arcade: "falla" }; manda(); }, suelta: suelta };
   }
-  g.ARCADE = { web: web, deHoja: deHoja, puente: puente, fichero: fichero, glb: glb, vistas: vistas, nombre: nombre, arma: arma };
+  g.ARCADE = { ORIGINAL: ORIGINAL, GRUPO: GRUPO, cabe: cabe, gira: gira, web: web, deHoja: deHoja, puente: puente, fichero: fichero, glb: glb, vistas: vistas, nombre: nombre, arma: arma };
 })(typeof window !== "undefined" ? window : globalThis);
