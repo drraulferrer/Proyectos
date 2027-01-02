@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import "../progresion.js";
 import "../arcade.js";
+import "../hoja.js";
 const A = globalThis.ARCADE, ARMAS = globalThis.PROGRESION.ARMAS;
 const P = { id: "pj1", name: "Ilva", race: "Elfa", cls: "Pícara", level: 4, ac: 15, hp: 9, max: 27, init: 4, speed: 9, ab: { fue: 10, des: 18, con: 12, int: 13, sab: 11, car: 14 }, atk: 6, dmg: "1d8+4", satk: null, sdc: null,
   player: "Nombre de alguien", notes: "secreto del máster", bio: "historia", story: "s1", mochila: [{ n: "Daga" }, { n: "Estoque" }] };
@@ -97,4 +98,17 @@ test("el personaje pasa a la pestaña del arcade cuando lo pide y está listo, e
 test("no se entrega a otra web ni a otra pestaña, y sin arcade al lado o sin permiso no hay puente", () => {
   const v = panel("https://app.ejemplo.es"), q = A.puente(v, () => assert.fail()); q.entrega("x"); v.llega("pide", "https://malo.es"); v.llega("pide", "https://arcade.ejemplo.es", {}); v.llega("tengo", "https://malo.es"); assert.equal(v.dicho.length, 0);
   assert.equal(A.web("https://otra.ejemplo.es"), ""); assert.equal(A.puente(panel("https://otra.ejemplo.es"), () => {}), null); assert.equal(A.puente(panel("https://app.ejemplo.es", false), () => {}), null);
+});
+
+test("desde el móvil del jugador va la misma ficha que desde el panel del máster", () => {
+  const h = globalThis.HOJA.publica({ ...P, sk: [], sv: [] }), p = A.deHoja(h, P.mochila);
+  assert.deepEqual(A.fichero([{ p }], ARMAS).party[0], A.fichero([{ p: P }], ARMAS).party[0]);
+});
+test("con conjuros lleva su ataque y su CD, y la ficha que el jugador envió también sirve", () => {
+  const H = globalThis.HOJA, maga = A.deHoja(H.publica({ ...P, cls: "Maga", cast: "int", satk: 5, sdc: 13 }), []); assert.equal(maga.satk, 5); assert.equal(maga.sdc, 13);
+  const f = H.limpia({ nombre: "Nilo", clase: "Mago", especie: "Gnomo", nivel: 3, ca: 12, pg: 17, ab: P.ab, conj: ["Escudo"], dmg: "1d6+4", equipo: [{ n: "Bastón" }] }), x = A.fichero([{ p: A.deHoja(H.deEnviada(f), f.equipo) }], ARMAS).party[0];
+  assert.equal(x.cls, "Mago"); assert.equal(x.level, 3); assert.equal(x.max, 17); assert.ok(x.atk > 0 && x.satk > 0);
+});
+test("sin hoja o sin clase no hay nada que llevar", () => {
+  assert.equal(A.deHoja(null), null); assert.equal(A.deHoja({ n: "A" }), null); assert.equal(A.deHoja({ n: "A", id: { esp: "Elfa", cls: "" } }), null);
 });

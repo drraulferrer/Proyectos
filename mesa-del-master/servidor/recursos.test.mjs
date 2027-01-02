@@ -87,6 +87,11 @@ test("limpia: guarda la clave del retrato solo si es válida", () => {
   assert.equal(REC.limpia({ cu: "pj1-1734000000000" }).cu, "pj1-1734000000000");
   assert.equal(REC.limpia({ cu: "../x" }).cu, undefined);
 });
+test("limpia: la figura de la mesa pasa entera o no pasa", () => {
+  assert.deepEqual(REC.limpia({ f3: { m: "fabc123", g: 2, e: 1, c: 1 } }).f3, { m: "fabc123", g: 2, e: 1, c: 1 });
+  assert.deepEqual(REC.limpia({ f3: { m: "fabc123", g: 99, e: "x", c: "sí", otro: 1 } }).f3, { m: "fabc123", g: 3, e: 0, c: 1 });
+  for (const f3 of [null, "f", { m: "../x" }, { m: 5 }, {}]) assert.equal(REC.limpia({ f3 }).f3, undefined);
+});
 
 test("nota: limpia una anotación del diario del personaje", () => {
   assert.deepEqual(REC.nota({ id: 7, pj: "Zyra", x: "  El herrero <b>Brom</b> debe 20 po  ", o: "auto", t: 5, mia: true }),

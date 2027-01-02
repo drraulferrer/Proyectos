@@ -29,6 +29,12 @@
     if (w) { o.wpn = w.n; o.dmg = String(p.dmg).trim() + " " + w.t; } // el arcade lee el tipo de daño detrás de los dados
     return o;
   }
+  /* La hoja que ve el jugador (HOJA.publica) y su mochila, con los nombres de la ficha del máster. Null si no tiene clase: el arcade no sabría qué hacer con ella. */
+  function deHoja(h, mochila) {
+    var id = (h && h.id) || {};
+    if (!h || !id.cls) return null;
+    return { name: h.n, race: id.esp, cls: id.cls, level: h.niv, ac: h.ca, max: h.pg, init: h.ini, speed: h.vel, ab: h.ab, atk: h.atk, dmg: h.dmg, satk: h.satk, sdc: h.sdc, mochila: mochila };
+  }
   function base64(b) {
     var s = "";
     for (var i = 0; i < b.length; i += TROZO) s += String.fromCharCode.apply(null, b.subarray(i, i + TROZO));
@@ -122,5 +128,5 @@
     v.addEventListener("message", oye);
     return { entrega: function (t) { dato = { arcade: "ficha", texto: t }; manda(); }, falla: function () { dato = { arcade: "falla" }; manda(); }, suelta: suelta };
   }
-  g.ARCADE = { web: web, puente: puente, fichero: fichero, glb: glb, vistas: vistas, nombre: nombre, arma: arma };
+  g.ARCADE = { web: web, deHoja: deHoja, puente: puente, fichero: fichero, glb: glb, vistas: vistas, nombre: nombre, arma: arma };
 })(typeof window !== "undefined" ? window : globalThis);
