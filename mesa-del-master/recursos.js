@@ -87,6 +87,8 @@
     o.moch = (Array.isArray(r.moch) ? r.moch : []).slice(0, LIM.moch).map(objeto).filter(function (x) { return x.n; });
     // la versión del retrato de cuerpo entero, para que el móvil lo cambie sin esperar a «Publicar cambios»
     if (typeof r.cu === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(r.cu)) o.cu = r.cu;
+    // su figura 3D en la mesa: cuál es, cuartos de vuelta, qué eje mira arriba y si el retrato es de cuerpo entero, con el que el arcade la colorea
+    if (esObj(r.f3) && typeof r.f3.m === "string" && /^[A-Za-z0-9_-]{4,40}$/.test(r.f3.m)) o.f3 = { m: r.f3.m, g: ent(r.f3.g, 0, 3, 0), e: ent(r.f3.e, 0, 2, 0), c: r.f3.c ? 1 : 0 };
     // y la de la portada propia de la historia, que la cabecera del móvil usa en vez de la genérica
     if (typeof r.po === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(r.po)) o.po = r.po;
     // el objetivo que el jugador tiene siempre a la vista (objetivo.js)

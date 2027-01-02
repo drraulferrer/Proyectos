@@ -2704,7 +2704,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="ficha.js?v=6"></script>
 <script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=2"></script><script src="tienda.js?v=1730774094"></script><script src="mercado.js?v=2"></script><script src="mochila.js?v=1"></script>
 <script src="expansiones.js?v=8"></script>
-<script src="grupo.js?v=1"></script><script src="figpc.js?v=4"></script><script src="arcade.js?v=3"></script><script src="beyond.js?v=2"></script><script src="kit.js?v=2"></script>
+<script src="grupo.js?v=1"></script><script src="figpc.js?v=4"></script><script src="arcade.js?v=4"></script><script src="beyond.js?v=2"></script><script src="kit.js?v=2"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
 <script src="asesor.js?v=2"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=4"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="mazmorra.js?v=1"></script><script src="mazmorra-dibujo.js?v=1"></script><script src="mapa-pdf.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=4"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=10"></script><script src="secciones.js?v=8"></script><script src="banderas.js?v=2"></script><script src="activo.js?v=1"></script><script src="activo-pose.js?v=3"></script><script src="activo-red.js?v=1"></script><script src="activo-ui.js?v=3"></script>
@@ -2712,7 +2712,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="mundo-mapas.js?v=2"></script>
 <script src="piloto.js?v=5"></script><script src="coop.js?v=1"></script><script src="voz.js?v=2"></script><script src="icono.js?v=1"></script>
 <script src="bitacora.js?v=2"></script>
-<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="bicho.js?v=2"></script><script src="resistencias.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=2"></script><script src="conjuros-fx.js?v=2"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=9"></script><script src="lazos.js?v=2"></script><script src="acciones.js?v=1"></script><script src="area.js?v=2"></script><script src="objetivo.js?v=1"></script><script src="ejemplo.js?v=1"></script><script src="prueba.js?v=1"></script><script src="practica-guion.js?v=3"></script><script src="practica.js?v=3"></script>
+<script src="tiradas.js?v=3"></script><script src="limites.js?v=1"></script><script src="origen.js?v=2"></script><script src="oficios.js?v=1"></script><script src="perfil.js?v=1"></script><script src="bicho.js?v=2"></script><script src="resistencias.js?v=1"></script><script src="cierre.js?v=1"></script><script src="pelea.js?v=2"></script><script src="turno.js?v=2"></script><script src="conjuros-fx.js?v=2"></script><script src="calendario.js?v=2"></script><script src="fechas.js?v=3"></script><script src="reunion.js?v=1"></script><script src="vivo.js?v=4"></script><script src="despierta.js?v=1"></script><script src="avisar.js?v=1"></script><script src="recursos.js?v=10"></script><script src="lazos.js?v=2"></script><script src="acciones.js?v=1"></script><script src="area.js?v=2"></script><script src="objetivo.js?v=1"></script><script src="ejemplo.js?v=1"></script><script src="prueba.js?v=1"></script><script src="practica-guion.js?v=3"></script><script src="practica.js?v=3"></script>
 <script src="cofre.js?v=1"></script><script src="zip.js?v=1"></script><script src="criaturas.js?v=5"></script><script src="cuerpo.js?v=5"></script><script src="aspecto.js?v=1"></script><script src="invitacion.js?v=2"></script><script src="informe.js?v=2"></script><script src="hoja.js?v=7"></script><script src="oficial.js?v=2"></script><script src="pdfbase.js?v=2"></script><script src="fichapdf.js?v=2"></script>
 <script>
 (function(){
@@ -9363,8 +9363,8 @@ function recTick(){var s=story(),m=s&&sjMesa(s);if(!m||!window.RECURSOS||RCD.bus
     var sigue=function(){U.forEach(function(u){max=Math.max(max,u.id|0);var t=recGasta(s,u);if(t)dice.push(t)});if(dice.length){touch();msg(dice.join(" "))}
       return psApi("DELETE","mesas/"+m.id+"/recursos/usos?hasta="+max,undefined,m.clave)};
     /* una compra hecha en la tienda desde el móvil necesita el catálogo: si no llega, los usos se quedan en el servidor para el siguiente intento */
-    return window.tdCat&&U.some(function(u){return/^tie:/.test(String(u.n))})?window.tdCat().then(sigue):sigue()}).then(function(){return recNotas(m)}).then(function(){return bfTrae(s,m)}).then(function(){return psRetratos(s,m)}).then(function(){return psPortada(s,m)}).then(function(){
-    var r={},R=m.ret||{},pk=psPoK(s),ob=objDe(s),td=window.tdDe?window.tdDe(s):null;djParty(s).forEach(function(p){if(p.name){r[p.name]=recDe(p,s);if(td)r[p.name].td=td;if(R[p.id]&&(p.body||p.pic)&&R[p.id]===psRetK(p))r[p.name].cu=R[p.id];if(pk&&m.po===pk)r[p.name].po=pk;if(ob)r[p.name].ob=ob;if(window.LAZOS){if(p.pre)r[p.name].pre=p.pre;var lz=LAZOS.de(p.id,s.conocen,djParty(s));if(lz.length)r[p.name].laz=lz}}});var h=psHash(r)+"|"+m.id;if(h===RCD.h)return;
+    return window.tdCat&&U.some(function(u){return/^tie:/.test(String(u.n))})?window.tdCat().then(sigue):sigue()}).then(function(){return recNotas(m)}).then(function(){return bfTrae(s,m)}).then(function(){return psRetratos(s,m)}).then(function(){return psPortada(s,m)}).then(function(){return psFiguras(s,m)}).then(function(F){
+    var r={},R=m.ret||{},pk=psPoK(s),ob=objDe(s),td=window.tdDe?window.tdDe(s):null;djParty(s).forEach(function(p){if(p.name){r[p.name]=recDe(p,s);if(td)r[p.name].td=td;if(R[p.id]&&(p.body||p.pic)&&R[p.id]===psRetK(p))r[p.name].cu=R[p.id];if(F&&F[p.id])r[p.name].f3=F[p.id];if(pk&&m.po===pk)r[p.name].po=pk;if(ob)r[p.name].ob=ob;if(window.LAZOS){if(p.pre)r[p.name].pre=p.pre;var lz=LAZOS.de(p.id,s.conocen,djParty(s));if(lz.length)r[p.name].laz=lz}}});var h=psHash(r)+"|"+m.id;if(h===RCD.h)return;
     return psApi("PUT","mesas/"+m.id+"/recursos",{r:r},m.clave).then(function(){RCD.h=h})}).catch(function(){}).then(function(){return psAuto(s,m)}).catch(function(){}).then(function(){RCD.busy=false})}
 setInterval(recTick,6000);
 /* El retrato de cada personaje (cuerpo entero, o su cara si no tiene) se sube aparte, una vez por versión de la imagen. */
@@ -9375,6 +9375,13 @@ function psEncoge(b,max){return new Promise(function(res){var u=URL.createObject
 function psRetratos(s,m){var P=djParty(s).filter(function(p){return p.body||p.pic});m.ret=m.ret&&typeof m.ret==="object"?m.ret:{};
   return P.reduce(function(cad,p){var k=psRetK(p);if(m.ret[p.id]===k)return cad;return cad.then(function(){return idbGet((p.body?"pcf-":"pc-")+p.id)}).then(function(b){return b?psEncoge(b,900):null})
     .then(function(d){if(!d)return;return psApi("PUT","mesas/"+m.id+"/retratos/"+k,{img:d},m.clave).then(function(){m.ret[p.id]=k;psSave()})}).catch(function(){})},Promise.resolve())}
+/* La figura 3D de cada personaje, para que su jugador se la lleve al arcade. Con la mesa llena no echa a ninguna: esa va sin figura.
+   Devuelve las que ya están en el servidor, por personaje. */
+function psFiguras(s,m){var P=V3OK&&FP?djParty(s).filter(function(p){return S.fig3["p:"+p.id]&&v3Model(S.fig3["p:"+p.id].m)}):[];if(!P.length)return Promise.resolve({});
+  return v3Have(m).then(function(h){if(!h)return{};
+    return P.reduce(function(cad,p){var f=S.fig3["p:"+p.id],mo=v3Model(f.m),k=m.id+"|"+mo.id;return cad.then(function(){if(h[mo.id]||TBD.up[k]||Object.keys(h).length>=FP.MESA)return;TBD.up[k]=1;
+      return v3Local(mo.id).then(function(d){if(!d)throw new Error("falta");return psApi("PUT","mesas/"+m.id+"/modelos/"+mo.id,{nombre:mo.n,datos:d},m.clave)}).then(function(){h[mo.id]=1}).catch(function(){setTimeout(function(){delete TBD.up[k]},60000)})})},Promise.resolve())
+    .then(function(){var F={};P.forEach(function(p){var f=S.fig3["p:"+p.id],mo=v3Model(f.m);if(mo&&h[mo.id])F[p.id]={m:mo.id,g:f.g|0,e:mo.e|0,c:p.body?1:0}});return F})})}
 /* La portada propia de la historia vive en este navegador: se sube aparte para la cabecera del móvil, una vez por versión. */
 function psPoK(s){return s&&s.cover==="propia"?"portada-"+(int(s.cv,0)||0):""}
 function psPortada(s,m){var k=psPoK(s);if(!k||m.po===k)return Promise.resolve();
@@ -9919,7 +9926,8 @@ function fgSj(su,btn){var el=$(su.msg),cfg=sjMesa(story())||fgMesa(),key=fgMonKe
     if(!confirm("La figura sale de una imagen de cuerpo entero y "+su.n+" no la tiene."+(su.ref?" Kie.ai la hará a partir de su imagen de referencia.":" Kie.ai la hará a partir de su descripción.")+" Gasta créditos de Kie.ai; antes de pasar a Meshy te preguntaré otra vez. ¿Generarla?"))return;
     sjKie(btn,su,true,otra)},function(){el.textContent="No se ha podido leer la imagen de cuerpo entero."})}
 /* ---- al arcade: la ficha y la figura en un fichero que se abre en «Entrenar» (arcade.js) ---- */
-function arcGlb(id,giro){return v3Local(id).then(function(d){if(!d)return null;return import("./figura3d.js?v=3").then(function(F){return ARCADE.glb(F.desempaquetar(d),(v3Model(id)||{}).e|0,giro)})})}
+function arcGlb(id,giro){return v3Local(id).then(function(d){if(!d)return null;return arcMalla(d,(v3Model(id)||{}).e|0,giro)})}
+function arcMalla(d,eje,giro){return import("./figura3d.js?v=3").then(function(F){return ARCADE.glb(F.desempaquetar(d),eje,giro)})}
 function arcBaja(b,n){var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
 /* las imágenes con las que el arcade pinta la figura. Si falta alguna, se lleva lo que haya: sin ellas va de un solo tono */
 function arcLienzo(w,h,pinta){var c=document.createElement("canvas"),x=c.getContext("2d"),t;c.width=w;c.height=h;pinta(x);t=c.toDataURL("image/webp",.86);return{c:c,x:x,t:t,webp:/^data:image\/webp/.test(t)}}
@@ -9945,11 +9953,13 @@ function arcLleva(L,n,btn){var el=$("#ch-msg");if(!L.length){el.textContent="No 
   .catch(function(e){console.error("arcade",e);el.textContent="No se ha podido preparar el fichero."}).then(function(){btn.disabled=false})}
 /* de esta pestaña a la del arcade. Si el navegador no deja abrirla, se descarga el fichero */
 var ARCP=null;
-function arcJuega(p,btn){var el=$("#ch-msg"),nom=p.name||"El personaje",sin="";if(ARCP)ARCP.suelta();
-  var q=ARCP=ARCADE.puente(window,function(){el.textContent=nom+" ya está en la pestaña del arcade. Repasa allí la ficha y pulsa «Guardar»."+sin});
-  if(!q){arcLleva([p],ARCADE.nombre(p.name),btn);return}
-  btn.disabled=true;el.textContent="Preparando a "+nom+" para el arcade. No cierres esta pestaña.";
-  arcPrepara([p]).then(function(r){sin=r.sin;q.entrega(r.t)}).catch(function(e){console.error("arcade",e);q.falla();el.textContent="No se ha podido preparar el personaje."}).then(function(){btn.disabled=false})}
+/* prep(): promesa con { t: el texto, sin: lo que falta }; di(texto, ocupado), con null si el texto se queda como está. Devuelve si se ha abierto la pestaña */
+function arcPasa(nom,prep,di){var sin="",q;if(ARCP)ARCP.suelta();
+  q=ARCP=ARCADE.puente(window,function(){di(nom+" ya está en la pestaña del arcade. Repasa allí la ficha y pulsa «Guardar»."+sin,false)});if(!q)return false;
+  di("Preparando a "+nom+" para el arcade. No cierres esta pestaña.",true);
+  prep().then(function(r){sin=r.sin;q.entrega(r.t);di(null,false)}).catch(function(e){console.error("arcade",e);q.falla();di("No se ha podido preparar el personaje.",false)});return true}
+function arcJuega(p,btn){var el=$("#ch-msg");
+  if(!arcPasa(p.name||"El personaje",function(){return arcPrepara([p])},function(t,va){if(t!=null)el.textContent=t;btn.disabled=va}))arcLleva([p],ARCADE.nombre(p.name),btn)}
 if(!window.ARCADE||inArtifact)$("#arc-grupo").hidden=true;
 $("#arc-grupo").onclick=function(){var s=storyById(chFilter);arcLleva(S.party.filter(function(p){return document.querySelector('#ch-cards [data-pcard="'+p.id+'"]')}),ARCADE.nombre(s?s.title:"grupo"),this)};
 $("#ch-cards").addEventListener("click",function(e){var b=e.target.closest("[data-arc]"),p=b&&pc(b.dataset.arc);if(p)arcLleva([p],ARCADE.nombre(p.name),b);b=e.target.closest("[data-arcj]");p=b&&pc(b.dataset.arcj);if(p)arcJuega(p,b)});
@@ -10898,9 +10908,27 @@ function psPdfDatos(X){var h=X.h,sn=PS.snap||{},f=PS.ficha,y=psMine()||{},E=CODI
   return FPDF.datos({h:h,rec:PS.rec,especie:ek?OFICIAL.especie(ek,T[ek]):[],tam:/ o /.test(tam)?"":tam,trasfondo:CC_BG[id.bg],armas:PG?PG.ARMAS:[],maestrias:PG?PG.MAESTRIAS:{},sabe:psSabeL(h),jugador:y.nombre,mesa:sn.title,historia:suya?f.historia:"",equipo:suya?f.equipo:[],cast:castGuess(h.id&&h.id.cls||h.cls||h.sub),estado:E.L.map(function(x){return x.n}),nota:PS.srd?PDF_SRD:""},HJ,SKL)}
 function psPdfBaja(b,n){var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
 /* En un móvil se abre el menú de compartir, desde el que se guarda en Archivos: la app instalada en el iPhone no baja ficheros de otra forma. */
-function pdfDa(b,n){var F=matchMedia("(pointer:coarse)").matches&&window.File?new File([b],n,{type:"application/pdf"}):null;
+function pdfDa(b,n){var F=matchMedia("(pointer:coarse)").matches&&window.File?new File([b],n,{type:b.type}):null;
   if(F&&navigator.canShare&&navigator.canShare({files:[F]})){navigator.share({files:[F]}).then(null,function(e){if(e&&e.name!=="AbortError")psPdfBaja(b,n)});return false}
   psPdfBaja(b,n);return true}
+/* ---- el jugador se lleva su personaje al arcade: la hoja que ve y, si el máster la ha publicado, su figura ---- */
+var PSARC={t:"",va:false};
+function psArcHoja(){var X=psHoja(),R=PS.rec,suyo=X&&X.de==="yo";return window.ARCADE&&!PRAC&&!inArtifact&&X?ARCADE.deHoja(X.h,suyo?(PS.ficha||{}).equipo:R&&R.moch):null}
+/* instalada en el móvil, la app abre las webs aparte y no puede pasarles nada: ahí solo queda el fichero */
+function psArcSuelta(){return navigator.standalone===true||matchMedia("(display-mode:standalone)").matches}
+function psArcHtml(){if(!psArcHoja())return"";var d=PSARC.va?" disabled":"";
+  return'<div class="bar">'+(ARCADE.web(location.origin)&&!psArcSuelta()?'<button type="button" id="ps-arcj"'+d+'>Jugar en el arcade</button>':"")+'<button type="button" id="ps-arc"'+d+'>Llevar al arcade</button></div><p class="sub" id="ps-arc-m" role="status">'+esc(PSARC.t)+'</p>'}
+/* la pestaña se vuelve a pintar sola: lo que se dice se guarda y se busca el sitio cada vez */
+function psArcDi(t,va){var m=$("#ps-arc-m");PSARC={t:t==null?PSARC.t:t,va:va};if(m)m.textContent=PSARC.t;["#ps-arcj","#ps-arc"].forEach(function(k){var b=$(k);if(b)b.disabled=va})}
+function psArcPrepara(p){var f=psHoja().de==="dm"&&PS.rec&&PS.rec.f3,cu=f&&f.c&&PS.rec.cu,mal=function(e){console.warn("figura para el arcade",e);return null};
+  return(f?v3PlData(f.m).then(function(d){return d?arcMalla(d,f.e,f.g):null}).catch(mal):Promise.resolve(null)).then(function(b){
+    return(b&&cu?PS.ret&&PS.ret[cu]?Promise.resolve(PS.ret[cu]):psApi("GET","mesas/"+PS.id+"/retratos/"+cu,undefined,PS.me.token).then(function(r){return r.img}).catch(mal):Promise.resolve(null)).then(function(c){
+      return{t:JSON.stringify(ARCADE.fichero([{p:p,glb:b,colores:typeof c==="string"&&c?{cuerpo:c}:null}],PG?PG.ARMAS:[])),con:!!b,sin:f&&!b?" No se ha podido leer su figura.":""}})})}
+function psArcLleva(p){var n=ARCADE.nombre(p.name)+".json";psArcDi("Preparando el fichero…",true);
+  psArcPrepara(p).then(function(r){var ya=pdfDa(new Blob([r.t],{type:"application/json"}),n);
+    psArcDi((ya?"Descargado «"+n+"»":"Guarda «"+n+"»")+(r.con?" con la ficha y la figura":" con la ficha, sin figura")+". Ábrelo en arcade.cronicasdnd.com, en «Entrenar»."+r.sin,false)})
+  .catch(function(e){console.error("arcade",e);psArcDi("No se ha podido preparar el fichero.",false)})}
+function psArcJuega(p){if(!arcPasa(p.name||"Tu personaje",function(){return psArcPrepara(p)},psArcDi))psArcLleva(p)}
 function psPdf(){var X=psHoja(),m=$("#ps-pdf-m");if(!X||!FPDF)return;
   try{var n=FPDF.nombre(X.h.n,X.h.niv);if(pdfDa(new Blob([FPDF.crea(psPdfDatos(X))],{type:"application/pdf"}),n))m.textContent="Ficha descargada: "+n}
   catch(e){console.error("ficha en PDF",e);m.textContent="No se ha podido crear el PDF. Recarga la página y prueba otra vez."}}
@@ -10934,7 +10962,7 @@ function psPj(){psBfTrae();var el=$("#ps-p-pj");if(!el||!HJ)return;var X=psHoja(
     if(v==="ficha")o+='<div class="ps-box">'+psRetrato()+'<h2>'+esc(psStr(h.n,60)||"Tu personaje")+'</h2>'+(h.sub?'<p class="sub" style="margin:0">'+esc(psStr(h.sub,200))+'</p>':"")+
       (X.de==="yo"?'<p class="sub">El máster todavía no ha añadido este personaje al grupo. Mientras tanto ves lo que enviaste.</p>':h.bas?'<p class="sub">El máster no ha rellenado las características de este personaje: las tiradas salen sin modificador hasta que lo haga y publique.</p>':"")+
       '<div class="tiles"><div><span>CA</span><b>'+((psNum(h.ca,10)|0)+E.ac)+'</b></div><div><span>PG máx</span><b>'+(psNum(h.pg,0)|0)+'</b></div><div><span>Velocidad</span><b>'+esc(fmt(psNum(h.vel,9)))+' m</b></div><div><span>Iniciativa</span><b>'+sgn(hh.ini|0)+'</b></div><div><span>Percepción pasiva</span><b>'+(psNum(h.pp,10)|0)+'</b></div><div><span>Competencia</span><b>'+sgn(hh.bono|0)+'</b></div></div>'+
-      (h.dmg||h.sdc!=null?'<p class="sub" style="margin:0">'+[h.dmg?"Daño del arma: "+esc(psStr(h.dmg,30)):"",h.sdc!=null?"CD de conjuros: "+(psNum(h.sdc,8)|0):""].filter(Boolean).join(" · ")+'</p>':"")+(FPDF?'<div class="bar"><button type="button" id="ps-pdf">Descargar la ficha en PDF</button></div><p class="sub" id="ps-pdf-m" role="status"></p>':"")+'</div>'+psLazos()+psEstado();if(v==="ficha"&&!PS.srd)psSrd();
+      (h.dmg||h.sdc!=null?'<p class="sub" style="margin:0">'+[h.dmg?"Daño del arma: "+esc(psStr(h.dmg,30)):"",h.sdc!=null?"CD de conjuros: "+(psNum(h.sdc,8)|0):""].filter(Boolean).join(" · ")+'</p>':"")+(FPDF?'<div class="bar"><button type="button" id="ps-pdf">Descargar la ficha en PDF</button></div><p class="sub" id="ps-pdf-m" role="status"></p>':"")+psArcHtml()+'</div>'+psLazos()+psEstado();if(v==="ficha"&&!PS.srd)psSrd();
     if(v==="tirar")o+=psEnfermo(E)+'<div class="ps-box"><h2>Tirar</h2><div class="ps-rsvp" role="group" aria-label="Cómo se tira el d20">'+[["n","Normal"],["adv","Con ventaja"],["dis","Con desventaja"]].map(function(m){return'<button type="button" data-ps-modo="'+m[0]+'" aria-pressed="'+(PS.modo===m[0])+'">'+m[1]+'</button>'}).join("")+'</div>'+
       '<p class="sub" id="ps-rmsg" role="status">Toca una característica, una salvación o una habilidad: el d20 se tira en el servidor y lo ven rodar el máster y el grupo.</p>'+
       '<h3>Combate</h3><div class="ps-rg">'+T.otras.map(function(x){return b(x.n,x.m)}).join("")+'</div>'+
@@ -10981,6 +11009,7 @@ function psPjBind(){var el=$("#ps-p-pj");
     var la=e.target.closest("[data-ps-lanza]");if(la){var nv=+la.getAttribute("data-ps-lanza"),cn=la.getAttribute("data-ps-con")||"";psGasto({k:"esp",nivel:nv,con:cn},"Lanzado: "+cn+", con un espacio de nivel "+nv+".","sabeMsg");return}
     var ra=e.target.closest("[data-ps-ras]");if(ra){var rn=ra.getAttribute("data-ps-ras");psGasto({k:"ras",n:rn},"Usado: "+rn+".","sabeMsg");return}
     if(e.target.closest("#ps-pdf")){psPdf();return}
+    var ar=e.target.closest("#ps-arcj,#ps-arc"),ap=ar&&psArcHoja();if(ap){if(ar.id==="ps-arcj")psArcJuega(ap);else psArcLleva(ap);return}
     if(e.target.closest("#ps-ficha-ed")){PS.pjForm=true;psPj()}});
   el.addEventListener("submit",function(e){e.preventDefault();
     if(e.target.id==="ps-free"){var x=$("#ps-free-x").value.trim();if(x)psTira({texto:"/roll "+x});return}
