@@ -2704,7 +2704,7 @@ body.con-franja #ho-chip,body:is(.solo,.solo-cb) #tv-franja{display:none!importa
 <script src="ficha.js?v=6"></script>
 <script src="progresion.js?v=2"></script><script src="codice18.js?v=7"></script><script src="picante.js?v=2"></script><script src="codicejug.js?v=2"></script><script src="tiempo.js?v=1"></script><script src="sonido.js?v=3"></script><script src="altavoz.js?v=2"></script><script src="companero.js?v=2"></script><script src="dotacion.js?v=2"></script><script src="tienda.js?v=1730774094"></script><script src="mercado.js?v=2"></script><script src="mochila.js?v=1"></script>
 <script src="expansiones.js?v=8"></script>
-<script src="grupo.js?v=1"></script><script src="figpc.js?v=4"></script><script src="arcade.js?v=1"></script><script src="beyond.js?v=2"></script><script src="kit.js?v=2"></script>
+<script src="grupo.js?v=1"></script><script src="figpc.js?v=4"></script><script src="arcade.js?v=2"></script><script src="beyond.js?v=2"></script><script src="kit.js?v=2"></script>
 <script src="aventura.js?v=1"></script>
 <script src="objetos.js?v=2"></script><script src="nube.js?v=4"></script>
 <script src="asesor.js?v=2"></script><script src="mesa-tv.js?v=3"></script><script src="trailer.js?v=1"></script><script src="entrada-jefe.js?v=1"></script><script src="vivos.js?v=1"></script><script src="jugador.js?v=4"></script><script src="dirigir.js?v=3"></script><script src="taller.js?v=1"></script><script src="mazmorra.js?v=1"></script><script src="mazmorra-dibujo.js?v=1"></script><script src="mapa-pdf.js?v=1"></script><script src="listas.js?v=2"></script><script src="escenas.js?v=4"></script><script src="lugar.js?v=1"></script><script src="historia-nav.js?v=10"></script><script src="secciones.js?v=8"></script><script src="banderas.js?v=2"></script><script src="activo.js?v=1"></script><script src="activo-pose.js?v=3"></script><script src="activo-red.js?v=1"></script><script src="activo-ui.js?v=3"></script>
@@ -9921,11 +9921,22 @@ function fgSj(su,btn){var el=$(su.msg),cfg=sjMesa(story())||fgMesa(),key=fgMonKe
 /* ---- al arcade: la ficha y la figura en un fichero que se abre en «Entrenar» (arcade.js) ---- */
 function arcGlb(id,giro){return v3Local(id).then(function(d){if(!d)return null;return import("./figura3d.js?v=3").then(function(F){return ARCADE.glb(F.desempaquetar(d),(v3Model(id)||{}).e|0,giro)})})}
 function arcBaja(b,n){var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+/* las imágenes con las que el arcade pinta la figura. Si falta alguna, se lleva lo que haya: sin ellas va de un solo tono */
+function arcLienzo(w,h,pinta){var c=document.createElement("canvas"),x=c.getContext("2d"),t;c.width=w;c.height=h;pinta(x);t=c.toDataURL("image/webp",.86);return{c:c,x:x,t:t,webp:/^data:image\/webp/.test(t)}}
+function arcVuelta(id,giro){var mo=v3Model(id);if(!mo||!mo.tx||mo.e|0)return Promise.resolve(null);
+  return fgImg(id).then(fgAbre).then(function(im){var q=FP.fotograma(im.width,im.height,FGV.cols,FGV.n),v=q&&ARCADE.vistas(q.w,q.h,FGV.n,FGV.cols,giro),r;if(!v){if(im.close)im.close();return null}
+    r=arcLienzo(v.w*v.n,v.h,function(x){v.trozos.forEach(function(t,i){x.drawImage(im,t.x,t.y,q.w,q.h,i*v.w,0,v.w,v.h)})});if(im.close)im.close();
+    return{img:r.t,n:v.n,de:v.de,w:v.w,h:v.h,cuartos:v.cuartos}})}
+function arcCuerpo(p){return(p.body?idbGet("pcf-"+p.id):Promise.resolve(null)).then(function(b){return b?fgAbre(b):null}).then(function(im){if(!im)return"";
+  var k=Math.min(1,1024/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k)),r=arcLienzo(w,h,function(x){x.drawImage(im,0,0,w,h)});
+  if(!r.webp){r.x.globalCompositeOperation="destination-over";r.x.fillStyle="#fff";r.x.fillRect(0,0,w,h);r.t=r.c.toDataURL("image/jpeg",.88)}if(im.close)im.close();return r.t})}
+function arcColores(p,f){var mal=function(e){console.warn("colores para el arcade",e);return null};
+  return arcVuelta(f.m,f.g).catch(mal).then(function(v){return arcCuerpo(p).catch(mal).then(function(c){var o={};if(v)o.vuelta=v;if(c)o.cuerpo=c;return v||c?o:null})})}
 /* una figura que no se puede leer no impide llevarse la ficha, pero se dice */
 function arcLleva(L,n,btn){var el=$("#ch-msg"),sin=[],con=0;if(!L.length){el.textContent="No hay personajes que llevar.";return}
   btn.disabled=true;el.textContent="Preparando el fichero…";
   L.reduce(function(q,p){return q.then(function(R){var f=V3OK&&S.fig3["p:"+p.id];
-    return(f?arcGlb(f.m,f.g).catch(function(e){console.warn("figura para el arcade",e);return null}):Promise.resolve(null)).then(function(b){if(b)con++;else if(f)sin.push(p.name||"Sin nombre");return R.concat({p:sheet(p),glb:b})})})},Promise.resolve([]))
+    return(f?arcGlb(f.m,f.g).catch(function(e){console.warn("figura para el arcade",e);return null}):Promise.resolve(null)).then(function(b){if(b)con++;else if(f)sin.push(p.name||"Sin nombre");return b?arcColores(p,f).then(function(c){return R.concat({p:sheet(p),glb:b,colores:c})}):R.concat({p:sheet(p),glb:b})})})},Promise.resolve([]))
   .then(function(R){var f=n+".json";arcBaja(new Blob([JSON.stringify(ARCADE.fichero(R,window.PROGRESION?PROGRESION.ARMAS:[]))],{type:"application/json"}),f);
     el.textContent="Descargado «"+f+"» con "+(R.length===1?"la ficha":R.length+" fichas")+(!con?", sin figura":R.length===1?" y su figura":" y "+con+(con===1?" figura":" figuras"))+". Ábrelo en arcade.cronicasdnd.com, en «Entrenar»."+(sin.length?" No se ha podido leer la figura de "+sin.join(", ")+".":"")})
   .catch(function(e){console.error("arcade",e);el.textContent="No se ha podido preparar el fichero."}).then(function(){btn.disabled=false})}

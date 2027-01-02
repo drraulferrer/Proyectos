@@ -1,6 +1,7 @@
 /* Crónicas D&D: lleva personajes y figuras 3D al arcade (arcade.cronicasdnd.com).
    Un .json con la forma de la copia del panel, { party: [...] }, que el arcade ya sabe leer, pero solo con las cifras de la ficha:
-   ni notas, ni historia, ni quién juega. La figura va dentro, en «glb», como un .glb en base64. */
+   ni notas, ni historia, ni quién juega. La figura va dentro, en «glb», como un .glb en base64 y de un solo tono. En «colores» van las imágenes con las que el arcade la pinta:
+   unas vistas de la vuelta de la tarjeta y la de cuerpo entero de la que salió. */
 (function (g) {
   "use strict";
   var CAMPOS = ["name", "race", "cls", "level", "ac", "max", "init", "speed", "ab", "atk", "dmg", "satk", "sdc"];
@@ -33,11 +34,20 @@
     for (var i = 0; i < b.length; i += TROZO) s += String.fromCharCode.apply(null, b.subarray(i, i + TROZO));
     return btoa(s);
   }
-  /* L: [{ p: personaje, glb: bytes o nada }] */
+  /* Qué fotogramas de la vuelta se mandan: VISTAS, repartidos, y en qué sitio de la hoja está cada uno. W y H: lo que mide un fotograma; n y cols: la
+     vuelta de giro3d.js; giro: los cuartos de vuelta que lleva la figura en el tablero, que la malla trae puestos y la vuelta no. */
+  var VISTAS = 8;
+  function vistas(W, H, n, cols, giro) {
+    var w = Math.floor(W), h = Math.floor(H), t = [], i, k;
+    if (!(w > 0 && h > 0)) return null;
+    for (i = 0; i < VISTAS; i++) { k = Math.floor((i * n) / VISTAS); t.push({ x: (k % cols) * W, y: Math.floor(k / cols) * H }); }
+    return { n: VISTAS, de: n, w: w, h: h, cuartos: (((giro | 0) % 4) + 4) % 4, trozos: t };
+  }
+  /* L: [{ p: personaje, glb: bytes o nada, colores: { vuelta, cuerpo } o nada }] */
   function fichero(L, armas) {
     return { cronicas: "arcade", v: 1, party: L.map(function (x) {
       var o = ficha(x.p, armas);
-      return x.glb ? Object.assign({}, o, { glb: base64(x.glb) }) : o;
+      return x.glb ? Object.assign({}, o, { glb: base64(x.glb) }, x.colores ? { colores: x.colores } : {}) : o;
     }) };
   }
 
@@ -94,5 +104,5 @@
     b.set(new Uint8Array(pos.buffer), o + 8); b.set(new Uint8Array(nor.buffer), o + 8 + tam); b.set(new Uint8Array(idx.buffer), o + 8 + tam * 2);
     return b;
   }
-  g.ARCADE = { fichero: fichero, glb: glb, nombre: nombre, arma: arma };
+  g.ARCADE = { fichero: fichero, glb: glb, vistas: vistas, nombre: nombre, arma: arma };
 })(typeof window !== "undefined" ? window : globalThis);
