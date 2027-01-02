@@ -55,6 +55,19 @@ test("una figura sin volumen o con caras degeneradas no deja números rotos", ()
   assert.ok([...n].every(Number.isFinite)); assert.deepEqual([...n.slice(0, 3)], [0, 1, 0]);
 });
 
+test("las vistas de color salen repartidas por la vuelta y dicen cuánto se giró la figura", () => {
+  const v = A.vistas(300, 450, 72, 9, 5);
+  assert.deepEqual([v.n, v.de, v.w, v.h, v.cuartos], [8, 72, 300, 450, 1]);
+  assert.deepEqual(v.trozos.map((t) => [t.x, t.y]), [0, 9, 18, 27, 36, 45, 54, 63].map((i) => [(i % 9) * 300, Math.floor(i / 9) * 450]));
+  assert.equal(A.vistas(300, 450, 72, 9, -1).cuartos, 3); assert.equal(A.vistas(0, 450, 72, 9, 0), null); assert.equal(A.vistas(99.5, 150, 72, 9, 0).w, 99);
+});
+
+test("los colores viajan con la figura, y sin figura no viajan", () => {
+  const b = A.glb(MALLA, 0, 0), colores = { vuelta: { img: "data:image/webp;base64,AAAA", n: 8, de: 72, w: 300, h: 450, cuartos: 0 }, cuerpo: "data:image/jpeg;base64,BBBB" };
+  assert.deepEqual(A.fichero([{ p: P, glb: b, colores }], ARMAS).party[0].colores, colores);
+  assert.equal(A.fichero([{ p: P, colores }], ARMAS).party[0].colores, undefined); assert.equal(A.fichero([{ p: P, glb: b, colores: null }], ARMAS).party[0].colores, undefined);
+});
+
 test("la figura viaja dentro del fichero, entera", () => {
   const b = A.glb(MALLA, 0, 0), x = A.fichero([{ p: P, glb: b }], ARMAS).party[0];
   assert.deepEqual(new Uint8Array(Buffer.from(x.glb, "base64")), b);
