@@ -82,3 +82,19 @@ test("la página carga el módulo y ofrece los tres botones solo al máster", ()
   assert.ok(/<script src="arcade\.js\?v=\d+"><\/script>/.test(html));
   assert.ok(/class="ghost dm" data-arc="/.test(html)); assert.ok(/class="ghost dm" id="arc-grupo"/.test(html)); assert.ok(html.includes("data-fg-glb="));
 });
+
+function panel(origin, abre = true) {
+  const oyen = new Set(), dicho = [], w = { postMessage: (d, a) => dicho.push([d, a]) }, abierto = [];
+  return { location: { origin }, dicho, oyen, abierto, w, open: (u) => { abierto.push(u); return abre ? w : null; }, addEventListener: (_, f) => oyen.add(f), removeEventListener: (_, f) => oyen.delete(f), llega: (arcade, origen = "https://arcade.ejemplo.es", source = w) => [...oyen].forEach((f) => f({ data: { arcade }, origin: origen, source })) };
+}
+test("el personaje pasa a la pestaña del arcade cuando lo pide y está listo, en cualquier orden", () => {
+  for (const antes of [true, false]) {
+    const v = panel("https://app.ejemplo.es"); let tiene = 0; const q = A.puente(v, () => tiene++); assert.deepEqual(v.abierto, ["https://arcade.ejemplo.es/?trae=panel"]);
+    if (antes) { v.llega("pide"); assert.equal(v.dicho.length, 0); q.entrega("x"); } else { q.entrega("x"); assert.equal(v.dicho.length, 0); v.llega("pide"); }
+    assert.deepEqual(v.dicho, [[{ arcade: "ficha", texto: "x" }, "https://arcade.ejemplo.es"]]); v.llega("tengo"); assert.equal(tiene, 1); assert.equal(v.oyen.size, 0);
+  }
+});
+test("no se entrega a otra web ni a otra pestaña, y sin arcade al lado o sin permiso no hay puente", () => {
+  const v = panel("https://app.ejemplo.es"), q = A.puente(v, () => assert.fail()); q.entrega("x"); v.llega("pide", "https://malo.es"); v.llega("pide", "https://arcade.ejemplo.es", {}); v.llega("tengo", "https://malo.es"); assert.equal(v.dicho.length, 0);
+  assert.equal(A.web("https://otra.ejemplo.es"), ""); assert.equal(A.puente(panel("https://otra.ejemplo.es"), () => {}), null); assert.equal(A.puente(panel("https://app.ejemplo.es", false), () => {}), null);
+});

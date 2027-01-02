@@ -104,5 +104,23 @@
     b.set(new Uint8Array(pos.buffer), o + 8); b.set(new Uint8Array(nor.buffer), o + 8 + tam); b.set(new Uint8Array(idx.buffer), o + 8 + tam * 2);
     return b;
   }
-  g.ARCADE = { fichero: fichero, glb: glb, vistas: vistas, nombre: nombre, arma: arma };
+  /* El paso directo: el panel abre el arcade en otra pestaña, el arcade pide el personaje y el panel se lo manda, sin servidor. Cada uno comprueba
+     de qué pestaña y de qué web le hablan. El arcade vive al lado del panel: app.<dominio> y arcade.<dominio>; en otra dirección no hay botón. */
+  function web(origen) { return origen.indexOf("//app.") > 0 ? origen.replace("//app.", "//arcade.") : ""; }
+  /* v: la ventana del panel; tengo: lo que se hace cuando el arcade dice que lo ha recibido. Devuelve null si el navegador no deja abrir la pestaña.
+     Hay que llamarla en la misma pulsación; lo que tarda en prepararse se entrega después. */
+  function puente(v, tengo) {
+    var sitio = web(v.location.origin), w = sitio ? v.open(sitio + "/?trae=panel", "_blank") : null, dato = null, pedido = false;
+    if (!w) return null;
+    function manda() { if (pedido && dato) w.postMessage(dato, sitio); }
+    function oye(e) {
+      if (e.source !== w || e.origin !== sitio || !e.data) return;
+      if (e.data.arcade === "pide") { pedido = true; manda(); }
+      if (e.data.arcade === "tengo") { suelta(); tengo(); }
+    }
+    function suelta() { dato = null; v.removeEventListener("message", oye); }
+    v.addEventListener("message", oye);
+    return { entrega: function (t) { dato = { arcade: "ficha", texto: t }; manda(); }, falla: function () { dato = { arcade: "falla" }; manda(); }, suelta: suelta };
+  }
+  g.ARCADE = { web: web, puente: puente, fichero: fichero, glb: glb, vistas: vistas, nombre: nombre, arma: arma };
 })(typeof window !== "undefined" ? window : globalThis);
